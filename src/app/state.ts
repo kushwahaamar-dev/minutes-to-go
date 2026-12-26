@@ -45,6 +45,8 @@ export interface Corner {
   y: number;
   /** Where the visitor's own position put them. Never written to the address. */
   located?: boolean;
+  /** Set when the walk begins on another street than the one the finger was on: how far, and why. Never written to the address. */
+  moved?: { metres: number; because: Here["because"] };
 }
 
 /** Everything the page shows is in here. Only the store changes it. */

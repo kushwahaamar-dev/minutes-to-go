@@ -1,7 +1,6 @@
 import { loadWords } from "../words/languages.ts";
 import type { Coarse } from "../city/index.ts";
-import { metresPerUnit } from "../city/geometry.ts";
-import type { Engine, Lang, Moment, Network } from "../core/types.ts";
+import type { Engine, Here, Lang, Moment, Network } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
@@ -287,25 +286,34 @@ export function createStore(deps: Deps, first: State): Store {
       () => deps.engine.here(corner.x, corner.y, moment, need),
       (here) => {
         if (state.corner !== corner) return {};
-        const chosen = pinned ? state.toilet : (here.near[0]?.toilet ?? null);
+        const nearest =
+          here.near.find((n) => n.state === "open" && !n.late) ?? here.near[0];
+        const chosen = pinned ? state.toilet : (nearest?.toilet ?? null);
         return {
           here,
           hereFor: { moment, need },
           toilet: chosen,
-          ...onStreet(corner, here.joint),
+          ...onStreet(corner, here),
         };
       },
     );
   }
 
-  /** The corner stands where the walk begins. A finger that was well away from it (in a river) is moved there. */
-  function onStreet(corner: Corner, joint: number): Partial<State> {
+  /**
+   * The corner stands where the walk begins. A finger that was well away from it (in a river, or
+   * on a street that leads nowhere) is moved there, and the corner remembers how far it was.
+   */
+  function onStreet(corner: Corner, here: Here): Partial<State> {
     const joints = state.network?.joints;
-    if (!joints || joint < 0) return {};
-    const x = joints.x[joint]!;
-    const y = joints.y[joint]!;
-    const far = Math.hypot(x - corner.x, y - corner.y) * metresPerUnit(y) > SNAP_METRES;
-    return far ? { corner: { ...corner, x, y } } : {};
+    if (!joints || here.joint < 0 || !(here.off > SNAP_METRES)) return {};
+    return {
+      corner: {
+        ...corner,
+        x: joints.x[here.joint]!,
+        y: joints.y[here.joint]!,
+        moved: { metres: here.off, because: here.because },
+      },
+    };
   }
 
   function askPath() {
@@ -396,7 +404,14 @@ export function createStore(deps: Deps, first: State): Store {
       if ((MINUTES as readonly number[]).includes(minutes)) update({ minutes });
     },
     setSlow: (slow) => update({ pace: slow ? PACE.slow : PACE.normal }),
-    setFilter: (filter, on) => update({ [filter]: on }),
+    setFilter(filter, on) {
+      const { corner } = state;
+      // What was said about a corner that was moved for steps is not true of the same corner without them.
+      if (filter === "stepFree" && corner?.moved) {
+        const { moved: _gone, ...rest } = corner;
+        update({ [filter]: on, corner: rest });
+      } else update({ [filter]: on });
+    },
 
     setDate(date) {
       if (inWindow(date, state.city)) update({ date, follow: false });

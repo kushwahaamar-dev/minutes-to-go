@@ -278,17 +278,17 @@ describe("a corner of the city", () => {
     door("shut", 100, 5, { hours: hours([season(everyDay(20, 23))]) }),
   ];
 
-  test("nearest open ones first, however far, and unsure ones only when nearer", async () => {
+  test("nearest first, open ones however far and unsure ones only when nearer", async () => {
     const { engine } = await load(street(), toilets());
     const h = await engine.here(...at(0, 0), moment, { ...need, minutes: 1 });
     expect(h.joint).toBe(0);
     expect(h.near.map((n) => [n.toilet, n.state])).toEqual([
+      [0, "unsure"],
       [1, "open"],
       [2, "open"],
-      [0, "unsure"],
     ]);
-    expect(h.near[0]!.metres).toBeCloseTo(205, 0);
-    expect(h.near[0]!.until).toBeNull();
+    expect(h.near[1]!.metres).toBeCloseTo(205, 0);
+    expect(h.near[1]!.until).toBeNull();
   });
 
   test("an open toilet nearer than the unsure one leaves it out", async () => {
@@ -320,7 +320,7 @@ describe("a corner of the city", () => {
     expect(h.near[0]!.until).toBe(20 * 60);
   });
 
-  test("one that shuts before you get there comes after one that does not", async () => {
+  test("one that shuts before you get there is marked, and rows keep the order of distance", async () => {
     const until18 = hours([season(everyDay(8, 18))]);
     const { engine } = await load(street(), [
       door("shuts", 200, 0, { hours: until18 }),
@@ -329,8 +329,8 @@ describe("a corner of the city", () => {
     // 200 m is 2.8 minutes, and 2 are left.
     const h = await engine.here(...at(0, 0), { ...moment, minute: 17 * 60 + 58 }, need);
     expect(h.near.map((n) => [n.toilet, n.late])).toEqual([
-      [1, false],
       [0, true],
+      [1, false],
     ]);
     const before = await engine.here(...at(0, 0), { ...moment, minute: 17 * 60 }, need);
     expect(before.near.map((n) => [n.toilet, n.late])).toEqual([

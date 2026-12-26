@@ -35,8 +35,8 @@ export class Places {
     return this.byJoint.subarray(this.start[joint]!, this.start[joint + 1]!);
   }
 
-  /** The joint nearest to a point, or -1 in a city with no streets. */
-  nearest(x: number, y: number): number {
+  /** The joint nearest to a point, or -1 in a city with no streets. `allowed` leaves out the joints that are 0. */
+  nearest(x: number, y: number, allowed?: Uint8Array): number {
     const g = (this.grid ??= this.index());
     if (!g) return -1;
     const { x: jx, y: jy } = this.net.joints;
@@ -62,6 +62,7 @@ export class Places {
           const c = gy * g.w + gx;
           for (let k = g.start[c]!; k < g.start[c + 1]!; k++) {
             const j = g.items[k]!;
+            if (allowed && !allowed[j]) continue;
             const d = (jx[j]! - x) ** 2 + (jy[j]! - y) ** 2;
             if (d < bestD) {
               bestD = d;

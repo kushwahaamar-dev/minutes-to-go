@@ -13,13 +13,17 @@ import {
   type State,
   type Streets,
   type Toilet,
+  type Without,
 } from "../core/types.ts";
 import { addDays, holidayName, nextChange, state } from "../hours/index.ts";
-import { project } from "./geo.ts";
+import { TOO_FAR, walkMinutes } from "../core/walk.ts";
+import { metresPerUnit, project } from "./geo.ts";
 import { Graph, STEPS, Walker } from "./graph.ts";
 import { buildNetwork } from "./network.ts";
 import { Places } from "./places.ts";
+import { startable } from "./starts.ts";
 import { MAX_DM, TableBuilder, type Table } from "./tables.ts";
+import { legsOf } from "./ways.ts";
 
 /** How long a slice of background work may take before the worker looks at its messages. */
 const SLICE_MS = 6;
@@ -33,9 +37,9 @@ function afterMessages(fn: () => void): void {
   };
   port2.postMessage(null);
 }
-/** Open toilets listed for a corner, and late and unsure ones nearer than the first. */
-const NEAR_OPEN = 5;
-const NEAR_OTHER = 3;
+/** Rows in a corner's list, of which at most this many are late or unsure ones that are nearer than the first open one. */
+const NEAR_ROWS = 5;
+const NEAR_OTHER = 2;
 
 interface Loaded {
   net: Network;
@@ -43,8 +47,12 @@ interface Loaded {
   graph: Graph;
   walker: Walker;
   places: Places;
+  /** The streets' names, as `Lines.name` indexes them. */
+  names: readonly string[];
   /** Index 0: any street. Index 1: no steps. */
   tables: [Table | null, Table | null];
+  /** Per kind of walk, the joints a walk may begin at. Made when a corner first asks. */
+  starts: [Uint8Array | null, Uint8Array | null];
   background: [TableBuilder | null, TableBuilder | null];
   /** Total street length in metres. */
   length: number;
@@ -107,6 +115,85 @@ function lasting(
     out.maybe = gone;
   }
   return out;
+}
+
+interface Found {
+  toilet: number;
+  dm: number;
+  state: State;
+  until: number | null;
+  late: boolean;
+}
+
+/** The joint a walk from this place begins at: the nearest one from which one can get anywhere. */
+function startAt(l: Loaded, x: number, y: number, steps: boolean): number {
+  const v = steps ? 1 : 0;
+  const allowed = (l.starts[v] ??= startable(l.net, steps));
+  const joint = l.places.nearest(x, y, allowed);
+  return joint >= 0 ? joint : l.places.nearest(x, y);
+}
+
+/**
+ * The toilets that count, in the order a walk from `joint` meets them, until `want` open ones
+ * that can be reached in time are found and the walk is past `reachDm`: those and the ones that
+ * are late or unsure, each nearest first.
+ */
+function scan(
+  l: Loaded,
+  joint: number,
+  moment: Moment,
+  need: Need,
+  states: State[],
+  want: number,
+  reachDm: number,
+): { opens: Found[]; others: Found[] } {
+  const { net, walker, places } = l;
+  const opens: Found[] = [];
+  const others: Found[] = [];
+  let kth = Infinity;
+  walker.go(joint, 0, 2 ** 30, need.stepFree, (j, dm) => {
+    for (const t of places.at(j)) {
+      const v = view(net.toilets[t]!, states[t]!, need);
+      if (v === null || !maybe(v)) continue;
+      const total = dm + Math.round(net.spur[t]! * 10);
+      const until = nextChange(net.toilets[t]!, moment, l.list);
+      const late =
+        v === "open" && until !== null && total > walked(until - moment.minute, need);
+      const found = { toilet: t, dm: total, state: v, until, late };
+      if (v === "open" && !late) {
+        opens.push(found);
+        if (opens.length >= want) {
+          kth = opens.map((f) => f.dm).sort((p, q) => p - q)[want - 1]!;
+        }
+      } else others.push(found);
+    }
+    return dm >= Math.max(kth, reachDm);
+  });
+  opens.sort((p, q) => p.dm - q.dm);
+  others.sort((p, q) => p.dm - q.dm);
+  return { opens, others };
+}
+
+/** The nearest toilet listed as open that there is without one of the filters, the one that gives the nearest. */
+function withoutFilter(
+  l: Loaded,
+  x: number,
+  y: number,
+  moment: Moment,
+  need: Need,
+  states: State[],
+): Without | null {
+  let best: Without | null = null;
+  for (const filter of ["stepFree", "free", "baby"] as const) {
+    if (!need[filter]) continue;
+    const looser = { ...need, [filter]: false };
+    const joint = startAt(l, x, y, looser.stepFree);
+    if (joint < 0) continue;
+    const found = scan(l, joint, moment, looser, states, 1, 0).opens[0];
+    if (found && (!best || found.dm / 10 < best.metres))
+      best = { filter, toilet: found.toilet, metres: found.dm / 10 };
+  }
+  return best;
 }
 
 /** The engine, with its work done on whichever thread calls it. */
@@ -175,6 +262,8 @@ export function createEngine(): Engine {
         graph,
         walker: new Walker(graph),
         places: new Places(net),
+        names: streets.names,
+        starts: [null, null],
         tables: [null, null],
         background: [null, null],
         length,
@@ -249,61 +338,51 @@ export function createEngine(): Engine {
     async here(x: number, y: number, moment: Moment, need: Need): Promise<Here> {
       const l = loaded();
       const { net, walker, places } = l;
-      const joint = places.nearest(x, y);
-      if (joint < 0) return { joint, near: [], day: new Uint8Array(96) };
-      const steps = need.stepFree;
-      const states = statesAt(l, moment);
-
-      interface Found {
-        toilet: number;
-        dm: number;
-        state: State;
-        until: number | null;
-        late: boolean;
+      const joint = startAt(l, x, y, need.stepFree);
+      if (joint < 0) {
+        return {
+          joint,
+          off: 0,
+          because: null,
+          near: [],
+          within: null,
+          without: null,
+          day: new Uint8Array(96),
+        };
       }
-      const opens: Found[] = [];
-      const others: Found[] = [];
-      let kth = Infinity;
-      walker.go(joint, 0, 2 ** 30, steps, (j, dm) => {
-        for (const t of places.at(j)) {
-          const v = view(net.toilets[t]!, states[t]!, need);
-          if (v === null || !maybe(v)) continue;
-          const total = dm + Math.round(net.spur[t]! * 10);
-          const until = nextChange(net.toilets[t]!, moment, l.list);
-          const late =
-            v === "open" && until !== null && total > walked(until - moment.minute, need);
-          const found = { toilet: t, dm: total, state: v, until, late };
-          (v === "open" && !late ? opens : others).push(found);
-        }
-        if (opens.length >= NEAR_OPEN) {
-          kth = opens.map((f) => f.dm).sort((p, q) => p - q)[NEAR_OPEN - 1]!;
-        }
-        return dm >= kth;
-      });
-      opens.sort((p, q) => p.dm - q.dm);
-      others.sort((p, q) => p.dm - q.dm);
-      const first = opens[0]?.dm ?? Infinity;
-      const nearer = others.filter((f) => f.dm < first);
-      const near: Near[] = [
-        ...opens.slice(0, NEAR_OPEN),
-        ...nearer.filter((f) => f.late).slice(0, NEAR_OTHER),
-        ...nearer.filter((f) => !f.late).slice(0, NEAR_OTHER),
-      ].map(({ dm, ...f }) => ({ ...f, metres: dm / 10 }));
+      const states = statesAt(l, moment);
+      const reachDm = walked(need.minutes, need);
+      const { opens, others } = scan(l, joint, moment, need, states, NEAR_ROWS, reachDm);
 
-      const within: { toilet: Toilet; minutes: number }[] = [];
+      const far = (f: Found) => walkMinutes(f.dm / 10, need.pace) > TOO_FAR;
+      const first = opens[0]?.dm ?? Infinity;
+      const nearer = others.filter((f) => f.dm < first && !far(f)).slice(0, NEAR_OTHER);
+      const near: Near[] = [...nearer, ...opens.filter((f, i) => i === 0 || !far(f))]
+        .slice(0, NEAR_ROWS)
+        .map(({ dm, ...f }) => ({ ...f, metres: dm / 10 }));
+
+      const inTime = opens.filter((f) => f.dm <= reachDm);
+      const last = Math.max(
+        ...inTime.map((f) =>
+          f.until === null ? Infinity : f.until - walkMinutes(f.dm / 10, need.pace),
+        ),
+      );
+      const within = inTime.length > 0 ? { last: last === Infinity ? null : last } : null;
+
+      const reachable: { toilet: Toilet; minutes: number }[] = [];
       const lim = limitDm(need);
-      walker.go(joint, 0, lim, steps);
+      walker.go(joint, 0, lim, need.stepFree);
       for (let k = 0; k < walker.reached; k++) {
         for (const t of places.at(walker.order[k]!)) {
           const dm = walker.distance(walker.order[k]!) + Math.round(net.spur[t]! * 10);
           if (dm <= lim)
-            within.push({ toilet: net.toilets[t]!, minutes: dm / walked(1, need) });
+            reachable.push({ toilet: net.toilets[t]!, minutes: dm / walked(1, need) });
         }
       }
       const day = new Uint8Array(96);
-      for (let q = 0; q < 96 && within.length > 0; q++) {
+      for (let q = 0; q < 96 && reachable.length > 0; q++) {
         const at = { date: moment.date, minute: q * 15 };
-        for (const { toilet, minutes } of within) {
+        for (const { toilet, minutes } of reachable) {
           // Somebody standing at the door still needs it to be open this minute.
           const stays = lasting(toilet, at, l.list, need, Math.max(1, minutes));
           if (stays.open >= minutes && stays.open > 0) {
@@ -313,14 +392,28 @@ export function createEngine(): Engine {
           if (stays.maybe >= minutes && stays.maybe > 0) day[q] = 1;
         }
       }
-      return { joint, near, day };
+
+      const raw = places.nearest(x, y);
+      const because =
+        raw === joint
+          ? null
+          : need.stepFree && startAt(l, x, y, false) === raw
+            ? "steps"
+            : "island";
+      const off =
+        Math.hypot(net.joints.x[joint]! - x, net.joints.y[joint]! - y) * metresPerUnit(y);
+      const without =
+        opens.length === 0 || far(opens[0]!)
+          ? withoutFilter(l, x, y, moment, need, states)
+          : null;
+      return { joint, off, because, near, within, without, day };
     },
 
     async path(x: number, y: number, toilet: number, need: Need): Promise<Path | null> {
       const l = loaded();
       const { net, walker } = l;
       const target = net.joint[toilet];
-      const start = l.places.nearest(x, y);
+      const start = startAt(l, x, y, need.stepFree);
       if (target === undefined || target < 0 || start < 0) return null;
       walker.go(start, 0, 2 ** 30, need.stepFree, (j) => j === target);
       if (walker.order[walker.reached - 1] !== target) return null;
@@ -360,7 +453,14 @@ export function createEngine(): Engine {
         points[2 * i] = px;
         points[2 * i + 1] = ys[i]!;
       });
-      return { points, metres: walker.distance(target) / 10 + net.spur[toilet]!, steps };
+      const { legs, door } = legsOf(net, l.names, start, route, { x: dx, y: dy });
+      return {
+        points,
+        metres: walker.distance(target) / 10 + net.spur[toilet]!,
+        steps,
+        legs,
+        door,
+      };
     },
   };
 }

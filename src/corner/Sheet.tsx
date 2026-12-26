@@ -5,7 +5,7 @@ import "./sheet.css";
 export interface SheetProps {
   /** What is in the sheet, or null when it is closed. Focus moves in when this changes. */
   kind: string | null;
-  title: string;
+  title: ComponentChildren;
   closeLabel: string;
   /** On a phone the sheet covers the clock. With this, a button lowers it to its bar and raises it again. */
   lowering?: { lower: string; raise: string } | undefined;

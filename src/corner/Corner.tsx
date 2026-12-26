@@ -1,46 +1,111 @@
+import type { Toilet } from "../core/types.ts";
+import { TOO_FAR } from "../core/walk.ts";
 import { useSpeech } from "../words/context.ts";
+import { Directions } from "./Directions.tsx";
 import { answer, walkMinutes } from "./headline.ts";
+import { Named, Said } from "./Named.tsx";
+import { say } from "./names.ts";
 import type { CornerProps } from "./props.ts";
+import { toiletTitle } from "./street.ts";
 import "./corner.css";
 
 export function Corner(p: CornerProps) {
   const { w, f } = useSpeech();
   const c = w.corner;
-  const { here, asked } = p;
+  const { here, asked, tongue } = p;
   if (!here || !asked) return <p class="working mute">{c.working}</p>;
   if (here.joint < 0) return <p class="working">{c.noStreet}</p>;
 
   const { minutes, pace, moment } = asked;
   const a = answer(here, minutes, pace, moment.minute);
-  const nearest = a.nearest ? p.toilets[a.nearest.toilet]!.name : null;
-  const headline = a.open
-    ? c.open(f, minutes, a.open.until)
-    : a.late
-      ? c.late(minutes)
-      : c.none(minutes, f.time(moment.minute));
-  const second = a.open
-    ? a.open.leaveBy !== null
-      ? c.leaveBy(c.untilText(f, a.open.leaveBy))
-      : null
-    : a.nearest && nearest
-      ? c.nearest(a.nearest.minutes, nearest)
-      : c.nothingNear;
+  const named = (toilet: number) => toiletTitle(w, p.toilets[toilet]!);
+  /** What the row says under the name: the kind (unless that already is the name) and the address. */
+  const where = (t: Toilet) =>
+    [t.from === "osm" ? c.onlyMapped : t.name ? w.toilet.kinds[t.kind] : null, t.where]
+      .filter(Boolean)
+      .join(", ");
+  const nearest = a.nearest;
+  const lines: string[] = [];
+  if (nearest) {
+    lines.push(
+      nearest.until === null
+        ? w.toilet.openAlways
+        : w.toilet.openUntil(c.untilText(f, nearest.until)),
+    );
+    if (a.leaveBy !== null) lines.push(c.leaveBy(c.untilText(f, a.leaveBy)));
+    if (!a.inTime) lines.push(a.late ? c.late(minutes) : c.beyond(minutes));
+  } else if (a.late) lines.push(c.late(minutes));
+
+  const lead = nearest
+    ? say((name) => c.nearest(nearest.minutes, name!), [named(nearest.toilet)])
+    : null;
+  const without = here.without;
+  const filterName = without && w.filters[without.filter];
+  const asideFilter =
+    without && filterName
+      ? say(
+          (name) =>
+            c.withoutFilter(
+              filterName,
+              TOO_FAR,
+              walkMinutes(without.metres, pace),
+              name!,
+            ),
+          [named(without.toilet)],
+        )
+      : null;
+  const guess = a.unsure
+    ? say((name) => c.nearerUnsure(a.unsure!.minutes, name!), [named(a.unsure.toilet)])
+    : null;
+
   const whole = a.spans.length === 1 && a.spans[0]![0] === 0 && a.spans[0]![1] === 1440;
+  const sameAsUntil =
+    nearest !== null &&
+    a.spans.length === 1 &&
+    a.spans[0]![0] === 0 &&
+    a.spans[0]![1] === nearest.until;
   const day =
-    a.spans.length === 0
-      ? c.dayNever(minutes)
-      : c.day(
-          minutes,
-          whole ? c.dayAll : a.spans.map(([from, to]) => c.span(f, from, to)).join(", "),
-        );
+    a.spans.length === 0 || whole || sameAsUntil
+      ? null
+      : c.day(minutes, a.spans.map(([from, to]) => c.span(f, from, to)).join(", "));
+
+  const start =
+    p.moved &&
+    (p.moved.because === "steps"
+      ? c.startsAwaySteps
+      : p.moved.because === "island"
+        ? c.startsAwayIsland
+        : c.startsAway)(f.distance(p.moved.metres));
 
   return (
     <div class="corner">
       <div role="status">
-        <p class="headline">{headline}</p>
-        {second && <p class="nearest">{second}</p>}
+        <p class="headline">
+          {lead ? (
+            <Said parts={lead} tongue={tongue} />
+          ) : asideFilter ? (
+            <Said parts={asideFilter} tongue={tongue} />
+          ) : (
+            c.nothingNear
+          )}
+        </p>
+        {lines.length > 0 && <p class="nearest">{lines.join(" ")}</p>}
+        {guess && (
+          <p class="nearest">
+            <Said parts={guess} tongue={tongue} />
+          </p>
+        )}
+        {lead && asideFilter && (
+          <p class="nearest">
+            <Said parts={asideFilter} tongue={tongue} />
+          </p>
+        )}
       </div>
-      <p class="day mute">{day}</p>
+      {start && <p class="start mute">{start}</p>}
+      {p.way && p.chosen !== null && (
+        <Directions way={p.way} to={named(p.chosen)} tongue={tongue} />
+      )}
+      {day && <p class="day mute">{day}</p>}
       {here.near.length > 0 && (
         <>
           <h3>{c.list}</h3>
@@ -57,7 +122,12 @@ export function Corner(p: CornerProps) {
                     aria-current={chosen}
                     onClick={() => p.onChoose(n.toilet)}
                   >
-                    <span class="name">{t.name}</span>
+                    <span class="name">
+                      <Named
+                        name={named(n.toilet)}
+                        tongue={t.name ? tongue : undefined}
+                      />
+                    </span>
                     <span class="line">
                       <span>
                         {n.late
@@ -70,12 +140,7 @@ export function Corner(p: CornerProps) {
                         {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}
                       </span>
                     </span>
-                    {(t.where || t.from === "osm") && (
-                      <span class="where mute">
-                        {t.from === "osm" ? c.onlyMapped : w.toilet.kinds[t.kind]}
-                        {t.where ? `, ${t.where}` : ""}
-                      </span>
-                    )}
+                    {where(t) && <span class="where mute">{where(t)}</span>}
                     {chosen && p.way && (
                       <span class="way">{p.way.steps ? c.wayWithSteps : c.way}</span>
                     )}
