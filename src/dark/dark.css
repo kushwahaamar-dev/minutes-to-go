@@ -32,13 +32,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1) 6px;
+  gap: var(--s1) 0;
   font-size: 0.8125rem;
   color: var(--mute);
 }
 
-.dark .key span + .glyph {
-  margin-left: var(--s2);
+.dark .key .item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: var(--s2);
 }
 
 .dark .key .lead {
@@ -59,7 +62,7 @@
 @media (min-width: 640px) {
   .dark .key .lead {
     flex-basis: auto;
-    margin-right: var(--s2);
+    margin-right: var(--s3);
   }
 }
 

@@ -139,7 +139,9 @@ export function Front(p: FrontProps) {
           }}
         >
           <b>{toilet.name}</b>
-          {toilet.where ? <span>{toilet.where}</span> : null}
+          {toilet.where && toilet.where !== toilet.name ? (
+            <span>{toilet.where}</span>
+          ) : null}
           <span>{w.front.state[state]}</span>
         </p>
       )}

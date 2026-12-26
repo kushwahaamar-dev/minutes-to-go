@@ -50,7 +50,7 @@ export function paintFront(
   const layout = layoutOf(toilets.length, { width: box.width }, sizeOf(css, 1));
   const placed = arrange(toilets, westToEast(toilets), layout.rows);
   g.save();
-  g.translate(box.x + Math.floor((box.width - layout.width) / 2), box.y);
+  g.translate(box.x, box.y);
   drawFront(g, layout, placed, states, palette);
   g.restore();
 }

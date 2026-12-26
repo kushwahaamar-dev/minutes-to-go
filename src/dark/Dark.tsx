@@ -19,7 +19,7 @@ const RATE = 60;
 /** The gap between cities and the narrowest a city's column goes. */
 const GAP = 32;
 const NARROWEST = 300;
-const TALLEST = 420;
+const TALLEST = 520;
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -209,12 +209,12 @@ export function Dark(p: DarkProps) {
         </p>
         <p class="key fact">
           <span class="lead">{w.dark.key.lead}</span>
-          <i class="glyph open" aria-hidden="true" />
-          <span>{w.dark.key.open}</span>
-          <i class="glyph unsure" aria-hidden="true" />
-          <span>{w.dark.key.unsure}</span>
-          <i class="glyph shut" aria-hidden="true" />
-          <span>{w.dark.key.shut}</span>
+          {(["open", "unsure", "shut"] as const).map((kind) => (
+            <span class="item" key={kind}>
+              <i class={`glyph ${kind}`} aria-hidden="true" />
+              {w.dark.key[kind]}
+            </span>
+          ))}
         </p>
         <p class="mute hint">{w.front.hint}</p>
       </header>
