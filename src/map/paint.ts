@@ -1,6 +1,6 @@
 import type { Path } from "../core/types.ts";
 import { Labels, overlaps, type Box } from "./labels.ts";
-import { StreetNames } from "./streetNames.ts";
+import { StreetNames, type Placed as PlacedStreet } from "./streetNames.ts";
 import { Marks, type Placed } from "./marks.ts";
 import type { Insets } from "./host.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
@@ -140,7 +140,7 @@ export function paintOverlay(
   cam: Camera,
   furniture: Furniture,
   theme: MapTheme,
-) {
+): { names: Box[]; streets: PlacedStreet[] } {
   const { choice, marks } = furniture;
   const ratio = ctx.getTransform().a;
   const placed = marks.place(theme, cam);
@@ -169,7 +169,7 @@ export function paintOverlay(
       .map((p) => p.index),
   );
   const visible = placed.filter((p) => !marks.hidden.has(p.index));
-  furniture.streets.paint(ctx, cam, theme, [
+  const streets = furniture.streets.paint(ctx, cam, theme, [
     ...furniture.clear,
     ...chosen,
     ...names,
@@ -191,6 +191,7 @@ export function paintOverlay(
     const [x, y] = project(cam, choice.corner.x, choice.corner.y);
     corner(ctx, x, y, theme.marks.corner);
   }
+  return { names, streets };
 }
 
 /** The boxes of the map's edges that something covers. */
