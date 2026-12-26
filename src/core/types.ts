@@ -11,8 +11,18 @@ export type Lang = "en" | "fr" | "de" | "es";
 
 // ---- hours ----
 
-/** Minutes after midnight. `to` is always after `from`; past 1440 it runs into the next day. */
+/**
+ * Minutes after midnight. `to` is always after `from`; past 1440 it runs into the next day.
+ * An end may also be SUNRISE or SUNSET: the list says "dawn to dusk" or "daylight hours". The
+ * moment is worked out for each date from the city's position (src/hours/sun.ts), and the
+ * reading is cautious: the toilet is open only from half an hour after an edge that begins
+ * the hours until half an hour before one that ends them, and unsure in the hour around each.
+ */
 export type Interval = [from: number, to: number];
+
+/** Interval ends that mean the sun. Negative so that no minute of the day can be mistaken for them. */
+export const SUNRISE = -1;
+export const SUNSET = -2;
 
 /** Monday to Sunday. An empty day is a day it stays shut, or a day nothing is known about when the season's `outside` is "unsure". */
 export type Week = [

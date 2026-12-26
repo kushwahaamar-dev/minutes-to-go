@@ -1,4 +1,11 @@
-import type { Hours, Interval, Season, Week } from "../../src/core/types.ts";
+import {
+  SUNRISE,
+  SUNSET,
+  type Hours,
+  type Interval,
+  type Season,
+  type Week,
+} from "../../src/core/types.ts";
 import { MORE_LANGS } from "./langs/index.ts";
 
 /**
@@ -21,6 +28,8 @@ export interface LangDef {
   holiday?: string;
   all?: string;
   filler?: string;
+  /** Whole phrases for sunrise to sunset, as in "bei tageslicht". */
+  daylight?: string;
   /** Words between two times, as in "9 a 21". */
   sep?: string;
 }
@@ -190,6 +199,15 @@ function altOf(words: string[][]): string {
 const TIME = String.raw`(?:(\d{1,2})(?:[:.h]\s?(\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?(?:\s?(?:uhr|h|u)(?![\p{L}\d]))?|(noon|midnight|mitternacht|midi|minuit))`;
 const SEP = String.raw`\s*(?:-|to|until|till|bis|à|au|tot|t/m)\s*`;
 const RANGE = new RegExp(`${TIME}${SEP}${TIME}`, "uy");
+/**
+ * Words that say light to dark, as a whole: "dawn to dusk", "sunrise - sunset", "daylight hours".
+ * Only the whole phrase is read. "7am - dusk" is half a time and stays unread.
+ */
+const DAYLIGHT = String.raw`(?:(?:dawn|sunrise)\s*(?:-|to|until|till)\s*(?:dusk|sunset)|daylight(?:\s+hours)?)(?![\p{L}\d])`;
+const daylight = (lang: string): string => {
+  const more = MORE_LANGS[lang]?.daylight;
+  return `(?<![\\p{L}\\d])(?:${DAYLIGHT}${more ? `|(?:${more})(?![\\p{L}\\d])` : ""})`;
+};
 const rangeFor = (lang: string): RegExp => {
   const sep = MORE_LANGS[lang]?.sep;
   return sep
@@ -264,6 +282,7 @@ function tokenize(text: string, lang: HoursLang): Token[] {
     return tab.months.findIndex((m) => m.includes(bare));
   };
   const range = rangeFor(lang);
+  const reDaylight = new RegExp(daylight(lang), "uy");
   const tokens: Token[] = [];
   const reAll = word(extra(lang, ALL_DAY, "all"));
   const reHoliday = word(extra(lang, HOLIDAY, "holiday"));
@@ -291,6 +310,11 @@ function tokenize(text: string, lang: HoursLang): Token[] {
   while (i < text.length) {
     let m: RegExpExecArray | null;
     if ((m = try_(rePunct))) {
+      i += m[0].length;
+      continue;
+    }
+    if ((m = try_(reDaylight))) {
+      tokens.push({ t: "range", a: SUNRISE, b: SUNSET });
       i += m[0].length;
       continue;
     }
@@ -507,20 +531,27 @@ function group(tokens: Token[]): Group[] | string {
 const NO_WEEK = (): Week => [[], [], [], [], [], [], []];
 
 function merge(list: Interval[]): Interval[] {
-  const sorted = [...list].sort((p, q) => p[0] - q[0]);
+  const sun = list.filter(([a, b]) => a < 0 || b < 0);
+  const sorted = list.filter(([a, b]) => a >= 0 && b >= 0).sort((p, q) => p[0] - q[0]);
   const out: Interval[] = [];
   for (const [a, b] of sorted) {
     const last = out[out.length - 1];
     if (last && a <= last[1]) last[1] = Math.max(last[1], b);
     else out.push([a, b]);
   }
+  for (const iv of sun)
+    if (!out.some((o) => o[0] === iv[0] && o[1] === iv[1])) out.push(iv);
   return out;
 }
 
 /** "6am - 1am, 7am - 10pm" could be two places or two seasons: two windows that cross say nothing sure. */
 function overlap(list: Interval[]): boolean {
+  const sun = new Set(list.filter(([a, b]) => a < 0 || b < 0).map((iv) => `${iv}`));
+  const fixed = list.filter(([a, b]) => a >= 0 && b >= 0);
+  // Daylight next to clock times, or two different sun spans, cannot be put together.
+  if (sun.size > 1 || (sun.size === 1 && fixed.length > 0)) return true;
   let reach = 0;
-  for (const [from, to] of [...list].sort((p, q) => p[0] - q[0])) {
+  for (const [from, to] of [...fixed].sort((p, q) => p[0] - q[0])) {
     if (from < reach) return true;
     reach = Math.max(reach, to);
   }

@@ -1,4 +1,4 @@
-import type { Hours, Interval } from "../../src/core/types.ts";
+import { SUNRISE, SUNSET, type Hours, type Interval } from "../../src/core/types.ts";
 
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = [
@@ -34,18 +34,26 @@ function span(names: string[], spec: string): number[] {
 }
 
 function clock(hhmm: string): number {
+  if (hhmm === "sunrise") return SUNRISE;
+  if (hhmm === "sunset") return SUNSET;
   const [h, m] = hhmm.split(":").map(Number) as [number, number];
   return h * 60 + m;
 }
 
 export function merged(list: Interval[]): Interval[] {
+  const sun = list.filter(([a, b]) => a < 0 || b < 0);
   const out: Interval[] = [];
-  for (const [a, b] of [...list].sort((p, q) => p[0] - q[0])) {
+  for (const [a, b] of list
+    .filter(([a, b]) => a >= 0 && b >= 0)
+    .sort((p, q) => p[0] - q[0])) {
     const last = out[out.length - 1];
     if (last && a <= last[1]) last[1] = Math.max(last[1], b);
     else out.push([a, b]);
   }
-  return out;
+  return [
+    ...sun.filter((x, i) => sun.findIndex((y) => y[0] === x[0] && y[1] === x[1]) === i),
+    ...out,
+  ];
 }
 
 export interface Expected {
@@ -76,7 +84,7 @@ export function expected(text: string): Expected {
       .split(",")
       .map((t) => {
         const [a, b] = t.split("-").map(clock) as [number, number];
-        return [a, b <= a ? b + 1440 : b] as Interval;
+        return [a, a < 0 || b < 0 || b > a ? b : b + 1440] as Interval;
       });
     for (const m of months) for (const d of days) out.cells[m]![d]!.push(...times);
   }

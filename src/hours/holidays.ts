@@ -103,6 +103,8 @@ const vienna: Rule = (y) => [
 export interface CityRules {
   zone: string;
   holidays: Rule;
+  /** Latitude and longitude of the centre, for sunrise and sunset. Only cities whose list needs them. */
+  at?: [lat: number, lon: number];
 }
 
 /** Everything that depends on which city a list belongs to. A new city is one line here. */
