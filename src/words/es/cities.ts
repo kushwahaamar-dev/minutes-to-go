@@ -7,7 +7,7 @@ const names: Record<string, string> = {
   lyon: "Lyon",
   strasbourg: "Estrasburgo",
   cologne: "Colonia",
-  freiburg: "Friburgo de Brisgovia",
+  freiburg: "Friburgo",
   rostock: "Rostock",
   bologna: "Bolonia",
   sanfrancisco: "San Francisco",
