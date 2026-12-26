@@ -4,8 +4,8 @@ const minutes = (f: Format, n: number) =>
   `${f.number(n)} ${f.plural(n, { one: "minuto", other: "minutos" })}`;
 
 export const sentence = {
-  template: "A menos de {minutes} a pie de un aseo que figura como abierto {city}",
-  minutesLabel: "Minutos andando",
+  template: "{city}: a {minutes} de un baño que figura abierto",
+  minutesLabel: "Minutos a pie",
   cityLabel: (city: string) => `Ciudad: ${city}. Cambiarla`,
   minutes,
   option: (f: Format, n: number, distance: string) => `${minutes(f, n)}, ${distance}`,

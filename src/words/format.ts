@@ -88,9 +88,9 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const number = (n: number) => numbers.format(n);
   const gap = lang === "fr" ? "\u00a0" : " ";
   const space = (n: number, unit: string) => `${number(n)}${gap}${unit}`;
-  // en-GB writes "Wed 23 Dec" and "Wednesday 23 December" with no commas; Intl puts them in for some.
+  // en-GB writes "Wed 23 Dec" and "Wednesday 23 December" with no commas, and so does Spanish; Intl puts them in.
   const plainDay = (s: string) =>
-    lang === "en" && locale !== "en-US" ? s.replace(",", "") : s;
+    (lang === "en" && locale !== "en-US") || lang === "es" ? s.replace(",", "") : s;
   // French keeps the day, the month and the year together, and writes the first of the month "1er".
   const french = (s: string) =>
     lang === "fr"
