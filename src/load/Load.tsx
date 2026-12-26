@@ -6,12 +6,12 @@ import "./load.css";
 export function Load(p: LoadProps) {
   const { w } = useSpeech();
   return (
-    <div class="load" role="status">
+    <div class={`load ${p.status}`} role="status">
       {p.status === "loading" ? (
-        <>
+        <div class="plate">
           <p>{w.load.loading(p.city)}</p>
           <div class="bar" aria-hidden="true" />
-        </>
+        </div>
       ) : (
         <>
           <p>{w.load.failed(p.problem, p.city)}</p>
@@ -28,7 +28,7 @@ export function Load(p: LoadProps) {
 export function Offline(p: OfflineProps) {
   const { w } = useSpeech();
   return (
-    <p class="offline fact" role="status">
+    <p class="offline" role="status">
       {w.load.offline(p.date, p.days)}
     </p>
   );

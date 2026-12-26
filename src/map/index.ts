@@ -133,9 +133,12 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       supported = false;
     },
     draw(gl, cam, dpr, now) {
-      renderer?.draw(
-        stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
-      );
+      if (renderer) {
+        renderer.draw(
+          stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
+        );
+        element.dataset.drawn = "";
+      }
       paint(cam, now);
       return stage.moving(now);
     },

@@ -10,6 +10,11 @@
   inset: 0;
 }
 
+/* A card that has drawn nothing yet is black: show the sea until the first city is on it. */
+.mapview .canvas:not([data-drawn]) canvas {
+  visibility: hidden;
+}
+
 .mapview .buttons {
   position: absolute;
   right: var(--s2);
