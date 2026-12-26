@@ -1,7 +1,8 @@
 /**
  * node data/streets/build.ts EXTRACT.jsonl.gz OUT.bin
  *
- * Reads what read.py made and writes the city file.
+ * Reads what read.py made and writes the city file, and next to it OUT.proof.json:
+ * how much walking distances change against the network with nothing folded.
  */
 import { renameSync, writeFileSync } from "node:fs";
 import { writeStreets } from "../../src/city/write.ts";
@@ -11,6 +12,7 @@ import { mercator, metresPerUnit } from "./geo.ts";
 import { loadExtract } from "./load.ts";
 import { mappedToilets } from "./mapped.ts";
 import { buildNetwork } from "./network.ts";
+import { prove } from "./proof.ts";
 import { labelsOf, spotsOf } from "./places.ts";
 
 const MAX_STREET_SPOTS = 40000;
@@ -45,10 +47,11 @@ async function main() {
   const [, , input, out] = process.argv;
   if (!input || !out) throw new Error("usage: build.ts EXTRACT.jsonl.gz OUT.bin");
   const t0 = Date.now();
-  const { streets, net } = await build(input);
+  const { streets, net, mpu } = await build(input);
   const bytes = writeStreets(streets);
   writeFileSync(out + ".part", bytes);
   renameSync(out + ".part", out);
+  writeFileSync(out.replace(/\.bin$/, ".proof.json"), JSON.stringify(prove(net.full, streets, mpu), null, 1));
   console.log(
     JSON.stringify({
       city: streets.city,

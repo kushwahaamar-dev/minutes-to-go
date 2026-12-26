@@ -276,10 +276,14 @@ def main():
     print(f"{spec['id']}: {len(ways)} ways, {len(points)} points, {len(areas)} areas, {len(coast)} coast ways -> {out_path}")
 
 
+def _parts(g):
+    return ([g] if not g.is_empty else []) if g.geom_type == "LineString" else [p for p in getattr(g, "geoms", []) if p.geom_type == "LineString"]
+
+
 def coast_land(coast, bbox, frame):
     """The dry part of the box, from coastline ways that keep land on their left."""
-    lines = unary_union([LineString(c) for c in coast]).intersection(bbox)
-    merged = shapely.line_merge(lines) if lines.geom_type == "MultiLineString" else lines
+    lines = shapely.MultiLineString([p for c in coast for p in _parts(LineString(c).intersection(bbox))])
+    merged = shapely.line_merge(lines, directed=True) if lines.geom_type == "MultiLineString" else lines
     faces = list(polygonize(unary_union([merged, bbox.boundary])))
     ls = [g for g in getattr(merged, "geoms", [merged]) if g.geom_type == "LineString"]
     land = []

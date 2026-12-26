@@ -84,12 +84,8 @@ export function readHeader(bytes: Uint8Array): PartInfo[] {
   return parts;
 }
 
-/** Checks one stored part against the header and inflates it. */
-export async function inflatePart(
-  bytes: Uint8Array,
-  part: PartInfo,
-  which: number,
-): Promise<Uint8Array> {
+/** The stored bytes of a part, once they are all there and match their checksum. */
+export function storedPart(bytes: Uint8Array, part: PartInfo, which: number): Uint8Array {
   if (bytes.length < part.offset + part.stored)
     throw new CityFileError(
       "cut short",
@@ -98,6 +94,15 @@ export async function inflatePart(
   const stored = bytes.subarray(part.offset, part.offset + part.stored);
   if (crc32(stored) !== part.crc)
     throw new CityFileError("damaged", `part ${which} does not match its checksum`);
+  return stored;
+}
+
+export async function inflatePart(
+  bytes: Uint8Array,
+  part: PartInfo,
+  which: number,
+): Promise<Uint8Array> {
+  const stored = storedPart(bytes, part, which);
   const out = new Uint8Array(part.raw);
   let n = 0;
   try {

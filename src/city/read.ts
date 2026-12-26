@@ -1,6 +1,6 @@
 import type { Streets } from "../core/types.ts";
 import { CityFileError } from "./codec.ts";
-import { inflatePart, readHeader, type PartInfo } from "./container.ts";
+import { inflatePart, readHeader, storedPart, type PartInfo } from "./container.ts";
 import { decodeCity, decodeCoarse, type Coarse } from "./sections.ts";
 
 async function part<T>(
@@ -32,7 +32,9 @@ export async function readCoarse(bytes: Uint8Array): Promise<Coarse> {
   return part(bytes, readHeader(bytes)[0]!, 1, decodeCoarse);
 }
 
+/** The whole city. Both parts are checked, though only the second is unpacked. */
 export async function readStreets(bytes: Uint8Array): Promise<Streets> {
   const info = readHeader(bytes);
+  storedPart(bytes, info[0]!, 1);
   return part(bytes, info[1]!, 2, decodeCity);
 }
