@@ -14,7 +14,7 @@ export interface Rules {
 
 /** The one sentence that says what a city needs. The table and the end of the page both use it. */
 const rule = (r: Rules, f: Format) =>
-  `A city is taken only when at least ${f.number(Math.round(r.minReadable * 100))} percent of the toilets on its list that anyone may use, that work and that are more than a urinal have hours we can read.`;
+  `A city is taken only when at least ${f.number(Math.round(r.minReadable * 100))} percent of the toilets on its list that work, that the list does not mark as for customers or as a place where you ask, and that are more than a urinal have hours we can read.`;
 
 export const how = {
   title: "How we know",
@@ -216,7 +216,7 @@ export const how = {
     ],
   },
   wrong: {
-    text: "Every toilet on the map has a link to the page where its owner takes reports. The owner of each list is named above, with that address where one exists. This site takes no reports and keeps none. When you write, give the name of the toilet, the day and time, and what you saw.",
+    text: "Every toilet on the map has a link to the page where its owner takes reports. Where we found none, the link is to the page of the list itself, and the card says so. The owner of each list is named above. This site takes no reports and keeps none. When you write, give the name of the toilet, the day and time, and what you saw.",
   },
   numbers: {
     text: (wednesday: string, saturday: string, sunday: string) =>

@@ -25,8 +25,9 @@ HOUR = "23:00"
 OFF = {"hongkong"}
 
 
-def next_wednesday(today: datetime.date) -> str:
-    return (today + datetime.timedelta(days=(2 - today.weekday()) % 7)).isoformat()
+def reference_day() -> str:
+    """The one day every page that is not the reader's own shows: the file's own date."""
+    return json.loads((ROOT / "docs/numbers.json").read_text())["days"]["wednesday"]
 
 
 def shrink(png: bytes) -> bytes:
@@ -140,7 +141,7 @@ def how(page, base: str):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    date = next_wednesday(datetime.date.today())
+    date = reference_day()
     print("the pictures are for", date, HOUR)
     cities = json.loads((ROOT / "data/streets/cities.json").read_text())
     with preview(PORT) as base, sync_playwright() as p:
