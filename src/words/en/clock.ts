@@ -1,56 +1,4 @@
-import { dayNumber, weekday } from "../../hours/dates.ts";
 import type { Format } from "../format.ts";
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const WEEKDAYS_LONG = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
-const MONTHS_LONG = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-/** "Wed 23 Dec" */
-export const dateLabel = (date: string) => {
-  const [, month, day] = date.split("-").map(Number) as [number, number, number];
-  return `${WEEKDAYS[weekday(dayNumber(date))]} ${day} ${MONTHS[month - 1]}`;
-};
-
-/** "Wednesday 23 December" */
-export const dayLabel = (date: string) => {
-  const [, month, day] = date.split("-").map(Number) as [number, number, number];
-  return `${WEEKDAYS_LONG[weekday(dayNumber(date))]} ${day} ${MONTHS_LONG[month - 1]}`;
-};
 
 export const clock = {
   /** The large figure is followed by this, then the time, then the date. */
@@ -76,7 +24,7 @@ export const clock = {
   filters: "Filters",
   here: "This corner's day: solid when a toilet is listed as open within reach, broken when only hours not known",
   unit: (f: Format, n: number) =>
-    n === 1 ? "One square is one toilet." : `One square is ${f.number(n)} toilets.`,
+    `1 square is ${f.number(n)} ${f.plural(n, { one: "toilet", other: "toilets" })}.`,
   /** The days that can be chosen. */
   day: "Day",
   days: "Choose a day",

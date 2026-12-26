@@ -9,7 +9,7 @@ export const find = {
   looking: "Looking for your position.",
   loading: "The city is still loading.",
   none: (city: string) => `No place of that name in ${city}.`,
-  found: (n: number) => (n === 1 ? "One place found." : `${n} places found.`),
+  found: (n: number) => `${n} ${n === 1 ? "place" : "places"} found.`,
   refused: {
     outside: (city: string) =>
       `Your position is outside ${city}, so there is no corner to show. Search for a place instead.`,

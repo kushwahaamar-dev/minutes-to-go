@@ -12,6 +12,10 @@ export interface Rules {
   sameMetres: number;
 }
 
+/** The one sentence that says what a city needs. The table and the end of the page both use it. */
+const rule = (r: Rules, f: Format) =>
+  `A city is taken only when at least ${f.number(Math.round(r.minReadable * 100))} percent of the toilets on its list that anyone may use, that work and that are more than a urinal have hours we can read.`;
+
 export const how = {
   title: "How we know",
   loading: "Loading the lists.",
@@ -57,11 +61,17 @@ export const how = {
       'One New York rule needs its own sentence. The Parks list gives most restrooms as "8am-4pm, Open later seasonally". From 1 April to 31 October we treat the hours outside 8am to 4pm as hours not known. From 1 November to 31 March we treat them as listed as shut. The split follows the Parks Department\'s own definition of its in-season restrooms.',
     dark: "The dark part of the map means that nothing is listed as open within the minutes you chose. It does not mean there is no toilet there. Urinals are on the lists too, and they are never counted.",
     tableTitle: "What each list holds",
-    columns: ["City", "Listed", "Out of order", "Working", "Readable", "Not known"],
+    columns: [
+      "City",
+      "Entries",
+      "Out of order",
+      "Could light a street",
+      "Hours we can read",
+    ],
+    rule,
     caption: (r: Rules, f: Format) =>
-      `Entries that are urinals only are left out. "Out of order" counts entries the list calls closed or out of order. "Readable" is the share of working entries whose hours we can read, and "Not known" the share that are hours not known. A city is taken only when that is at least ${f.number(Math.round(r.minReadable * 100))} percent.`,
-    share: (n: number, of: number, f: Format) =>
-      `${f.number(Math.round((n / of) * 100))}%`,
+      `Urinal-only entries are left out of every column. "Out of order" counts entries the list calls closed or out of order. "Could light a street" counts the working entries that anyone may use: partner cafés and customers-only toilets are not among them. "Hours we can read" is the share of those entries whose hours we can read. ${rule(r, f)}`,
+    share: (n: number, of: number, f: Format) => f.percent(of > 0 ? n / of : 0),
   },
   walk: {
     pace: (r: Rules, f: Format, minutes: number) =>
@@ -105,7 +115,27 @@ export const how = {
   },
   lists: {
     intro:
-      "Each list is kept by the city or by whoever runs its toilets. We reduce each list to one format: we read its hours, merge entries that sit at the same spot, and mark one closed when the list's own note says so. We add no toilet and change no hour. The lists are fetched again every night, and a file is rewritten only when something in it changed.",
+      "Each list is kept by the city or by whoever runs its toilets. We reduce each list to one format: we read its hours, merge entries that sit at the same spot, and mark one closed when the list's own note says so. We add no toilet and change no hour. The lists are fetched again every night, and a file is rewritten only when something in it changed. Each city is one row. Open it to see the source, the licence, the credit line and what is known to be wrong.",
+    /** The folded row of a city: its name, then these three. */
+    row: {
+      entries: (f: Format, n: number) =>
+        `${f.number(n)} ${f.plural(n, { one: "entry", other: "entries" })}`,
+      late: (f: Format, n: number, time: string) =>
+        `${f.number(n)} listed as open at ${time}`,
+      taken: (date: string) => `Taken ${date}`,
+    },
+    /** For a list that has few toilets that can light a street. It says how many, and never calls that a map of the city. */
+    short: (f: Format, n: number, atNight: number, time: string) =>
+      `This list has ${f.number(n)} ${f.plural(n, { one: "toilet that can", other: "toilets that can" })} light a street${
+        atNight === 0
+          ? `, and none of them is listed as open at ${time}`
+          : `, and ${f.number(atNight)} of them ${atNight === 1 ? "is" : "are"} listed as open at ${time}`
+      }. What the map shows here is those toilets and the streets around them. It is not a map of the city.`,
+    /** Shown in place of a row when the city's list is not used. */
+    hongKong: {
+      title: "Hong Kong",
+      text: "Hong Kong is not on the map. Its open data terms (DATA.GOV.HK, version 1.2) require every user to indemnify the government and the organisations behind the data against claims, and the person who makes this site has not accepted that. The Food and Environmental Hygiene Department told the Legislative Council in December 2023 that all its public toilets are in use 24 hours a day (paper CB(2)1125/2023(03)). That is the department's statement, and we have not checked it against a list.",
+    },
     kept: (owner: string) => `, kept by ${owner}. Licence: `,
     credit: (text: string) => `Credit line: ${text}`,
     taken: (fetched: string, changed: string | null) =>
@@ -113,8 +143,8 @@ export const how = {
         ? `We took it on ${fetched}. The owner last changed it on ${changed}.`
         : `We took it on ${fetched}. The list carries no date of change, so we cannot show that the owner changed it in the last year.`,
     old: (days: number) => `This list is ${days} days old at the time of reading.`,
-    counts: (f: Format, c: CityFacts, day: string) =>
-      `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at 23:00 and ${f.number(c.openAt4)} at 04:00.`,
+    counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
+      `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at ${late} and ${f.number(c.openAt4)} at ${early}.`,
     wrongTitle: "Known to be wrong or missing",
     report: "Tell the owner that an entry is wrong:",
     noReport: "The list gives no address for reports. Its page:",
@@ -127,7 +157,7 @@ export const how = {
         "Tennis and golf venues are customer venues. A stranger may be asked to pay or may be turned away.",
       ],
       paris: () => [
-        'Two sampled entries carry a placeholder range, "00h00 - 01h00" and "06h00 - 06h02".',
+        'In a sample of entries, 2 carry a placeholder range: "00h00 - 01h00" and "06h00 - 06h02".',
         "No sanisette could be checked one by one, because nobody else writes about a single one.",
       ],
       berlin: () => [
@@ -175,7 +205,7 @@ export const how = {
     items: [
       "It asks the browser for your position only when you press the button for it, and the browser asks you first.",
       "It turns the position into a corner of the map inside your browser. If you are outside the city, it says so and does nothing else.",
-      "It does not send the position anywhere. After the page has loaded, it asks only for a city's own two files when you change city, and for the lists and numbers.json on this page and on After dark. Everybody gets the same files. The page's content security policy allows connections to this site only.",
+      "It does not send the position anywhere. After the page has loaded, it asks only for the street file and the list of a city when you change city, and for the lists and numbers.json on this page and on After dark. Everybody gets the same files. The page's content security policy allows connections to this site only.",
       "It sets no cookies and stores no settings, no accounts and no analytics. The browser saves a copy of the site's own files, and of the cities and lists you have looked at, so that the page opens without a network. None of it is about you.",
       "The corner you choose, by tapping, by searching or by position, is written into the address after the #, together with the minutes, the hour and the filters. Browsers do not send what comes after the #. A link you copy carries that corner with it, so send the link only if you are content to send that place.",
       "The pictures you can save show the city, the hour and the count. They never show a position.",
@@ -202,7 +232,7 @@ export const how = {
     lead: "A city is taken when all of these hold:",
     needs: (r: Rules, f: Format) => [
       "Its own list covers the whole city.",
-      `The list has readable opening hours for at least ${f.number(Math.round(r.minReadable * 100))} percent of its working entries.`,
+      rule(r, f),
       "Its licence allows reuse.",
       "It was changed in the last year, or it is a register kept live.",
       "It is kept by the city or by whoever runs the toilets, and not by volunteers.",
@@ -211,11 +241,17 @@ export const how = {
     leftTitle: "Cities that were looked at and left out",
     leftDate: "As of 26 December 2026:",
     left: [
-      "London: hours we can read for 638 of 1,919 working entries, 33 percent, under the 60 percent a city needs. Edinburgh and York came from the same source, with hours for about a quarter.",
+      "London: hours we can read for 638 of 1,919 working entries, 33 percent. Edinburgh and York came from the same source, with hours for about a quarter.",
+      "Amsterdam: the city's terms allow reuse and the register is live, but only 21 of the 43 entries that could light a street have hours we can read, 49 percent.",
+      'Edmonton: 79 of 135 entries that could light a street have hours we can read, 58.5 percent, because an entry whose list says "Hours may vary" is not read. The city\'s own map view still says "Accurate as of March 22, 2018".',
+      "Ottawa: 76 of 186 entries that could light a street have hours we can read, 40.9 percent. The park buildings are marked as seasonal with no month.",
+      "Toronto: the list says each day which washrooms are closed for the season, but only 66 of its 221 working entries, 29.9 percent, give hours. It may pass in spring.",
       "The Hague: the record carries no licence.",
       'Canberra: the licence is not confirmed, and 106 of 229 entries say "during sport bookings/reserve hours", which leaves about 54 percent readable.',
-      "Melbourne, Helsinki, Adelaide and Barcelona: the lists have no opening hours.",
-      "Zurich, Sydney, Amsterdam, Seoul and Taipei: not checked. A server did not answer, or no list was found.",
+      "Melbourne, Helsinki, Adelaide, Barcelona and Taipei: the lists have no opening hours.",
+      "Seoul: the newest entry in the national file is from 2020, so it is not kept up.",
+      "Sydney: the only copy we could reach carries no licence.",
+      "Zurich and Hamburg: the servers did not answer, so the lists were not read.",
     ],
     letterTitle: "A text to send to a council",
     letterNote: "Click the text to select all of it.",

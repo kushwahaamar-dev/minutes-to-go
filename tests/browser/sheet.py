@@ -228,13 +228,16 @@ def main():
         page.keyboard.press("Enter")
         page.wait_for_selector(".cities")
         names = page.locator(".cities .name").all_inner_texts()
-        countries = page.locator(".cities .mute").all_inner_texts()
-        check(len(names) == city_count() and len(countries) == city_count(), f"cities: {names} {countries}")
+        countries = page.locator(".cities h3").all_inner_texts()
+        check(len(names) == city_count() and len(countries) >= 8 and countries == sorted(countries), f"cities: {names} {countries}")
+        page.fill(".cities .search", "ger")
+        check(page.locator(".cities .name").count() == 5, "the search did not find the five German cities")
+        page.fill(".cities .search", "")
         check(page.locator(".cities .missing").inner_text() == "Your city is not here", "no way out for a missing city")
         check(page.evaluate("document.querySelector('.cities').lastElementChild.className") == "missing", "the missing city is not last")
         page.locator(".cities .missing").click()
         page.wait_for_selector(".prose")
-        check(page.url.endswith("/how"), f"the missing link: {page.url}")
+        check(page.url.split("#")[0].endswith("/how"), f"the missing link: {page.url}")
         page.context.close()
 
         # The smallest phone, big text, long German words.
@@ -250,7 +253,7 @@ def main():
                   picks[0].firstChild.textContent = '15 Minuten Fußweg';
                   picks[1].textContent = 'Frankfurt am Main-Sachsenhausen';
                   h.querySelector('.metres').textContent = '1.080 m';
-                  h.childNodes[4].textContent = ' einer als geöffnet gelisteten Toilette in ';
+                  h.querySelector('.metres').nextSibling.textContent = ' einer als geöffnet gelisteten Toilette in ';
                 }"""
             )
             page.wait_for_timeout(200)

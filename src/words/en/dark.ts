@@ -11,22 +11,14 @@ export const dark = {
     unsure: "hours not known",
     shut: "listed as shut",
   },
-  /** "Wednesday 23 December" */
-  longDay: (date: string) =>
-    new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-    }),
   play: "Play from 14:00",
   stop: "Stop",
   clock: "Hour, the same in every city",
   of: (f: Format, open: number, listed: number) =>
     `${f.count(open)} of ${f.number(listed)}`,
   ofListed: (listed: string) => `of ${listed} listed as open`,
-  streets: (percent: number, time: string) =>
-    `${percent}% of its streets are within ten minutes' walk of one at ${time}.`,
+  streets: (percent: string, time: string) =>
+    `${percent} of its streets are within 10 minutes' walk of one at ${time}.`,
   loading: "Loading the lists.",
   failed: "The lists could not be loaded.",
   table: {
@@ -49,7 +41,7 @@ export const dark = {
   how: {
     title: "How these were counted",
     counted: (day: string) =>
-      `We count a toilet when the city's own list says it is working, anyone may use it, it is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within ten minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
+      `We count a toilet when the city's own list says it is working, anyone may use it, it is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within 10 minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
     sentences:
       "The sentence under a city says only what we checked against a second source. Where we did not check, there is no sentence.",
   },

@@ -10,13 +10,17 @@ export interface Figure {
   streetsWithinTen: number;
 }
 
-/** The share of streets within ten minutes, as a whole percent, for one hour. */
+/** The share of streets within ten minutes for one hour, from 0 to 1. */
+export const shareWithinTen = (numbers: Numbers, id: string, hour: number) =>
+  numbers.cities[id]?.days.wednesday?.[hour]?.all.within["10"]?.open;
+
+/** The same as a whole percent, for the files. */
 export function streetsWithinTen(
   numbers: Numbers,
   id: string,
   hour: number,
 ): number | undefined {
-  const share = numbers.cities[id]?.days.wednesday?.[hour]?.all.within["10"]?.open;
+  const share = shareWithinTen(numbers, id, hour);
   return share === undefined ? undefined : Math.round(share * 100);
 }
 

@@ -7,6 +7,8 @@ import { afterFirstPicture } from "../load/idle.ts";
 import { loadCity } from "./files.ts";
 import { connectHistory, firstAddress } from "./history.ts";
 import { createStore, initialState, type Deps } from "./store.ts";
+import { fromBrowser } from "../words/choose.ts";
+import { loadWords } from "../words/languages.ts";
 import { StoreContext } from "./useStore.ts";
 import "../look/base.css";
 
@@ -19,8 +21,12 @@ const deps: Deps = {
 };
 
 const today = (city: string) => now(city).date;
-const { address, city } = firstAddress(cities, today);
-const store = createStore(deps, initialState(deps, address, city));
+const first = firstAddress(cities, today);
+const { city } = first;
+// The address names a language, or the browser's list says which one to start in.
+const lang = first.address.lang ?? fromBrowser(navigator.languages);
+await loadWords(lang);
+const store = createStore(deps, initialState(deps, { ...first.address, lang }, city));
 connectHistory(store, cities, today);
 setInterval(store.tick, 30_000);
 

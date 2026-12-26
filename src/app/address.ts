@@ -1,4 +1,6 @@
-import { WORLD } from "../core/types.ts";
+import { WORLD, type Lang } from "../core/types.ts";
+import { splitLanguage, withLanguage } from "../words/choose.ts";
+import { LANGUAGES } from "../words/languages.ts";
 import { addDays, dayNumber } from "../hours/index.ts";
 import {
   DAYS_AHEAD,
@@ -14,6 +16,8 @@ import {
 /** What an address says. Anything it does not say is left out. */
 export interface Address {
   page: Page;
+  /** The language in front of the path ("/de/berlin"), when the address has one. */
+  lang?: Lang;
   /** Null on "/" and on a path that is no city: the caller picks one. */
   city: string | null;
   minutes?: number;
@@ -61,8 +65,10 @@ export function readAddress(
   hash: string,
   cities: CityInfo[],
   today: (city: string) => string,
+  offered: readonly Lang[] = LANGUAGES,
 ): Address {
-  const address: Address = pageOf(path, cities);
+  const { lang, path: rest } = splitLanguage(path, offered);
+  const address: Address = { ...pageOf(rest, cities), ...(lang && { lang }) };
   if (address.page !== "map" || !address.city || hash.length > LONGEST) return address;
   const params = new URLSearchParams(hash.replace(/^#/, ""));
 
@@ -115,10 +121,11 @@ export function writeAddress(
     | "baby"
     | "corner"
   > &
-    Partial<Pick<State, "toilet" | "want" | "sheet" | "network">>,
+    Partial<Pick<State, "toilet" | "want" | "sheet" | "network">> & { lang?: Lang },
   cities: CityInfo[],
 ): { path: string; hash: string } {
-  if (s.page !== "map") return { path: `/${s.page}`, hash: "" };
+  const at = (path: string) => withLanguage(s.lang ?? "en", path);
+  if (s.page !== "map") return { path: at(`/${s.page}`), hash: "" };
   const city = cities.find((c) => c.id === s.city);
   const params = new URLSearchParams();
   if (s.minutes !== DEFAULT_MINUTES) params.set("m", String(s.minutes));
@@ -142,5 +149,5 @@ export function writeAddress(
     .replace(/%2C/g, ",")
     .replace(/%3A/g, ":")
     .replace(/%2F/g, "/");
-  return { path: `/${city?.slug ?? ""}`, hash: text ? `#${text}` : "" };
+  return { path: at(`/${city?.slug ?? ""}`), hash: text ? `#${text}` : "" };
 }

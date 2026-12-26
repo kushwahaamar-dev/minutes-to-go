@@ -140,17 +140,85 @@ body {
   font-size: var(--t-small);
 }
 
-.prose .city {
+/* One folded row for each city on /how: name, entries, listed as open late, when the list was taken. */
+.prose details.city {
   border-top: 1px solid var(--rule);
-  margin-top: var(--s4);
 }
 
-.prose .city h3 {
-  margin-top: var(--s3);
+.prose details.city:last-of-type {
+  border-bottom: 1px solid var(--rule);
 }
 
-.prose .city p + p {
+.prose .city > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--s3);
+  row-gap: var(--s1);
+  position: relative;
+  min-height: 48px;
+  padding: var(--s3) var(--s5) var(--s3) 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--plain);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .city .facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s4);
+  color: var(--mute);
+}
+
+.prose .city > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose .city > summary::after {
+  content: "";
+  position: absolute;
+  right: var(--s1);
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.prose .city[open] > summary::after {
+  margin-top: -2px;
+  transform: rotate(225deg);
+}
+
+.prose .city > summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.prose .city .name {
+  font-family: var(--text);
+  font-size: var(--t-text);
+  font-weight: var(--text-strong);
+}
+
+.prose .city .row {
+  padding-bottom: var(--s4);
+}
+
+.prose .city .row p + p,
+.prose .city .row p + h4 {
   margin-top: var(--s2);
+}
+
+.prose .off {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--s3);
+  padding-top: var(--s2);
 }
 
 .prose .drawing {

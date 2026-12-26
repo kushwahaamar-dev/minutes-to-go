@@ -26,10 +26,10 @@ export function Load(p: LoadProps) {
 
 /** One line on the map when the list is the copy saved on this device. */
 export function Offline(p: OfflineProps) {
-  const { w } = useSpeech();
+  const { w, f } = useSpeech();
   return (
     <p class="offline" role="status">
-      {w.load.offline(p.date, p.days)}
+      {w.load.offline(f.dayShort(p.date), p.days)}
     </p>
   );
 }

@@ -7,8 +7,7 @@ import { state } from "../hours/index.ts";
 import { darkness, sunTimes, type Sun } from "../light/index.ts";
 import { drawCompare, Share, type SharePicture } from "../share/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { capital, dateLabel } from "../words/index.ts";
-import { csvOf, figuresOf, jsonOf, streetsWithinTen } from "./figures.ts";
+import { csvOf, figuresOf, jsonOf, shareWithinTen } from "./figures.ts";
 import type { DarkProps } from "./props.ts";
 import "./dark.css";
 
@@ -105,7 +104,7 @@ export function Dark(p: DarkProps) {
             ...c,
             listed,
             front,
-            known: Math.round((known / listed.length) * 100),
+            known: known / listed.length,
           };
         }),
     [p.cities],
@@ -179,7 +178,7 @@ export function Dark(p: DarkProps) {
         draw: (shape) =>
           drawCompare(
             {
-              day: dateLabel(day),
+              day: f.dayShort(day),
               time,
               dark,
               cities: rows.map((c, i) => ({
@@ -196,16 +195,14 @@ export function Dark(p: DarkProps) {
       }
     : null;
 
-  const fullDay = day ? w.dark.longDay(day) : "";
+  const fullDay = day ? f.dayLong(day) : "";
 
   return (
     <article class="dark">
       <header class="top">
         <h1>{w.dark.title}</h1>
         <p class="lead">
-          {p.cities && day
-            ? w.dark.intro(capital(f.count(rows.length)), fullDay)
-            : w.dark.loading}
+          {p.cities && day ? w.dark.intro(f.count(rows.length), fullDay) : w.dark.loading}
         </p>
         <p class="key fact">
           <span class="lead">{w.dark.key.lead}</span>
@@ -245,12 +242,12 @@ export function Dark(p: DarkProps) {
       <div class="cities-box" ref={box}>
         <ul class="cities" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
           {rows.map((c, i) => {
-            const share = p.numbers ? streetsWithinTen(p.numbers, c.id, hour) : undefined;
+            const share = p.numbers ? shareWithinTen(p.numbers, c.id, hour) : undefined;
             return (
               <li key={c.id} class="city">
                 <h2>{c.name}</h2>
                 <p class="tally fact">
-                  <b>{capital(f.count(opens[i]!))}</b>
+                  <b>{f.count(opens[i]!)}</b>
                   {` ${w.dark.ofListed(f.number(c.front.length))}`}
                 </p>
                 <Front
@@ -264,7 +261,9 @@ export function Dark(p: DarkProps) {
                   }}
                 />
                 {share !== undefined && (
-                  <p class="streets">{w.dark.streets(share, f.time(hour * 60))}</p>
+                  <p class="streets">
+                    {w.dark.streets(f.percent(share, true), f.time(hour * 60))}
+                  </p>
                 )}
                 {w.dark.nights[c.id] && <p class="night mute">{w.dark.nights[c.id]}</p>}
               </li>
@@ -295,14 +294,14 @@ export function Dark(p: DarkProps) {
                 </thead>
                 <tbody class="fact">
                   {rows.map((c, i) => {
-                    const share = streetsWithinTen(p.numbers!, c.id, hour);
+                    const share = shareWithinTen(p.numbers!, c.id, hour);
                     return (
                       <tr key={c.id}>
                         <th scope="row">{c.name}</th>
                         <td>{f.number(c.front.length)}</td>
-                        <td>{c.known}%</td>
+                        <td>{f.percent(c.known)}</td>
                         <td>{f.number(opens[i]!)}</td>
-                        <td>{share === undefined ? "" : `${share}%`}</td>
+                        <td>{share === undefined ? "" : f.percent(share)}</td>
                       </tr>
                     );
                   })}

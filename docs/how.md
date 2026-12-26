@@ -21,6 +21,8 @@ The engine (`src/engine`) joins each toilet to the nearest street within 60 m, n
 
 A city is taken when its own list covers the whole city, has a licence that allows reuse, is kept by the city or the operator (not by volunteers) and changed in the last year or is a live register. And at least 60 percent of the entries that could light a street must have hours the reader can read. Those are the working entries that are open to anyone and are not a urinal only: partner cafés, customers-only toilets and urinals are in neither number. `tests/lists/cities.test.ts` counts this for every city and prints the figure in the test name; `data/lists/LICENCES.md` has the cities that were looked at and left out, with their numbers.
 
+`/how` says the rule in one sentence (`how.rules.rule` in `src/words/en/how.ts`) and counts the same entries in its table, `tests/know/how.test.ts` checks that the two agree for every city. A list with fewer than 50 toilets that can light a street (`SHORT_LIST` in `src/know/facts.ts`) is called short: its row on `/how` and its own page say how many there are, how many of them are listed as open at 23:00, and that this is not a map of the city. Bologna, Freiburg, Strasbourg and Rostock are in that case today. `/how` has one folded row for each city (`<details>`); the page the build writes has them all open, so that it reads without a script, and a link such as `/how#list-paris` opens its row.
+
 Two reading rules apply in every city. An entry whose list says its hours "may vary", "may change" or are "subject to" something we cannot see is not read, and counts as hours not known. Where a list gives hours for some months and says nothing about the rest of the year, the rest is hours not known (`unsure`), never shut. New York's 8 am to 4 pm rule is the exception: it rests on the Parks Department's own definition of its seasons.
 
 ## What is not in the walk
@@ -55,7 +57,7 @@ Each of these was written to make the rule fail, against real lists, and then fi
 
 ## The figures
 
-`docs/numbers.json` is made by `node scripts/numbers.ts` from the files the site serves: for a Wednesday, a Saturday and a Sunday, each hour, the number of toilets in each state and the share of street length within 3, 5 and 10 minutes, with and without the step-free filter. It also holds, for each city, how many listed toilets no street joins and the date of the street extract. `/how`, the city pages and the table in the README are made from it and from the lists, and `tests/know/pages.test.ts` and `tests/know/readme.test.ts` fail when they stop agreeing.
+`docs/numbers.json` is made by `node scripts/numbers.ts` from the files the site serves: for a Wednesday, a Saturday and a Sunday, each hour, the number of toilets in each state and the share of street length within 3, 5 and 10 minutes, with and without the step-free filter. It also holds, for each city, how many listed toilets no street joins and the date of the street extract. `/how`, the city pages and the tables in the README are made from it and from the lists, and `tests/know/pages.test.ts` and `tests/know/readme.test.ts` fail when they stop agreeing.
 
 ## What could not be checked
 

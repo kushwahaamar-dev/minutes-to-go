@@ -1,16 +1,8 @@
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
-import { formatFor, wordsFor, type Format, type Words } from "./index.ts";
+import { speech, type Speech } from "./speech.ts";
 
-export interface Speech {
-  w: Words;
-  f: Format;
-}
-
-export const speech = (lang: Parameters<typeof wordsFor>[0], city: string): Speech => ({
-  w: wordsFor(lang),
-  f: formatFor(lang, city),
-});
+export { speech, type Speech } from "./speech.ts";
 
 export const SpeechContext = createContext<Speech>(speech("en", ""));
 

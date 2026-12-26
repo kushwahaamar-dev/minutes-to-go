@@ -1,7 +1,7 @@
 import type { State } from "../core/types.ts";
 import type { FrontToilet } from "../front/index.ts";
 import { TYPE, paletteAt } from "../look/index.ts";
-import { capital, type Format, type Words } from "../words/index.ts";
+import { type Format, type Words } from "../words/index.ts";
 import { drawMark } from "./mark.ts";
 import { paintFront } from "./card.ts";
 import type { Size } from "./props.ts";
@@ -84,7 +84,7 @@ export function drawCompare(
     const cell = cells[i]!;
     const x = pad + cell.x;
     const y = head + cell.y;
-    const figure = capital(w.dark.of(f, city.open, city.toilets.length));
+    const figure = w.dark.of(f, city.open, city.toilets.length);
     g.fillStyle = p.ink;
     const nameWidth = compact ? cell.width * 0.55 : cell.width;
     g.font = nameFont(

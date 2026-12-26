@@ -65,7 +65,7 @@ def main():
 
         ny = city_row(page, "New York")
         night = " ".join(page.locator(".city .tally").nth(ny).inner_text().split())
-        assert night.startswith("Fifteen of 1,097"), night
+        assert night.startswith("15 of 1,097"), night
         white_night = white_windows(page, ny)
 
         # after the run the clock is the visitor's: Home, then up to 14:00

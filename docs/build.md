@@ -97,7 +97,7 @@ Phone: sentence, map (at least 54 percent of 740 px, 59 percent of 844 px), coun
 2. Use it as `w.<part>.<name>` in the component.
 3. Words: sentence case, "listed as open" and never "is open", no exclamation marks, no dashes for effect.
 
-A new language is a new `src/words/<lang>/` folder with the same shape as `en`, then one line in `src/words/index.ts`. Times follow the language and the city (`format.ts`).
+A new language is the folder `src/words/<lang>/` with the same shape as `en`, loaded only when it is asked for (`src/words/languages.ts`); `README.md` says how to add one and when it is offered. The sentence with the controls is one template with two slots, plurals go through `f.plural`, dates through `Intl` (`f.dayLong`), and times follow the language and the city (`format.ts`). The language is the first segment of the address of a static page: `/de/berlin`.
 
 ## Tests
 

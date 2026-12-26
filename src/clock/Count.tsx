@@ -28,11 +28,10 @@ export function Count(p: CountProps) {
   const { w, f } = useSpeech();
   const open = openAt(p);
   const { metres } = p.reach ?? {};
-  const share =
-    metres && metres.all > 0 ? Math.round((metres.open / metres.all) * 100) : 0;
+  const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0, true);
   const time = f.time(p.minute);
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${share}% ${w.clock.shareRest(p.minutes)}`,
+    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${share} ${w.clock.shareRest(p.minutes)}`,
   );
   return (
     <div class="count">
@@ -42,7 +41,7 @@ export function Count(p: CountProps) {
         </b>
         <span>
           {w.clock.countRest(f, open, p.listed)} <b>{time}</b>.{" "}
-          <b class="share">{share}%</b> {w.clock.shareRest(p.minutes)}
+          <b class="share">{share}</b> {w.clock.shareRest(p.minutes)}
         </span>
       </p>
       <p class="visually-hidden" aria-live="polite">

@@ -1,4 +1,6 @@
+import { Fragment } from "preact";
 import { useSpeech } from "../words/context.ts";
+import { pieces } from "../words/template.ts";
 import type { SentenceProps } from "./props.ts";
 import "./sentence.css";
 
@@ -51,33 +53,40 @@ export function Sentence(p: SentenceProps) {
         </button>
       </div>
       <h1>
-        {s.before}{" "}
-        <span class="pick">
-          {s.minutes(p.minutes)}
-          <select
-            aria-label={s.minutesLabel}
-            value={p.minutes}
-            onChange={(e) => p.onMinutes(Number(e.currentTarget.value))}
-          >
-            {p.minuteChoices.map((m) => (
-              <option value={m} key={m}>
-                {s.option(m, f.distance(m * p.metresPerMinute))}
-              </option>
-            ))}
-          </select>
-        </span>{" "}
-        <span class="metres fact">{f.distance(p.minutes * p.metresPerMinute)}</span>{" "}
-        {s.between}{" "}
-        <button
-          class="pick"
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={s.cityLabel(p.cityName)}
-          onClick={p.onCity}
-        >
-          {p.cityName}
-        </button>
-        {s.after}
+        {pieces(s.template).map((piece, i) =>
+          typeof piece === "string" ? (
+            piece
+          ) : piece.slot === "minutes" ? (
+            <Fragment key={i}>
+              <span class="pick">
+                {s.minutes(f, p.minutes)}
+                <select
+                  aria-label={s.minutesLabel}
+                  value={p.minutes}
+                  onChange={(e) => p.onMinutes(Number(e.currentTarget.value))}
+                >
+                  {p.minuteChoices.map((m) => (
+                    <option value={m} key={m}>
+                      {s.option(f, m, f.distance(m * p.metresPerMinute))}
+                    </option>
+                  ))}
+                </select>
+              </span>{" "}
+              <span class="metres fact">{f.distance(p.minutes * p.metresPerMinute)}</span>
+            </Fragment>
+          ) : (
+            <button
+              key={i}
+              class="pick"
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={s.cityLabel(p.cityName)}
+              onClick={p.onCity}
+            >
+              {w.cities.in(p.city)}
+            </button>
+          ),
+        )}
       </h1>
     </header>
   );

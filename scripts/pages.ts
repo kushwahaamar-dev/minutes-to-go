@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import type { CityList } from "../src/core/types.ts";
+import type { CityList, Lang } from "../src/core/types.ts";
 import type { Numbers } from "../src/app/files.ts";
 import {
   afterDarkPage,
@@ -9,21 +9,21 @@ import {
   cityPage,
   homePage,
   howPage,
+  languageLinks,
   robots,
   sitemap,
+  SITE,
   type PageContent,
 } from "../src/know/index.ts";
 import { cssText } from "../src/look/index.ts";
+import { withLanguage } from "../src/words/choose.ts";
+import { LANGUAGES, loadWords } from "../src/words/languages.ts";
+import { speech } from "../src/words/speech.ts";
 import { cities as siteCities } from "./site-files.ts";
-import { cityName } from "../src/words/en/cities.ts";
-import { en } from "../src/words/en/index.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const TODAY = new Date().toISOString().slice(0, 10);
 const PROSE = readFileSync(new URL("../src/know/prose.css", import.meta.url), "utf8");
-
-/** Link previews need absolute addresses. The working address until the real one is chosen. */
-const SITE = "https://minutes-to-go.vercel.app";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -47,23 +47,44 @@ function preloads(path: string): string[] {
     : [];
 }
 
-function head(page: PageContent, path: string): string {
-  const picture = existsSync(join(ROOT, `public/share${path || "/home"}.png`))
-    ? `<meta property="og:image" content="${SITE}/share${path || "/home"}.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="${esc(page.title)}" /><meta name="twitter:card" content="summary_large_image" />`
+/** One page in one language. `path` has no language in it: "/berlin", "/" for the home page. */
+export interface Page {
+  path: string;
+  lang: Lang;
+  /** Where it is served: "/de/berlin". */
+  address: string;
+  content: PageContent;
+  /** The day its content last changed. */
+  changed: string;
+  /** The same page in every language there is, itself included. */
+  others: { lang: Lang; path: string }[];
+}
+
+function head(page: Page, langs: readonly Lang[]): string {
+  const share = `public/share${page.path === "/" ? "/home" : page.path}.png`;
+  const picture = existsSync(join(ROOT, share))
+    ? `<meta property="og:image" content="${SITE}/${share.slice("public/".length)}" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="${esc(page.content.title)}" /><meta name="twitter:card" content="summary_large_image" />`
     : "";
   return [
-    `<title>${esc(page.title)}</title>`,
-    `<meta name="description" content="${esc(page.description)}" />`,
-    `<meta property="og:title" content="${esc(page.title)}" />`,
-    `<meta property="og:description" content="${esc(page.description)}" />`,
+    `<title>${esc(page.content.title)}</title>`,
+    `<meta name="description" content="${esc(page.content.description)}" />`,
+    `<meta property="og:title" content="${esc(page.content.title)}" />`,
+    `<meta property="og:description" content="${esc(page.content.description)}" />`,
     `<meta property="og:type" content="website" />`,
     picture,
-    ...preloads(path),
+    // Without a script the empty frame would stand above the text for a whole screen.
+    "<noscript><style>#app{display:none}</style></noscript>",
+    ...languageLinks(page.path, page.lang, langs),
+    ...preloads(page.path),
   ].join("\n    ");
 }
 
-/** Every page the site has: its path, what it says without a script, and the day its content last changed. */
-export function pages(): { path: string; content: PageContent; changed: string }[] {
+/**
+ * Every page the site has, in English and in each language that is offered: what it says without
+ * a script, and the day its content last changed.
+ */
+export async function pages(langs: readonly Lang[] = LANGUAGES): Promise<Page[]> {
+  await Promise.all(langs.map(loadWords));
   const known = cities();
   const list = (id: string): CityList =>
     JSON.parse(readFileSync(join(ROOT, `lists/${id}.json`), "utf8"));
@@ -75,50 +96,78 @@ export function pages(): { path: string; content: PageContent; changed: string }
     .map((c) => c.list.list.fetched)
     .sort()
     .at(-1)!;
-  const facts = lists.map((c) => cityFacts(c.id, cityName(c.id), c.list, numbers, TODAY));
-  return [
-    { path: "", content: homePage(known), changed: latest },
-    ...lists.map((c) => ({
-      path: `/${c.slug}`,
-      content: cityPage(c.id, c.list, TODAY),
-      changed: c.list.list.fetched,
-    })),
-    { path: "/after-dark", content: afterDarkPage(), changed: latest },
-    { path: "/how", content: howPage(facts, numbers), changed: latest },
-  ];
+  const kinds: { path: string; changed: string; content: (lang: Lang) => PageContent }[] =
+    [
+      { path: "/", changed: latest, content: (l) => homePage(known, speech(l, "")) },
+      ...lists.map((c) => ({
+        path: `/${c.slug}`,
+        changed: c.list.list.fetched,
+        content: (l: Lang) => cityPage(c.id, c.list, TODAY, speech(l, c.id)),
+      })),
+      {
+        path: "/after-dark",
+        changed: latest,
+        content: (l) => afterDarkPage(speech(l, "")),
+      },
+      {
+        path: "/how",
+        changed: latest,
+        content: (l) => {
+          const say = speech(l, "");
+          const facts = lists.map((c) =>
+            cityFacts(c.id, say.w.cities.name(c.id), c.list, numbers, TODAY),
+          );
+          return howPage(facts, numbers, say, { open: true });
+        },
+      },
+    ];
+  return kinds.flatMap((k) => {
+    const others = langs.map((lang) => ({ lang, path: withLanguage(lang, k.path) }));
+    return langs.map((lang) => ({
+      path: k.path,
+      lang,
+      address: withLanguage(lang, k.path),
+      content: k.content(lang),
+      changed: k.changed,
+      others,
+    }));
+  });
 }
 
 const HEAD = /<!--@head-->[\s\S]*?<!--\/@head-->/;
 const BODY = /<!--@body-->[\s\S]*?<!--\/@body-->/;
 
 /**
- * One index.html for each page, so that each has its own title, description, preview and plain
- * HTML. The page from index.html is the template; the home page's text is put in first, and the
- * others replace it when the bundle is written.
+ * One index.html for each page and language, so that each has its own title, description,
+ * preview and plain HTML. The page from index.html is the template; the home page's text is put
+ * in first, and the others replace it when the bundle is written.
  */
-export function pagesPlugin(): Plugin {
-  const all = pages();
-  const stamp = (html: string, p: (typeof all)[number]) =>
+export function pagesPlugin(langs: readonly Lang[] = LANGUAGES): Plugin {
+  let made: Promise<Page[]> | null = null;
+  const all = () => (made ??= pages(langs));
+  const stamp = (html: string, p: Page) =>
     html
-      .replace(HEAD, () => `<!--@head-->${head(p.content, p.path)}<!--/@head-->`)
+      .replace(/<html lang="\w+"/, `<html lang="${p.lang}"`)
+      .replace(HEAD, () => `<!--@head-->${head(p, langs)}<!--/@head-->`)
       .replace(
         BODY,
         () =>
-          `<!--@body--><noscript><p>${esc(en.app.noscript)}</p></noscript><main id="plain" class="prose">${p.content.body}</main><!--/@body-->`,
+          `<!--@body--><noscript><p>${esc(speech(p.lang, "").w.app.noscript)}</p></noscript><main id="plain" class="prose">${p.content.body}</main><!--/@body-->`,
       );
   return {
     name: "pages",
     transformIndexHtml: {
       order: "pre",
-      handler: (html) =>
+      handler: async (html) =>
         stamp(
           html.replace("<!--@tokens-->", `<style>${cssText()}${PROSE}</style>`),
-          all[0]!,
+          (await all())[0]!,
         ),
     },
     generateBundle: {
       order: "post",
-      handler(_options, bundle) {
+      async handler(_options, bundle) {
+        const everything = await all();
         const index = bundle["index.html"];
         if (index?.type !== "asset") throw new Error("no index.html in the bundle");
         const template = String(index.source);
@@ -126,18 +175,24 @@ export function pagesPlugin(): Plugin {
         this.emitFile({
           type: "asset",
           fileName: "404.html",
-          source: stamp(template, all[0]!),
+          source: stamp(template, everything[0]!),
         });
-        for (const p of all.slice(1))
+        for (const p of everything.slice(1))
           this.emitFile({
             type: "asset",
-            fileName: `${p.path.slice(1)}/index.html`,
+            fileName: `${p.address.slice(1)}/index.html`,
             source: stamp(template, p),
           });
         this.emitFile({
           type: "asset",
           fileName: "sitemap.xml",
-          source: sitemap(all.map((p) => ({ path: p.path || "/", changed: p.changed }))),
+          source: sitemap(
+            everything.map((p) => ({
+              path: p.address,
+              changed: p.changed,
+              ...(p.others.length > 1 && { alternates: p.others }),
+            })),
+          ),
         });
         this.emitFile({ type: "asset", fileName: "robots.txt", source: robots() });
       },
