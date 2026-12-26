@@ -81,7 +81,7 @@ export const how = {
     join: (r: Rules) =>
       `Un bagno è collegato alla strada più vicina entro ${r.snapMetres} metri, mai attraverso l'acqua e mai attraverso una strada dove nessuno può camminare, come un'autostrada. Conta anche il tratto dalla porta a quella strada. Un bagno di OpenStreetMap a meno di ${r.sameMetres} metri da uno dell'elenco viene considerato lo stesso bagno.`,
     inTime:
-      "L'orologio corre mentre cammini. Una strada è evidenziata solo se il bagno resta indicato come aperto fino al tuo arrivo. Negli ultimi minuti prima della chiusura le strade evidenziate si ritirano verso la porta.",
+      "L'orologio corre mentre cammini. Una strada è evidenziata solo se il bagno resta indicato come aperto fino al tuo arrivo. Negli ultimi minuti prima dell'ora di chiusura indicata le strade evidenziate si ritirano verso la porta.",
     leftOutTitle: "Che cosa la camminata non considera",
     leftOut: [
       "Semafori e attese agli attraversamenti.",

@@ -44,7 +44,7 @@ export const corner = {
     out: "Indicato come fuori servizio",
   } satisfies Record<State, string | ((until: string | null) => string)>,
   openLate: (until: string) =>
-    `Indicato come aperto ${fino(until)}, ma chiude prima che tu ci arrivi`,
+    `Indicato come aperto ${fino(until)}, cioè prima che tu possa arrivare`,
   untilText,
   nextDay: "domani",
   onlyMapped: "Solo su OpenStreetMap",
@@ -63,7 +63,7 @@ export const toilet = {
   } satisfies Record<ToiletKind, string>,
   openUntil: (until: string) => `Indicato come aperto ${fino(until)}.`,
   openLate: (until: string) =>
-    `Indicato come aperto ${fino(until)}, quindi chiude prima che tu ci possa arrivare dall'angolo.`,
+    `Indicato come aperto ${fino(until)}, quindi prima che tu possa arrivarci dall'angolo.`,
   openAlways: "Indicato come aperto 24 ore su 24.",
   shutUntil: (at: string) =>
     `Indicato come chiuso. L'elenco lo dà come aperto ${dalle(at)}.`,
