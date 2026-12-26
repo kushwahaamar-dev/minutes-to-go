@@ -20,9 +20,6 @@ const RATE = 60;
 const GAP = 32;
 const NARROWEST = 300;
 const TALLEST = 520;
-/** Cities whose data the page does not publish. They are not drawn and not counted. */
-const NOT_DRAWN = new Set(["hongkong"]);
-
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** From 14:00, after a second, to 23:00 once; then it belongs to the visitor. With reduced motion it stands at 23:00. */
@@ -91,34 +88,32 @@ export function Dark(p: DarkProps) {
   const day = p.numbers?.days.wednesday ?? "";
 
   const rows = useMemo(() => {
-    const made = (p.cities ?? [])
-      .filter((c) => !NOT_DRAWN.has(c.id))
-      .map((c) => {
-        const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
-        const front: FrontToilet[] = listed.map((t) => ({
-          name: t.name,
-          where: t.where,
-          lon: t.lon,
-          lat: t.lat,
-        }));
-        const profile = day
-          ? profileOf(c.id, c.list, day)
-          : {
-              id: c.id,
-              listed: listed.length,
-              readable: 0,
-              changed: 0,
-              open14: 0,
-              open23: 0,
-            };
-        return {
-          ...c,
-          listed,
-          front,
-          profile,
-          known: profile.readable / (listed.length || 1),
-        };
-      });
+    const made = (p.cities ?? []).map((c) => {
+      const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
+      const front: FrontToilet[] = listed.map((t) => ({
+        name: t.name,
+        where: t.where,
+        lon: t.lon,
+        lat: t.lat,
+      }));
+      const profile = day
+        ? profileOf(c.id, c.list, day)
+        : {
+            id: c.id,
+            listed: listed.length,
+            readable: 0,
+            changed: 0,
+            open14: 0,
+            open23: 0,
+          };
+      return {
+        ...c,
+        listed,
+        front,
+        profile,
+        known: profile.readable / (listed.length || 1),
+      };
+    });
     const order = orderByChange(made.map((c) => c.profile)).map((c) => c.id);
     return order.map((id) => made.find((c) => c.id === id)!);
   }, [p.cities, day]);

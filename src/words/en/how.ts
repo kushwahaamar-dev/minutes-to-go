@@ -131,11 +131,6 @@ export const how = {
           ? `, and none of them is listed as open at ${time}`
           : `, and ${f.number(atNight)} of them ${atNight === 1 ? "is" : "are"} listed as open at ${time}`
       }. What the map shows here is those toilets and the streets around them. It is not a map of the city.`,
-    /** Shown in place of a row when the city's list is not used. */
-    hongKong: {
-      title: "Hong Kong",
-      text: "Hong Kong is not on the map. Its open data terms (DATA.GOV.HK, version 1.2) require every user to indemnify the government and the organisations behind the data against claims, and the person who makes this site has not accepted that. The Food and Environmental Hygiene Department told the Legislative Council in December 2023 that all its public toilets are in use 24 hours a day (paper CB(2)1125/2023(03)). That is the department's statement, and we have not checked it against a list.",
-    },
     kept: (owner: string) => `, kept by ${owner}. Licence: `,
     credit: (text: string) => `Credit line: ${text}`,
     taken: (fetched: string, changed: string | null) =>
@@ -183,7 +178,7 @@ export const how = {
   night: {
     lead: "A street lit at 23:00 rests on one line of a list. On 26 December 2026 we looked for a second source for the toilets that the lists give as open late.",
     method: [
-      "In New York we looked at every entry listed as open at 23:00 or at 04:00 on a Wednesday in December, and at a sample of Parks restrooms listed 8 am to 4 pm. In the other cities we drew 25 entries at random from the active ones, with a fixed seed, so the draw can be repeated. Hong Kong was not sampled: the department says its toilets are in use round the clock.",
+      "In New York we looked at every entry listed as open at 23:00 or at 04:00 on a Wednesday in December, and at a sample of Parks restrooms listed 8 am to 4 pm. In the other cities we drew 25 entries at random from the active ones, with a fixed seed, so the draw can be repeated.",
       "For each entry we looked for a page written by someone other than the list's owner: the operator, the park or the station, a council page, a news report or a place directory with hours. We wrote down the address, the date and a few words.",
       "A verdict is confirmed when a second source gives hours that include the moment. It is contradicted when a second source says it is shut then, or that the entry is not what the list says. It is nothing found when there is no usable page, or the pages disagree.",
       "OpenStreetMap was not used as a second source. Toilet maps that copy the city's open data were not counted either.",

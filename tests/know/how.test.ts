@@ -148,24 +148,8 @@ describe("a short list says how short it is", () => {
 });
 
 describe("Hong Kong", () => {
-  it("has a row like any city while its list is on the site", () => {
-    const withIt = howPage(all, numbers, say);
-    if (all.some((c) => c.id === "hongkong")) {
-      expect(withIt.body).toContain('class="city" id="list-hongkong"');
-      expect(plain(withIt.body)).not.toContain("Hong Kong is not on the map");
-    }
-  });
-
-  it("has a sentence instead, with its source, while the city is switched off", () => {
-    const rest = all.filter((c) => c.id !== "hongkong");
-    const without = howPage(rest, numbers, say);
-    const text = plain(without.body);
-    expect(rows(without.body)).toHaveLength(rest.length);
-    expect(text).toContain("Hong Kong is not on the map");
-    expect(text).toContain("indemnify the government");
-    expect(text).toContain("December 2023");
-    expect(text).toContain("CB(2)1125/2023(03)");
-    expect(text).not.toMatch(/\b(is|are) open\b/);
+  it("is not named on the page while its list is switched off", () => {
+    expect(plain(howPage(all, numbers, say).body)).not.toMatch(/Hong ?kong/i);
   });
 });
 

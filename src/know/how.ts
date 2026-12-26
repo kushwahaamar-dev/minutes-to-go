@@ -201,14 +201,7 @@ export function howPage(
     section_(
       "lists",
       p(k.lists.intro) +
-        cities.map((c) => city(say, c, days.wednesday, options.open ?? false)).join("") +
-        (cities.some((c) => c.id === "hongkong")
-          ? ""
-          : tag(
-              "div",
-              tag("h3", esc(k.lists.hongKong.title)) + p(k.lists.hongKong.text),
-              ' class="off" id="list-hongkong"',
-            )),
+        cities.map((c) => city(say, c, days.wednesday, options.open ?? false)).join(""),
     ),
     section_(
       "night",
