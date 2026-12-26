@@ -304,7 +304,7 @@ export function Frame() {
     find: w.find.title,
     city: w.sentence.citiesTitle,
     menu: w.app.menu,
-    filters: w.filters.title,
+    filters: w.clock.filters,
     share: w.share.title,
     corner: cornerTitle(w.corner.title, w.corner.at, cornerStreets),
     toilet: chosen?.name ?? "",

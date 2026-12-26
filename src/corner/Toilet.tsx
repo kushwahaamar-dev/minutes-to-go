@@ -57,7 +57,7 @@ export function ToiletCard(p: ToiletProps) {
       {!p.joined && <p>{t.unjoined}</p>}
       {toilet.note && <p>{toilet.note}</p>}
 
-      <dl class="facts fact">
+      <dl class="facts">
         {p.near && (
           <>
             <dt>{t.facts.walk}</dt>

@@ -29,14 +29,14 @@ export function Filters(p: FiltersProps) {
       <p class="mute note">
         {w.filters.counting(p.time)} {w.filters.unknown}
       </p>
-      <label class="check">
+      <label class="check wide">
         <input
           type="checkbox"
           checked={p.slow}
           onChange={(e) => p.onSlow(e.currentTarget.checked)}
         />
         <span class="label">{w.filters.slow}</span>
-        <span class="count fact">
+        <span class="count">
           {w.filters.slowCount(
             p.minutes,
             f.distance(p.metres.normal),

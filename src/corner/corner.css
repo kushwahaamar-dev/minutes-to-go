@@ -9,9 +9,15 @@
 .corner .headline,
 .toilet .headline {
   font-weight: var(--text-strong);
-  font-size: var(--t-lead);
+  font-size: 1.3125rem;
   line-height: 1.25;
   letter-spacing: -0.01em;
+}
+
+.corner .nearest {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  margin-top: var(--s1);
 }
 
 .corner .day,
@@ -76,6 +82,19 @@
   font-size: var(--t-small);
 }
 
+.near-row .line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  font-family: var(--plain);
+}
+
+.near-row .walk {
+  white-space: nowrap;
+  color: var(--mute);
+}
+
 .near-row .way {
   font-family: var(--plain);
   color: var(--accent);
@@ -88,6 +107,7 @@
 }
 
 .toilet .facts {
+  font-family: var(--plain);
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--s1) var(--s4);

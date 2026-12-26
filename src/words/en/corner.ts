@@ -37,7 +37,7 @@ export const corner = {
   wayWithSteps: "The way is drawn on the map. It has steps.",
   state: {
     open: (until: string | null) =>
-      until ? `Listed as open until ${until}` : "Listed as open",
+      until ? `Listed as open until ${until}` : "Listed as open around the clock",
     unsure: "Hours not known",
     shut: "Listed as shut",
     out: "Listed as out of order",

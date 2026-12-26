@@ -53,6 +53,15 @@ const SAME = new Map(
   }),
 );
 
+/** The short forms of the words that begin with `typed`: "squar" is on its way to "sq". */
+export function shortFormsOf(typed: string): string[] {
+  if (typed.length < 3) return [];
+  const out = new Set<string>();
+  for (const [long, short] of SAME)
+    if (long !== typed && long.startsWith(typed) && !/^\d/.test(short)) out.add(short);
+  return [...out];
+}
+
 /** Joining words that never decide a match. */
 export const SMALL = new Set([
   "de",

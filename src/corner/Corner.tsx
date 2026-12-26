@@ -15,9 +15,12 @@ export function Corner(p: CornerProps) {
   const nearest = a.nearest ? p.toilets[a.nearest.toilet]!.name : null;
   const headline = a.open
     ? c.open(f, minutes, a.open.until)
-    : `${c.none(minutes, f.time(moment.minute))} ${
-        a.nearest && nearest ? c.nearest(a.nearest.minutes, nearest) : c.nothingNear
-      }`;
+    : c.none(minutes, f.time(moment.minute));
+  const second = a.open
+    ? null
+    : a.nearest && nearest
+      ? c.nearest(a.nearest.minutes, nearest)
+      : c.nothingNear;
   const whole = a.spans.length === 1 && a.spans[0]![0] === 0 && a.spans[0]![1] === 1440;
   const day =
     a.spans.length === 0
@@ -31,9 +34,10 @@ export function Corner(p: CornerProps) {
 
   return (
     <div class="corner">
-      <p class="headline" role="status">
-        {headline}
-      </p>
+      <div role="status">
+        <p class="headline">{headline}</p>
+        {second && <p class="nearest">{second}</p>}
+      </div>
       <p class="day mute">{day}</p>
       {here.near.length > 0 && (
         <>
@@ -52,12 +56,15 @@ export function Corner(p: CornerProps) {
                     onClick={() => p.onChoose(n.toilet)}
                   >
                     <span class="name">{t.name}</span>
-                    <span class="line fact">
-                      {typeof s === "function"
-                        ? s(n.until === null ? null : c.untilText(f, n.until))
-                        : s}
-                      {". "}
-                      {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}
+                    <span class="line">
+                      <span>
+                        {typeof s === "function"
+                          ? s(n.until === null ? null : c.untilText(f, n.until))
+                          : s}
+                      </span>
+                      <span class="walk">
+                        {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}
+                      </span>
                     </span>
                     {(t.where || t.from === "osm") && (
                       <span class="where mute">

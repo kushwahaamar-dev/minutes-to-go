@@ -1,6 +1,6 @@
 import type { Label, Spot, Streets } from "../core/types.ts";
 import { streetSpots } from "./streets.ts";
-import { near, slips, SMALL, words } from "./words.ts";
+import { near, shortFormsOf, slips, SMALL, words } from "./words.ts";
 
 /** The kinds of place people look for first. Higher goes first among equal matches. */
 const WEIGHT: Record<Spot["kind"], number> = {
@@ -27,18 +27,22 @@ export interface Index {
 const NEARNESS = 1;
 const NEAR_UNITS = 400_000;
 
+/** A word that matched only after forgiving a slip scores this or less. */
+const SLIP = 3;
+
 const isNumber = (w: string) => /^\d+$/.test(w);
 
 /** How well a typed word matches a word of a name: 0 when it does not. */
 function tokenScore(q: string, last: boolean, t: string): number {
   if (t === q) return 10;
-  if (isNumber(q)) return last && t.startsWith(q) ? 5 : 0;
+  if (isNumber(q)) return last && t.startsWith(q) ? 6 : 0;
   if (q.length >= 2 && t.startsWith(q) && (last || q.length >= 3)) return 7;
+  if (last && shortFormsOf(q).includes(t)) return 7;
   const slip = slips(q.length);
-  if (slip > 0 && near(q, t, slip)) return 5;
+  if (slip > 0 && near(q, t, slip)) return SLIP;
   // Still being typed, with a slip in what is there so far.
   if (last && q.length >= 4 && t.length > q.length && near(q, t.slice(0, q.length), 1))
-    return 4;
+    return SLIP - 1;
   return 0;
 }
 
@@ -122,12 +126,19 @@ export function createIndex(
       if (t !== q && !t.startsWith(q) && bits(qm & ~masks[v]!) > allowed) continue;
       if (tokenScore(q, last, t) > 0) out.push(v);
     }
+    if (last)
+      for (const short of shortFormsOf(q)) {
+        const id = known.get(short);
+        if (id !== undefined && !out.includes(id)) out.push(id);
+      }
     return out;
   };
 
-  const score = (q: string[], e: Entry): number => {
+  /** Score of a name for the typed words, and whether a slip had to be forgiven. */
+  const score = (q: string[], e: Entry): { s: number; slipped: boolean } => {
     let taken = 0;
     let total = 0;
+    let slipped = false;
     for (let k = 0; k < q.length; k++) {
       let best = 0;
       let at = -1;
@@ -139,14 +150,19 @@ export function createIndex(
           at = i;
         }
       }
-      if (best === 0) return 0;
+      if (best === 0) return { s: 0, slipped };
+      if (best <= SLIP) slipped = true;
       total += best;
       taken |= 1 << at;
     }
     total -= Math.max(0, e.key.length - q.length) * 1.5;
-    if (e.key.length === q.length && e.key.every((w, i) => w === q[i])) total += 20;
+    if (
+      e.key.length === q.length &&
+      [...e.key].sort().join(" ") === [...q].sort().join(" ")
+    )
+      total += 20;
     else if (e.key.slice(0, q.length).join(" ") === q.join(" ")) total += 4;
-    return total > 0 ? total + WEIGHT[e.spot.kind] : 0;
+    return { s: total > 0 ? total + WEIGHT[e.spot.kind] : 0, slipped };
   };
 
   return {
@@ -159,10 +175,10 @@ export function createIndex(
         for (const v of matching(word, k === q.length - 1))
           for (const e of postings[v]!) if (reached[e] === k) reached[e] = k + 1;
       });
-      const scored: { e: Entry; s: number }[] = [];
+      const scored: { e: Entry; s: number; slipped: boolean }[] = [];
       for (let i = 0; i < entries.length; i++) {
         if (reached[i] !== q.length) continue;
-        const s = score(q, entries[i]!);
+        const { s, slipped } = score(q, entries[i]!);
         if (!(s > 0)) continue;
         const gap = centre
           ? Math.hypot(entries[i]!.spot.x - centre.x, entries[i]!.spot.y - centre.y)
@@ -170,12 +186,16 @@ export function createIndex(
         scored.push({
           e: entries[i]!,
           s: s + NEARNESS * (1 - Math.min(gap / NEAR_UNITS, 1)),
+          slipped,
         });
       }
-      scored.sort((a, b) => b.s - a.s);
+      // A slip is forgiven only when nothing is spelled right.
+      const clean = scored.some((r) => !r.slipped);
+      const keep = clean ? scored.filter((r) => !r.slipped) : scored;
+      keep.sort((a, b) => b.s - a.s);
       const seen = new Set<string>();
       const out: Found[] = [];
-      for (const { e } of scored) {
+      for (const { e } of keep) {
         const area = e.spot.area ?? nearestArea(labels, e.spot)?.text ?? null;
         const id = `${e.tokens.join(" ")}|${e.spot.kind}|${area}`;
         if (seen.has(id)) continue;

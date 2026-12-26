@@ -26,6 +26,11 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.filters .wide .count {
+  grid-column: 2 / 4;
+  text-align: left;
+}
+
 .filters .count {
   color: var(--mute);
   text-align: right;
