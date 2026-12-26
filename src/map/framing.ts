@@ -128,3 +128,60 @@ export function withView(
     y1: Math.max(by, point.y),
   };
 }
+
+/** From this zoom a block is long enough for the name of its street, and a way of a few metres is shown at it. */
+export const STREET_ZOOM = 16.5;
+
+/** A way takes at least this share of the free width or height, unless the zoom is already that of a street. */
+export const WAY_SHARE = 0.45;
+
+/** How far from the edge of the free part the way is kept, and how far it is put when the camera moves. */
+const keepFrom = (frame: Frame) => {
+  const [x0, y0, x1, y1] = free(frame);
+  const put = Math.min(64, 0.18 * Math.max(1, Math.min(x1 - x0, y1 - y0)));
+  return { put, keep: Math.min(40, put * 0.9) };
+};
+
+/**
+ * The view that shows a way (the corner, the toilet and every bend between them) so that it can
+ * be followed: whole inside the part nothing covers, and taking at least 45 percent of its width or
+ * height unless the zoom is that of a street. A way of a few metres comes to the zoom of a street.
+ * `way` false means there is only a place to show (a corner whose toilet is not known yet, a
+ * toilet alone): it is brought into view at least at street scale. Null when the camera as it is
+ * does it already, so that someone who zoomed in on the way is not moved.
+ */
+export function wayView(
+  cam: Camera,
+  frame: Frame,
+  points: { x: number; y: number }[],
+  way: boolean,
+): View | null {
+  if (points.length === 0) return null;
+  const [x0, y0, x1, y1] = free(frame);
+  const { put, keep } = keepFrom(frame);
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const p of points) {
+    const [px, py] = project(cam, p.x, p.y);
+    left = Math.min(left, px);
+    right = Math.max(right, px);
+    top = Math.min(top, py);
+    bottom = Math.max(bottom, py);
+  }
+  const whole =
+    left >= x0 + keep && right <= x1 - keep && top >= y0 + keep && bottom <= y1 - keep;
+  const share = Math.max((right - left) / (x1 - x0), (bottom - top) / (y1 - y0));
+  if (whole && (!way || share >= WAY_SHARE || cam.zoom >= STREET_ZOOM)) return null;
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const box = {
+    x0: Math.min(...xs),
+    y0: Math.min(...ys),
+    x1: Math.max(...xs),
+    y1: Math.max(...ys),
+  };
+  const fit = viewFor(box, frame, put);
+  return { ...fit, zoom: Math.min(fit.zoom, Math.max(STREET_ZOOM, cam.zoom)) };
+}

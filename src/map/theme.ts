@@ -87,6 +87,18 @@ export interface MapTheme {
     rankStep: number;
     /** Wide district names are given up from this zoom on. */
     districtUntil: number;
+    /** The names of streets, set along them. */
+    streets: {
+      size: number;
+      /** No street is named below this zoom. */
+      from: number;
+      /** Space kept between a name and the corner at either end of its block, in pixels. */
+      end: number;
+      /** A street is named once in a square of this many pixels. */
+      spacingPx: number;
+      /** At most this many names at once, on a phone and on a laptop. */
+      most: [number, number];
+    };
   };
   /** How a street goes out or comes on between two reaches. */
   crossover: { ms: number; ease: "smooth" | "linear" };

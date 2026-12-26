@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { around, holding } from "./framing.ts";
+import { around } from "./framing.ts";
 import { create, type Box, type CityMap, type Nothing } from "./index.ts";
 import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
@@ -14,8 +14,6 @@ const drawn = (name: string) =>
     if (!performance.getEntriesByName(name).length) performance.mark(name);
   });
 
-/** The first view of a city: its middle, about 6 km across. */
-const HEART = 6000;
 const STEPS = 24;
 
 const Target = () => (
@@ -41,6 +39,7 @@ export function MapView(p: MapViewProps) {
   const [whole, setWhole] = useState(false);
   const [live, setLive] = useState(true);
   const [empty, setEmpty] = useState<Nothing | null>(null);
+  const [keys, setKeys] = useState(false);
 
   useEffect(() => {
     const m = create(element.current!, themeAt(handlers.current.dark));
@@ -48,6 +47,7 @@ export function MapView(p: MapViewProps) {
     setLive(m.live);
     m.onTap((tap) => handlers.current.onTap(tap));
     m.onEmpty(setEmpty);
+    m.onStill((still) => setLive(!still));
     handlers.current.onMap(m);
     return () => {
       handlers.current.onMap(null);
@@ -90,7 +90,7 @@ export function MapView(p: MapViewProps) {
   const nearest =
     empty?.nearest && p.network ? p.network.toilets[empty.nearest.toilet] : undefined;
 
-  const opening = () => around(p.centre.lon, p.centre.lat, HEART);
+  const opening = () => around(p.centre.lon, p.centre.lat, p.centre.metres);
 
   useEffect(() => {
     if (!p.coarse || p.network || !map.current) return;
@@ -127,7 +127,8 @@ export function MapView(p: MapViewProps) {
     m.choose(choice);
   }, [p.corner, p.toilet, p.path, p.network]);
 
-  // The corner, the toilet and the way between them stay in the part of the map the sheet leaves free.
+  // The corner, the toilet and the way between them are shown whole and large enough to follow, in the
+  // part of the map the sheet leaves free. Until the toilet is known there is only a place to show.
   useEffect(() => {
     const m = map.current;
     if (!m || !p.network) return;
@@ -138,7 +139,7 @@ export function MapView(p: MapViewProps) {
     if (p.path)
       for (let i = 0; i < p.path.points.length; i += 2)
         points.push({ x: p.path.points[i]!, y: p.path.points[i + 1]! });
-    if (points.length) m.reveal(points, holding(points, 500), 80);
+    m.showWay(points, !!p.corner && !!t);
   }, [p.corner, p.toilet, p.path, p.network, p.insets.top, p.insets.bottom]);
 
   const toggleWhole = () => {
@@ -151,7 +152,27 @@ export function MapView(p: MapViewProps) {
 
   return (
     <div class="mapview" role="region" aria-label={w.map.region} ref={root}>
-      <div class="canvas" ref={element} aria-label={w.map.canvas} />
+      <div
+        class="canvas"
+        ref={element}
+        aria-label={w.map.canvas}
+        onFocus={(e) => setKeys(e.currentTarget.matches(":focus-visible"))}
+        onBlur={() => setKeys(false)}
+      />
+      {keys && (
+        <svg
+          class="cross"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          style={{
+            left: `calc(50% + ${(p.insets.left - p.insets.right) / 2}px)`,
+            top: `calc(50% + ${(p.insets.top - p.insets.bottom) / 2}px)`,
+          }}
+        >
+          <path class="under" d="M12 2v20M2 12h20" />
+          <path class="over" d="M12 2v20M2 12h20" />
+        </svg>
+      )}
       {!live && (
         <p class="still-note" data-clear>
           {w.map.still}

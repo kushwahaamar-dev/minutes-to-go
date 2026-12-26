@@ -1,7 +1,7 @@
 import { emptiness } from "./empty.ts";
 import { LINE_KINDS, WORLD } from "../core/types.ts";
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
-import { allInSight, holding, viewFor, withView, type Frame } from "./framing.ts";
+import { holding, viewFor, wayView, withView, type Frame } from "./framing.ts";
 import type { Insets } from "./host.ts";
 import type { CityMap, MapStats, Tap } from "./index.ts";
 import type { Box } from "./labels.ts";
@@ -14,6 +14,7 @@ import {
   latOfY,
   lonOfX,
   project,
+  pxPerUnit,
   unproject,
   type Bounds,
   type Camera,
@@ -54,7 +55,7 @@ function tierOf(
 }
 
 /** The streets and ground of a city, drawn flat on a 2D canvas: for browsers without WebGL 2, and nothing more. */
-function drawCity(
+export function drawCity(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   theme: MapTheme,
@@ -204,6 +205,17 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     watch.look(furniture.marks, cam, need, insets);
   };
 
+  /** The camera of the view: its middle is the middle of the part nothing covers, as on the moving map. */
+  const camera = (width: number, height: number, from = view): Camera => {
+    const cam = cameraOf(from, width, height);
+    const scale = pxPerUnit(cam.zoom);
+    return {
+      ...cam,
+      cx: cam.cx - (insets.left - insets.right) / 2 / scale,
+      cy: cam.cy - (insets.top - insets.bottom) / 2 / scale,
+    };
+  };
+
   const draw = () => {
     queued = 0;
     const dpr = window.devicePixelRatio || 1;
@@ -212,7 +224,8 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paint(ctx, cameraOf(view, width, height), furniture.choice, true);
+    paint(ctx, camera(width, height), furniture.choice, true);
+    element.dataset.drawn = "";
   };
   const later = () => {
     if (!queued) queued = requestAnimationFrame(draw);
@@ -229,6 +242,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     .load(`500 12px ${theme.labels.font}`)
     .then(() => {
       furniture.labels.invalidate();
+      furniture.streets.invalidate();
       later();
     })
     .catch(() => undefined);
@@ -237,7 +251,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
-    const cam = cameraOf(view, rect.width, rect.height);
+    const cam = camera(rect.width, rect.height);
     const [x, y] = unproject(cam, px, py);
     const toilet = furniture.marks.hit(look, cam, px, py);
     for (const handler of taps) handler({ x, y, toilet });
@@ -254,6 +268,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       reach = undefined;
       bounds = boundsOf(net.joints.x, net.joints.y);
       furniture.marks.setToilets(net.toilets);
+      furniture.streets.setCity(net, next.names, later);
       furniture.labels.setLabels([
         ...knownNames(next.city, next.labels, next.spots),
         ...next.labels,
@@ -276,6 +291,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       later();
     },
     onEmpty: watch.on,
+    onStill: () => () => undefined,
     onTap(handler) {
       taps.add(handler);
       return () => taps.delete(handler);
@@ -300,7 +316,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       if (at)
         go(
           viewFor(
-            withView(cameraOf(view, frame().width, frame().height), frame(), at),
+            withView(camera(frame().width, frame().height), frame(), at),
             frame(),
             48,
           ),
@@ -310,9 +326,9 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       const ones = furniture.marks.openOnes();
       if (ones.length) go(viewFor(holding(ones, 300), frame(), 56));
     },
-    reveal(points, box, padding = 56) {
-      if (!allInSight(view, frame(), points, padding / 2))
-        go(viewFor(box, frame(), padding));
+    showWay(points, way) {
+      const next = wayView(camera(frame().width, frame().height), frame(), points, way);
+      if (next) go(next);
     },
     picture(width, height, shown) {
       const out = document.createElement("canvas");
