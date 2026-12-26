@@ -17,6 +17,12 @@ A toilet is `open` when `state()` in `src/hours/state.ts` says so. Reading that 
 
 The engine (`src/engine`) joins each toilet to the nearest street within 60 m, never across water and never across a road nobody may walk along (`data/streets/barriers.ts`), and finds the walking distance from every joint to the nearest `open` toilet and to the nearest `unsure` one, at 1.2 m a second or 0.8. A filter (step-free, free, changing table) removes a toilet the list says does not have the property and turns an `open` one into `unsure` when the list is silent. Step-free also stops the walk from using lines of kind `steps`. Nothing is added for lights, queues, stairs or slopes.
 
+## Which cities are taken
+
+A city is taken when its own list covers the whole city, has a licence that allows reuse, is kept by the city or the operator (not by volunteers) and changed in the last year or is a live register. And at least 60 percent of the entries that could light a street must have hours the reader can read. Those are the working entries that are open to anyone and are not a urinal only: partner cafés, customers-only toilets and urinals are in neither number. `tests/lists/cities.test.ts` counts this for every city and prints the figure in the test name; `data/lists/LICENCES.md` has the cities that were looked at and left out, with their numbers.
+
+Two reading rules apply in every city. An entry whose list says its hours "may vary", "may change" or are "subject to" something we cannot see is not read, and counts as hours not known. Where a list gives hours for some months and says nothing about the rest of the year, the rest is hours not known (`unsure`), never shut. New York's 8 am to 4 pm rule is the exception: it rests on the Parks Department's own definition of its seasons.
+
 ## What is not in the walk
 
 The walk has one pace for everybody. The step-free filter is about the toilet, and the walk then avoids the steps that OpenStreetMap has mapped. A way with a kerb, a slope or a broken lift is not known to it. A listed toilet with no street within 60 m, or only across a barrier, has `Network.joint` below 0: it is counted and never lights anything. `scripts/numbers.ts` counts these for each city and `/how` prints the figure.
