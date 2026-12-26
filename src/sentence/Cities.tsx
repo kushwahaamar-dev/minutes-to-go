@@ -1,4 +1,5 @@
 import { useMemo, useState } from "preact/hooks";
+import { withLanguage } from "../words/choose.ts";
 import { useSpeech } from "../words/context.ts";
 import { grouped, type CityChoice } from "./places.ts";
 import "./cities.css";
@@ -11,7 +12,7 @@ interface CitiesProps {
 
 /** The cities by country, a search over them, and the way to ask for another at the end. */
 export function Cities(p: CitiesProps) {
-  const { w, f } = useSpeech();
+  const { w, f, lang } = useSpeech();
   const s = w.sentence;
   const [query, setQuery] = useState("");
   const groups = useMemo(
@@ -60,7 +61,7 @@ export function Cities(p: CitiesProps) {
           </ul>
         </section>
       ))}
-      <a class="missing" href="/how#missing">
+      <a class="missing" href={`${withLanguage(lang, "/how")}#missing`}>
         {s.notHere}
       </a>
     </div>
