@@ -15,3 +15,5 @@ printed is how many quarter hours the engine calls open and I do not.
 My reader says "cannot read" for anything it is unsure of, so a difference is either a
 mistake of the engine or a string my reader gives up on. The strings it gives up on are
 listed by hand in OVERRIDES in myreader.py and VIENNA in mystate.py.
+
+  python3 tests/attack/reader/london_venues.py /tmp/mtg-src/london.json /tmp/theirs.json   London open at 14:00 by what the source says
