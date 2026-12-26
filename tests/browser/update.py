@@ -44,7 +44,7 @@ def main():
         WORDMARK.write_text(source)
     assert first.joinpath("sw.js").read_text() != second.joinpath("sw.js").read_text()
 
-    with sync_playwright() as p, preview(PORT, first) as base:
+    with sync_playwright() as p, preview(PORT, first, no_cache=True) as base:
         browser = p.chromium.launch(args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         context = browser.new_context(viewport={"width": 1200, "height": 800})
         errors = []

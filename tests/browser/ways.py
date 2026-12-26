@@ -192,6 +192,8 @@ def main():
     failed = False
     with preview(PORT) as base:
         headers_are_vercels(base)
+    # the browser's own cache is off, so that a second visit and offline come from the service worker
+    with preview(PORT, no_cache=True) as base:
         for engine in ENGINES:
             try:
                 run(engine, base)

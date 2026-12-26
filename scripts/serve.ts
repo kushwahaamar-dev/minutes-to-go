@@ -7,7 +7,7 @@ import { brotliCompressSync, constants } from "node:zlib";
  * Serves dist/ the way vercel.json says Vercel does: clean addresses, no trailing slash,
  * its headers (later rules win), brotli for text. The browser tests run against this.
  *   node scripts/serve.ts PORT
- * With SERVE_DIR set, that folder is served instead of dist/. With SERVE_LOG set to a file name, every request's path is added to it, one a line.
+ * With SERVE_DIR set, that folder is served instead of dist/. With SERVE_NO_HTTP_CACHE set, nothing may be kept by the browser's own cache, so that what a test sees offline comes from the service worker. With SERVE_LOG set to a file name, every request's path is added to it, one a line.
  */
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIST = process.env.SERVE_DIR ?? join(ROOT, "dist");
@@ -68,6 +68,7 @@ createServer((req, res) => {
     return;
   }
   const ext = extname(file);
+  if (process.env.SERVE_NO_HTTP_CACHE) headers["cache-control"] = "no-store";
   headers["content-type"] = TYPES[ext] ?? "application/octet-stream";
   let body: Buffer = readFileSync(file);
   if (TEXT.has(ext) && /\bbr\b/.test(String(req.headers["accept-encoding"] ?? ""))) {
