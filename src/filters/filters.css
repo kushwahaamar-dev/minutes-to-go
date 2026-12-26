@@ -15,6 +15,8 @@
 }
 
 .filters .check {
+  font-family: var(--plain);
+  font-size: var(--t-small);
   display: flex;
   align-items: center;
   gap: var(--s2);

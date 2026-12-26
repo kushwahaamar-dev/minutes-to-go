@@ -63,6 +63,8 @@ input {
   padding: var(--s1) var(--s3);
   min-height: 36px;
   cursor: pointer;
+  font-family: var(--plain);
+  font-weight: var(--plain-plain);
   font-size: var(--t-small);
   line-height: 1.2;
 }
@@ -115,7 +117,8 @@ input {
 }
 
 .pick.plain {
-  font-weight: var(--text-plain);
+  font-family: var(--plain);
+  font-weight: var(--plain-plain);
   border: 1px solid var(--mute);
   border-radius: var(--radius);
   padding: var(--s1) var(--s3);

@@ -81,6 +81,17 @@
   flex-wrap: wrap;
 }
 
+@media (max-width: 380px) {
+  .clock .row {
+    gap: 6px;
+  }
+
+  .clock .row .btn,
+  .clock .row .pick {
+    padding-inline: 9px;
+  }
+}
+
 @media (min-width: 900px) {
   .clock .filters-button {
     display: none;
