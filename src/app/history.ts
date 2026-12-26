@@ -20,7 +20,7 @@ export function connectHistory(
   /** True while we ourselves go back over the entry of a sheet that was closed. */
   let stepping = false;
   const onSheet = () => history.state?.sheet === true;
-  /** True while the sheet that is open came with the address of the entry we are on. */
+  /** True while the sheet that is open came with the address of the entry we are on, and that entry is not a sheet's own (a reload of one keeps its mark). */
   let linked = false;
 
   const read = (path: string, hash: string) => {
@@ -63,7 +63,7 @@ export function connectHistory(
   const follow = (path: string, hash: string, as: "replace" | "push") => {
     replace = as === "replace";
     const address = read(path, hash);
-    linked = address.corner !== undefined || address.toilet !== undefined;
+    linked = (address.corner !== undefined || address.toilet !== undefined) && !onSheet();
     store.restore(address);
     sync();
     replace = false;
@@ -106,7 +106,7 @@ export function connectHistory(
   });
 
   /** "/" and paths that are no city become the city's own address, without a new entry. */
-  linked = store.get().sheet !== null;
+  linked = store.get().sheet !== null && !onSheet();
   sync();
   replace = false;
 }

@@ -4,9 +4,9 @@
   right: 0;
   bottom: 0;
   z-index: 4;
-  /* Over the figure and the clock it covers all of them, so no figure is cut through. */
-  min-height: var(--lower, 0px);
-  max-height: max(50%, var(--lower, 0px));
+  /* Over the figure and the clock it covers all of them, so no figure is cut through; at huge text it still leaves a strip of map. */
+  min-height: min(var(--lower, 0px), 85%);
+  max-height: max(50%, min(var(--lower, 0px), 85%));
   display: flex;
   flex-direction: column;
   background: var(--ground);

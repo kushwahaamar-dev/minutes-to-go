@@ -6,6 +6,7 @@
 
 .find .locate {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s3);
 }
@@ -16,6 +17,8 @@
 }
 
 .find .locate p {
+  flex: 1 1 12rem;
+  min-width: 0;
   font-size: var(--t-small);
   line-height: 1.3;
 }

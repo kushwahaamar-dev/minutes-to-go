@@ -11,9 +11,13 @@ import { readFileSync } from "node:fs";
  *
  *   npm run check
  *   npm run check -- --fast     skips the ten-run speed test and the memory test
+ *   npm run check -- --ports N  the browser tests use N, N + 1, and so on (default 44351)
  */
 const ROOT = new URL("..", import.meta.url).pathname;
 const fast = process.argv.includes("--fast");
+/** The first port of the browser tests, which take one each in the order of the steps below. */
+const portArg = process.argv.indexOf("--ports");
+const FIRST_PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 44351;
 
 interface Step {
   name: string;
@@ -22,41 +26,46 @@ interface Step {
   slow?: boolean;
 }
 
+/** "PORT" in a command becomes the next port of the browser tests. */
+const browser = (script: string, ...args: string[]) => [
+  "python3",
+  `tests/browser/${script}.py`,
+  ...args,
+  "PORT",
+];
+
 const STEPS: Step[] = [
   { name: "types", command: ["npx", "tsc", "-b"] },
   { name: "formatting", command: ["npx", "prettier", "--check", "."] },
   { name: "unit tests", command: ["npx", "vitest", "run"] },
   { name: "build", command: ["npm", "run", "build"] },
-  { name: "clock", command: ["python3", "tests/browser/clock.py", "44351"] },
-  { name: "addresses", command: ["python3", "tests/browser/address.py", "44352"] },
-  { name: "back and forward", command: ["python3", "tests/browser/history.py", "44358"] },
-  {
-    name: "ways in, three browsers",
-    command: ["python3", "tests/browser/ways.py", "44353"],
-  },
-  {
-    name: "every way in, walked",
-    command: ["python3", "tests/browser/walk.py", "44359"],
-  },
-  {
-    name: "broken answers, three browsers",
-    command: ["python3", "tests/browser/broken.py", "44354"],
-  },
-  {
-    name: "an update of the app",
-    command: ["python3", "tests/browser/update.py", "44357"],
-  },
+  { name: "clock", command: browser("clock") },
+  { name: "addresses", command: browser("address") },
+  { name: "back and forward", command: browser("history") },
+  { name: "ways in, three browsers", command: browser("ways") },
+  { name: "every way in, walked", command: browser("walk") },
+  { name: "broken answers, three browsers", command: browser("broken") },
+  { name: "an update of the app", command: browser("update") },
+  { name: "the layout while the hour moves", command: browser("layout") },
+  { name: "the sheets", command: browser("sheet") },
+  { name: "the clock and the calendar", command: browser("clockui") },
+  { name: "after dark", command: browser("dark") },
+  { name: "by hand", command: browser("hand") },
   {
     name: "first picture, ten runs",
-    command: ["python3", "tests/browser/first.py", "10", "44355"],
+    command: ["python3", "tests/browser/first.py", "10", "PORT"],
     slow: true,
   },
   {
     name: "memory, ten changes and more",
-    command: ["python3", "tests/browser/memory.py", "44356", "3"],
+    command: ["python3", "tests/browser/memory.py", "PORT", "3"],
     slow: true,
   },
 ];
+
+let nextPort = FIRST_PORT;
+for (const step of STEPS)
+  step.command = step.command.map((a) => (a === "PORT" ? String(nextPort++) : a));
 
 interface Done {
   name: string;

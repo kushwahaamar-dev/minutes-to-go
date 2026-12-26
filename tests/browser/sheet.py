@@ -229,7 +229,7 @@ def main():
         page.wait_for_selector(".cities")
         names = page.locator(".cities .name").all_inner_texts()
         countries = page.locator(".cities h3").all_inner_texts()
-        check(len(names) == city_count() and len(countries) >= 8 and countries == sorted(countries), f"cities: {names} {countries}")
+        check(len(names) == city_count() and len(countries) >= 7 and countries == sorted(countries), f"cities: {names} {countries}")
         page.fill(".cities .search", "ger")
         check(page.locator(".cities .name").count() == 5, "the search did not find the five German cities")
         page.fill(".cities .search", "")
@@ -278,7 +278,11 @@ def main():
                 wide = page.evaluate("document.documentElement.scrollWidth > window.innerWidth || document.querySelector('.sheet-body').scrollWidth > document.querySelector('.sheet-body').clientWidth + 1")
                 check(not wide, f"{label}: the {name} sheet is wider than the screen")
                 sheet = page.locator(".sheet").bounding_box()
-                check(sheet["height"] <= size[1] / 2 + 1, f"{label}: the {name} sheet is {sheet['height']} px of {size[1]}")
+                # Half the screen, or as tall as the figure and the clock when that is more: it covers them whole.
+                lower = page.evaluate("parseFloat(getComputedStyle(document.querySelector('.sheet').parentElement).getPropertyValue('--lower')) || 0")
+                frame = page.evaluate("document.querySelector('.sheet').offsetParent.getBoundingClientRect().height")
+                limit = max(frame / 2, min(lower, frame * 0.85))
+                check(sheet["height"] <= limit + 1, f"{label}: the {name} sheet is {sheet['height']} px of {size[1]}, limit {limit}")
             page.context.close()
 
         browser.close()

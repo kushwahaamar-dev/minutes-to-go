@@ -4,6 +4,7 @@ there on return. It fails when a line is not what the page promises.
     npm run build
     python3 tests/browser/walk.py [PORT]
 """
+import re
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -199,7 +200,7 @@ def run(base):
         page.wait_for_timeout(1000)
         say("  and back after a reload", f"{page.url.replace(base, '')}", "stepfree=1" in page.url)
 
-        page.get_by_role("button", name="Wed 30 Dec").click()
+        page.get_by_role("button", name=re.compile(r"Wed,? (30 Dec|Dec 30)")).click()
         page.wait_for_timeout(500)
         page.locator(".days [role=radio]").nth(2).click()
         page.wait_for_timeout(2000)
