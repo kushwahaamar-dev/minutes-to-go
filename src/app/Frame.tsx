@@ -511,6 +511,13 @@ export function Frame() {
               onChange={() => store.openSheet("filters")}
             />
             <DroppedFilters dropped={s.dropped} />
+            {s.lost !== null && (
+              <p class="active-filters" role="status">
+                {w.app.lost.names[s.lost]
+                  ? w.app.lost.place(w.app.lost.names[s.lost]!, w.cities.name(s.city))
+                  : w.app.lost.other(w.cities.name(s.city))}
+              </p>
+            )}
           </div>
           <div class="figures" ref={figuresBox}>
             <Count

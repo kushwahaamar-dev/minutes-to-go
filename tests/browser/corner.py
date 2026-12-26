@@ -101,10 +101,11 @@ def main():
             page.context.close()
 
         # A filter that leaves nothing is named, with what there is without it.
-        page = open_page(browser, base, "/san-francisco#stepfree=1&t=14:00", zone="America/Los_Angeles", locale="en-US")
+        # (Paris's list says something about changing tables for a few entries, so the filter is not left out.)
+        page = open_page(browser, base, "/paris#baby=1&t=14:00&m=5", zone="Europe/Paris")
         tap_map(page)
         status = page.inner_text(".corner [role=status]")
-        check('"Step-free"' in status and "Without it, the nearest is" in status, f"SF step-free: {status!r}")
+        check('"Having a changing table"' in status and "Without it, the nearest is" in status, f"Paris changing table: {status!r}")
         page.context.close()
 
         # Further than the minutes: the same sentence with the longer walk, then a plain line that says so.

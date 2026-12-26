@@ -8,7 +8,7 @@ For a city, a date, a minute and a number of minutes, which streets are within t
 
 A toilet is `open` when `state()` in `src/hours/state.ts` says so. Reading that function top to bottom is the whole rule:
 
-1. A list older than 365 days lights nothing: every toilet is `unsure`.
+1. A list older than 365 days lights nothing: every toilet is `unsure`. The age is counted from the day we last read the list (`list.fetched`), not from the owner's last change. A list that is a live register, such as Cologne's, is therefore not old while the nightly job keeps reading it.
 2. A toilet that is not working is `out`.
 3. A toilet that is only on OpenStreetMap, whose access is not `public`, or whose hours were not read is `unsure`.
 4. On a public holiday of the city, a toilet whose list does not say `same` for holidays is `shut` if the list says `shut` and `unsure` otherwise, unless its hours cover every minute of every day.

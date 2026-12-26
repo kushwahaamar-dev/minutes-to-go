@@ -30,6 +30,8 @@ export interface Address {
   corner?: Corner;
   /** The id of a toilet whose card is open. It is looked up when the city has loaded. */
   toilet?: string;
+  /** What the path called that is no page of ours, as letters only ("hongkong"): the page opens on another city and says so once. */
+  unknown?: string;
 }
 
 /** Longer than anything we write, so it is somebody else's. */
@@ -40,7 +42,10 @@ const TOILET_ID = /^[A-Za-z0-9._:/-]{1,120}$/;
 
 const PAGES: Record<string, Page> = { "after-dark": "after-dark", how: "how" };
 
-function pageOf(path: string, cities: CityInfo[]): Pick<Address, "page" | "city"> {
+function pageOf(
+  path: string,
+  cities: CityInfo[],
+): Pick<Address, "page" | "city" | "unknown"> {
   const name = path.slice(0, LONGEST).replace(/^\/+|\/+$/g, "");
   let decoded = "";
   try {
@@ -50,7 +55,9 @@ function pageOf(path: string, cities: CityInfo[]): Pick<Address, "page" | "city"
   }
   const page = PAGES[decoded];
   if (page) return { page, city: null };
-  return { page: "map", city: cities.find((c) => c.slug === decoded)?.id ?? null };
+  const city = cities.find((c) => c.slug === decoded)?.id ?? null;
+  const letters = decoded.replace(/[^\p{L}\p{N}]/gu, "");
+  return { page: "map", city, ...(!city && letters && { unknown: letters.slice(0, 40) }) };
 }
 
 const validDate = (text: string): boolean =>

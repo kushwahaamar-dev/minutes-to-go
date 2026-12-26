@@ -14,6 +14,31 @@ export const app = {
     afterDark: "After dark",
     missing: "Your city is not here",
   },
+  /** Said once when an address named something that is no page: the city it opened instead. */
+  lost: {
+    place: (name: string, city: string) =>
+      `There is no page for ${name} yet. This is ${city}.`,
+    other: (city: string) => `There is no such page. This is ${city}.`,
+    /** Places people are likely to try, by their name in letters only. */
+    names: {
+      london: "London",
+      hongkong: "Hong Kong",
+      tokyo: "Tokyo",
+      madrid: "Madrid",
+      rome: "Rome",
+      amsterdam: "Amsterdam",
+      barcelona: "Barcelona",
+      toronto: "Toronto",
+      sydney: "Sydney",
+      chicago: "Chicago",
+      losangeles: "Los Angeles",
+      boston: "Boston",
+      zurich: "Zurich",
+      prague: "Prague",
+      brussels: "Brussels",
+      lisbon: "Lisbon",
+    } as Record<string, string>,
+  },
   language: "Language",
   /** In the menu: what this device keeps, and the way to make it forget. */
   memory: {

@@ -70,6 +70,8 @@ export interface State {
   /** Filters an address or this device asked for that the city's list cannot answer: they were left out, and the page says so once. */
   dropped: ("stepFree" | "free" | "baby")[];
   corner: Corner | null;
+  /** The name an address gave that is no page of ours, until the visitor chooses something: the page says once that it opened another city. */
+  lost: string | null;
   /** An index into `network.toilets`. */
   toilet: number | null;
   /** The id of the toilet an address asked for, until the city has loaded and it is found. */

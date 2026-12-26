@@ -70,6 +70,8 @@ export interface Store {
 type Keys = (keyof State)[];
 const NEED: Keys = ["minutes", "pace", "stepFree", "free", "baby"];
 const MOMENT: Keys = ["date", "minute"];
+/** What the visitor chooses: the notice about an address that was not a page goes when one of these changes. */
+const CHOSEN: Keys = ["page", "city", ...NEED, "corner", "sheet"];
 
 /** What an address chooses, with everything it leaves out at its default. */
 function choices(deps: Deps, address: Address, city: string) {
@@ -89,6 +91,7 @@ function choices(deps: Deps, address: Address, city: string) {
     minute: address.minute ?? present.minute,
     today: present.date,
     corner: address.corner ?? null,
+    lost: address.unknown ?? null,
     toilet: null,
     want: address.toilet ?? null,
     sheet: address.toilet
@@ -191,6 +194,8 @@ export function createStore(deps: Deps, first: State): Store {
   function update(patch: Partial<State>) {
     const before = state;
     let next = { ...state, ...patch };
+    if (before.lost && CHOSEN.some((k) => k in patch && patch[k] !== before[k]))
+      next.lost = null;
     if (
       next.city !== before.city ||
       next.date !== before.date ||
@@ -474,10 +479,8 @@ export function createStore(deps: Deps, first: State): Store {
     tick() {
       const present = deps.moment(state.city);
       if (state.follow) update({ ...present, today: present.date });
-      else if (present.date !== state.today) {
-        update({ today: present.date });
-        if (!inWindow(state.date, state.city)) update({ date: present.date });
-      }
+      // A moment the visitor chose stays that moment when midnight passes, even if its day is now yesterday.
+      else if (present.date !== state.today) update({ today: present.date });
     },
 
     chooseCorner(corner) {

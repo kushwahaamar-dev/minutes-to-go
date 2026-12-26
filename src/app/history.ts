@@ -86,11 +86,18 @@ export function connectHistory(
     const open = store.get().sheet !== null;
     if (!open) linked = false;
     if (onSheet() && !open) {
-      // The sheet closed, and its entry goes with it. When the page changed too, the entry is the new page's.
       if (path !== location.pathname) {
+        // Another city or page: the entry we leave keeps what it was left with, the sheet too,
+        // and Back comes to it as it was.
         flush();
-        history.replaceState(null, "", url);
-      } else stepBack();
+        history.replaceState({ sheet: true, left: true }, "", location.href);
+        if (replace) history.replaceState(null, "", url);
+        else history.pushState(null, "", url);
+      } else {
+        // The sheet closed, and its entry goes with it.
+        if (history.state.left) history.replaceState({ sheet: true }, "", location.href);
+        stepBack();
+      }
       return;
     }
     if (stepping) return;
@@ -134,7 +141,7 @@ export function connectHistory(
       // Back from the entry of a sheet: close it, and keep the entry if another sheet is under it.
       store.closeSheet();
       sync();
-    } else if (!open && onSheet()) {
+    } else if (!open && onSheet() && !history.state.left) {
       // Forward onto the entry of a sheet that is no longer there.
       stepBack();
     } else follow(location.pathname, location.hash, "replace");

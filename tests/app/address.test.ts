@@ -162,7 +162,9 @@ describe("the language in the address", () => {
   });
 
   it("does not know a language the code does not have, so /sv/paris is no city", () => {
-    expect(read("/sv/paris")).toEqual({ page: "map", city: null });
+    expect(read("/sv/paris")).toEqual({ page: "map", city: null, unknown: "svparis" });
+    expect(read("/hong-kong")).toEqual({ page: "map", city: null, unknown: "hongkong" });
+    expect(read("/")).toEqual({ page: "map", city: null });
   });
 
   it("writes the language in front of the path, English not at all", () => {

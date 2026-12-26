@@ -1,4 +1,4 @@
-"""The map keeps its height while the hour moves, and the sentence keeps two lines.
+"""The map keeps its height while the hour moves, and the sentence keeps two lines (three in German, French and Italian).
 
     npm run build
     python3 tests/browser/layout.py [PORT]
@@ -71,7 +71,7 @@ def main():
                 print("   count block heights", sorted(lines))
                 check(len(seen) == 1, f"{city} at {size}: the map had {len(seen)} heights: {seen}")
                 page.context.close()
-        # The sentence takes two lines for every city and every number of minutes.
+        # The sentence takes two lines for every city and every number of minutes (three in German, French and Italian).
         cities = sorted(c for c in os.listdir(ROOT / "dist") if (ROOT / "dist" / c / "index.html").exists() and c not in ("after-dark", "how"))
         for size in SIZES:
             for city in cities:
@@ -80,7 +80,9 @@ def main():
                     page.select_option(".sentence select", str(minutes))
                     page.wait_for_timeout(60)
                     lines = page.evaluate("(() => { const h = document.querySelector('.sentence h1'); return Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); })()")
-                    check(lines <= 2, f"{city} at {size}, {minutes} minutes: the sentence has {lines} lines")
+                    # German, French and Italian need a third line beside two 44 px buttons; the sentence is set smaller there.
+                    most = 3 if city in ("de", "fr", "it") else 2
+                    check(lines <= most, f"{city} at {size}, {minutes} minutes: the sentence has {lines} lines")
                 page.context.close()
         # A sheet covers the figure whole or leaves it whole, and a lowered one leaves the buttons free.
         for size in [(390, 844), (360, 740), (768, 1024)]:

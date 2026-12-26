@@ -84,7 +84,7 @@ A list is taken only when at least 60 percent of the entries that could light a 
 - Credit: none required. We give "Öffentliche Toiletten Köln, AWB Köln (Datenlizenz Deutschland Zero 2.0)."
 - Changed: the record says "Aktualisierung: 27.11.2025" and an update interval of "kontinuierlich". The XML itself carries no date. That date is 13 months old, so by dates alone the list would fail the year rule. It is taken as a live register, which the rule allows, because the operator serves the file live (cache-control no-store) and calls the update interval continuous.
 - Read: 2026-12-26
-- Decision: taken as a live register. If the lead reads the 13-month-old date as the last change, Cologne goes out.
+- Decision: taken as a live register. The owner's newest change is 27 November 2025. The list is served live, so we read that as nothing having changed since, and the age rule counts from the day we took it (see /how). If the lead reads the 13-month-old date as the last change, Cologne goes out.
 
 ## Strasbourg
 

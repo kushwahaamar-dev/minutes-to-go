@@ -148,3 +148,12 @@
     display: none;
   }
 }
+
+/* German, French and Italian words are longer: on a phone the sentence steps down to the next size so that it keeps to three lines. */
+@media (max-width: 430px) {
+  :lang(de) .sentence h1,
+  :lang(fr) .sentence h1,
+  :lang(it) .sentence h1 {
+    font-size: var(--t-text);
+  }
+}

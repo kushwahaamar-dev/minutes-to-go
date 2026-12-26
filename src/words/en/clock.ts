@@ -17,8 +17,8 @@ export const clock = {
     unsure: "hours not known",
     rest: "nothing listed as open",
   },
-  age: (days: number) => `The list is ${days} days old.`,
-  dead: (days: number) => `The list is ${days} days old, so nothing is lit.`,
+  age: (days: number) => `The list is ${days.toLocaleString("en")} days old.`,
+  dead: (days: number) => `The list is ${days.toLocaleString("en")} days old, so nothing is lit.`,
   slider: "Time of day",
   /** What a screen reader says for the slider's value. */
   sliderValue: (f: Format, time: string, open: number, listed: number) =>

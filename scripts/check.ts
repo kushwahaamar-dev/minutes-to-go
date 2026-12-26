@@ -12,12 +12,15 @@ import { readFileSync } from "node:fs";
  *   npm run check
  *   npm run check -- --fast     skips the ten-run speed test and the memory test
  *   npm run check -- --ports N  the browser tests use N, N + 1, and so on (default 44351)
+ *   npm run check -- --span K   after K ports it starts again at N: the steps run one after the other
  */
 const ROOT = new URL("..", import.meta.url).pathname;
 const fast = process.argv.includes("--fast");
 /** The first port of the browser tests, which take one each in the order of the steps below. */
 const portArg = process.argv.indexOf("--ports");
 const FIRST_PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 44351;
+const spanArg = process.argv.indexOf("--span");
+const SPAN = spanArg > 0 ? Number(process.argv[spanArg + 1]) : Infinity;
 
 interface Step {
   name: string;
@@ -66,9 +69,11 @@ const STEPS: Step[] = [
   },
 ];
 
-let nextPort = FIRST_PORT;
+let used = 0;
 for (const step of STEPS)
-  step.command = step.command.map((a) => (a === "PORT" ? String(nextPort++) : a));
+  step.command = step.command.map((a) =>
+    a === "PORT" ? String(FIRST_PORT + (used++ % SPAN)) : a,
+  );
 
 interface Done {
   name: string;

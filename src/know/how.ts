@@ -73,6 +73,10 @@ const verdictRows = (cities: CityFacts[], f: Format) =>
       f.number(c.checks.nothing),
     ]);
 
+/** Where the Parks Department says its restroom season runs from 1 April to 31 October. */
+const NEW_YORK_SEASON =
+  "https://www.nyc.gov/assets/operations/downloads/pdf/mmr2026/dpr_idf.pdf";
+
 /** The 23:00 of the sentence about the night. */
 const NIGHT = 23 * 60;
 
@@ -165,7 +169,7 @@ export function howPage(
         tag("h3", esc(k.rules.unknownTitle)) +
         p(k.rules.unknownLead) +
         ul(k.rules.unknown(RULES)) +
-        p(k.rules.newYork) +
+        p(`${esc(k.rules.newYork)} ${link(NEW_YORK_SEASON, k.rules.newYorkSource)}.`) +
         p(k.rules.dark) +
         tag("h3", esc(k.rules.tableTitle)) +
         table(

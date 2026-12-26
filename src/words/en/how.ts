@@ -54,11 +54,12 @@ export const how = {
       "The list says it is a café, a front desk or another place where you ask, or a toilet for customers.",
       "It is on OpenStreetMap and not on the city's list.",
       "The date is a public holiday in that city. Toilets the list gives around the clock stay listed as open, and so do those whose list says what holidays do. Everything else is hours not known.",
-      `The list is more than ${r.staleDays} days old on that date. After ${r.deadDays} days nothing is lit and every toilet is hours not known.`,
+      `The list is more than ${r.staleDays} days old on that date, counted from the day we last read it and not from the owner's last change. After ${r.deadDays} days nothing is lit and every toilet is hours not known.`,
       "A filter is on (step-free, free or changing table) and the list does not say. A toilet the list says does not have it drops out of the count.",
     ],
     newYork:
-      'One New York rule needs its own sentence. The Parks list gives most restrooms as "8am-4pm, Open later seasonally". From 1 April to 31 October we treat the hours outside 8am to 4pm as hours not known. From 1 November to 31 March we treat them as listed as shut. The split follows the Parks Department\'s own definition of its in-season restrooms.',
+      'One New York rule needs its own sentence. The Parks list gives most restrooms as "8am-4pm, Open later seasonally" and names no months. The Parks Department\'s indicator definitions in the Mayor\'s Management Report count restrooms in service "from April 1st to October 31st", and the Parks pages say no more than "open later seasonally". So from 1 April to 31 October we treat the hours outside 8am to 4pm as hours not known, and from 1 November to 31 March as listed as shut. The months are ours, taken from that report.',
+    newYorkSource: "The Parks Department's indicator definitions",
     dark: "The dark part of the map means that nothing is listed as open within the minutes you chose. It does not mean there is no toilet there. Urinals are on the lists too, and they are never counted.",
     tableTitle: "What each list holds",
     columns: [
@@ -139,7 +140,7 @@ export const how = {
       changed
         ? `We took it on ${fetched}. The owner last changed it on ${changed}.`
         : `We took it on ${fetched}. The list carries no date of change, so we cannot show that the owner changed it in the last year.`,
-    old: (days: number) => `This list is ${days} days old at the time of reading.`,
+    old: (days: number) => `This list is ${days.toLocaleString("en")} days old at the time of reading.`,
     counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
       `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at ${late} and ${f.number(c.openAt4)} at ${early}.`,
     wrongTitle: "Known to be wrong or missing",
@@ -153,6 +154,7 @@ export const how = {
         "Most Parks restrooms read \"8am-4pm, Open later seasonally\". No page other than the city's own says they are shut after four in winter. Bryant Park's own page gives later hours, so the list is wrong there.",
         "Grand Central Terminal and Moynihan Train Hall have public restrooms that this list does not carry with hours.",
         "Tennis and golf venues are customer venues. A stranger may be asked to pay or may be turned away.",
+        'A restroom the list marks "Seasonal" and gives plain hours for is counted as hours not known, because the list names a season and never says when it is.',
       ],
       paris: () => [
         'In a sample of entries, 2 carry a placeholder range: "00h00 - 01h00" and "06h00 - 06h02".',
@@ -164,12 +166,17 @@ export const how = {
       vienna: () => [
         'A toilet at the Donauinsel is listed around the clock, and the city\'s own record marks it "Wintersperre" in a column we do not read.',
         "The attended toilet at Stephansplatz is listed around the clock. Wiener Linien says the attended hours end earlier, and that at night only an accessible cabin with a Euro key stays in use.",
+        'The list marks many toilets "Wintersperre" and gives no months. The city\'s toilet service says the closure runs from about November to the end of February (MA 48, quoted by meinbezirk.at on 6 January 2026). We list those toilets as shut from December to February, as open from June to August, and as hours not known in the months between.',
       ],
       munich: () => [
         "The operator refused 24-hour opening of the toilets in the central U-Bahn stations. A council report gives their hours as 6 am to midnight, and does not name the ones we sampled.",
+        "The list gives the men's and the women's rooms of one place as separate rows. We count them as one toilet when their position, hours and price are the same, so the list has more rows than the map has toilets.",
       ],
       lyon: () => [
         "Place Guichard is listed from 6 am to 2 am. The tourist office gives 6 am to 10 pm.",
+      ],
+      cologne: () => [
+        "The owner's newest change in this list is from 27 November 2025. The list is served live, so we read that as nothing having changed since, and the age rule counts from the day we took it.",
       ],
       hongkong: () => [
         'Every entry with hours says "24 hours". The department told the Legislative Council in December 2023 that its public toilets are in use 24 hours a day and free of charge. The list has no price, so "free" rests on that paper.',
