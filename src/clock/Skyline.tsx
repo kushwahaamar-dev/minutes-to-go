@@ -27,6 +27,8 @@ export function Skyline(p: SkyProps) {
   useEffect(() => {
     const el = canvas.current!;
     const paint = () => {
+      // The page can change under a resize that was already on its way.
+      if (!ticks.current) return;
       const drawn = drawSkyline(el, {
         day: p.day,
         sun: p.sun,
@@ -40,7 +42,7 @@ export function Skyline(p: SkyProps) {
       });
       grid.current = drawn;
       const dpr = window.devicePixelRatio || 1;
-      for (const [i, el] of [...ticks.current!.children].entries())
+      for (const [i, el] of [...ticks.current.children].entries())
         (el as HTMLElement).style.left = `${xOf(drawn, i * 360) / dpr}px`;
     };
     paint();

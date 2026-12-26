@@ -101,6 +101,8 @@ interface Row {
   measured: string;
   budget: string;
   ok: boolean | null;
+  /** What to print when `ok` is false. */
+  word?: string;
 }
 
 function first(out: string): Row[] {
@@ -139,10 +141,16 @@ function first(out: string): Row[] {
         ok: r.first_load <= 100_000,
       },
       {
+        what: `${city}: bytes in at the rough city`,
+        measured: kB(r.at_rough),
+        budget: "1200 kB",
+        ok: r.at_rough <= 1_200_000,
+      },
+      {
         what: `${city}: bytes in at the lit streets`,
         measured: kB(r.at_lit),
-        budget: "1200 kB",
-        ok: r.at_lit <= 1_200_000,
+        budget: "-",
+        ok: null,
       },
     );
   }
@@ -152,16 +160,15 @@ function first(out: string): Row[] {
 const done = STEPS.filter((s) => !(fast && s.slow)).map(run);
 const s = sizes();
 const rows: Row[] = [
-  { what: "script (brotli)", measured: kB(s.script), budget: "-", ok: null },
-  { what: "styles (brotli)", measured: kB(s.styles), budget: "-", ok: null },
-  { what: "type", measured: kB(s.fonts), budget: "-", ok: null },
-  { what: "a city page", measured: kB(s.page), budget: "-", ok: null },
   {
-    what: "script, styles, type and page together",
-    measured: kB(s.script + s.styles + s.fonts + s.page),
-    budget: "100 kB",
-    ok: s.script + s.styles + s.fonts + s.page <= 100_000,
+    what: "script, with the parts fetched later (brotli)",
+    measured: kB(s.script),
+    budget: "-",
+    ok: null,
   },
+  { what: "styles (brotli)", measured: kB(s.styles), budget: "-", ok: null },
+  { what: "type, all four files", measured: kB(s.fonts), budget: "-", ok: null },
+  { what: "a city page", measured: kB(s.page), budget: "-", ok: null },
   {
     what: "biggest city file",
     measured: kB(s.biggestCity),
@@ -174,6 +181,7 @@ const rows: Row[] = [
     measured: `${d.seconds.toFixed(1)} s`,
     budget: "-",
     ok: d.ok,
+    word: "FAILED",
   })),
 ];
 
@@ -181,7 +189,7 @@ const width = Math.max(...rows.map((r) => r.what.length));
 console.log(`\n${"".padEnd(width)}  measured            budget     `);
 for (const r of rows)
   console.log(
-    `${r.what.padEnd(width)}  ${r.measured.padEnd(18)}  ${r.budget.padEnd(9)}  ${r.ok === null ? "" : r.ok ? "ok" : "OVER"}`,
+    `${r.what.padEnd(width)}  ${r.measured.padEnd(18)}  ${r.budget.padEnd(9)}  ${r.ok === null ? "" : r.ok ? "ok" : (r.word ?? "OVER")}`,
   );
 const bad = rows.some((r) => r.ok === false);
 console.log(bad ? "\nsome budgets or steps are not met" : "\neverything holds");

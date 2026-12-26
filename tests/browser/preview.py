@@ -13,7 +13,7 @@ class Server(str):
         self.process = subprocess.Popen(
             ["node", str(ROOT / "scripts/serve.ts"), self.rsplit(":", 1)[1]],
             cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            env={**os.environ, "SERVE_LOG": self.log},
+            env={**os.environ, "SERVE_LOG": self.log, "SERVE_DIR": str(self.dist)},
         )
         for _ in range(150):
             if self.process.poll() is not None:
@@ -36,13 +36,14 @@ class Server(str):
 
 
 @contextmanager
-def preview(port: int):
-    if not (ROOT / "dist/index.html").exists():
+def preview(port: int, dist: Path = ROOT / "dist"):
+    if not (dist / "index.html").exists():
         sys.exit("run npm run build first")
     log = tempfile.NamedTemporaryFile(suffix=".log", delete=False)
     log.close()
     server = Server(f"http://127.0.0.1:{port}")
     server.log = log.name
+    server.dist = dist
     server._start()
     try:
         yield server
