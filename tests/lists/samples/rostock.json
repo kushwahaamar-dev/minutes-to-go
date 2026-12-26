@@ -1,0 +1,837 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "3f304106-8981-11e7-99ae-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mo-Sa 07:00-21:00; So 11:00-21:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1362914, 54.0875438] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ed566dc-1356-11e5-bcd7-0050569b7e95",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Juni-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.157311, 54.207789] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f1c1078-1356-11e5-bcec-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Okt-Apr: 10:00-17:00; Mai-Sep: 10:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.144975, 54.196189] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "5b889b3f-5123-4e37-875c-1a4b44a0c3b0",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mo-Sa 07:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0734711, 54.1000043] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "3adea2ec-8714-11e7-97f5-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Mo-Fr 06:30-19:00; Sa 09:00-16:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1241143, 54.0878891] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "1fb9866e-8bcc-11e7-9cf8-0050569946ac",
+        "art": "Großanlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-Mi 07:00-20:00; Do-Sa 07:00-21:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0588562, 54.1390884] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f2cf316-1356-11e5-bcf1-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Rostocker Gesellschaft für Stadterneuerung, Stadtentwicklung und Wohnungsbau mbH",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Apr-Okt,Weihnachtsmarkt: 09:00-22:00; Nov-Mär 10:00-22:00; 24/7 über behindertengerechtes WC"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1307604, 54.0915633] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ca4aec0-04b0-41b7-a30d-ceaf79f1d48d",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-Sa 08:00 - 20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.106075, 54.094018] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ef0a62c-1356-11e5-bcdf-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Evangelisch-Lutherische Jakobus-Kirchengemeinde Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mai-Sep: 10:00-18:00; Okt-Apr: 10:00-16:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1476234, 54.0906142] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "4a446cbe-9723-11e9-90ee-0050569946ac",
+        "art": "vollautomatische Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.143403, 54.0926104] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "0a8d3a1e-14f1-11e5-89ab-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Mai-Sep: 10:00-18:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.155508, 54.190762] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "b1b8d162-8980-11e7-99ad-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Stadtgrün, Naturschutz und Friedhofswesen",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.069392, 54.0806332] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "a096ac98-8bc8-11e7-9cf7-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Deutsche Bahn AG",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-So 06:00-22:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1319448, 54.078414] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "bdffe0cc-8710-11e7-97f4-0050569946ac",
+        "art": "Großanlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-Sa 08:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1298438, 54.0889838] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ebb2c90-1356-11e5-bcd0-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Eigenbetrieb Tourismuszentrale Rostock & Warnemünde der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Okt-Apr: 10:00-18:00; Mai-Sep: 10:00-22:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0880382, 54.1766361] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6efe4a16-1356-11e5-bce3-0050569b7e95",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Eigenbetrieb Tourismuszentrale Rostock & Warnemünde der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mai-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0660574, 54.1777119] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ecf4248-1356-11e5-bcd5-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "April-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.084412, 54.169123] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ec604a8-1356-11e5-bcd3-0050569b7e95",
+        "art": "vollautomatische Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0828332, 54.1775194] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ebef62c-1356-11e5-bcd1-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": true,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "ganzjährig 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.088854, 54.178743] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "b0f6ddfa-8980-11e7-99ac-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Stadtgrün, Naturschutz und Friedhofswesen",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0877482, 54.0723418] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6efad34a-1356-11e5-bce2-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Apr-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.067953, 54.17788] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ea0dfc0-1356-11e5-bccc-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mai-Sep: 08:00-22:00; Okt-Apr: 09:00-18:00;"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.087113, 54.180168] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ee34342-1356-11e5-bcdb-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Eigenbetrieb Kommunale Objektbewirtschaftung und -entwicklung der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": true,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Apr-Okt: 10:00-21:00; Nov-Mär: Fr-So 10:00-19:00; Dusche Apr-Okt: 10:00-21:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.136525, 54.0925045] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f0b3c3a-1356-11e5-bce7-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Eigenbetrieb Tourismuszentrale Rostock & Warnemünde der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Okt-Apr: 10:00-18:00; Mai-Sep: 10:00-22:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0779164, 54.1795751] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ed8d7ae-1356-11e5-bcd8-0050569b7e95",
+        "art": "vollautomatische Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0985324, 54.1765732] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ead9d14-1356-11e5-bcce-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Eigenbetrieb Tourismuszentrale Rostock & Warnemünde der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "09:00-20:00; 24/7 über behindertengerechtes WC"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.081284, 54.180424] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f22c13e-1356-11e5-bcee-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1460645, 54.1935108] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ec27946-1356-11e5-bcd2-0050569b7e95",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Apr-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0455719, 54.1731133] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "f65cd466-698e-4536-850d-c44f4671b300",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mai-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1262648, 54.0922394] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "c1947463-0ea5-4c31-9bd7-67ece1590126",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Samuel Drews & Sascha Hofmann GbR",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mai-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1278141, 54.0930396] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f11fe44-1356-11e5-bce9-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Apr-Okt: 09:00-19:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.141195, 54.193557] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "7a8c13c5-2392-486c-8403-4d0ad73866e0",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "10.00 -20.00 Uhr"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.027535, 54.175691] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f33d4e2-1356-11e5-bcf3-0050569b7e95",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Apr-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.029129, 54.174236] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f01b188-1356-11e5-bce4-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.070774, 54.177964] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ed2aa82-1356-11e5-bcd6-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.057532, 54.176663] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6eb3c8ec-1356-11e5-bccf-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "April- September 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.088961, 54.175321] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "42aa1f04-08f5-4a65-a469-44036b93fd4a",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Kurhaus Warnemünde Betriebs GmbH",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": null,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0790543, 54.1786046] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f0ea1ae-1356-11e5-bce8-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "April-Sep: 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.052403, 54.176286] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "8e6e9350-00ff-44f9-9054-356f7cb7085f",
+        "art": "Großanlage",
+        "bewirtschafter": "IKEA Deutschland GmbH & Co. KG",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-Sa 10:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.0518554, 54.1085675] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "01d118a6-a346-11e7-b4c1-0050569946ac",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Deutsche Bahn AG",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.090539, 54.177711] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ef41046-1356-11e5-bce0-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "ganzjährig 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.086318, 54.18195] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f052c5a-1356-11e5-bce5-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "ganzjährig 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.083929, 54.181079] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6ea7045e-1356-11e5-bccd-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hotel NEPTUN Betriebsgesellschaft mbH",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Okt-Apr: 10:00-18:00; Mai-Sep: 10:00-22:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.074652, 54.178453] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f1559d6-1356-11e5-bcea-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Eigenbetrieb Tourismuszentrale Rostock & Warnemünde der Hanse- und Universitätsstadt Rostock",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Okt-Apr: 10:00-18:00; Mai-Sep: 10:00-22:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.033018, 54.17437] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f3073e2-1356-11e5-bcf2-0050569b7e95",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "ganzjährig 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.15465, 54.10376] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6f1f6fd4-1356-11e5-bced-0050569b7e95",
+        "art": "Großanlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "06:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.149124, 54.091039] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "ee331b06-1342-4adc-b6ea-c034c178c2de",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.092852, 54.176269] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "4eed90da-0fc6-47e1-a0ca-c08d5e59b058",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.071947, 54.124164] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "3186eb59-0adb-4c83-9609-e7bf0571ae59",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.094499, 54.091426] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "1493ff53-99b6-41ae-b1c3-bc7febd0de84",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": null,
+        "oeffnungszeiten": "Mo-Sa 07:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1170994, 54.0710025] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "75b20895-7946-431b-9d58-22413ed7e162",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Yachthafenresidenz Hohe Düne GmbH",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "ganzjährig 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.099847, 54.177675] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "53153c7f-1807-4414-b7b4-e2791d55a1ca",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Juni- September 24/7"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.109004, 54.177764] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "380636b5-e376-4d96-9f3c-d65d5a984865",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "StrandResort Warnemünde-Markgrafenheide Betriebsgesellschaft mbH",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.15281, 54.20347] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "88cb0b36-897f-11e7-99ab-0050569946ac",
+        "art": "Großanlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": true,
+        "oeffnungszeiten": "Mo-Sa 09:30-19:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.1338666, 54.089625] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "09ad38e6-c16c-42cb-8b23-6fb2a5cf6e97",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7 saisonal von Mai bis Oktober"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.152035, 54.087442] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "36e47086-6279-467f-a5a4-241dadcb9394",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7 saisonal von Mai bis Oktober"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.152035, 54.087442] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "d87d70ea-46dc-4b8b-bbd5-9ebf02dd85d5",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "Kaufland Stiftung GmbH & Co. KG",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "Mo-Sa 08:00-20:00"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.120731, 54.076015] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "6d55cedc-1065-45a2-9f45-591a79910392",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.101432, 54.143852] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "d20f284a-e65b-4521-a94d-bccf2079186d",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.120683, 54.089045] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "3bf2900e-b0cc-4fed-a273-5432f2b0df1a",
+        "art": "sonstige Anlage",
+        "bewirtschafter": "IKEA Deutschland GmbH & Co. KG",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.051347, 54.108355] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "43d5e75c-7be7-4924-8d35-cc5e6893b8aa",
+        "art": "sonstige Anlage",
+        "bewirtschafter": null,
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": null
+      },
+      "geometry": { "type": "Point", "coordinates": [12.072414, 54.151806] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "c01dbce3-583e-43bd-9f56-fad5cce62047",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": false,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7 saisonal von Mai bis Oktober"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.152035, 54.087442] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "16c5c077-8de0-43cc-9cf7-d7f6e03df1b9",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7 saisonal von Mai bis Oktober"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.121278, 54.181169] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "uuid": "c6832c9d-dd3d-4a9f-9ae7-9fe403277546",
+        "art": "TC-Anlage",
+        "bewirtschafter": "Hanse- und Universitätsstadt Rostock – Amt für Umwelt- und Klimaschutz",
+        "behindertengerecht": true,
+        "duschmoeglichkeit": false,
+        "wickelmoeglichkeit": false,
+        "oeffnungszeiten": "24/7 saisonal von Mai bis Oktober"
+      },
+      "geometry": { "type": "Point", "coordinates": [12.14994, 54.200225] }
+    }
+  ]
+}

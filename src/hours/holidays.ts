@@ -280,6 +280,21 @@ const queensland: Rule = (y) => {
   ];
 };
 
+/** Mecklenburg-Vorpommern (Rostock): Feiertagsgesetz M-V, section 2. */
+const mecklenburgVorpommern: Rule = (y) => [
+  ...germanyCommon(y),
+  [fixed(y, 3, 8), "International Women's Day"],
+  [fixed(y, 10, 31), "Reformation Day"],
+];
+
+/** Baden-Württemberg (Freiburg): Feiertagsgesetz Baden-Württemberg, section 1. */
+const badenWuerttemberg: Rule = (y) => [
+  ...germanyCommon(y),
+  [fixed(y, 1, 6), "Epiphany"],
+  [easterBased(y, 60), "Corpus Christi"],
+  [fixed(y, 11, 1), "All Saints' Day"],
+];
+
 export interface CityRules {
   zone: string;
   holidays: Rule;
@@ -308,6 +323,8 @@ export const CITIES: Record<string, CityRules> = {
   wellington: { zone: "Pacific/Auckland", holidays: wellington, at: [-41.29, 174.78] },
   edmonton: { zone: "America/Edmonton", holidays: alberta, at: [53.55, -113.49] },
   brisbane: { zone: "Australia/Brisbane", holidays: queensland, at: [-27.47, 153.03] },
+  rostock: { zone: "Europe/Berlin", holidays: mecklenburgVorpommern, at: [54.09, 12.14] },
+  freiburg: { zone: "Europe/Berlin", holidays: badenWuerttemberg, at: [48.0, 7.85] },
   // Hong Kong's list says "24 hours" for every working entry, which a holiday never changes,
   // and its holidays follow the lunar calendar, which nothing here has checked.
   hongkong: { zone: "Asia/Hong_Kong", holidays: () => [] },

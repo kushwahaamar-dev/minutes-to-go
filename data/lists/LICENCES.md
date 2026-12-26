@@ -152,6 +152,26 @@ Every `lists/<city>.json` carries the licence, the link and the credit in its `l
 - Read: 2026-12-26.
 - Decision: taken. Weak points: the council's CC BY 4.0 sits on top of a national record whose longer terms we could not read at data.gov.au. The Brisbane list is the council's file, filtered by the council, refreshed daily on its portal ("modified" 2026-12-25), the national map's own release being monthly (November 2026 CSV).
 
+## Rostock
+
+- List: Toiletten (Standorte der Toiletten in der Hanse- und Universitätsstadt Rostock), OpenData.HRO, https://www.opendata-hro.de/dataset/aca0b5e5-d897-4ce3-8117-059cbd73d7e0 ; file https://geo.sv.rostock.de/download/opendata/toiletten/toiletten.json
+- Licence: Creative Commons Zero 1.0 (CC0 1.0), named in the dataset record (`license_id: cc-zero`) and in the WFS capabilities. https://creativecommons.org/publicdomain/zero/1.0/deed.de
+- Permission: the WFS capabilities (geo.sv.rostock.de/geodienste/toiletten/wfs, AccessConstraints) say "Das von der Hanse- und Universitätsstadt Rostock hier angebotene Werk unterliegt der gemeinfreien Lizenz Creative Commons 1.0 Universell Public Domain Dedication (CC0 1.0 ...). Damit ist alles gestattet, ohne um weitere Erlaubnis bitten zu müssen."
+- Credit: none required. We give "Hanse- und Universitätsstadt Rostock, Toiletten, OpenData.HRO (CC0 1.0)."
+- Changed: the record gives `date_updated` 2026-07-21 (first published 2013-02-15). No date per entry.
+- Read: 2026-12-26
+- Decision: taken. Kept by the city, clear licence, hours on 77 percent of entries. One question, below: the list is 158 days old, so the page will show its age warning (45 days).
+
+## Freiburg
+
+- List: Öffentliche Toiletten in Freiburg i. Br., Stadt Freiburg, Immobilienmanagement (IMF), via Open Data Baden-Württemberg / GovData. https://www.govdata.de/web/guest/suchen/-/details/offentliche-toiletten-in-freiburg-i-bra2f69 ; WFS https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten
+- Licence: Datenlizenz Deutschland Namensnennung 2.0 (dl-de/by-2-0), on the record and every resource. https://www.govdata.de/dl-de/by-2-0
+- Permission: the WFS capabilities (Fees) say "Dieser Datensatz/Dienst kann gemäß der 'Datenlizenz Deutschland - Namensnennung - Version 2.0' (https://www.govdata.de/dl-de/by-2-0) genutzt werden. 'Datengrundlage: Stadt Freiburg, www.freiburg.de'". The licence text says "Jede Nutzung ist unter den Bedingungen dieser „Datenlizenz Deutschland – Namensnennung – Version 2.0" zulässig." It asks for the provider's name, the licence name or "dl-de/by-2-0" with a link to the text, a link to the data set, and a note where data was changed.
+- Credit: "Datengrundlage: Stadt Freiburg, www.freiburg.de (Datenlizenz Deutschland – Namensnennung – Version 2.0, dl-de/by-2-0). Daten geändert: Öffnungszeiten in ein anderes Format übertragen."
+- Changed: the record gives `modified` 2026-07-02 (frequency "irregular"). No date per entry.
+- Read: 2026-12-26
+- Decision: taken, with a size warning. The list is the city's own and every entry has readable hours, but it has 15 entries (the city's page says 16 public toilets). The "Nette Toilette" partners are a separate layer (`Nette Toilette` in the same WFS) and are not on this list.
+
 ## OpenStreetMap
 
 - Data: the street file of every city (`public/streets/<city>.<hash>.bin`) is made from OpenStreetMap: streets, water, parks, names, and the toilets that are only there.

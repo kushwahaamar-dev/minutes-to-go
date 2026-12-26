@@ -22,6 +22,8 @@ const sources: Record<string, string> = {
   "new-zealand-wellington": "wellington",
   alberta: "edmonton",
   queensland: "brisbane",
+  "mecklenburg-vorpommern": "rostock",
+  "baden-wuerttemberg": "freiburg",
 };
 
 function rule(city: string, year: number): string[] {
