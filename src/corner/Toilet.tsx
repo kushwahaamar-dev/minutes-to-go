@@ -3,6 +3,7 @@ import { dayNumber, weekday } from "../hours/dates.ts";
 import { useSpeech } from "../words/context.ts";
 import { walkMinutes } from "./headline.ts";
 import { dayRuns, seasonOn } from "./hours.ts";
+import { kindLine } from "./kind.ts";
 import { mapAppFor } from "./mapApp.ts";
 import { osmHours } from "./osm.ts";
 import type { ToiletProps } from "./props.ts";
@@ -52,9 +53,10 @@ export function ToiletCard(p: ToiletProps) {
     <div class="toilet">
       <p class="headline">{line}</p>
       <p class="where mute">
-        {t.kinds[toilet.kind]}
+        {kindLine(t, toilet)}
         {toilet.where ? `, ${toilet.where}` : ""}
       </p>
+      {t.kindNote[toilet.kind] && <p class="mute">{t.kindNote[toilet.kind]}</p>}
       <p class="take">
         <a class="btn" href={app.href} rel="noreferrer">
           {t.takeMe.label}
@@ -77,12 +79,23 @@ export function ToiletCard(p: ToiletProps) {
         <dt>{t.facts.price}</dt>
         <dd>{price}</dd>
         <dt>{t.facts.stepFree}</dt>
-        <dd>{verdict(toilet.stepFree)}</dd>
+        <dd>
+          {toilet.stepFree === null
+            ? t.unknown
+            : toilet.stepFree
+              ? t.listSays.yes
+              : t.listSays.no}
+        </dd>
         <dt>{t.facts.baby}</dt>
         <dd>{verdict(toilet.baby)}</dd>
         <dt>{t.facts.who}</dt>
-        <dd>{t.access[toilet.access]}</dd>
+        <dd>
+          {toilet.accessSaid || toilet.access !== "public"
+            ? t.access[toilet.access]
+            : t.accessUnsaid}
+        </dd>
       </dl>
+      {toilet.from === "list" && <p class="mute">{t.noList}</p>}
 
       <section>
         <h3>{t.hours.title}</h3>

@@ -172,6 +172,7 @@ export const sanfrancisco: Adapter = {
           r.public_access_days,
         ),
         access,
+        accessSaid: true,
         urinalOnly: false,
         free: null,
         price: null,

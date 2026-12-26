@@ -34,7 +34,7 @@ const KINDS: Record<string, ToiletKind> = {
   Urinoir: "street",
   "Urinoir femme": "street",
   Lavatory: "street",
-  WC: "park",
+  WC: "other",
 };
 
 interface Row {

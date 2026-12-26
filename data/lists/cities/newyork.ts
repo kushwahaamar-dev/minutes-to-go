@@ -46,7 +46,7 @@ const KINDS: Record<string, ToiletKind> = {
   Park: "park",
   Library: "library",
   "Public Plaza": "street",
-  "Privately Owned Public Space": "building",
+  "Privately Owned Public Space": "plaza",
   Transit: "station",
   EDC: "other",
 };

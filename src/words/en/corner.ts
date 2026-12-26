@@ -36,7 +36,9 @@ export const corner = {
     `On this day, nothing is listed as open within ${minutes} minutes of here.`,
   dayAll: "all day",
   span: (f: Format, from: number, to: number) =>
-    `from ${f.time(from)} to ${endText(f, to)}`,
+    from === 0 && to === 1440
+      ? "around the clock"
+      : `from ${f.time(from)} to ${endText(f, to)}`,
   list: "Nearest toilets",
   walk,
   way: "The way is drawn on the map.",
@@ -64,8 +66,20 @@ export const toilet = {
     market: "Market",
     cemetery: "Cemetery",
     building: "Building",
+    petrol: "Petrol station",
+    snackbar: "Snack bar or kiosk",
+    cafe: "Café or restaurant",
+    bus: "Bus station or terminal",
+    plaza: "Private plaza",
+    sports: "Sports venue",
     other: "Toilet",
   } satisfies Record<ToiletKind, string>,
+  /** The kind of place, then the list's own word for it where it has one: "Street toilet (sanisette)". */
+  kindWith: (kind: string, term: string) => `${kind} (${term})`,
+  /** One line under the kind for the kinds a visitor may not know. */
+  kindNote: {
+    plaza: "A public space in a private building.",
+  } as Partial<Record<ToiletKind, string>>,
   openUntil: (until: string) => `Listed as open until ${until}.`,
   openLate: (until: string) =>
     `Listed as open until ${until}, before you could be there from the corner.`,
@@ -86,10 +100,15 @@ export const toilet = {
   yes: "Yes",
   no: "No",
   unknown: "The list does not say",
+  /** Step-free is what the city's list says about the toilet, not something we checked. */
+  listSays: { yes: "Yes, says the list", no: "No, says the list" },
+  noList:
+    "No list says whether a toilet needs a key or is out of order today, and neither do we.",
   free: "Free",
   notFree: "Not free",
   walk,
   access: { public: "Anyone", ask: "Ask a member of staff", customers: "Customers only" },
+  accessUnsaid: "The list does not say who may use it.",
   takeMe: {
     label: "Take me there",
     says: {
@@ -111,7 +130,9 @@ export const toilet = {
     days: (f: Format, from: number, to: number) =>
       from === to ? f.weekday(from) : `${f.weekday(from)} to ${f.weekday(to)}`,
     span: (f: Format, from: number, to: number) =>
-      `${f.time(from)} to ${to > 1440 ? `${f.time(to)} the next day` : endText(f, to)}`,
+      from === 0 && to === 1440
+        ? "Around the clock"
+        : `${f.time(from)} to ${to > 1440 ? `${f.time(to)} the next day` : endText(f, to)}`,
     season: (f: Format, from: string, to: string) =>
       `${f.monthDay(from)} to ${f.monthDay(to)}`,
     outsideShut: "Outside these hours it is listed as shut.",
@@ -119,7 +140,7 @@ export const toilet = {
     holidays: {
       same: "These hours stay the same on public holidays.",
       shut: "Shut on public holidays.",
-      none: "The list does not say what happens on public holidays. On those days we show every toilet except the ones listed around the clock as hours not known.",
+      none: "The list does not say what happens on public holidays. On those days we show every toilet as hours not known, except the ones listed around the clock.",
     },
     noSeason: "On this date the list gives no hours, so it is listed as shut.",
   },
@@ -143,7 +164,7 @@ export const toilet = {
     differs: (hours: string) =>
       `OpenStreetMap gives other hours for this place: ${hours}. The light follows the city's list.`,
     same: (hours: string) =>
-      `OpenStreetMap gives the same hours for this place: ${hours}.`,
+      `OpenStreetMap gives the same hours for this place: ${hours}. Anyone can edit it, so it does not count as a second source.`,
     unread: (hours: string) =>
       `OpenStreetMap gives these hours for this place: ${hours}. We could not compare them with the list.`,
     link: "See it on OpenStreetMap",
