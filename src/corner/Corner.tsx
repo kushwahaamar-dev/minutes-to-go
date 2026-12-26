@@ -89,12 +89,3 @@ export function Corner(p: CornerProps) {
     </div>
   );
 }
-
-/** The name of a corner: its streets, or a plain "This corner". */
-export function cornerTitle(
-  title: string,
-  at: (first: string, second: string | null) => string,
-  streets: string[],
-): string {
-  return streets.length === 0 ? title : at(streets[0]!, streets[1] ?? null);
-}

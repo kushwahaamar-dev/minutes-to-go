@@ -32,3 +32,12 @@ export function streetsAt(
     .map(([n]) => names[n]!)
     .filter((n, i, all) => all.indexOf(n) === i);
 }
+
+/** The name of a corner: its streets, or a plain "This corner". */
+export function cornerTitle(
+  title: string,
+  at: (first: string, second: string | null) => string,
+  streets: string[],
+): string {
+  return streets.length === 0 ? title : at(streets[0]!, streets[1] ?? null);
+}

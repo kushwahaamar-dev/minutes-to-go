@@ -9,13 +9,10 @@ import {
   type State,
   type Toilet,
 } from "../core/types.ts";
+import { DEAD_DAYS, listAgeDays } from "./age.ts";
 import { addDays, dayNumber, weekday } from "./dates.ts";
 import { cityRules, holidayOn } from "./holidays.ts";
 import { sunTimes, type Sun } from "./sun.ts";
-
-/** Beyond this the page says the list is old; beyond a year nothing is lit. */
-export const STALE_DAYS = 45;
-export const DEAD_DAYS = 365;
 
 /** How far ahead nextChange looks, in days. */
 const LOOKAHEAD = 15;
@@ -37,10 +34,6 @@ interface DayFacts {
   /** Sunrise and sunset on this day and the day before; null where the city has no position or the sun does not rise. */
   sun: Sun | null;
   sunYesterday: Sun | null;
-}
-
-export function listAgeDays(list: CityList, date: string): number {
-  return dayNumber(date) - dayNumber(list.list.fetched.slice(0, 10));
 }
 
 const factsCache = new Map<string, DayFacts>();

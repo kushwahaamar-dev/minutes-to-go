@@ -2,17 +2,10 @@ import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
-import {
-  Corner,
-  Sheet,
-  ToiletCard,
-  cornerTitle,
-  mappedBeside,
-  streetsAt,
-} from "../corner/index.ts";
+import { Sheet, cornerTitle, streetsAt } from "../corner/index.ts";
 import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
-import { Find, locate, warmIndex, type Refused } from "../find/index.ts";
-import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
+import { locate, type Refused } from "../find/locate.ts";
+import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/age.ts";
 import { Load, Offline } from "../load/index.ts";
 import { useLazy } from "../load/lazy.ts";
 import { paperAt } from "../look/index.ts";
@@ -140,6 +133,11 @@ export function Frame() {
   );
   const darkPage = useLazy(() => import("../dark/index.ts"), s.page === "after-dark");
   const howPage = useLazy(() => import("../how/index.ts"), s.page === "how");
+  const cards = useLazy(
+    () => import("../corner/card.ts"),
+    s.sheet === "corner" || s.sheet === "toilet",
+  );
+  const finder = useLazy(() => import("../find/Find.tsx"), s.sheet === "find");
   const sharePart = useLazy(() => import("../share/index.ts"), s.sheet === "share");
 
   useEffect(() => {
@@ -156,7 +154,10 @@ export function Frame() {
 
   useEffect(() => {
     // Ready before anybody opens the search, but not before the first picture.
-    if (s.streets && s.reach) warmIndex(s.streets);
+    if (s.streets && s.reach) {
+      const streets = s.streets;
+      void import("../find/search.ts").then((m) => m.warmIndex(streets));
+    }
   }, [s.streets, s.reach !== null]);
 
   const centre = useMemo(
@@ -326,14 +327,16 @@ export function Frame() {
     if (!sheet) return null;
     if (sheet === "find")
       return (
-        <Find
-          streets={s.streets}
-          centre={centre}
-          city={w.cities.name(s.city)}
-          message={message}
-          onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
-          onLocate={goTo}
-        />
+        finder && (
+          <finder.Find
+            streets={s.streets}
+            centre={centre}
+            city={w.cities.name(s.city)}
+            message={message}
+            onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
+            onLocate={goTo}
+          />
+        )
       );
     if (sheet === "city")
       return (
@@ -358,34 +361,40 @@ export function Frame() {
       return sharePart && <sharePart.Share link={location.href} picture={picture} />;
     if (sheet === "toilet" && chosen && s.list)
       return (
-        <ToiletCard
-          toilet={chosen}
-          list={s.list}
-          moment={moment}
-          near={near}
-          pace={s.pace}
-          joined={s.network!.joint[s.toilet!]! >= 0}
-          osm={
-            chosen.from === "list" ? mappedBeside(chosen, s.streets?.mapped ?? []) : null
-          }
-        />
+        cards && (
+          <cards.ToiletCard
+            toilet={chosen}
+            list={s.list}
+            moment={moment}
+            near={near}
+            pace={s.pace}
+            joined={s.network!.joint[s.toilet!]! >= 0}
+            osm={
+              chosen.from === "list"
+                ? cards.mappedBeside(chosen, s.streets?.mapped ?? [])
+                : null
+            }
+          />
+        )
       );
     if (sheet === "corner" && s.network)
       return (
-        <Corner
-          here={s.here}
-          asked={
-            s.hereFor && {
-              moment: s.hereFor.moment,
-              minutes: s.hereFor.need.minutes,
-              pace: s.hereFor.need.pace,
+        cards && (
+          <cards.Corner
+            here={s.here}
+            asked={
+              s.hereFor && {
+                moment: s.hereFor.moment,
+                minutes: s.hereFor.need.minutes,
+                pace: s.hereFor.need.pace,
+              }
             }
-          }
-          toilets={s.network.toilets}
-          chosen={s.toilet}
-          way={s.path}
-          onChoose={store.chooseToilet}
-        />
+            toilets={s.network.toilets}
+            chosen={s.toilet}
+            way={s.path}
+            onChoose={store.chooseToilet}
+          />
+        )
       );
     return null;
   })();
