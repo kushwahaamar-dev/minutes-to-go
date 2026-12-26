@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import * as fc from "fast-check";
 import { Crossover, NONE, type Radii } from "../../src/map/transition.ts";
 import { blend } from "../../src/map/theme.ts";
-import { day, dusk } from "../../src/map/themes.ts";
+import { bluePaper as dusk, whitePaper as day } from "../../src/look/index.ts";
 
 /** What the street shader decides for a point at these distances, in metres. */
 const lit = (dOld: number, dNew: number, r: Radii) =>
@@ -89,7 +89,7 @@ test("two themes blend colour by colour and meet at both ends", () => {
   expect(blend(day, dusk, 0)).toBe(day);
   expect(blend(day, dusk, 1)).toBe(dusk);
   const half = blend(day, dusk, 0.5);
-  expect(half.ground.sea).toBe("#777b83");
-  expect(half.lit.floorPx).toBeCloseTo((day.lit.floorPx + dusk.lit.floorPx) / 2);
+  expect(half.ground.sea).toBe("#bfccd4");
+  expect(half.tone.alpha).toBeCloseTo((day.tone.alpha + dusk.tone.alpha) / 2);
   expect(half.widths.street).toEqual(day.widths.street);
 });

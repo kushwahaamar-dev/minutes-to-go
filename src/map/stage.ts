@@ -70,12 +70,13 @@ export class Stage {
   /** `width` and `height` are the drawing buffer's, in device pixels. */
   frame(cam: Camera, dpr: number, now: number, width: number, height: number): Frame {
     const geometry = this.geometry!;
+    const ppm = dpr / metresPerPx(cam);
     return {
       mvp: matrixFrom(mainMatrix(cam, this.matrix), geometry.origin, this.mvp),
       width,
       height,
-      ppm: dpr / metresPerPx(cam),
-      look: lookAt(this.theme.at(now), cam.zoom, dpr),
+      ppm,
+      look: lookAt(this.theme.at(now), cam.zoom, dpr, ppm),
       radii: this.crossover.at(now),
     };
   }

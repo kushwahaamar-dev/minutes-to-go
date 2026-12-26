@@ -3,13 +3,11 @@ import { PIECE_BYTES } from "./geometry.ts";
 import type { Look } from "./look.ts";
 import type { Radii } from "./transition.ts";
 import {
-  BLUR_FRAG,
   COMPOSITE_FRAG,
   COMPOSITE_VERT,
   GROUND_FRAG,
   GROUND_VERT,
   JOINT_ROW,
-  LOW_FRAG,
   STREET_FRAG,
   STREET_VERT,
 } from "./shaders.ts";
@@ -43,8 +41,6 @@ function program(gl: WebGL2RenderingContext, vert: string, frag: string): WebGLP
   return p;
 }
 
-const GLOW_SCALE = 4;
-
 const rows = (joints: number) => Math.max(1, Math.ceil(joints / JOINT_ROW));
 
 /**
@@ -56,10 +52,7 @@ export class Renderer {
   /** Bytes sent to the card since the last `takeUploaded`. */
   private uploaded = 0;
   private gpuBytes = 0;
-  private readonly programs: Record<
-    "ground" | "street" | "composite" | "low" | "blur",
-    WebGLProgram
-  >;
+  private readonly programs: Record<"ground" | "street" | "composite", WebGLProgram>;
   private readonly pieces: WebGLBuffer;
   private readonly corners: WebGLBuffer;
   private readonly streetVao: WebGLVertexArrayObject;
@@ -69,8 +62,6 @@ export class Renderer {
   private readonly field: WebGLTexture;
   private readonly framebuffer: WebGLFramebuffer;
   private fieldSize = [0, 0];
-  private readonly glows: { texture: WebGLTexture; framebuffer: WebGLFramebuffer }[];
-  private glowSize = [0, 0];
   /** Which texture holds the earlier and the later reach; 0 and 1 are open, 2 and 3 unsure. */
   private older = 0;
   private newer = 1;
@@ -87,8 +78,6 @@ export class Renderer {
       ground: program(gl, GROUND_VERT, GROUND_FRAG),
       street: program(gl, STREET_VERT, STREET_FRAG),
       composite: program(gl, COMPOSITE_VERT, COMPOSITE_FRAG),
-      low: program(gl, COMPOSITE_VERT, LOW_FRAG),
-      blur: program(gl, COMPOSITE_VERT, BLUR_FRAG),
     };
     this.corners = this.buffer(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]));
     this.pieces = this.buffer(new Uint8Array(geometry.pieces));
@@ -106,10 +95,6 @@ export class Renderer {
     this.textures = [0, 1, 2, 3].map(() => this.jointTexture());
     this.field = gl.createTexture()!;
     this.framebuffer = gl.createFramebuffer()!;
-    this.glows = [0, 1].map(() => ({
-      texture: gl.createTexture()!,
-      framebuffer: gl.createFramebuffer()!,
-    }));
   }
 
   private place(p: WebGLProgram, name: string): WebGLUniformLocation | null {
@@ -250,11 +235,7 @@ export class Renderer {
   }
 
   get memory(): number {
-    return (
-      this.gpuBytes +
-      this.fieldSize[0] * this.fieldSize[1] * 4 +
-      this.glowSize[0] * this.glowSize[1] * 2
-    );
+    return this.gpuBytes + this.fieldSize[0] * this.fieldSize[1] * 4;
   }
 
   private sizeField(width: number, height: number) {
@@ -283,57 +264,6 @@ export class Renderer {
       0,
     );
     this.fieldSize = [width, height];
-    const w = Math.ceil(width / GLOW_SCALE);
-    const h = Math.ceil(height / GLOW_SCALE);
-    for (const g of this.glows) {
-      gl.bindTexture(gl.TEXTURE_2D, g.texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, g.framebuffer);
-      gl.framebufferTexture2D(
-        gl.FRAMEBUFFER,
-        gl.COLOR_ATTACHMENT0,
-        gl.TEXTURE_2D,
-        g.texture,
-        0,
-      );
-    }
-    this.glowSize = [w, h];
-  }
-
-  /** The lit streets, shrunk to a quarter and blurred: what the glow around them is made of. */
-  private drawGlow(look: Look) {
-    const gl = this.gl;
-    const [w, h] = this.glowSize;
-    gl.disable(gl.BLEND);
-    gl.bindVertexArray(null);
-    gl.viewport(0, 0, w, h);
-    const low = this.programs.low;
-    gl.useProgram(low);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.glows[0].framebuffer);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.field);
-    gl.uniform1i(this.place(low, "u_field"), 0);
-    gl.uniform1f(this.place(low, "u_range"), look.range);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    const blur = this.programs.blur;
-    gl.useProgram(blur);
-    gl.uniform1i(this.place(blur, "u_source"), 0);
-    gl.uniform2f(this.place(blur, "u_size"), w, h);
-    // Nine taps spread over about two standard deviations each way.
-    const step = Math.max(0.5, look.glowRadius / GLOW_SCALE / 2);
-    for (const [from, to, dx, dy] of [
-      [0, 1, step / w, 0],
-      [1, 0, 0, step / h],
-    ]) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.glows[to].framebuffer);
-      gl.bindTexture(gl.TEXTURE_2D, this.glows[from].texture);
-      gl.uniform2f(this.place(blur, "u_step"), dx, dy);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
   }
 
   draw(frame: Frame) {
@@ -348,15 +278,22 @@ export class Renderer {
     gl.disable(gl.SCISSOR_TEST);
 
     this.drawField(frame);
-    if (look.composite[0] > 0) this.drawGlow(look);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.viewport(0, 0, frame.width, frame.height);
     gl.disable(gl.BLEND);
     gl.clearColor(...look.colours.sea, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    this.drawGround(frame);
+    this.drawGround(frame, ["land", "green"]);
+    if (look.tone[1] > 0) this.composite(frame, 0);
+    this.drawGround(frame, ["water"]);
+    this.composite(frame, 1);
+  }
 
+  /** Turns the field into colour over what is drawn already. Stage 0 is the tone, stage 1 the streets. */
+  private composite(frame: Frame, stage: 0 | 1) {
+    const gl = this.gl;
+    const { look } = frame;
     gl.enable(gl.BLEND);
     gl.blendEquation(gl.FUNC_ADD);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -366,17 +303,12 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.field);
     gl.uniform1i(u("u_field"), 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.glows[0].texture);
-    gl.uniform1i(u("u_glowMap"), 1);
-    gl.uniform2f(u("u_size"), frame.width, frame.height);
+    gl.uniform1i(u("u_stage"), stage);
     gl.uniform3fv(u("u_quiet"), look.quiet);
     gl.uniform3fv(u("u_unsure"), look.unsure);
     gl.uniform3fv(u("u_lit"), look.lit);
-    gl.uniform3fv(u("u_casing"), look.casing);
-    gl.uniform3fv(u("u_glow"), look.glow);
-    gl.uniform2fv(u("u_look"), look.composite);
-    gl.uniform1f(u("u_range"), look.range);
+    gl.uniform3fv(u("u_tone"), look.toneColour);
+    gl.uniform1f(u("u_toneAlpha"), look.tone[1]);
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -410,22 +342,23 @@ export class Renderer {
     gl.uniform3fv(u("u_floor"), look.floor);
     gl.uniform3fv(u("u_fade"), look.fade);
     gl.uniform3fv(u("u_boost"), look.boost);
-    gl.uniform1f(u("u_range"), look.range);
+    gl.uniform1fv(u("u_reveal"), look.reveal);
+    gl.uniform1f(u("u_cap"), look.cap);
+    gl.uniform2fv(u("u_dash"), look.dash);
+    gl.uniform2fv(u("u_tone"), look.tone);
     gl.uniform1f(u("u_ppm"), frame.ppm);
-    gl.uniform4fv(u("u_dash"), look.dash);
-    gl.uniform3fv(u("u_outline"), look.outline);
     gl.bindVertexArray(this.streetVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.geometry.count);
     gl.bindVertexArray(null);
   }
 
-  private drawGround(frame: Frame) {
+  private drawGround(frame: Frame, kinds: GroundKind[]) {
     const gl = this.gl;
     const p = this.programs.ground;
     gl.useProgram(p);
     gl.uniformMatrix4fv(this.place(p, "u_mvp"), false, frame.mvp);
     const colour = this.place(p, "u_color");
-    for (const kind of ["land", "water", "green"] as const) {
+    for (const kind of kinds) {
       if (this.groundCounts[kind] === 0) continue;
       gl.uniform3fv(colour, frame.look.colours[kind]);
       gl.bindVertexArray(this.groundVaos[kind]);
@@ -440,10 +373,6 @@ export class Renderer {
     for (const b of this.loose) gl.deleteBuffer(b);
     for (const t of [...this.textures, this.field]) gl.deleteTexture(t);
     gl.deleteFramebuffer(this.framebuffer);
-    for (const g of this.glows) {
-      gl.deleteTexture(g.texture);
-      gl.deleteFramebuffer(g.framebuffer);
-    }
     gl.deleteVertexArray(this.streetVao);
     for (const v of Object.values(this.groundVaos)) gl.deleteVertexArray(v);
     for (const p of Object.values(this.programs)) gl.deleteProgram(p);

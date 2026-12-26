@@ -1,5 +1,7 @@
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import { WORLD } from "../core/types.ts";
+import { moveTo } from "./camera.ts";
+import { allInSight, viewFor, type Frame } from "./framing.ts";
 import { createHost, type Insets } from "./host.ts";
 import { Labels } from "./labels.ts";
 import { Marks } from "./marks.ts";
@@ -9,7 +11,6 @@ import { Stage } from "./stage.ts";
 import type { MapTheme } from "./theme.ts";
 import {
   cameraOf,
-  fitView,
   latOfY,
   lonOfX,
   unproject,
@@ -22,7 +23,7 @@ export type { MapTheme } from "./theme.ts";
 export type { Insets } from "./host.ts";
 export type { Choice } from "./paint.ts";
 export type { Bounds, View } from "./view.ts";
-export { day, dusk } from "./themes.ts";
+export { day } from "./themes.ts";
 
 export interface Tap {
   /** World position of the tap. */
@@ -44,7 +45,8 @@ export interface MapStats {
 export interface CityMap {
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
-  setCity(streets: Streets, network: Network): void;
+  /** Opens on `open` (world units) when given, on the whole city otherwise. */
+  setCity(streets: Streets, network: Network, open?: Bounds): void;
   show(reach: Reach, need: Need): void;
   /** Moves to another theme over `ms` milliseconds. */
   setTheme(theme: MapTheme, ms: number): void;
@@ -56,7 +58,9 @@ export interface CityMap {
   setInsets(insets: Insets): void;
   /** Shows these bounds (world units), or the whole city. */
   fit(bounds?: Bounds, padding?: number): void;
-  /** The map as it is now, on a canvas of any size the card allows. */
+  /** Moves only if some of these points are not in the part of the map nothing covers; then shows `bounds`. */
+  reveal(points: { x: number; y: number }[], bounds: Bounds, padding?: number): void;
+  /** The map as it is now, without the corner, on a canvas of any size the card allows. */
   picture(width: number, height: number, view: View): HTMLCanvasElement;
   stats(): MapStats;
   destroy(): void;
@@ -73,14 +77,11 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   let renderer: Renderer | undefined;
   let uploaded = 0;
 
-  /** The view that shows `box` in the part of the map nothing covers. */
-  const viewOf = (box: Bounds, pad: number): View =>
-    fitView(
-      box,
-      Math.max(1, element.clientWidth - insets.left - insets.right),
-      Math.max(1, element.clientHeight - insets.top - insets.bottom),
-      pad,
-    );
+  const frame = (): Frame => ({
+    width: element.clientWidth,
+    height: element.clientHeight,
+    insets,
+  });
 
   /** Puts the city, and the reach shown, on the card. Also how a lost context comes back. */
   const build = () => {
@@ -136,15 +137,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   });
   element.appendChild(overlay);
 
-  const font = new FontFace(
-    "Schibsted Grotesk",
-    `url(${import.meta.env.BASE_URL}fonts/schibsted.woff2)`,
-    { weight: "400 700" },
-  );
-  const ready = font
-    .load()
-    .then((face) => {
-      document.fonts.add(face);
+  const ready = document.fonts
+    .load(`500 12px ${stage.theme.target.labels.font}`)
+    .then(() => {
       furniture.labels.invalidate();
       host.redraw();
     })
@@ -155,15 +150,14 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const api: CityMap = {
     ready,
 
-    setCity(streets, network) {
+    setCity(streets, network, open) {
       stage.setCity(streets, network);
       furniture.marks.setToilets(network.toilets);
       furniture.labels.setLabels(streets.labels);
       furniture.choice = {};
       build();
-      const view = viewOf(bounds()!, 24);
-      host.setMinZoom(Math.max(0, view.zoom - 1));
-      host.jump(view);
+      host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
+      host.jump(viewFor(open ?? bounds()!, frame(), open ? 0 : 24));
     },
 
     show(reach, need) {
@@ -200,8 +194,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
         lat: latOfY(y / WORLD),
         zoom: zoom ?? host.camera().zoom,
       };
-      if (reduced()) host.jump(view);
-      else host.ease(view, 600);
+      moveTo(host, view, reduced());
     },
 
     setInsets(next) {
@@ -212,9 +205,14 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
     fit(box, padding = 24) {
       const b = box ?? bounds();
       if (!b) return;
-      const view = viewOf(b, padding);
-      if (reduced()) host.jump(view);
-      else host.ease(view, 600);
+      moveTo(host, viewFor(b, frame(), padding), reduced());
+    },
+
+    reveal(points, box, padding = 56) {
+      const now = host.camera();
+      const view = { lon: lonOfX(now.cx), lat: latOfY(now.cy), zoom: now.zoom };
+      if (allInSight(view, frame(), points, padding / 2)) return;
+      moveTo(host, viewFor(box, frame(), padding), reduced());
     },
 
     picture(width, height, view) {
@@ -245,7 +243,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       out.height = height;
       const c = out.getContext("2d")!;
       c.drawImage(glCanvas, 0, 0);
-      paintOverlay(c, cam, furniture, stage.theme.target);
+      paintOverlay(c, cam, { ...furniture, choice: {} }, stage.theme.target);
       own.dispose();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return out;
