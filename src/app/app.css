@@ -213,3 +213,8 @@ html:not([data-page="map"]) #plain {
     padding-right: var(--s5);
   }
 }
+
+/* Until the city is in, the figures would say "0 of 0", which nobody has found out. */
+.frame:not([data-status="ready"]) .count {
+  visibility: hidden;
+}

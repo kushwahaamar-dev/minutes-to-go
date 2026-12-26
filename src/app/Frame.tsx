@@ -242,7 +242,7 @@ export function Frame() {
 
   return (
     <SpeechContext.Provider value={t}>
-      <div class="frame" data-sheet={sheet ?? ""}>
+      <div class="frame" data-sheet={sheet ?? ""} data-status={s.status}>
         <div class="column">
           <div class="head">
             <Sentence
