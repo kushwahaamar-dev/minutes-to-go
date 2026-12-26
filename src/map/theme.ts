@@ -140,6 +140,11 @@ function mix(a: unknown, b: unknown, t: number): unknown {
   return t < 0.5 ? a : b;
 }
 
+/** The same for a flat list of colours. */
+export function blendColours<T extends object>(a: T, b: T, t: number): T {
+  return mix(a, b, t) as T;
+}
+
 /** Colours, numbers and stops move in a straight line; names and anything else switch halfway. */
 export function blend(a: MapTheme, b: MapTheme, t: number): MapTheme {
   if (t <= 0) return a;

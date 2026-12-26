@@ -1,77 +1,87 @@
-/** The two lights of the page. Every colour on the page and on the map comes from here. */
+/**
+ * Ink on paper. By day the paper is white, after sunset it is blue, and in between it is on the way.
+ * The ink stays ink, so whatever is readable at noon is readable at midnight.
+ * Every colour on the page and on the map comes from here.
+ */
 export interface Palette {
-  /** The ground of the page and of the map's land. */
+  /** The paper: the ground of the page and of the map's land. */
   ground: string;
-  /** Text, and the streets that are lit by day. */
+  /** Text, and the streets one can be in. */
   ink: string;
   /** Second text and every line that carries meaning. */
   mute: string;
   /** Hairlines of the page that carry nothing. */
   rule: string;
-  /** The streets nothing lights. */
+  /** The streets out of reach. */
   quiet: string;
   water: string;
   green: string;
   sea: string;
-  /** What is lit: the streets, the windows of the clock. */
+  /** The streets within reach. */
   lit: string;
-  /** The glow around lit streets by night. */
+  /** The light wash under them that makes them one area when the whole city is in view. */
   glow: string;
-  /** Toilets nobody says anything about, and the streets near them. */
+  /** Hours nobody wrote down: the broken line. */
   unsure: string;
-  /** The sky behind the clock, light between sunrise and sunset and dark outside. */
+  /** A toilet listed as open is a white window at every hour. */
+  window: string;
+  /** The paper behind the hours of the clock: white between sunrise and sunset, blue outside. */
   skyLight: string;
   skyDark: string;
-  /** The chosen moment and the chosen corner, nothing else. */
+  /** The seal: what the visitor chose. The moment on the clock, the corner, the way from it. */
   accent: string;
-  /** Text on top of the accent. */
+  /** Text on the seal. */
   onAccent: string;
 }
 
+const INK = "#131b24";
+const WHITE_PAPER = "#f4f6f3";
+const BLUE_PAPER = "#a6b9c8";
+const SEAL = "#b0270e";
+
 export const DAY: Palette = {
-  ground: "#f7f8f6",
-  ink: "#131b24",
-  mute: "#55616b",
+  ground: WHITE_PAPER,
+  ink: INK,
+  mute: "#46525c",
   rule: "#d3d9dc",
-  quiet: "#c3cacf",
-  water: "#d5dfe6",
-  green: "#dde6da",
-  sea: "#e6ebea",
-  lit: "#131b24",
-  glow: "#131b24",
-  unsure: "#55616b",
-  skyLight: "#e4eaec",
-  skyDark: "#c9d2d7",
-  accent: "#c93a16",
+  quiet: "#c1c9cd",
+  water: "#dae3e8",
+  green: "#e3eadf",
+  sea: "#e3e9eb",
+  lit: INK,
+  glow: INK,
+  unsure: "#46525c",
+  window: "#ffffff",
+  skyLight: WHITE_PAPER,
+  skyDark: BLUE_PAPER,
+  accent: SEAL,
   onAccent: "#ffffff",
 };
 
 export const NIGHT: Palette = {
-  ground: "#0e1a26",
-  ink: "#eafbf5",
-  mute: "#9fb6c2",
-  rule: "#22384a",
-  quiet: "#22384a",
-  water: "#0a141e",
-  green: "#12302d",
-  sea: "#0a141e",
-  lit: "#eafbf5",
-  glow: "#4fa3b5",
-  unsure: "#7fa2b4",
-  skyLight: "#24405a",
-  skyDark: "#122231",
-  accent: "#ff7a5c",
-  onAccent: "#0e1a26",
+  ...DAY,
+  ground: BLUE_PAPER,
+  mute: "#35414b",
+  rule: "#8fa4b4",
+  quiet: "#8297a7",
+  water: "#95aaba",
+  green: "#9fb6bc",
+  sea: "#9aaebd",
+  unsure: "#35414b",
 };
 
-/** One family, plain cut, two weights. Sizes in pixels. */
+/** Two families, sizes in pixels. */
 export const TYPE = {
-  family: "Recursive",
-  fallback: "system-ui, sans-serif",
-  weight: { text: 450, strong: 750 },
-  size: { small: 13, text: 16, lead: 20, figure: 52 },
-  /** Slightly tight in large sizes. */
-  tracking: { figure: "-0.03em", lead: "-0.01em", text: "0" },
+  /** Sentences, headings, names and running text. */
+  text: { family: "Newsreader", fallback: "Georgia, serif", plain: 420, strong: 620 },
+  /** Figures, times, controls, facts and the names on the map. */
+  plain: {
+    family: "Schibsted Grotesk",
+    fallback: "system-ui, sans-serif",
+    plain: 450,
+    strong: 700,
+  },
+  size: { small: 14, text: 17, lead: 23, figure: 52 },
 };
 
 /** Steps of space, in pixels. */

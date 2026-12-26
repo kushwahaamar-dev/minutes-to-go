@@ -33,7 +33,7 @@ const shared = {
   glow: { radiusPx: 7 },
   crossover: { ms: 220, ease: "smooth" as const },
   labels: {
-    font: "Recursive, system-ui, sans-serif",
+    font: '"Schibsted Grotesk", system-ui, sans-serif',
     haloPx: 3,
     sizes: { district: 13, quarter: 11.5, park: 11.5, water: 12, station: 11 },
     from: { district: 8.5, quarter: 12.5, park: 13.5, water: 10.5, station: 14.5 },

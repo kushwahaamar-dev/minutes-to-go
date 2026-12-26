@@ -226,9 +226,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   });
 
   const font = new FontFace(
-    "Recursive",
-    `url(${import.meta.env.BASE_URL}fonts/recursive.woff2)`,
-    { weight: "450 750" },
+    "Schibsted Grotesk",
+    `url(${import.meta.env.BASE_URL}fonts/schibsted.woff2)`,
+    { weight: "400 700" },
   );
   const ready = font
     .load()
