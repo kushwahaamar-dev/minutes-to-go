@@ -44,6 +44,8 @@ export interface MapStats {
 export interface CityMap {
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
+  /** False when this browser has no WebGL 2: nothing is drawn and nothing moves. */
+  readonly supported: boolean;
   setCity(streets: Streets, network: Network): void;
   show(reach: Reach, need: Need): void;
   /** Moves to another theme over `ms` milliseconds. */
@@ -72,6 +74,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   let card: WebGL2RenderingContext | undefined;
   let renderer: Renderer | undefined;
   let uploaded = 0;
+  let supported = true;
 
   /** The view that shows `box` in the part of the map nothing covers. */
   const viewOf = (box: Bounds, pad: number): View =>
@@ -120,6 +123,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       card = undefined;
       renderer = undefined;
     },
+    unsupported() {
+      supported = false;
+    },
     draw(gl, cam, dpr, now) {
       renderer?.draw(
         stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
@@ -154,6 +160,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
 
   const api: CityMap = {
     ready,
+    get supported() {
+      return supported;
+    },
 
     setCity(streets, network) {
       stage.setCity(streets, network);
@@ -163,6 +172,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       build();
       const view = viewOf(bounds()!, 24);
       host.setMinZoom(Math.max(0, view.zoom - 1));
+      host.setBounds(bounds()!);
       host.jump(view);
     },
 

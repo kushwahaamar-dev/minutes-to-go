@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import "maplibre-gl/dist/maplibre-gl.css";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { around, holding } from "./framing.ts";
@@ -95,7 +94,7 @@ export function MapView(p: MapViewProps) {
 
   return (
     <div class="mapview" role="region" aria-label={w.map.region}>
-      <div class="canvas" ref={element} />
+      <div class="canvas" ref={element} aria-label={w.map.canvas} />
       <div class="buttons">
         <button
           class="btn square"

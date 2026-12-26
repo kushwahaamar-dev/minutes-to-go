@@ -10,8 +10,6 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1200,
   },
-  // MapLibre 6 finds its worker by address; pre-bundling breaks that in dev.
-  optimizeDeps: { exclude: ["maplibre-gl"] },
   server: { host: "127.0.0.1" },
   preview: { host: "127.0.0.1" },
 });

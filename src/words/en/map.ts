@@ -8,4 +8,5 @@ export const map = {
   creditLicence: "Licence",
   osm: "OpenStreetMap contributors, Open Database Licence",
   region: "Map of the city",
+  canvas: "The map. Arrow keys move it, plus and minus zoom.",
 };
