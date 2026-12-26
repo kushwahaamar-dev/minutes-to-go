@@ -67,6 +67,7 @@ def main():
                 if "at=" in page.url:
                     break
             assert "at=" in page.url, page.url
+            page.locator(".sheet .corner").wait_for(timeout=15000)
             assert page.locator(".sheet .corner").count() == 1
             before = page.url
             page.reload()

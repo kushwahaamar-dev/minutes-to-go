@@ -136,11 +136,12 @@ def run(engine, base):
             if "at=" in page.url:
                 break
         corner = page.url
+        page.locator(".sheet .corner").wait_for(timeout=15000)
         assert "at=" in corner and page.locator(".sheet .corner").count() == 1, corner
         page.goto("about:blank")
         page.goto(corner)
         ready(page)
-        page.wait_for_timeout(1500)
+        page.locator(".sheet .corner").wait_for(timeout=15000)
         assert page.locator(".sheet .corner").count() == 1, "the link to a corner did not open the corner"
 
         page.locator(".sentence h1 button.pick").click()
