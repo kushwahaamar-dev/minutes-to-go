@@ -1,0 +1,290 @@
+[
+  {
+    "city": "brisbane",
+    "lat": -27.47,
+    "lon": 153.03,
+    "zone": "Australia/Brisbane",
+    "date": "2026-12-23",
+    "rise": "04:50",
+    "set": "18:43"
+  },
+  {
+    "city": "brisbane",
+    "lat": -27.47,
+    "lon": 153.03,
+    "zone": "Australia/Brisbane",
+    "date": "2027-03-20",
+    "rise": "05:51",
+    "set": "18:00"
+  },
+  {
+    "city": "brisbane",
+    "lat": -27.47,
+    "lon": 153.03,
+    "zone": "Australia/Brisbane",
+    "date": "2027-06-21",
+    "rise": "06:37",
+    "set": "17:02"
+  },
+  {
+    "city": "brisbane",
+    "lat": -27.47,
+    "lon": 153.03,
+    "zone": "Australia/Brisbane",
+    "date": "2027-09-23",
+    "rise": "05:37",
+    "set": "17:44"
+  },
+  {
+    "city": "wellington",
+    "lat": -41.29,
+    "lon": 174.78,
+    "zone": "Pacific/Auckland",
+    "date": "2026-12-23",
+    "rise": "05:45",
+    "set": "20:55"
+  },
+  {
+    "city": "wellington",
+    "lat": -41.29,
+    "lon": 174.78,
+    "zone": "Pacific/Auckland",
+    "date": "2027-03-20",
+    "rise": "07:23",
+    "set": "19:34"
+  },
+  {
+    "city": "wellington",
+    "lat": -41.29,
+    "lon": 174.78,
+    "zone": "Pacific/Auckland",
+    "date": "2027-06-21",
+    "rise": "07:47",
+    "set": "16:58"
+  },
+  {
+    "city": "wellington",
+    "lat": -41.29,
+    "lon": 174.78,
+    "zone": "Pacific/Auckland",
+    "date": "2027-09-23",
+    "rise": "06:10",
+    "set": "18:18"
+  },
+  {
+    "city": "edmonton",
+    "lat": 53.55,
+    "lon": -113.49,
+    "zone": "America/Edmonton",
+    "date": "2026-12-23",
+    "rise": "08:49",
+    "set": "16:17"
+  },
+  {
+    "city": "edmonton",
+    "lat": 53.55,
+    "lon": -113.49,
+    "zone": "America/Edmonton",
+    "date": "2027-03-20",
+    "rise": "07:36",
+    "set": "19:47"
+  },
+  {
+    "city": "edmonton",
+    "lat": 53.55,
+    "lon": -113.49,
+    "zone": "America/Edmonton",
+    "date": "2027-06-21",
+    "rise": "05:04",
+    "set": "22:07"
+  },
+  {
+    "city": "edmonton",
+    "lat": 53.55,
+    "lon": -113.49,
+    "zone": "America/Edmonton",
+    "date": "2027-09-23",
+    "rise": "07:21",
+    "set": "19:30"
+  },
+  {
+    "city": "cologne",
+    "lat": 50.94,
+    "lon": 6.96,
+    "zone": "Europe/Berlin",
+    "date": "2026-12-23",
+    "rise": "08:33",
+    "set": "16:29"
+  },
+  {
+    "city": "cologne",
+    "lat": 50.94,
+    "lon": 6.96,
+    "zone": "Europe/Berlin",
+    "date": "2027-03-20",
+    "rise": "06:36",
+    "set": "18:45"
+  },
+  {
+    "city": "cologne",
+    "lat": 50.94,
+    "lon": 6.96,
+    "zone": "Europe/Berlin",
+    "date": "2027-06-21",
+    "rise": "05:18",
+    "set": "21:50"
+  },
+  {
+    "city": "cologne",
+    "lat": 50.94,
+    "lon": 6.96,
+    "zone": "Europe/Berlin",
+    "date": "2027-09-23",
+    "rise": "07:19",
+    "set": "19:29"
+  },
+  {
+    "city": "strasbourg",
+    "lat": 48.58,
+    "lon": 7.75,
+    "zone": "Europe/Paris",
+    "date": "2026-12-23",
+    "rise": "08:19",
+    "set": "16:37"
+  },
+  {
+    "city": "strasbourg",
+    "lat": 48.58,
+    "lon": 7.75,
+    "zone": "Europe/Paris",
+    "date": "2027-03-20",
+    "rise": "06:33",
+    "set": "18:41"
+  },
+  {
+    "city": "strasbourg",
+    "lat": 48.58,
+    "lon": 7.75,
+    "zone": "Europe/Paris",
+    "date": "2027-06-21",
+    "rise": "05:27",
+    "set": "21:35"
+  },
+  {
+    "city": "strasbourg",
+    "lat": 48.58,
+    "lon": 7.75,
+    "zone": "Europe/Paris",
+    "date": "2027-09-23",
+    "rise": "07:16",
+    "set": "19:26"
+  },
+  {
+    "city": "bologna",
+    "lat": 44.49,
+    "lon": 11.34,
+    "zone": "Europe/Rome",
+    "date": "2026-12-23",
+    "rise": "07:49",
+    "set": "16:39"
+  },
+  {
+    "city": "bologna",
+    "lat": 44.49,
+    "lon": 11.34,
+    "zone": "Europe/Rome",
+    "date": "2027-03-20",
+    "rise": "06:19",
+    "set": "18:27"
+  },
+  {
+    "city": "bologna",
+    "lat": 44.49,
+    "lon": 11.34,
+    "zone": "Europe/Rome",
+    "date": "2027-06-21",
+    "rise": "05:30",
+    "set": "21:03"
+  },
+  {
+    "city": "bologna",
+    "lat": 44.49,
+    "lon": 11.34,
+    "zone": "Europe/Rome",
+    "date": "2027-09-23",
+    "rise": "07:02",
+    "set": "19:11"
+  },
+  {
+    "city": "sanfrancisco",
+    "lat": 37.77,
+    "lon": -122.42,
+    "zone": "America/Los_Angeles",
+    "date": "2026-12-23",
+    "rise": "07:22",
+    "set": "16:55"
+  },
+  {
+    "city": "sanfrancisco",
+    "lat": 37.77,
+    "lon": -122.42,
+    "zone": "America/Los_Angeles",
+    "date": "2027-03-20",
+    "rise": "07:13",
+    "set": "19:22"
+  },
+  {
+    "city": "sanfrancisco",
+    "lat": 37.77,
+    "lon": -122.42,
+    "zone": "America/Los_Angeles",
+    "date": "2027-06-21",
+    "rise": "05:48",
+    "set": "20:35"
+  },
+  {
+    "city": "sanfrancisco",
+    "lat": 37.77,
+    "lon": -122.42,
+    "zone": "America/Los_Angeles",
+    "date": "2027-09-23",
+    "rise": "06:58",
+    "set": "19:05"
+  },
+  {
+    "city": "amsterdam",
+    "lat": 52.37,
+    "lon": 4.9,
+    "zone": "Europe/Amsterdam",
+    "date": "2026-12-23",
+    "rise": "08:49",
+    "set": "16:30"
+  },
+  {
+    "city": "amsterdam",
+    "lat": 52.37,
+    "lon": 4.9,
+    "zone": "Europe/Amsterdam",
+    "date": "2027-03-20",
+    "rise": "06:44",
+    "set": "18:53"
+  },
+  {
+    "city": "amsterdam",
+    "lat": 52.37,
+    "lon": 4.9,
+    "zone": "Europe/Amsterdam",
+    "date": "2027-06-21",
+    "rise": "05:18",
+    "set": "22:06"
+  },
+  {
+    "city": "amsterdam",
+    "lat": 52.37,
+    "lon": 4.9,
+    "zone": "Europe/Amsterdam",
+    "date": "2027-09-23",
+    "rise": "07:27",
+    "set": "19:37"
+  }
+]
