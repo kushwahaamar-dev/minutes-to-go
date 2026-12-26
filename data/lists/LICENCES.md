@@ -72,6 +72,86 @@ Every `lists/<city>.json` carries the licence, the link and the credit in its `l
 - Old entries: many were last edited years ago. The department runs these toilets and publishes the register itself, so an unchanged entry still counts. The date is shown with the toilet.
 - Decision: taken, with the indemnity clause flagged.
 
+## Cologne
+
+- List: Öffentliche Toiletten Köln, AWB Abfallwirtschaftsbetriebe Köln, XML at https://www.awbkoeln.de/geodaten/toiletten/ , described on https://offenedaten-koeln.de/dataset/oeffentliche-toiletten-koeln
+- Licence: Datenlizenz Deutschland Zero 2.0, named on the distribution record. https://www.govdata.de/dl-de/zero-2-0
+- Permission: the licence text says "Jede Nutzung ist ohne Einschränkungen oder Bedingungen zulässig." The distribution record gives the licence as "Datenlizenz Deutschland – Zero – Version 2.0" and the rights as https://www.govdata.de/dl-de/zero-2-0. (The first sentence is the one quoted in the Berlin section; the Cologne record itself carries only the licence name and link.)
+- Credit: none required. We give "Öffentliche Toiletten Köln, AWB Köln (Datenlizenz Deutschland Zero 2.0)."
+- Changed: the record says "Aktualisierung: 27.11.2025" and an update interval of "kontinuierlich". The XML itself carries no date. See the open question below.
+- Read: 2026-12-26
+- Decision: taken, with one question for the coordinator. The data is served live from the operator (cache-control no-store), but the only date anywhere is 13 months old.
+
+## Strasbourg
+
+- List: Lieux - Toilettes publiques, https://data.strasbourg.eu/explore/dataset/lieux_toilettes_publiques/ (the city's place records of its public toilets, republished every day; publisher "Ville et eurométropole de Strasbourg")
+- Licence: Licence Ouverte (Etalab), version 1.0, as the dataset record says. https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+- Permission: "Vous êtes libre de réutiliser « l'Information »", which the licence spells out as: "Adapter, modifier, extraire et transformer à partir de « l'Information »" and "Exploiter « l'Information » à titre commercial". Condition: "Mentionner la paternité de « l'Information » : sa source (a minima le nom du « Producteur ») et la date de sa dernière mise à jour."
+- Credit: "Source : Ville et Eurométropole de Strasbourg, Lieux - Toilettes publiques, Licence Ouverte (Etalab)." The date of the last update is in the file as `changed`.
+- Read: 2026-12-26
+- Decision: taken. The permission is clear. The licence says the credit must not suggest the city endorses the reuse.
+
+## Bologna
+
+- List: Bagni pubblici, Comune di Bologna, https://opendata.comune.bologna.it/explore/dataset/bagni-pubblici/ (Opendatasoft, dataset id `bagni-pubblici`, 34 records)
+- Licence: Creative Commons Attribution 4.0 (CC BY 4.0), shown in the dataset's metadata (`license`: "CC BY 4.0", `publisher`: "Comune di Bologna"). https://creativecommons.org/licenses/by/4.0/
+- Permission: "Share — copy and redistribute the material in any medium or format for any purpose, even commercially." (deed, read at creativecommons.org)
+- Credit: "Fonte: Comune di Bologna, Bagni pubblici (opendata.comune.bologna.it), CC BY 4.0." The licence also asks for a link to the licence and a note that we changed the data (hours reduced to our format).
+- Changed: the dataset's `modified` date (2026-12-09 on 2026-12-26). Entries carry no date of their own, so `touched` is null.
+- Read: 2026-12-26
+- Decision: taken. Kept by the city itself. Caveat: 13 of the 34 entries are urinals (never counted), and 9 of the 21 other entries have hours the reader cannot take apart, so 12 of 21 real toilets are readable (57 percent). The list passes the 60 percent rule only when the urinals are counted as working entries with readable hours (25 of 34, 74 percent). Whoever owns the product decides whether that counts.
+
+## Amsterdam
+
+- List: Openbare toiletten, Maps Data, Gemeente Amsterdam, layer OPENBARE_TOILETTEN. https://maps.amsterdam.nl/openbare_toiletten/ , file https://maps.amsterdam.nl/open_geodata/geojson_lnglat.php?KAARTLAAG=OPENBARE_TOILETTEN&THEMA=openbare_toiletten
+- Licence: Gebruiksvoorwaarden Maps Data of the Gemeente Amsterdam. https://maps.amsterdam.nl/open_geodata/terms.php (third parties call it CC BY 4.0; the city's own page does not, so we cite the city's page).
+- Permission: "De Gemeente Amsterdam (hierna de Gemeente) verleent u hierbij een licentie voor het gebruiken en hergebruiken van de gedownloade dataset voor elk wettig doel. U mag de dataset zowel voor niet-commerciële als commerciële doeleinden gebruiken."
+- Credit: "Bron: Gemeente Amsterdam, Maps Data, Openbare toiletten (maps.amsterdam.nl)." The terms say "bronvermelding is niet verplicht, al wordt dat wel op prijs gesteld".
+- Conditions that bind us: do not give the impression that the Gemeente endorses our work; no city logo or emblem without written permission; whoever passes the dataset on, original or changed, must say that the original is free for everyone from the Gemeente under these terms (so lists/amsterdam.json carries that sentence); the Gemeente gives no guarantee and may change or withdraw the dataset at any time without notice.
+- Read: 2026-12-26
+- Decision: taken, marginal (see section c). The licence is clear. The list has no date of change; it is a live city register (an entry has a photo named IMG_20260521, so it was edited in May 2026).
+
+## San Francisco
+
+- List: San Francisco Public Bathrooms and Water Fountains, DataSF, https://data.sf.gov/d/wfq4-upmv (Socrata resource `wfq4-upmv`)
+- Licence: Open Data Commons Public Domain Dedication and License (PDDL) 1.0, as set in the dataset record (`license.name`, `termsLink` http://opendatacommons.org/licenses/pddl/1.0/). https://opendatacommons.org/licenses/pddl/1.0/
+- Permission: "The Open Data Commons - Public Domain Dedication and Licence is a document intended to allow you to freely share, modify, and use this work for any purpose and without any restrictions." (preamble of the licence text.)
+- Credit: none required. We give "San Francisco Public Bathrooms and Water Fountains, City and County of San Francisco (DataSF), PDDL 1.0."
+- Conditions that bind us: none. The record says only that the list "will be updated as needed".
+- Changed: the record's rowsUpdatedAt, 2026-12-01 on 2026-12-26. The owner's publishing frequency is "Monthly" (custom field). Individual rows carry `data_as_of`, used as `touched`.
+- Read: 2026-12-26
+- Decision: taken. Kept by the city (Recreation and Parks, Public Works, Port, Public Utilities Commission feed one list); no volunteers.
+
+## Wellington
+
+- List: WCC Public Toilets, Wellington City Council, layer https://gis.wcc.govt.nz/arcgis/rest/services/Parks/Parks/MapServer/5 (open data portal item 5a9b41c54c914441af9b8c428b157e62, https://data-wcc.opendata.arcgis.com/).
+- Licence: Creative Commons Attribution 4.0 International, set by the council on the item. https://creativecommons.org/licenses/by/4.0/
+- Permission: the item's licence text says "This copyright work is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License. In essence, you are free to copy, distribute and adapt the work, as long as you attribute the source of the data to Wellington City Council." The deed adds "for any purpose, even commercially".
+- Credit: "Source: Wellington City Council, WCC Public Toilets (CC BY 4.0)."
+- Changed: the item's last-modified date (2026-09-25). The item says the data is "Updated Weekly" and "compiled and maintained from Council asset records, GIS datasets, field verification, and information supplied by operational teams", so it is a live register and the item date only says when the saved layer was last edited.
+- Read: 2026-12-26. The council's own public toilets page (wellington.govt.nz) answered 403 to automated requests and was not read.
+- Decision: taken.
+
+## Edmonton
+
+- List: Public Washrooms, City of Edmonton Open Data Portal, https://data.edmonton.ca/Facilities-and-Structures/Public-Washrooms/fw8s-c5qn (Socrata id `fw8s-c5qn`).
+- Licence: City of Edmonton Open Data Terms of Use, version 2.1, January 2016 (the portal shows "See Terms of Use"). https://www.edmonton.ca/sites/default/files/public-files/assets/Web-version2.1-OpenDataAgreement.pdf
+- Permission: "The City of Edmonton (the City) grants you a worldwide, royalty-free, non-exclusive licence to use, modify, and distribute the datasets in all current and future media and formats for any lawful purpose, including for commercial purposes."
+- Credit: none required ("you are not required to credit the City for each use"). We give "Public Washrooms, City of Edmonton Open Data, available under the City of Edmonton Open Data Terms of Use" with the link.
+- Conditions that bind us: anyone we give the data to must get a copy of or the URL of these terms and be bound by them "without introducing any further restrictions" (so `lists/edmonton.json` carries the URL in its credit line); no implying the City endorses us; no use of the City's logo; the data is "as is".
+- Read: 2026-12-26.
+- Decision: taken.
+
+## Brisbane
+
+- List: Public Toilets in Brisbane, Brisbane City Council open data portal, dataset `public-toilets-in-brisbane`, https://data.brisbane.qld.gov.au/explore/dataset/public-toilets-in-brisbane/. The council republishes the Australian Government's National Public Toilet Map for its own council area ("filtered to State = QLD and geographically to only include toilets in the Brisbane City Council Local Government Area").
+- Licence: the council marks its copy Creative Commons Attribution 4.0 (`license` "CC BY 4.0", `license_url` https://creativecommons.org/licenses/by/4.0/) and says the source is under "a Creative Commons Attribution 3.0 Australia Licence". The national record on data.gov.au carries the same CC BY 3.0 AU tag next to a longer set of terms (permitted purpose: "use, adapt, reproduce, publish and communicate to the public the Database in any format"; no sublicensing; "most of the data ... is provided by organisations and other entities on a voluntary and ad hoc basis"). data.gov.au has been closed to automated requests since before this work ("The Data.gov.au website is unavailable as part of precautionary measures", HTTP 503), so those terms were read on the researchdata.edu.au copy of the record only, on 2026-12-26.
+- Permission: the CC BY 4.0 deed says "Share: copy and redistribute the material in any medium or format for any purpose, even commercially. Adapt: remix, transform, and build upon the material for any purpose, even commercially." (read 2026-12-26).
+- Credit: the portal's attribution line: "Data source: Department of Health and Aged Care, Australia, National Public Toilet Map, ... under a Creative Commons Attribution 3.0 Australia Licence, https://data.gov.au/data/dataset/national-public-toilet-map. © Brisbane City Council 2026 (The sourced data has been filtered to State = "QLD" and geographically to only include toilets in the Brisbane City Council Local Government Area)". We give that, and say hours were read into our format.
+- Conditions that bind us: attribute. The national terms ask that a derivative product tells users the Commonwealth "do not guarantee ... the accuracy, currency or completeness" (clause 7.1): the page says that in plain words already.
+- Read: 2026-12-26.
+- Decision: taken. Weak points: the council's CC BY 4.0 sits on top of a national record whose longer terms we could not read at data.gov.au. The Brisbane list is the council's file, filtered by the council, refreshed daily on its portal ("modified" 2026-12-25), the national map's own release being monthly (November 2026 CSV).
+
 ## OpenStreetMap
 
 - Data: the street file of every city (`public/streets/<city>.<hash>.bin`) is made from OpenStreetMap: streets, water, parks, names, and the toilets that are only there.

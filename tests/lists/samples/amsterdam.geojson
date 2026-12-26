@@ -1,0 +1,468 @@
+{
+  "type": "FeatureCollection",
+  "name": "OPENBARE_TOILETTEN",
+  "features": [
+    {
+      "id": 1,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8900955, 52.3672802] },
+      "properties": {
+        "Soort": "Amsterdamse krul",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "24 uur",
+        "Omschrijving": "Singel tov Bloemenmarkt",
+        "Foto": "IMG_8829.jpg",
+        "SELECTIE": "KRUL"
+      }
+    },
+    {
+      "id": 2,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8892087, 52.3674372] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0.5,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24 uur per dag",
+        "Omschrijving": "Koningsplein",
+        "Foto": "IMG_8832.jpg",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8922195, 52.3662449] },
+      "properties": {
+        "Soort": "Verzinkbaar urinoir",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Donderdag tot en met zondag van 18.00 - 7.00 uur.\n\nTussen 15.30 - 18.00 uur verplaatsing naar bovengronds.\ntussen 07.00 - 09.00 uur verplaatsing naar ondergronds.",
+        "Omschrijving": "Urilift",
+        "Foto": "reguliersdwarsstraat.JPG",
+        "SELECTIE": "URILIFT"
+      }
+    },
+    {
+      "id": 20,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.89816, 52.372601] },
+      "properties": {
+        "Soort": "Amsterdamse krul",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "24 uur",
+        "Omschrijving": "Oudezijds Achterburgwal / Brandesteeg",
+        "Foto": "IMG_9106.jpg",
+        "SELECTIE": "KRUL"
+      }
+    },
+    {
+      "id": 33,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.865594, 52.358558] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Geopend wanneer het pierenbadje open is: wanneer het zonnig is en warmer dan 20 graden, van mei t/m september van 10.00 tot 18.00 uur.",
+        "Omschrijving": "Nabij het pierenbadje",
+        "Foto": "vondelpark01.JPG",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 40,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.913126, 52.3676861] },
+      "properties": {
+        "Soort": "Amsterdamse krul",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24 uur per dag",
+        "Omschrijving": "Kerklaan, nabij ingang Artis",
+        "Foto": "artis.JPG",
+        "SELECTIE": "KRUL"
+      }
+    },
+    {
+      "id": 46,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.884215, 52.343593] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Open bij mooi weer, tijdens openingstijden parkkiosk. Zie http://parkkiosk.nl/. Circa 8:00-18:00.",
+        "Omschrijving": "Toilet bij kiosk en pierenbad, beheerd door de gemeente",
+        "Foto": "beatrixpark.JPG",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 58,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8934825, 52.3244413] },
+      "properties": {
+        "Soort": "Overig urinoir",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24 uur per dag",
+        "Omschrijving": "",
+        "Foto": "Urinoir Amstelpark.JPG",
+        "SELECTIE": "OVERIG"
+      }
+    },
+    {
+      "id": 60,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8820227, 52.3634935] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Openbaar toilet, 24/7 in gebruik",
+        "Omschrijving": "",
+        "Foto": "_IMG7221V3.jpg",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 65,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8950783, 52.3740568] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0.5,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24 uur per dag",
+        "Omschrijving": "Beursplein, Fietsenstalling ",
+        "Foto": "IMG_9109.jpg",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 66,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9407396, 52.313946] },
+      "properties": {
+        "Soort": "Toilet in parkeergarage",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "",
+        "Omschrijving": "Arena, P+R",
+        "Foto": "",
+        "SELECTIE": "PARKEER"
+      }
+    },
+    {
+      "id": 67,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8454177, 52.3790613] },
+      "properties": {
+        "Soort": "Toilet in parkeergarage",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24 uur per dag",
+        "Omschrijving": "P+R (alleen voor parkeerders)",
+        "Foto": "",
+        "SELECTIE": "PARKEER"
+      }
+    },
+    {
+      "id": 100,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9008307, 52.3678834] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr",
+        "Openingstijden": "Alle werkdagen geopend van 08.00 - 18.00 uur en op donderdagen tot 20.00 uur.",
+        "Omschrijving": "Stadsloket",
+        "Foto": "images4.persgroep.net.jpg",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 107,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8908454, 52.3727418] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "do - vr - za",
+        "Openingstijden": "Donderdag tot en met zondag van 18.00 - 7.00 uur.\r\n\r\nTussen 15.30 - 18.00 uur verplaatsing naar bovengronds.\r\ntussen 07.00 - 09.00 uur verplaatsing naar ondergronds.",
+        "Omschrijving": "",
+        "Foto": "PaleisstraatAchterkantDAm.jpg",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 109,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8933753, 52.3295026] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Open wanneer het park open is\r\n07:00-18:00 in de winter (1 oktober tot 1 april)\r\n07:00-22:00 in de zomer (1 april tot 1 oktober)",
+        "Omschrijving": "",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 160,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8920712, 52.3324386] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Open wanneer het park open is\r\n07:00-18:00 in de winter (1 oktober tot 1 april)\r\n07:00-22:00 in de zomer (1 april tot 1 oktober)",
+        "Omschrijving": "",
+        "Foto": "Amstelpark.JPG",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 162,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8949128, 52.3659589] },
+      "properties": {
+        "Soort": "Overig urinoir",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "do - vr - za - zo",
+        "Openingstijden": "alleen tijdens nachtelijke uren",
+        "Omschrijving": "Green Pee, urinor met groene uitstraling met planten.",
+        "Foto": "",
+        "SELECTIE": "OVERIG"
+      }
+    },
+    {
+      "id": 179,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8922447, 52.3645638] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "Maandag t/m vrijdag: 9.00 - 17.00 uur.\nZaterdag en zondag: 12.00 - 17.00 uur.",
+        "Omschrijving": "Stadsarchief de Bazel",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 180,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9085149, 52.3624329] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr",
+        "Openingstijden": "Maandag t/m donderdag 9.00 - 18.00 uur.\nVrijdag 9.00 - 18.00 uur.",
+        "Omschrijving": "GGD Amsterdam",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 226,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8549056, 52.3274059] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 1,
+        "Dagen_geopend": "",
+        "Openingstijden": "De Boswinkel is geopend op woensdag t/m zondag van 10.00 - 17.00 uur.\r\n\r\nToilet is tegen betaling te gebruiken.",
+        "Omschrijving": "",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 227,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8485826, 52.3243402] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "za",
+        "Openingstijden": "10:00-19:00, behalve bij vorst",
+        "Omschrijving": "De toiletten van het Klein Kinderbad zijn dagelijks geopend van 10:00 tot 19:00 uur, behalve bij vorst.",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 246,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8970089, 52.3661463] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0.5,
+        "Dagen_geopend": "",
+        "Openingstijden": "Donderdag tot en met zondag van 18.00 - 7.00 uur.\n\nTussen 15.30 - 18.00 uur verplaatsing naar bovengronds.\ntussen 07.00 - 09.00 uur verplaatsing naar ondergronds.",
+        "Omschrijving": "Rolstoeltoegankelijk zelfreinigend toilet",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 261,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9196013, 52.3605006] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "1 april tot 1 oktober 08.00 – 22.00 uur\r\n1 oktober tot 1 april: 08.00 – 20.00 uur",
+        "Omschrijving": "",
+        "Foto": "Toilet Oosterpark.png",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 280,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8775408, 52.369053] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "24/7 geopend",
+        "Omschrijving": "Toilet bij Busstation Elandsgracht, tussen busstation en Marnixstraat\r\nGratis te gebruiken",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 281,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.896208, 52.3327164] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Open als de kinderboerderij open is\r\nDagelijks 10:00-15:30, hele jaar rond",
+        "Omschrijving": "",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 282,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8843402, 52.3581553] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "1 april tot 1 oktober: 08.00 - 22.00\r\n1 oktober tot 1 april: 08.00 - 20.00",
+        "Omschrijving": "Toilet, geschikt voor rolstoelgebruikers, met buiten twee urinoirs",
+        "Foto": "IMG_20260521_165230.jpg",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 287,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8272213, 52.32022] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "Tijdens vakanties en in het hoogseizoen 7 dagen per week geopend.\r\nBuiten deze tijden op maandagen gesloten.\r\nOpeningstijden dagelijks 10:30-17:00.",
+        "Omschrijving": "",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 288,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.8466998, 52.338888] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "Geopend van 07:00 tot 21:00, in de winter mogelijk iets eerder dicht",
+        "Omschrijving": "",
+        "Foto": "",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 289,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9018378, 52.3678698] },
+      "properties": {
+        "Soort": "Openbaar toilet, rolstoeltoegankelijk",
+        "Prijs_per_gebruik": 1,
+        "Dagen_geopend": "ma - di - wo - do - vr - za - zo",
+        "Openingstijden": "7 tot 23",
+        "Omschrijving": "Toilet in de markthal",
+        "Foto": "",
+        "SELECTIE": "TOEGANG"
+      }
+    },
+    {
+      "id": 290,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9880999, 52.3102563] },
+      "properties": {
+        "Soort": "Openbaar toilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "Volgen",
+        "Omschrijving": "Details volgen",
+        "Foto": "Schermafbeelding 2026-11-04 150120.png",
+        "SELECTIE": "OPENBAAR"
+      }
+    },
+    {
+      "id": 291,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.9007724, 52.3679025] },
+      "properties": {
+        "Soort": "Zorgtoilet",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "ma - di - wo - do - vr",
+        "Openingstijden": "Geopend tijdens de openingstijden van de Stopera.",
+        "Omschrijving": "Zorgtoilet met tillift en verschoontafel. Dit toilet is geschikt voor mensen die liggende verzorging nodig hebben / een ernstige motorische beperking hebben.\r\n\r\nHet zorgtoilet is mede bekend als &#096;Changing Places toilet&#096;.",
+        "Foto": "",
+        "SELECTIE": "ZORG"
+      }
+    },
+    {
+      "id": 32,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [0, 0] },
+      "properties": {
+        "Soort": "Amsterdamse krul",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "",
+        "Omschrijving": "Nieuwe Achtergracht",
+        "Foto": "IMG_8930.jpg",
+        "SELECTIE": "KRUL"
+      }
+    },
+    {
+      "id": 54,
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [0, 0] },
+      "properties": {
+        "Soort": "Amsterdamse krul",
+        "Prijs_per_gebruik": 0,
+        "Dagen_geopend": "",
+        "Openingstijden": "",
+        "Omschrijving": "",
+        "Foto": "IMG_8813.jpg",
+        "SELECTIE": "KRUL"
+      }
+    }
+  ]
+}

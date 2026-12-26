@@ -1,0 +1,682 @@
+[
+  {
+    "tipologia": "Vespasiani vecchi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Via Bovi Campeggi",
+    "geo_point_2d": {
+      "lon": 11.334246915695593,
+      "lat": 44.50566398174063
+    },
+    "descrizione": "Vespasiano in cemento modello \"Bergomi\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a via Bovi Campeggi, 22",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "20",
+    "sez_2021_istat": "2408",
+    "area_statistica": "ZANARDI",
+    "zona_prossimita": "Saffi"
+  },
+  {
+    "tipologia": "Bagni presidiati",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura",
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Piazza de' Calderini",
+    "geo_point_2d": {
+      "lon": 11.34486915102143,
+      "lat": 44.49127176441229
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Aperto tutti i giorni con orario 10-20",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a Piazza de' Calderini, 1",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "13",
+    "sez_2021_istat": "1254",
+    "area_statistica": "GALVANI-2",
+    "zona_prossimita": "Galvani"
+  },
+  {
+    "tipologia": "Vespasiani vecchi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Viale Oriani",
+    "geo_point_2d": {
+      "lon": 11.3602536033308,
+      "lat": 44.48513455269692
+    },
+    "descrizione": "Vespasiano in cemento modello \"Bergomi\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Di fronte a viale Oriani, 21",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "22",
+    "sez_2021_istat": "1338",
+    "area_statistica": "MEZZOFANTI",
+    "zona_prossimita": "Murri"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "Sono presenti 2 servizi vicini di cui uno per disabili",
+    "costo": "gratuito",
+    "posizione": "Giardini Margherita (vicino all'ingresso di Piazza di Porta Castiglione)",
+    "geo_point_2d": {
+      "lon": 11.351030544186699,
+      "lat": 44.48480388803177
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Sempre aperto",
+    "accessibile": "SI",
+    "localizzazione": "Viale Meliconi",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "15",
+    "sez_2021_istat": "1377",
+    "area_statistica": "GIARDINI MARGHERITA",
+    "zona_prossimita": "Murri"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Giardino Bulgarelli (dal lato del Canale di Reno)",
+    "geo_point_2d": {
+      "lon": 11.310923563056004,
+      "lat": 44.4955893955075
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Via della Certosa",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "27",
+    "sez_2021_istat": "1783",
+    "area_statistica": "XXI APRILE",
+    "zona_prossimita": "Saragozza - San Luca"
+  },
+  {
+    "tipologia": "Bagni automatizzati",
+    "note": null,
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Giardino Klemlem",
+    "geo_point_2d": {
+      "lon": 11.335303872126529,
+      "lat": 44.50188855194649
+    },
+    "descrizione": "Bagno automatizzato",
+    "orari": "Sempre aperto",
+    "accessibile": "SI",
+    "localizzazione": "Vicino a via Azzo Gardino, 65",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "16",
+    "sez_2021_istat": "2632",
+    "area_statistica": "MARCONI-2",
+    "zona_prossimita": "Marconi"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Giardino Lavinia Fontana",
+    "geo_point_2d": {
+      "lon": 11.356070026351057,
+      "lat": 44.48836632928039
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino all'ingresso di via del Piombo, 7",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "28",
+    "sez_2021_istat": "1241",
+    "area_statistica": "GALVANI-2",
+    "zona_prossimita": "Galvani"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Giardino Lina Merlin",
+    "geo_point_2d": {
+      "lon": 11.401117971992619,
+      "lat": 44.490284966237795
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a via Martiri della Croce del Biacco, 26",
+    "quartiere": "San Donato - San Vitale",
+    "sito_web": "-",
+    "geo_id": "29",
+    "sez_2021_istat": "1756",
+    "area_statistica": "CROCE DEL BIACCO",
+    "zona_prossimita": "Croce del Biacco - Roveri"
+  },
+  {
+    "tipologia": "Bagni chimici",
+    "note": "Sono presenti 2 servizi vicini di cui uno per disabili",
+    "costo": "gratuito",
+    "posizione": "Parco dei Cedri",
+    "geo_point_2d": {
+      "lon": 11.39799372691553,
+      "lat": 44.47096033648489
+    },
+    "descrizione": "Bagno chimico",
+    "orari": "Sempre aperto",
+    "accessibile": "SI",
+    "localizzazione": "Vicino a via Cracovia, 31",
+    "quartiere": "Savena",
+    "sito_web": "-",
+    "geo_id": "17",
+    "sez_2021_istat": "2137",
+    "area_statistica": "VIA ARNO",
+    "zona_prossimita": "Pontevecchio - Mazzini"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": null,
+    "costo": "a pagamento",
+    "posizione": "Stazione centrale",
+    "geo_point_2d": {
+      "lon": 11.343301612851324,
+      "lat": 44.50581384176237
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Sempre aperto",
+    "accessibile": "SI",
+    "localizzazione": "Piazza delle Medaglie d'Oro, 2 - via Carracci",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "https://www.rfi.it/it/stazioni/bologna-centrale.html",
+    "geo_id": "3",
+    "sez_2021_istat": "602",
+    "area_statistica": "MARCONI-2",
+    "zona_prossimita": "Marconi"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura",
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Via del Pratello",
+    "geo_point_2d": {
+      "lon": 11.330493177467199,
+      "lat": 44.495416359129706
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "INVERNALE (da inizio ottobre a fine aprile): 19-22; ESTIVO (da inizio maggio a fine settembre): 19-24; prefestivi: 10-01; sabato mattina tutto l'anno: 8,30-12,30",
+    "accessibile": "SI",
+    "localizzazione": "Via del Pratello, 80",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "8",
+    "sez_2021_istat": "1942",
+    "area_statistica": "MALPIGHI-2",
+    "zona_prossimita": "Malpighi"
+  },
+  {
+    "tipologia": "Vespasiani vecchi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Giardino Bandiera de Coubertin",
+    "geo_point_2d": {
+      "lon": 11.311638149751955,
+      "lat": 44.49090180005263
+    },
+    "descrizione": "Vespasiano in cemento modello \"Bergomi\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Via Curiel",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "19",
+    "sez_2021_istat": "1825",
+    "area_statistica": "XXI APRILE",
+    "zona_prossimita": "Saragozza - San Luca"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Giardino Vittime della Miniera di Marcinelle",
+    "geo_point_2d": {
+      "lon": 11.367275757359677,
+      "lat": 44.504998056476225
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Via della Villa",
+    "quartiere": "San Donato - San Vitale",
+    "sito_web": "-",
+    "geo_id": "24",
+    "sez_2021_istat": "1024",
+    "area_statistica": "MICHELINO",
+    "zona_prossimita": "San Donato Vecchio"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Piazza Giovanni XXIII",
+    "geo_point_2d": {
+      "lon": 11.285004038729793,
+      "lat": 44.49502487648284
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Piazza Giovanni XXIII",
+    "quartiere": "Borgo Panigale - Reno",
+    "sito_web": "-",
+    "geo_id": "31",
+    "sez_2021_istat": "843",
+    "area_statistica": "VILLAGGIO DELLA BARCA",
+    "zona_prossimita": "Barca"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "I bagni si trovano al primo piano",
+    "costo": "gratuito",
+    "posizione": "Istituto Storico Parri",
+    "geo_point_2d": {
+      "lon": 11.333733519652181,
+      "lat": 44.49362767788487
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Da lunedi a venerdi 9-19, sabato 9-14, domenica e festivi chiuso",
+    "accessibile": "SI",
+    "localizzazione": "Via Sant'Isaia, 20",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "https://www.istitutoparri.eu/",
+    "geo_id": "32",
+    "sez_2021_istat": "2542",
+    "area_statistica": "CADRIANO-CALAMOSCO",
+    "zona_prossimita": "San Donato Nuovo"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura. Il bagno per i disabili e' temporaneamente chiuso",
+    "costo": "a pagamento (50 centesimi) dalle 9 alle 20, gratuito dalle 20 alle 6",
+    "posizione": "Parco della Montagnola",
+    "geo_point_2d": {
+      "lon": 11.345617418938769,
+      "lat": 44.50174685672533
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "INVERNALE (da inizio novembre a fine aprile): venerdi e sabato 9-21, da domenica a giovedi 10-18; ESTIVO (da inizio maggio a fine ottobre): tutti i giorni 9-24",
+    "accessibile": "SI",
+    "localizzazione": "Via Irnerio, 2/3",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "7",
+    "sez_2021_istat": "1452",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi o serate al Comunale possono esserci variazioni negli orari di apertura",
+    "costo": "gratuito",
+    "posizione": "Piazza Verdi",
+    "geo_point_2d": {
+      "lon": 11.350815119782077,
+      "lat": 44.49610278349122
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Aperto tutti i giorni con orario di negozio",
+    "accessibile": "SI",
+    "localizzazione": "Vicino a Piazza Verdi, 3",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "6",
+    "sez_2021_istat": "1528",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "Sono presenti 2 servizi",
+    "costo": "gratuito",
+    "posizione": "Cimitero di Borgo Panigale",
+    "geo_point_2d": {
+      "lon": 11.272397171110015,
+      "lat": 44.515506702942524
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Aperto con gli orari del Cimitero: INVERNALE (dal 3 novembre al 28 febbraio): 8-17; ESTIVO (dal 1 marzo al 2 novembre): 8-18",
+    "accessibile": "SI",
+    "localizzazione": "Via Marco Emilio Lepido, 60",
+    "quartiere": "Borgo Panigale - Reno",
+    "sito_web": "https://www.bolognaservizicimiteriali.it/home.html",
+    "geo_id": "11",
+    "sez_2021_istat": "141",
+    "area_statistica": "BORGO CENTRO",
+    "zona_prossimita": "Borgo Panigale"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": null,
+    "costo": "a pagamento",
+    "posizione": "Autostazione delle corriere (piazzale esterno, pensilina partenze)",
+    "geo_point_2d": {
+      "lon": 11.346120364701056,
+      "lat": 44.504140433142986
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Sempre aperto",
+    "accessibile": "SI",
+    "localizzazione": "Piazza XX Settembre, 6",
+    "quartiere": "Santo Stefano",
+    "sito_web": "https://www.autostazionebo.it/it/news/centro-commerciale",
+    "geo_id": "4",
+    "sez_2021_istat": "1451",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Piazza Aldrovandi",
+    "geo_point_2d": {
+      "lon": 11.351912185980495,
+      "lat": 44.493653458518835
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Da lunedi a giovedi aperto con orario di negozio; venerdi, sabato e prefestivi 22,30-02,30",
+    "accessibile": "NO",
+    "localizzazione": "Piazza Aldrovandi, 15/2",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "12",
+    "sez_2021_istat": "1548",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "I bagni si trovano al piano terra",
+    "costo": "gratuito",
+    "posizione": "MAMbo - Museo di Arte Moderna",
+    "geo_point_2d": {
+      "lon": 11.3367966934902,
+      "lat": 44.50267978477685
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Martedi e mercoledi 14-19, giovedi 14-10, venerdi, sabato, domenica e festivi 10-19",
+    "accessibile": "SI",
+    "localizzazione": "Via Don Minzoni, 14",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "https://www.museibologna.it/mambo/",
+    "geo_id": "33",
+    "sez_2021_istat": "624",
+    "area_statistica": "MARCONI-2",
+    "zona_prossimita": "Marconi"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "I bagni si trovano all'interno del bar",
+    "costo": "gratuito",
+    "posizione": "Velostazione - ex Dynamo",
+    "geo_point_2d": {
+      "lon": 11.344936904242356,
+      "lat": 44.502635212908245
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Lunedi, martedi, mercoledi e domenica 7-24, giovedi, venerdi e sabato 9-1",
+    "accessibile": "SI",
+    "localizzazione": "Via dell'Indipendenza, 71/Z",
+    "quartiere": "Santo Stefano",
+    "sito_web": "https://salvaiciclisti.bologna.it/exdynamo/",
+    "geo_id": "34",
+    "sez_2021_istat": "1452",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Museo Davia Bargellini",
+    "geo_point_2d": {
+      "lon": 11.351887355394414,
+      "lat": 44.49225563451657
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Martedi, mercoledi e giovedi 10-15, venerdi 14-18, sabato, domenica e festivi 10-18,30",
+    "accessibile": "SI",
+    "localizzazione": "Strada Maggiore, 44",
+    "quartiere": "Santo Stefano",
+    "sito_web": "https://www.museibologna.it/daviabargellini/",
+    "geo_id": "35",
+    "sez_2021_istat": "2454",
+    "area_statistica": "IRNERIO-2",
+    "zona_prossimita": "Irnerio"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "Sono presenti 5 servizi di cui solo quello al Campo delle Palme non e' accessibile",
+    "costo": "gratuito",
+    "posizione": "Cimitero della Certosa",
+    "geo_point_2d": {
+      "lon": 11.30774717957513,
+      "lat": 44.49740451183737
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Aperto con gli orari del Cimitero: INVERNALE (dal 3 novembre al 28 febbraio): 8-17; ESTIVO (dal 1 marzo al 2 novembre): 8-18",
+    "accessibile": "SI",
+    "localizzazione": "Via della Certosa, 18",
+    "quartiere": "Borgo Panigale - Reno",
+    "sito_web": "https://www.bolognaservizicimiteriali.it/home.html",
+    "geo_id": "10",
+    "sez_2021_istat": "886",
+    "area_statistica": "CANALE DI RENO",
+    "zona_prossimita": "Barca"
+  },
+  {
+    "tipologia": "Vespasiani vecchi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Piazza di Porta Saragozza",
+    "geo_point_2d": {
+      "lon": 11.330221426830867,
+      "lat": 44.490341953249946
+    },
+    "descrizione": "Vespasiano in cemento modello \"Bergomi\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a Porta Saragozza, lato viale Aldini",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "18",
+    "sez_2021_istat": "1981",
+    "area_statistica": "MALPIGHI-2",
+    "zona_prossimita": "Malpighi"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Piazza Trento Trieste - Giardino Padre Caroli",
+    "geo_point_2d": {
+      "lon": 11.361453867305233,
+      "lat": 44.48790754629278
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a Piazza Trento e Trieste, 7/4",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "25",
+    "sez_2021_istat": "1306",
+    "area_statistica": "MEZZOFANTI",
+    "zona_prossimita": "Murri"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": "Sono presenti 2 servizi vicini",
+    "costo": "gratuito",
+    "posizione": "Giardini Margherita (vicino all'ingresso di via dei Sabbioni)",
+    "geo_point_2d": {
+      "lon": 11.352599941748846,
+      "lat": 44.48010135767583
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Viale Gamberini",
+    "quartiere": "Santo Stefano",
+    "sito_web": "-",
+    "geo_id": "26",
+    "sez_2021_istat": "1377",
+    "area_statistica": "GIARDINI MARGHERITA",
+    "zona_prossimita": "Murri"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura",
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Mercato delle Erbe",
+    "geo_point_2d": {
+      "lon": 11.338753777198804,
+      "lat": 44.496235928106465
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "INVERNALE (da inizio ottobre a fine aprile): 10-22; ESTIVO (da inizio maggio a fine settembre):10-24; prefestivi: 10-24",
+    "accessibile": "SI",
+    "localizzazione": "Via Belvedere, 4B",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "5",
+    "sez_2021_istat": "694",
+    "area_statistica": "MARCONI-1",
+    "zona_prossimita": "Malpighi"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura",
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Palazzo Comunale",
+    "geo_point_2d": {
+      "lon": 11.341640241601686,
+      "lat": 44.49379260013795
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "INVERNALE (da inizio ottobre a fine aprile): 9-22; ESTIVO (da inizio maggio a fine settembre): 10-24; prefestivi: 9-24",
+    "accessibile": "SI",
+    "localizzazione": "Di fronte a via IV Novembre, 12",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "1",
+    "sez_2021_istat": "2444",
+    "area_statistica": "MALPIGHI-1",
+    "zona_prossimita": "Malpighi"
+  },
+  {
+    "tipologia": "Bagni presidiati",
+    "note": "Sono presenti servizi separati per uomini e donne",
+    "costo": "gratuito",
+    "posizione": "Parco dei Giardini - Ca' Bura",
+    "geo_point_2d": {
+      "lon": 11.352391077211045,
+      "lat": 44.53928700091731
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a via dell'Arcoveggio, 59/8",
+    "quartiere": "Navile",
+    "sito_web": "-",
+    "geo_id": "14",
+    "sez_2021_istat": "2627",
+    "area_statistica": "CROCE COPERTA",
+    "zona_prossimita": "Corticella - Dozza"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura. Bagni al piano terra (ora ad uso bar) e bagni al I° e II° ballatoio",
+    "costo": "gratuito",
+    "posizione": "Sala Borsa",
+    "geo_point_2d": {
+      "lon": 11.342391693083076,
+      "lat": 44.494639846818096
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "Lunedi 14-20, da martedi a venerdi 9-20, sabato 9-19, domenica chiuso",
+    "accessibile": "SI",
+    "localizzazione": "Piazza del Nettuno, 3",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "https://www.bibliotecasalaborsa.it/",
+    "geo_id": "2",
+    "sez_2021_istat": "1954",
+    "area_statistica": "MALPIGHI-1",
+    "zona_prossimita": "Malpighi"
+  },
+  {
+    "tipologia": "Bagni presidiati accessibili",
+    "note": "In occasione di eventi possono esserci variazioni negli orari di apertura",
+    "costo": "a pagamento (50 centesimi)",
+    "posizione": "Parcheggio Riva Reno - via del Rondone",
+    "geo_point_2d": {
+      "lon": 11.336023823204364,
+      "lat": 44.50121810062056
+    },
+    "descrizione": "Servizio igienico in struttura",
+    "orari": "INVERNALE (da inizio ottobre a fine aprile): tutti i giorni con orario 10-19; ESTIVO (da inizio maggio a fine settembre): tutti i giorni 10-21",
+    "accessibile": "SI",
+    "localizzazione": "Via Azzo Gardino, 38",
+    "quartiere": "Porto - Saragozza",
+    "sito_web": "-",
+    "geo_id": "9",
+    "sez_2021_istat": "633",
+    "area_statistica": "MARCONI-2",
+    "zona_prossimita": "Marconi"
+  },
+  {
+    "tipologia": "Vespasiani nuovi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Parco Pier Paolo Pasolini",
+    "geo_point_2d": {
+      "lon": 11.39526644261758,
+      "lat": 44.512827412191626
+    },
+    "descrizione": "Vespasiano di nuova generazione modello \"Domus Aurea\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a via Negri, 2/A",
+    "quartiere": "San Donato - San Vitale",
+    "sito_web": "-",
+    "geo_id": "30",
+    "sez_2021_istat": "1091",
+    "area_statistica": "PILASTRO",
+    "zona_prossimita": "San Donato Nuovo"
+  },
+  {
+    "tipologia": "Vespasiani vecchi",
+    "note": null,
+    "costo": "gratuito",
+    "posizione": "Via Ferrarese",
+    "geo_point_2d": {
+      "lon": 11.35445752772634,
+      "lat": 44.51592186918534
+    },
+    "descrizione": "Vespasiano in cemento modello \"Bergomi\"",
+    "orari": "Sempre aperto",
+    "accessibile": "NO",
+    "localizzazione": "Vicino a via Ferrarese, 201",
+    "quartiere": "Navile",
+    "sito_web": "-",
+    "geo_id": "21",
+    "sez_2021_istat": "322",
+    "area_statistica": "VIA FERRARESE",
+    "zona_prossimita": "Bolognina"
+  }
+]

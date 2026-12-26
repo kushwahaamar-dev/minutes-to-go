@@ -1,4 +1,12 @@
 import type { Adapter } from "../adapter.ts";
+import { amsterdam } from "./amsterdam.ts";
+import { bologna } from "./bologna.ts";
+import { brisbane } from "./brisbane.ts";
+import { cologne } from "./cologne.ts";
+import { edmonton } from "./edmonton.ts";
+import { sanfrancisco } from "./sanfrancisco.ts";
+import { strasbourg } from "./strasbourg.ts";
+import { wellington } from "./wellington.ts";
 import { hongkong } from "./hongkong.ts";
 import { berlin } from "./berlin.ts";
 import { lyon } from "./lyon.ts";
@@ -15,4 +23,12 @@ export const ADAPTERS: Record<string, Adapter> = {
   munich,
   lyon,
   hongkong,
+  amsterdam,
+  bologna,
+  brisbane,
+  cologne,
+  edmonton,
+  sanfrancisco,
+  strasbourg,
+  wellington,
 };

@@ -1,0 +1,16 @@
+{
+  "dataset_id": "public-toilets-in-brisbane",
+  "metas": {
+    "default": {
+      "title": "Public Toilets in Brisbane",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "modified": "2026-12-25T22:03:17+00:00",
+      "publisher": "Brisbane City Council",
+      "attributions": [
+        "Data source: Department of Health and Aged Care, Australia, National Public Toilet Map, Sourced on (see Last processing (data) date in the metadata), under a Creative Commons Attribution 3.0 Australia Licence, https://data.gov.au/data/dataset/national-public-toilet-map. © Brisbane City Council 2026 (The sourced data has been filtered to State = \"QLD\" and geographically to only include toilets in the Brisbane City Council Local Government Area). The suburbs in the sourced data have been updated, using the coordinates in the source",
+        "Based on Australian Bureau of Statistics data"
+      ]
+    }
+  }
+}
