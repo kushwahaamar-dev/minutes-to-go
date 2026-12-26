@@ -84,6 +84,10 @@ input {
   background: var(--ground);
 }
 
+.btn.square[aria-pressed="true"] {
+  background: var(--ink);
+}
+
 .btn svg {
   width: 20px;
   height: 20px;
