@@ -1,6 +1,7 @@
 import type { CityList, Moment, Toilet } from "../core/types.ts";
 import { addDays, dayNumber, holidayOn, state } from "../hours/index.ts";
 import { weekday } from "../hours/dates.ts";
+import { tongueOf } from "../corner/tongue.ts";
 import { withLanguage } from "../words/choose.ts";
 import type { Speech } from "../words/speech.ts";
 import { SHORT_LIST } from "./facts.ts";
@@ -44,13 +45,16 @@ export function cityPage(
     const moment = { date, minute: hour * 60 };
     return `<tr><th scope="row">${esc(f.time(hour * 60))}</th><td class="num">${f.number(countAt(list, moment, "open"))}</td><td class="num">${f.number(countAt(list, moment, "unsure"))}</td></tr>`;
   }).join("");
+  const tongue = tongueOf(cityId);
+  /** Names of toilets and addresses are in the city's own language, whatever the page is in. */
+  const own = tongue ? ` lang="${tongue}"` : "";
   const late = listed(list)
     .filter((t) => state(t, night, list) === "open")
     .sort((a, b) => a.name.localeCompare(b.name, f.locale));
   const lateRows = late
     .map(
       (t) =>
-        `<tr><th scope="row">${esc(t.name)}</th><td>${esc(t.where ?? "")}</td><td class="hours">${esc(t.hours.raw ?? "")}</td></tr>`,
+        `<tr><th scope="row"${own}>${esc(t.name)}</th><td${own}>${esc(t.where ?? "")}</td><td class="hours"${own}>${esc(t.hours.raw ?? "")}</td></tr>`,
     )
     .join("");
   const lights = listed(list).filter(

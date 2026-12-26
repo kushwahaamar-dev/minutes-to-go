@@ -464,6 +464,7 @@ export function Frame() {
                 : undefined
             }
             onClose={store.closeSheet}
+            home={() => mapBox.current?.querySelector<HTMLElement>("[role=application]")}
             boxRef={sheetBox}
           >
             {content}
