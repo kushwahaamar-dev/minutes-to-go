@@ -132,7 +132,16 @@ export type State = "open" | "unsure" | "shut" | "out";
 /** Positions are whole numbers: 2^30 is the width of the web mercator world, so 1 is about 4 cm. */
 export const WORLD = 2 ** 30;
 
-export type LineKind = "street" | "main" | "path" | "steps" | "square" | "bridge";
+/** `Lines.kind` holds an index into this list. */
+export const LINE_KINDS = [
+  "street",
+  "main",
+  "path",
+  "steps",
+  "square",
+  "bridge",
+] as const;
+export type LineKind = (typeof LINE_KINDS)[number];
 
 export interface Lines {
   /** The joints at both ends. */
