@@ -22,7 +22,6 @@ const network = {
 function setup(hash: string) {
   const engine = {
     load: async () => network,
-    open: async () => ({ streets: {} as Streets, network }),
     reach: () => new Promise(() => undefined),
     day: () => new Promise(() => undefined),
     here: () => new Promise(() => undefined),

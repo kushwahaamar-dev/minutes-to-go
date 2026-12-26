@@ -47,9 +47,6 @@ function setup(today = "2026-12-23", minute = 840, load?: Load) {
   const loads: string[] = [];
   const engine: Engine = {
     load: async (_s, list) => ({ id: list.city }) as unknown as Network,
-    open: async () => {
-      throw new Error("the store asks Deps.load for the city, not the engine");
-    },
     reach: () => reach.ask(),
     day: () => day.ask(),
     here: () => here.ask(),

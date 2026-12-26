@@ -1,7 +1,7 @@
 import { CityFileError } from "../city/index.ts";
-import type { Engine } from "../core/types.ts";
+import type { CityEngine } from "../core/types.ts";
 
-export type Method = keyof Engine;
+export type Method = keyof CityEngine;
 
 export interface Request {
   id: number;
@@ -37,7 +37,7 @@ function buffersOf(value: unknown): ArrayBuffer[] {
 }
 
 /** Answers requests on the port with the engine's own answers. */
-export function serve(port: Port, engine: Engine): void {
+export function serve(port: Port, engine: CityEngine): void {
   port.addEventListener("message", (event) => {
     const { id, method, args } = event.data as Request;
     const fn = engine[method] as (...a: unknown[]) => Promise<unknown>;

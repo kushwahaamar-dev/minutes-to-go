@@ -4,13 +4,14 @@ import { CityFileError, readStreets } from "../../src/city/index.ts";
 import { MessageChannel } from "node:worker_threads";
 import { createClient, Superseded, type Link } from "../../src/engine/client.ts";
 import { createEngine } from "../../src/engine/engine.ts";
+import { withOpen } from "../../src/engine/open.ts";
 import { serve, type Port } from "../../src/engine/serve.ts";
 import { rng } from "../rng.ts";
 import { makeTown } from "../town.ts";
 
 function connected() {
   const { port1, port2 } = new MessageChannel();
-  serve(port2 as unknown as Port, createEngine());
+  serve(port2 as unknown as Port, withOpen(createEngine()));
   port1.start();
   port2.start();
   return {

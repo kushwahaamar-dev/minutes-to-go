@@ -304,6 +304,14 @@ export interface Path {
 
 export interface Engine {
   load(streets: Streets, list: CityList): Promise<Network>;
+  reach(moment: Moment, need: Need): Promise<Reach>;
+  day(date: string, need: Need): Promise<Day>;
+  here(x: number, y: number, moment: Moment, need: Need): Promise<Here>;
+  path(x: number, y: number, toilet: number, need: Need): Promise<Path | null>;
+}
+
+/** The engine as the page uses it. */
+export interface CityEngine extends Engine {
   /**
    * Reads a city file and loads it, both in the engine's own thread, so that the page's thread does
    * not spend the first seconds decoding. Gives the page the streets as well as the network.
@@ -312,8 +320,4 @@ export interface Engine {
     bytes: Uint8Array,
     list: CityList,
   ): Promise<{ streets: Streets; network: Network }>;
-  reach(moment: Moment, need: Need): Promise<Reach>;
-  day(date: string, need: Need): Promise<Day>;
-  here(x: number, y: number, moment: Moment, need: Need): Promise<Here>;
-  path(x: number, y: number, toilet: number, need: Need): Promise<Path | null>;
 }

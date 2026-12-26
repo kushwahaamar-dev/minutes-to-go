@@ -1,5 +1,5 @@
 import { CityFileError, type CityFileProblem } from "../city/index.ts";
-import type { Engine } from "../core/types.ts";
+import type { CityEngine } from "../core/types.ts";
 import type { Method, Reply, Request } from "./serve.ts";
 
 /** A reach or here that a newer one of the same kind replaced. The caller can ignore it. */
@@ -32,7 +32,7 @@ const REPLACEABLE: Method[] = ["reach", "here"];
  */
 export function createClient(
   link: Link = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
-): Engine {
+): CityEngine {
   const waiting: Job[] = [];
   let running: Job | undefined;
   const newest = new Map<Method, number>();
@@ -85,5 +85,5 @@ export function createClient(
   const methods: Method[] = ["load", "open", "reach", "day", "here", "path"];
   return Object.fromEntries(
     methods.map((m) => [m, (...args: unknown[]) => call(m, args)]),
-  ) as unknown as Engine;
+  ) as unknown as CityEngine;
 }

@@ -1,6 +1,6 @@
 import type { CityList } from "../core/types.ts";
 import { coarseEnd, readCoarse, type Coarse } from "../city/index.ts";
-import type { Engine, Network, Streets } from "../core/types.ts";
+import type { CityEngine, Network, Streets } from "../core/types.ts";
 import { getBytes, LoadProblem, problemOf } from "../load/fetch.ts";
 import type { CityInfo } from "./state.ts";
 
@@ -62,7 +62,7 @@ export async function loadCity(
   city: CityInfo,
   signal: AbortSignal,
   onCoarse: (coarse: Coarse) => void,
-  engine: Pick<Engine, "open">,
+  engine: Pick<CityEngine, "open">,
 ): Promise<Loaded> {
   let end = 0;
   let sent = false;
