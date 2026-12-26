@@ -332,7 +332,8 @@ export class Renderer {
     gl.uniform1fv(u("u_widths"), look.widths);
     gl.uniform3fv(u("u_scale"), look.scale);
     gl.uniform3fv(u("u_floor"), look.floor);
-    gl.uniform2fv(u("u_fade"), look.fade);
+    gl.uniform3fv(u("u_fade"), look.fade);
+    gl.uniform3fv(u("u_boost"), look.boost);
     gl.uniform1f(u("u_range"), look.range);
     gl.uniform1f(u("u_ppm"), frame.ppm);
     gl.uniform4fv(u("u_dash"), look.dash);

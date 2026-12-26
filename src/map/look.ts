@@ -8,7 +8,8 @@ export interface Look {
   widths: Float32Array;
   scale: [number, number, number];
   floor: [number, number, number];
-  fade: [number, number];
+  fade: [number, number, number];
+  boost: [number, number, number];
   dash: [number, number, number, number];
   outline: [number, number, number];
   range: number;
@@ -31,7 +32,8 @@ export function lookAt(theme: MapTheme, zoom: number, dpr: number): Look {
     widths,
     scale: [quiet.scale, unsure.scale, lit.scale],
     floor: [quiet.floorPx * dpr, unsure.floorPx * dpr, lit.floorPx * dpr],
-    fade: [quiet.thinFade, lit.thinFade],
+    fade: [quiet.thinFade, unsure.thinFade, lit.thinFade],
+    boost: [quiet.boost, unsure.boost, lit.boost],
     dash: [
       unsure.dashPx * dpr,
       unsure.gapPx * dpr,

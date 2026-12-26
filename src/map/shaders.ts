@@ -27,11 +27,13 @@ uniform vec2 u_reach;
 uniform float u_widths[6];
 uniform vec3 u_scale;
 uniform vec3 u_floor;
-uniform vec2 u_fade;
+uniform vec3 u_fade;
+uniform vec3 u_boost;
 uniform float u_range;
 out vec2 v_local;
 flat out vec4 v_geo;
 flat out vec4 v_sc;
+flat out float v_second;
 flat out vec3 v_s;
 flat out vec4 v_open;
 flat out vec4 v_unsure;
@@ -61,8 +63,9 @@ void main() {
   float hq = 0.5 * max(wq, u_floor.x);
   float hu = 0.5 * max(wu, u_floor.y);
   float hl = 0.5 * max(wl, u_floor.z);
-  float sq = mix(1.0, min(1.0, wq / u_floor.x), u_fade.x);
-  float sl = mix(1.0, min(1.0, wl / u_floor.z), u_fade.y);
+  float sq = mix(1.0, min(1.0, wq / u_floor.x * u_boost.x), u_fade.x);
+  float su = mix(1.0, min(1.0, wu / u_floor.y * u_boost.y), u_fade.y);
+  float sl = mix(1.0, min(1.0, wl / u_floor.z * u_boost.z), u_fade.z);
 
   vec2 o = vec2(at(u_open0, a_joint.x), at(u_open0, a_joint.y));
   vec2 n = vec2(at(u_open1, a_joint.x), at(u_open1, a_joint.y));
@@ -83,6 +86,7 @@ void main() {
   v_local = vec2(along, across);
   v_geo = vec4(len, hq, hu, hl);
   v_sc = vec4(sq, sl, lit ? 1.0 : 0.0, second ? 1.0 : 0.0);
+  v_second = su;
   v_s = vec3(a_s, L);
   v_open = vec4(o, n);
   v_unsure = vec4(uo, un);
@@ -93,6 +97,7 @@ precision highp float;
 in vec2 v_local;
 flat in vec4 v_geo;
 flat in vec4 v_sc;
+flat in float v_second;
 flat in vec3 v_s;
 flat in vec4 v_open;
 flat in vec4 v_unsure;
@@ -148,7 +153,7 @@ void main() {
     float stripe = clamp(min(q, u_outline.x - q) + 0.5, 0.0, 1.0);
     float inner = clamp(h - u_dash.z - r + 0.5, 0.0, 1.0);
     float wide = smoothstep(u_outline.y, u_outline.z, 2.0 * v_geo.z);
-    second = mix(line, max(ring, stripe * inner), wide) * clamp(cutSecond + 0.5, 0.0, 1.0);
+    second = mix(line, max(ring, stripe * inner), wide) * clamp(cutSecond + 0.5, 0.0, 1.0) * v_second;
   }
   float field = clamp((eLit + u_range) / (u_range + 2.0), 0.0, 1.0);
   if (max(quiet, max(second, bright)) < 0.002) discard;
@@ -184,7 +189,7 @@ void main() {
   vec4 c = vec4(u_quiet * f.r, f.r);
   c = over(vec4(u_unsure * f.g, f.g), c);
   c = over(vec4(u_glow * a, a), c);
-  float casing = clamp(e + u_look.y + 0.5, 0.0, 1.0) * f.a;
+  float casing = clamp(e + u_look.y + 0.5, 0.0, 1.0) * smoothstep(0.7, 1.0, f.a);
   c = over(vec4(u_casing * casing, casing), c);
   float fill = clamp(e + 0.5, 0.0, 1.0) * f.a;
   c = over(vec4(u_lit * fill, fill), c);

@@ -19,7 +19,13 @@ export interface MapTheme {
   /** How wide a street of each kind is, by zoom. */
   widths: Record<LineKind, Stops>;
   /** Streets that nothing lights. Thinner than `floorPx` they keep that width and lose brightness. */
-  quiet: { color: string; scale: number; floorPx: number; thinFade: number };
+  quiet: {
+    color: string;
+    scale: number;
+    floorPx: number;
+    thinFade: number;
+    boost: number;
+  };
   /**
    * Streets where only an unsure toilet is within the walk: a dashed line when narrow,
    * a dashed outline with hatching inside when wide.
@@ -28,6 +34,8 @@ export interface MapTheme {
     color: string;
     scale: number;
     floorPx: number;
+    thinFade: number;
+    boost: number;
     dashPx: number;
     gapPx: number;
     outlinePx: number;
@@ -37,7 +45,11 @@ export interface MapTheme {
     outlineFromPx: number;
     outlineToPx: number;
   };
-  /** thinFade 0: lit streets keep full brightness however thin. 1: brightness follows width. */
+  /**
+   * Thinner than floorPx a street keeps that width and its brightness follows its width:
+   * thinFade 0 keeps full brightness, 1 follows it, and boost lifts it so that a dense
+   * grid of hairlines still reads as a lit area.
+   */
   lit: {
     color: string;
     casing: string;
@@ -45,6 +57,7 @@ export interface MapTheme {
     scale: number;
     floorPx: number;
     thinFade: number;
+    boost: number;
   };
   glow: { color: string; alpha: number; radiusPx: number };
   marks: {
