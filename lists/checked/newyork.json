@@ -1,0 +1,534 @@
+[
+  {
+    "id": "nyc-129",
+    "verdict": "contradicted",
+    "source": "https://hudsonriverpark.org/restrooms/",
+    "date": "2026-12-26",
+    "words": "Hudson River Park Trust lists Chelsea Waterside Wednesday 8 am to 10 pm. The city list says 10 am to midnight."
+  },
+  {
+    "id": "nyc-284",
+    "verdict": "contradicted",
+    "source": "https://hudsonriverpark.org/restrooms/",
+    "date": "2026-12-26",
+    "words": "Hudson River Park Trust lists Pier 45 restrooms 9 am to 8 pm. The city list says until midnight."
+  },
+  {
+    "id": "nyc-403",
+    "verdict": "confirmed",
+    "source": "https://hudsonriverpark.org/restrooms/",
+    "date": "2026-12-26",
+    "words": "Hudson River Park Trust lists Gansevoort Peninsula Monday to Wednesday 10 am to 12 am."
+  },
+  {
+    "id": "nyc-571",
+    "verdict": "confirmed",
+    "source": "https://hudsonriverpark.org/restrooms/",
+    "date": "2026-12-26",
+    "words": "Hudson River Park Trust lists the Pier 40 courtyard tunnel restroom 6 am to 12 am. The second floor closes at 10 pm."
+  },
+  {
+    "id": "nyc-805",
+    "verdict": "confirmed",
+    "source": "https://hudsonriverpark.org/restrooms/",
+    "date": "2026-12-26",
+    "words": "Hudson River Park Trust lists Pier 57 ground floor 6 am to 1 am. The rooftop closes at 10 pm."
+  },
+  {
+    "id": "nyc-155",
+    "verdict": "contradicted",
+    "source": "https://brooklynarmyterminal.com/visit",
+    "date": "2026-12-26",
+    "words": "The terminal says its public spaces are open sunrise to sunset every day. The list says Building A is open 24/7."
+  },
+  {
+    "id": "nyc-367",
+    "verdict": "contradicted",
+    "source": "https://brooklynarmyterminal.com/visit",
+    "date": "2026-12-26",
+    "words": "The terminal says its public spaces are open sunrise to sunset every day. The list says the Annex is open 24/7."
+  },
+  {
+    "id": "nyc-1087",
+    "verdict": "contradicted",
+    "source": "https://brooklynarmyterminal.com/visit",
+    "date": "2026-12-26",
+    "words": "The terminal says its public spaces are open sunrise to sunset every day. The list says Building B is open 24/7."
+  },
+  {
+    "id": "nyc-577",
+    "verdict": "contradicted",
+    "source": "https://madebushterminal.nyc/visit-made",
+    "date": "2026-12-26",
+    "words": "MADE says its public spaces are open sunrise to sunset. The city list says Building A is open 24/7."
+  },
+  {
+    "id": "nyc-138",
+    "verdict": "confirmed",
+    "source": "https://www.exxonmobilfuels.com/en/find-gas-station/bronx-ny-parkwaymajordeegansouth-200330429",
+    "date": "2026-12-26",
+    "words": "Mobil at 71 Major Deegan Expressway, 4 m from the listed point, is open 24 hours. A review says the restrooms are often out of order or limited to customers."
+  },
+  {
+    "id": "nyc-497",
+    "verdict": "confirmed",
+    "source": "https://www.exxonmobilfuels.com/en/find-gas-station/mobil-ashland-or-truax70ashland-200321047/bronx-ny-mobil-200330421",
+    "date": "2026-12-26",
+    "words": "Mobil at 70 Major Deegan Expressway is open 24 hours (about 100 m from the listed point). Restroom access is not mentioned."
+  },
+  {
+    "id": "nyc-292",
+    "verdict": "confirmed",
+    "source": "https://exa.ai/library/places?ids=y6z6wnqly7q%2C9y9vlczfxq9",
+    "date": "2026-12-26",
+    "words": "Gulf at 196-03 Grand Central Parkway, 13 m from the listed point, is listed open 24 hours on a place directory. No operator page found; restroom access not mentioned."
+  },
+  {
+    "id": "nyc-569",
+    "verdict": "contradicted",
+    "source": "https://www.dunkindonuts.com/locations/us/ny/bronx/1320-hutchinson-river-pkwy/store-341194/",
+    "date": "2026-12-26",
+    "words": "The Dunkin at the Citgo on the northbound Hutchinson River Parkway, at the listed point, is open 4:30 am to 11 pm on weekdays. At 11 pm it is shut. The list says 24 hours."
+  },
+  {
+    "id": "nyc-743",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/opportunities/concessions/directory",
+    "date": "2026-12-26",
+    "words": "Same Citgo station as the Dunkin. The station itself has no page with hours."
+  },
+  {
+    "id": "nyc-612",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/opportunities/concessions/directory",
+    "date": "2026-12-26",
+    "words": "Parks lists the concession but gives no hours. No station page found."
+  },
+  {
+    "id": "nyc-976",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/opportunities/concessions/directory",
+    "date": "2026-12-26",
+    "words": "Parks lists the concession but gives no hours. No station page found."
+  },
+  {
+    "id": "nyc-512",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/opportunities/concessions/directory",
+    "date": "2026-12-26",
+    "words": "Parks lists the Shore Parkway concession but gives no hours. No station page found."
+  },
+  {
+    "id": "nyc-130",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/opportunities/concessions/listing?id=404",
+    "date": "2026-12-26",
+    "words": "Parks lists a Wendy's as the concession in Keltch Park. No page with its hours or restroom access."
+  },
+  {
+    "id": "nyc-749",
+    "verdict": "nothing found",
+    "source": "https://capitalplanning.nyc.gov/pops/M050049",
+    "date": "2026-12-26",
+    "words": "The City Planning record says only \"restricted hours\" for 575 Fifth Avenue. No building page found."
+  },
+  {
+    "id": "nyc-324",
+    "verdict": "confirmed",
+    "source": "https://alleypondgolf.com/pages/contact",
+    "date": "2026-12-26",
+    "words": "Alley Pond Golf Center says it is open 6 am to 12 am every day. The list says 6:30 am to 11:30 pm. Restrooms are inside a golf venue."
+  },
+  {
+    "id": "nyc-352",
+    "verdict": "confirmed",
+    "source": "https://www.mccarrentennisnyc.com/information",
+    "date": "2026-12-26",
+    "words": "McCarren Tennis Center says Monday to Sunday 6 am to 12 am. It is a paid tennis club, so a stranger may be asked to pay."
+  },
+  {
+    "id": "nyc-872",
+    "verdict": "confirmed",
+    "source": "https://matchpoint.nyc/bensonhurst/",
+    "date": "2026-12-26",
+    "words": "MatchPoint says Monday to Friday 7 am to 12 am. It is a tennis club, so a stranger may be asked to pay."
+  },
+  {
+    "id": "nyc-575",
+    "verdict": "confirmed",
+    "source": "https://www.panynj.gov/content/dam/port-authority/pdfs/altlernative-project-delivery-pdfs/RFIF-Briefing-Book.pdf",
+    "date": "2026-12-26",
+    "words": "The Port Authority says the terminal runs 24 hours and the South Wing closes from 1:00 to 5:30 am. That fits the list. 2021 document."
+  },
+  {
+    "id": "nyc-1021",
+    "verdict": "confirmed",
+    "source": "https://www.panynj.gov/content/dam/port-authority/pdfs/altlernative-project-delivery-pdfs/RFIF-Briefing-Book.pdf",
+    "date": "2026-12-26",
+    "words": "Same Port Authority document: terminal open 24 hours, South Wing closed 1:00 to 5:30 am. Level 2 toilets not named separately."
+  },
+  {
+    "id": "nyc-835",
+    "verdict": "confirmed",
+    "source": "https://busstations.us/gw-bridge-bus-station/",
+    "date": "2026-12-26",
+    "words": "Station open daily 5 am to 1 am, quoted from the Port Authority. Second-hand page; the Port Authority page was not read."
+  },
+  {
+    "id": "nyc-21",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/high-bridge",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-59",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/spuyten-duyvil",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-74",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/van-cortlandt",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-159",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/woodlawn-heights",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-212",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/washington-heights",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-224",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/baychester",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-248",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/mott-haven",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-294",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/macombs-bridge",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 11 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-323",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/st-agnes",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-346",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/yorkville",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 11 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-632",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/throgs-neck",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-643",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/morris-park",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-659",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/sedgwick",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-692",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/jerome-park",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-708",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/tremont",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-766",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/westchester-square",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 11 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-774",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/riverdale",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-847",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/soundview",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-848",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/parkchester",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 8 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-850",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/woodstock",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-883",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/lpa",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10:30 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-967",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/pelham-bay",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-975",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/wakefield",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday closed for renovation until 4 January. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-997",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/kips-bay",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-1033",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/kingsbridge",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-1042",
+    "verdict": "contradicted",
+    "source": "https://www.nypl.org/locations/schwarzman",
+    "date": "2026-12-26",
+    "words": "The library page shows Wednesday 10 am to 8 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night."
+  },
+  {
+    "id": "nyc-282",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-199",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-795",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-559",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-954",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-750",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-149",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-373",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-182",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-700",
+    "verdict": "contradicted",
+    "source": "https://bryantpark.org/the-park/public-restrooms",
+    "date": "2026-12-26",
+    "words": "Bryant Park Corporation lists the 40th Street restroom November to December Monday to Wednesday 7 am to 10 pm and Thursday to Sunday 7 am to midnight. The city list says 8 am to 4 pm."
+  },
+  {
+    "id": "nyc-87",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-852",
+    "verdict": "nothing found",
+    "source": "https://publicspaces.fyi/amenities/public-bathrooms-nyc",
+    "date": "2026-12-26",
+    "words": "The city's own data marks this one Seasonal (open only part of the year). That is the same city data, so it is not counted. No independent page found."
+  },
+  {
+    "id": "nyc-760",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-810",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-25",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-777",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-1048",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-191",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-148",
+    "verdict": "nothing found",
+    "source": "https://publicspaces.fyi/amenities/public-bathrooms-nyc",
+    "date": "2026-12-26",
+    "words": "The city's own data marks this one Seasonal (open only part of the year). That is the same city data, so it is not counted. No independent page found."
+  },
+  {
+    "id": "nyc-1023",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/beaches",
+    "date": "2026-12-26",
+    "words": "Parks says its beaches are open from Memorial Day weekend. Nothing found that says whether this boardwalk comfort station is open in December."
+  },
+  {
+    "id": "nyc-309",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-165",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-899",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  },
+  {
+    "id": "nyc-1001",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/beaches",
+    "date": "2026-12-26",
+    "words": "Parks says its beaches are open from Memorial Day weekend. Nothing found that says whether this boardwalk comfort station is open in December."
+  },
+  {
+    "id": "nyc-322",
+    "verdict": "nothing found",
+    "source": "https://www.nycgovparks.org/facilities/restrooms",
+    "date": "2026-12-26",
+    "words": "The Parks page repeats the same 8 am to 4 pm line the list is built from. No park page, news report or review about this restroom in winter found."
+  }
+]
