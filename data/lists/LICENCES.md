@@ -189,4 +189,16 @@ These did not pass the brief's rule. Cities whose servers did not answer are mar
 - Melbourne, Helsinki, Adelaide, Barcelona: no opening hours in the list.
 - London from the Great British map: it was taken first and removed on 2026-12-26. Of 1,919 working entries 638 (33.2%) have readable hours, which is under the 60% the brief asks for, and it is the same reason Edinburgh and York were left out. The list is CC BY 4.0 and would be fine otherwise: https://www.toiletmap.org.uk/dataset.
 - Edinburgh and York from the Great British map: hours for about a quarter of entries.
-- Zurich (CC0 in the record, changed 2026-12-22), Sydney and the Australian national map, Amsterdam, Seoul, Taipei: not checked, because the servers did not answer or no list was found; see the report.
+- Zurich: CC0 in the record, changed 2026-12-22, about 80 entries with hours in an `oeffnungsz` column. The city's download and WFS servers (www.ogd.stadt-zuerich.ch, www.stadt-zuerich.ch) timed out on every try on 2026-12-26, over IPv4 and IPv6. Not downloaded, so not taken. Worth trying again from another network.
+- Vancouver: the list has hours for 13 of 162 entries (8%). No "dawn to dusk" wording appears in it.
+- Seoul and Busan: the national standard file can be had without an account, and about 80 to 88% of the entries have readable hours, but the newest row in the whole country is dated 2020-06-04. Not a live register.
+- Sydney and the National Public Toilet Map: data.gov.au answered 503 and its catalogue 403, and the only reachable copy (NSW Spatial Services) says "Licence Not Specified". Brisbane Council's republication of the same list, under CC BY 4.0, is taken instead.
+- Taipei, Singapore, Tokyo wards, Yokohama, Osaka: lists without opening hours, or hours columns that are empty.
+- Copenhagen (hours are only "Døgnåbent" and "Natlukket"), Stockholm, Oslo, Malmö, Aarhus, Rotterdam (no hours), Antwerp (51% readable, terms page blocks automated requests), Dublin (list dates from 2021), Cardiff (most entries are partner cafés).
+- Seattle (no licence stated, hours "7AM - 7/9PM"), Boston (no licence found), Atlanta, Denver (no hours column), Los Angeles, Philadelphia, Portland, Honolulu, Washington, Chicago and others: no list with hours, or none kept up.
+- Nantes (55% readable, attributes not maintained since September 2025), Nice (no reuse licence), Rennes (2023), Toulouse, Marseille, Grenoble, Madrid, Milan, Turin, Prague (no hours column), Warsaw (newest entry April 2025, licence not readable).
+- Montpellier: the list is ODbL with 68% readable hours, but the portal's own dates are 2018 and no entry carries a date, so nothing shows it is kept up. Not taken.
+- Münster: 6 of its 28 entries can light a street (22 are partner toilets) and the list has no entry at night worth drawing. Written and tested, then set aside: the files are in the scratch folder.
+- Lisbon (CC0, no hours column), Zagreb (no hours), Tel Aviv (hours present but the list is dated April 2025, "all rights reserved", and times are written in both directions), Luzern (2022).
+- Basel, Geneva (hours only as "Annuelle"), Hamburg, Frankfurt, Stuttgart, Düsseldorf, Leipzig (21 entries), Linz (2023), Dresden, Dortmund, Essen, Bonn: no usable list with hours, or not kept up.
+- Dozens of other cities in Latin America, Africa, the Gulf and South-East Asia: nothing found on the cities' own portals in a bounded search. A negative here means not found, not that it does not exist.

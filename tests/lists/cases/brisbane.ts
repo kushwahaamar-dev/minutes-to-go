@@ -5,7 +5,7 @@ const ALL = "Mo-Su";
 /** Real strings from the Brisbane list of 2026-12-26. Answers worked out by hand first. */
 export const CASES: Case[] = [
   ["en", "OPEN: 24 hours", `${ALL} 00:00-24:00`],
-  ["en", "OPEN: Daylight hours", "unread"],
+  ["en", "OPEN: Daylight hours", "Mo-Su sunrise-sunset"],
   ["en", "OPEN: Variable hours", "unread"],
   ["en", "OPEN: Venue hours", "unread"],
   ["en", "Currently closed", "unread"],

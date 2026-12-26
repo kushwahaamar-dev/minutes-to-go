@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { SUNRISE, SUNSET } from "../../../src/core/types.ts";
 import { brisbane, brisbaneHours } from "../../../data/lists/cities/brisbane.ts";
 import { readHours } from "../../../data/lists/hours.ts";
 import { actual, expected } from "../notation.ts";
@@ -41,8 +42,9 @@ test("an out of order note takes a toilet out", () => {
   expect(byId("bne-55279").working).toBe(false);
 });
 
-test("daylight hours and variable hours stay unread", () => {
-  expect(byId("bne-16087").hours.read).toBe("unread");
+test("daylight hours are read as sunrise to sunset, variable hours stay unread", () => {
+  expect(byId("bne-16087").hours.read).toBe("read");
+  expect(byId("bne-16087").hours.seasons[0]!.week[2]).toEqual([[SUNRISE, SUNSET]]);
   expect(byId("bne-18079").hours.read).toBe("unread");
 });
 
