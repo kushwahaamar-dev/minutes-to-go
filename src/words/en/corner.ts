@@ -65,7 +65,7 @@ export const toilet = {
   out: "Listed as out of order.",
   unsure: "The list gives no hours we can read for this moment.",
   onlyMapped:
-    "Only on OpenStreetMap, not on the city's list. Nobody has said when it is open.",
+    "Only on OpenStreetMap, not on the city's list. Nobody has said when it is listed as open.",
   facts: {
     walk: "Walk from the corner",
     price: "Price",
@@ -101,11 +101,11 @@ export const toilet = {
     season: (f: Format, from: string, to: string) =>
       `${f.monthDay(from)} to ${f.monthDay(to)}`,
     outsideShut: "Outside these hours it is listed as shut.",
-    outsideUnsure: "The list hints at later hours in this season without saying when.",
+    outsideUnsure: "The list mentions later hours in this season without saying when.",
     holidays: {
       same: "These hours stay the same on public holidays.",
       shut: "Shut on public holidays.",
-      none: "The list does not say about public holidays. On those days we call everything except toilets listed around the clock hours not known.",
+      none: "The list does not say what happens on public holidays. On those days we show every toilet except the ones listed around the clock as hours not known.",
     },
     noSeason: "On this date the list gives no hours, so it is listed as shut.",
   },
@@ -120,7 +120,7 @@ export const toilet = {
     checked: (f: Format, date: string) => `Looked at on ${f.date(date)}:`,
     verdicts: {
       confirmed: "confirmed the hours",
-      contradicted: "gave other hours, so this one is not lit as listed as open",
+      contradicted: "gave other hours, so this toilet is not counted as listed as open",
       "nothing found": "found nothing to confirm or contradict them",
     },
   },
