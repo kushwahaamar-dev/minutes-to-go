@@ -1,4 +1,4 @@
-import type { ToiletKind } from "../../src/core/types.ts";
+import type { CityList, ToiletKind } from "../../src/core/types.ts";
 
 export function yesNo(v: unknown, yes: string[], no: string[]): boolean | null {
   const s = String(v ?? "")
@@ -39,3 +39,16 @@ export function idFor(
 }
 
 export type Kind = ToiletKind;
+
+/** One toilet to a line, sorted by id, so a night with no change leaves no diff. */
+export function serialise(list: CityList): string {
+  const toilets = [...list.toilets].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
+  const lines = toilets.map((t) => JSON.stringify(t));
+  return (
+    `{"city":${JSON.stringify(list.city)},"list":${JSON.stringify(list.list)},"toilets":[\n` +
+    lines.join(",\n") +
+    "\n]}\n"
+  );
+}

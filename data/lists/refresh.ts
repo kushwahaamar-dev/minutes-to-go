@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import type { CityList } from "../../src/core/types.ts";
 import type { Adapter } from "./adapter.ts";
 import { ADAPTERS } from "./cities/index.ts";
+import { readChecks, withChecks } from "./checks.ts";
+import { serialise } from "./common.ts";
 import { get } from "./http.ts";
 
 /** Outside the box and more than this share of the list: something is wrong with the list. */
@@ -14,18 +16,6 @@ const MAX_SIZE_CHANGE = 0.2;
 const MAX_READ_DROP = 0.1;
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-
-export function serialise(list: CityList): string {
-  const toilets = [...list.toilets].sort((a, b) =>
-    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
-  );
-  const lines = toilets.map((t) => JSON.stringify(t));
-  return (
-    `{"city":${JSON.stringify(list.city)},"list":${JSON.stringify(list.list)},"toilets":[\n` +
-    lines.join(",\n") +
-    "\n]}\n"
-  );
-}
 
 export function readRate(list: CityList): number {
   const withWords = list.toilets.filter((t) => t.hours.read !== "none");
@@ -69,6 +59,8 @@ export async function refreshCity(
   adapter: Adapter,
   options: {
     dir: string;
+    /** Where lists/checked is. */
+    root: string;
     today: string;
     get: (url: string) => Promise<string>;
     force?: boolean;
@@ -81,11 +73,14 @@ export async function refreshCity(
     const toilets = parsed.toilets.filter(
       (t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n,
     );
-    const next: CityList = {
-      city: adapter.city,
-      list: { ...adapter.info, fetched: options.today, changed: parsed.changed },
-      toilets,
-    };
+    const next = withChecks(
+      {
+        city: adapter.city,
+        list: { ...adapter.info, fetched: options.today, changed: parsed.changed },
+        toilets,
+      },
+      readChecks(adapter.city, options.root),
+    );
     const prev = existsSync(file)
       ? (JSON.parse(readFileSync(file, "utf8")) as CityList)
       : null;
@@ -140,6 +135,7 @@ async function main(args: string[]) {
   for (const city of chosen) {
     const out = await refreshCity(ADAPTERS[city]!, {
       dir: join(ROOT, "lists"),
+      root: ROOT,
       today,
       get,
       force,

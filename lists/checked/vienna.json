@@ -1,174 +1,153 @@
 [
   {
-    "id": "vienna-683624",
+    "id": "M48_0033",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683748",
-    "verdict": "nothing found",
-    "source": "",
-    "date": "2026-12-26",
-    "words": "No page about this toilet found that does not repeat the city list."
-  },
-  {
-    "id": "vienna-683762",
+    "id": "M45_FWC02",
     "verdict": "contradicted",
     "source": "https://data.wien.gv.at/daten/geo?outputFormat=csv&request=GetFeature&service=WFS&srsName=EPSG%3A4326&typeName=ogdwien%3AWCANLAGE2OGD&version=1.1.0",
     "date": "2026-12-26",
     "words": "The city's own record (M45_FWC02) has \"Wintersperre\" in its restrictions column, which the list reader dropped. The MA 45 Danube Island map also marks some toilets closed in winter. Same city data, a column the list ignored."
   },
   {
-    "id": "vienna-683612",
+    "id": "WL_002",
     "verdict": "contradicted",
     "source": "https://presse.wien.gv.at/2019/09/24/betreute-sanitaeranlage-am-stephansplatz",
     "date": "2026-12-26",
     "words": "Wiener Linien says the attended toilet is open 6 am to 11 pm. After that only the accessible cabin is open as a night toilet, with a Euro key. The city data gives attended hours of 8 am to 8 pm. 2019 release."
   },
   {
-    "id": "vienna-683692",
+    "id": "M48_0073",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683658",
+    "id": "M48_0065",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683715",
+    "id": "M48_0108",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683747",
+    "id": "M48_0099",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683685",
+    "id": "M48_0137",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683603",
+    "id": "M48_0076",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683636",
-    "verdict": "nothing found",
-    "source": "",
-    "date": "2026-12-26",
-    "words": "No page about this toilet found that does not repeat the city list."
-  },
-  {
-    "id": "vienna-683609",
+    "id": "M48_0002",
     "verdict": "nothing found",
     "source": "https://www.wien.gv.at/zusammenleben/oeffentliche-wc-bezirk1",
     "date": "2026-12-26",
     "words": "The city's district page confirms an attended toilet at Irisgasse but gives no hours."
   },
   {
-    "id": "vienna-683678",
+    "id": "M48_0096",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683736",
+    "id": "M48_0010",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683595",
+    "id": "M48_0129",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683735",
+    "id": "M48_0743",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683700",
+    "id": "M48_0019",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683687",
+    "id": "M48_0053",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683695",
+    "id": "M48_0075",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683586",
+    "id": "M48_0089",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683689",
+    "id": "M48_0087",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683745",
+    "id": "M48_0098",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683727",
+    "id": "M48_0216",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",
     "words": "No page about this toilet found that does not repeat the city list."
   },
   {
-    "id": "vienna-683610",
-    "verdict": "nothing found",
-    "source": "",
-    "date": "2026-12-26",
-    "words": "No page about this toilet found that does not repeat the city list."
-  },
-  {
-    "id": "vienna-683763",
+    "id": "M48_0038",
     "verdict": "nothing found",
     "source": "",
     "date": "2026-12-26",

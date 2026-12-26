@@ -87,6 +87,20 @@ describe("what is never open", () => {
       state(toilet(open, { from: "osm", working: false }), at("2026-12-23", 12), L),
     ).toBe("out");
   });
+  test("an entry a second source contradicts is never open, one it confirms still is", () => {
+    const check = {
+      source: "https://example.org",
+      date: "2026-12-26",
+      words: "Shuts at 8.",
+    };
+    const m = at("2026-12-23", 12);
+    expect(
+      state(toilet(open, { check: { ...check, verdict: "contradicted" } }), m, L),
+    ).toBe("unsure");
+    expect(state(toilet(open, { check: { ...check, verdict: "confirmed" } }), m, L)).toBe(
+      "open",
+    );
+  });
   test("urinals, partner cafés and customers' toilets", () => {
     expect(state(toilet(open, { urinalOnly: true }), at("2026-12-23", 12), L)).toBe(
       "unsure",

@@ -116,7 +116,9 @@ function stateOn(t: Toilet, f: DayFacts, minute: number): State {
   if (t.access !== "public") return "unsure";
   if (t.hours.read !== "read") return "unsure";
   const result = hoursState(t.hours, f, minute);
-  return result === "open" && t.urinalOnly ? "unsure" : result;
+  return result === "open" && (t.urinalOnly || t.check?.verdict === "contradicted")
+    ? "unsure"
+    : result;
 }
 
 /**

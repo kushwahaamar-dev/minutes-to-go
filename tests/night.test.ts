@@ -37,6 +37,16 @@ describe("lists/checked", () => {
         expect(new Set(checks.map((c) => c.id)).size).toBe(checks.length);
       });
 
+      it("names entries that are in the list", () => {
+        const list = JSON.parse(
+          readFileSync(new URL(`../lists/${file}`, import.meta.url), "utf8"),
+        );
+        const ids = new Set<string>(list.toilets.map((t: { id: string }) => t.id));
+        expect(checks.filter((c) => !ids.has(c.id))).toEqual([]);
+        const marked = list.toilets.filter((t: { check?: unknown }) => t.check);
+        expect(marked.length).toBe(checks.length);
+      });
+
       it("uses only the three verdicts and a real date", () => {
         for (const c of checks) {
           expect(["confirmed", "contradicted", "nothing found"]).toContain(c.verdict);

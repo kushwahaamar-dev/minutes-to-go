@@ -87,6 +87,20 @@ export interface Toilet {
   touched: string | null;
   /** The source's own page about it. */
   link: string | null;
+  /** What a second source said when someone looked, from lists/checked. */
+  check?: Check;
+}
+
+/**
+ * A second source's word about one entry. "contradicted" means the list is wrong about it,
+ * so it is never lit as open. The other two change nothing.
+ */
+export interface Check {
+  verdict: "confirmed" | "contradicted" | "nothing found";
+  source: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  words: string;
 }
 
 export interface ListInfo {

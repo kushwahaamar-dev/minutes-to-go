@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import type { Adapter } from "../../data/lists/adapter.ts";
-import { problem, refreshCity, serialise } from "../../data/lists/refresh.ts";
+import { serialise } from "../../data/lists/common.ts";
+import { problem, refreshCity } from "../../data/lists/refresh.ts";
 import { readHours } from "../../data/lists/hours.ts";
 import type { CityList, Toilet } from "../../src/core/types.ts";
 
@@ -65,13 +66,13 @@ test("one toilet per line, sorted by id", () => {
 test("writes once, then leaves the file alone when only the day changed", async () => {
   const dir = mkdtempSync(join(tmpdir(), "lists-"));
   const a = adapterOf(() => many(20));
-  expect((await refreshCity(a, { dir, today: "2026-12-01", get: never })).status).toBe(
-    "written",
-  );
+  expect(
+    (await refreshCity(a, { dir, root: dir, today: "2026-12-01", get: never })).status,
+  ).toBe("written");
   const before = readFileSync(join(dir, "test.json"), "utf8");
-  expect((await refreshCity(a, { dir, today: "2026-12-02", get: never })).status).toBe(
-    "unchanged",
-  );
+  expect(
+    (await refreshCity(a, { dir, root: dir, today: "2026-12-02", get: never })).status,
+  ).toBe("unchanged");
   expect(readFileSync(join(dir, "test.json"), "utf8")).toBe(before);
 });
 
@@ -79,12 +80,12 @@ test("a list that shrinks by half never overwrites the good one", async () => {
   const dir = mkdtempSync(join(tmpdir(), "lists-"));
   await refreshCity(
     adapterOf(() => many(20)),
-    { dir, today: "2026-12-01", get: never },
+    { dir, root: dir, today: "2026-12-01", get: never },
   );
   const before = readFileSync(join(dir, "test.json"), "utf8");
   const out = await refreshCity(
     adapterOf(() => many(10)),
-    { dir, today: "2026-12-02", get: never },
+    { dir, root: dir, today: "2026-12-02", get: never },
   );
   expect(out.status).toBe("failed");
   expect(out.message).toContain("20 rows became 10");
@@ -126,7 +127,9 @@ test("one failing city does not stop the next", async () => {
   const good = adapterOf(() => many(5), "good");
   const outcomes = [];
   for (const a of [bad, good])
-    outcomes.push(await refreshCity(a, { dir, today: "2026-12-01", get: never }));
+    outcomes.push(
+      await refreshCity(a, { dir, root: dir, today: "2026-12-01", get: never }),
+    );
   expect(outcomes.map((o) => o.status)).toEqual(["failed", "written"]);
   expect(readFileSync(join(dir, "bad.json"), "utf8")).toBe("keep");
 });
