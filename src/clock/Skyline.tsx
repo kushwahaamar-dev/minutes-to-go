@@ -8,12 +8,12 @@ import { drawSkyline, xOf, type Grid } from "./skyline.ts";
 
 type SkyProps = Pick<
   ClockProps,
-  "day" | "minute" | "dark" | "sun" | "cornerDay" | "onMinute" | "listed"
+  "day" | "minute" | "dark" | "sun" | "cornerDay" | "onMinute"
 > & {
   /** The night the clocks change, if it is one. */
   change: Change | null;
-  /** How many are listed as open at the chosen minute. */
-  open: number;
+  /** What a screen reader says for the chosen minute. */
+  valueText: string;
   /** Called when the visitor touches the clock, so that playing stops. */
   onTouch(): void;
 };
@@ -124,7 +124,7 @@ export function Skyline(p: SkyProps) {
       aria-valuemin={0}
       aria-valuemax={LAST}
       aria-valuenow={p.minute}
-      aria-valuetext={w.clock.sliderValue(f, f.time(p.minute), p.open, p.listed)}
+      aria-valuetext={p.valueText}
       onKeyDown={(e) => {
         const move = keys[e.key];
         if (!move) return;

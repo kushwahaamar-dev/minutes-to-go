@@ -1,100 +1,241 @@
 .dark {
-  background: var(--ground);
-  color: var(--ink);
-  min-height: 100dvh;
-  padding: var(--s5) var(--s4) var(--s7);
+  --pad: var(--s4);
+  --bleed: var(--pad);
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--pad) var(--s7);
   display: flex;
   flex-direction: column;
-  gap: var(--s4);
-  transition: background-color 0.4s;
+  gap: var(--s5);
+}
+
+.dark .top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
 }
 
 .dark h1 {
-  font-size: 2.5rem;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.05;
+  font-weight: var(--text-strong);
 }
 
-.dark .intro {
-  max-width: 60ch;
+.dark .lead {
+  max-width: 62ch;
+  font-size: var(--t-lead);
+  line-height: 1.3;
 }
 
-.dark .controls {
+.dark .key {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s3);
+  gap: var(--s1) 0;
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+
+.dark .key .item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: var(--s2);
+}
+
+.dark .key .lead {
+  flex-basis: 100%;
+  max-width: none;
+  font-size: inherit;
+}
+
+.dark .hint {
+  font-size: var(--t-small);
+  margin-top: calc(-1 * var(--s1));
+}
+
+.dark .fact {
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+@media (min-width: 640px) {
+  .dark .key .lead {
+    flex-basis: auto;
+    margin-right: var(--s3);
+  }
+}
+
+/* A window in the key is the same window the fronts are made of. */
+.dark .glyph {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+}
+
+.dark .glyph.open {
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat,
+    var(--window);
+}
+
+.dark .glyph.unsure {
+  border-width: 1px;
+  border-color: var(--unsure);
+}
+
+.dark .glyph.shut {
+  background: var(--ink);
+}
+
+/* The hour is a band of paper with the flag on it, the same paper as the day on the map's page. */
+.dark .band {
   position: sticky;
   top: 0;
-  padding: var(--s2) 0;
+  z-index: 5;
+  padding: var(--s2) 0 var(--s1);
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
   background: var(--ground);
-  z-index: 2;
+  --sky-height: 40px;
 }
 
-.dark .controls label {
-  flex: 1;
-  display: flex;
-}
-
-.dark .controls input {
-  flex: 1;
-  accent-color: var(--accent);
-  min-height: 32px;
-}
-
-.dark .time {
-  font-size: var(--t-lead);
-  min-width: 5ch;
-  color: var(--accent);
+.dark .play {
+  margin-top: calc(-1 * var(--s3));
 }
 
 .dark .cities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: var(--s5) var(--s5);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--s6) var(--gap);
+  align-items: start;
 }
 
 .dark .city {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  min-width: 0;
 }
 
 .dark .city h2 {
   font-size: var(--t-lead);
+  font-weight: var(--text-strong);
+  line-height: 1.1;
 }
 
-.dark .figures {
-  font-size: var(--t-lead);
+.dark .tally {
+  font-size: var(--t-small);
+  font-variant-numeric: lining-nums proportional-nums;
+  color: var(--mute);
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  flex-wrap: wrap;
 }
 
-.dark .figures b {
-  font-size: 2rem;
+.dark .tally b {
+  font-family: var(--text);
+  font-weight: var(--text-strong);
+  font-size: 2.25rem;
+  line-height: 1;
   letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
-.dark .house {
-  height: 120px;
+.dark .city .front-box {
+  margin: var(--s1) 0;
+}
+
+.dark .streets {
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.dark .night {
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+.dark section h2 {
+  font-size: var(--t-lead);
+  font-weight: var(--text-strong);
+  margin-bottom: var(--s2);
+}
+
+.dark .share-block,
+.dark .table-block,
+.dark .text-block {
+  max-width: 72ch;
+}
+
+.dark .table-block {
+  max-width: 900px;
+}
+
+.dark .text-block p + p,
+.dark .text-block p + h2 {
+  margin-top: var(--s3);
+}
+
+.dark .text-block h2:not(:first-child) {
+  margin-top: var(--s5);
+}
+
+.dark .scroll {
+  overflow-x: auto;
 }
 
 .dark table {
   border-collapse: collapse;
-  max-width: 640px;
   width: 100%;
+  min-width: 0;
+  font-size: var(--t-small);
 }
 
 .dark th,
 .dark td {
   text-align: left;
-  padding: var(--s2) var(--s3) var(--s2) 0;
+  padding: var(--s2) var(--s2) var(--s2) 0;
   border-bottom: 1px solid var(--rule);
   font-weight: var(--text-plain);
+  vertical-align: bottom;
 }
 
 .dark thead th {
   color: var(--mute);
-  font-size: var(--t-small);
+  font-family: var(--plain);
+  font-weight: var(--plain-plain);
+  line-height: 1.25;
+}
+
+.dark tbody th {
+  font-family: var(--text);
+  font-weight: var(--text-strong);
 }
 
 .dark td {
   text-align: right;
+}
+
+.dark thead th:not(:first-child) {
+  text-align: right;
+}
+
+.dark .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  margin-top: var(--s2);
+}
+
+.dark .share .preview canvas {
+  max-height: none;
+  max-width: 560px;
 }

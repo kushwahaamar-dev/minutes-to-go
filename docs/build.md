@@ -89,3 +89,11 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 ## Tests
 
 `tests/app` (address, store, cities), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the two browser checks above.
+
+## The house front, /after-dark, shared pictures, previews and the mark
+
+- `src/front`: one window for each toilet on the list. `order.ts` puts them west to east in columns (north on top inside a column), the same at every hour. `layout.ts` works in whole device pixels (`sizeOf`, `layoutOf`, `fitSize`, `slotAt`). `Front.tsx` is the canvas with the pointer and arrow keys: pointing shows which toilet it is, a tap or Enter calls `onPick`. `drawFront` draws into any 2D context, which is how the pictures use it.
+- `src/dark`: the page. The clock is the lead's `Skyline` without a day, so the paper and the geometry are the same code. The paper follows the mean sunset and sunrise of the cities shown. Everything is for the Wednesday in `docs/numbers.json`, not for today, because the shares of streets exist only for that day. A tap on a window goes to `/<city>#t=HH:MM&at=x,y`, which is today's date at that hour, not the Wednesday. The cities are in alphabetical order on purpose.
+- `src/share`: `Share.tsx` is only the buttons (share sheet where the browser can send files, download elsewhere, copy the link). What it draws comes from `drawCard` (one city) or `drawCompare` (all cities, packed by `shelves.ts`). `withoutPosition` takes `at` out of the link, and `CityMap.picture` leaves the corner and the way out of the picture.
+- `scripts/previews/previews.py` makes `public/share/*.png` from the built site (`npm run build`, run it, build again). `scripts/previews/icons.py` makes the favicon, app icons, maskable icon and `site.webmanifest`.
+- `tests/browser/dark.py` runs the clock to 23:00 and checks paper, windows, tooltip, tap, files, the saved picture, and that no corner is in the picture or the link.

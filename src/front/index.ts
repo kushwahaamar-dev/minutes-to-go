@@ -1,2 +1,5 @@
 export { Front } from "./Front.tsx";
-export type { FrontProps } from "./props.ts";
+export { drawFront } from "./draw.ts";
+export { arrange, westToEast } from "./order.ts";
+export { HEIGHTS, fitSize, layoutOf, sizeOf, type Layout } from "./layout.ts";
+export type { FrontProps, FrontToilet } from "./props.ts";

@@ -54,8 +54,7 @@ export function Clock(p: ClockProps) {
         sun={p.sun}
         cornerDay={p.cornerDay}
         change={change}
-        open={open}
-        listed={p.listed}
+        valueText={w.clock.sliderValue(f, f.time(p.minute), open, p.listed)}
         onMinute={p.onMinute}
         onTouch={play.stop}
       />

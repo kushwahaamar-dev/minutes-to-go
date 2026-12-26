@@ -1,17 +1,22 @@
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export const WIDE: Size = { width: 1200, height: 630 };
+export const TALL: Size = { width: 1080, height: 1350 };
+
+/** A picture the page can draw at either size, and what to call it. */
 export interface SharePicture {
-  /** The map as it is now, drawn at this size. */
-  map(width: number, height: number): HTMLCanvasElement;
-  city: string;
-  /** Said as the page says it: "23:00" or "11 pm", and the figures. */
-  time: string;
-  open: string;
-  listed: string;
-  /** 0 in day, 1 in night. */
-  dark: number;
+  draw(size: Size): HTMLCanvasElement;
+  /** The file name, without the ending. */
+  name: string;
+  /** Said by the share sheet of a phone. */
+  title: string;
 }
 
 export interface ShareProps {
   picture: SharePicture | null;
-  /** The address of this view, without any position that was not chosen on the map. */
+  /** The address of this view. Whatever it says about a corner is taken out before it is copied or sent. */
   link: string;
 }

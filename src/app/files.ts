@@ -32,6 +32,8 @@ export function loadList(city: CityInfo): Promise<CityList> {
 }
 
 export interface Numbers {
+  /** The dates the figures are for, by the name of the day. */
+  days: Record<string, string>;
   cities: Record<
     string,
     {
