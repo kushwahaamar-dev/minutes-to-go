@@ -77,7 +77,7 @@ def main():
 
             page.goto(base + "/how")
             page.wait_for_selector(".prose")
-            assert "What listed as open means" in page.inner_text(".prose")
+            page.get_by_role("heading", name="What listed as open means").wait_for(timeout=15000)
             page.goto(base + "/after-dark")
             page.wait_for_selector(".dark")
             browser.close()
