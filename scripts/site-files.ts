@@ -7,7 +7,7 @@ const LISTS = join(ROOT, "lists");
 const NUMBERS = join(ROOT, "docs/numbers.json");
 
 /** The cities the site has: those with both a street file and a list. Name, address, street file with its hash, list address and the middle of the city. */
-function cities() {
+export function cities() {
   const names: Record<string, { name: string; slug: string; bbox: number[] }> =
     JSON.parse(readFileSync(join(ROOT, "data/streets/cities.json"), "utf8"));
   return Object.entries(names)

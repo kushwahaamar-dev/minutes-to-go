@@ -8,7 +8,7 @@ import { Filters } from "../filters/index.ts";
 import { Find, locate } from "../find/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
 import { How } from "../how/index.ts";
-import { Load } from "../load/index.ts";
+import { Load, Offline } from "../load/index.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { around } from "../map/framing.ts";
@@ -67,7 +67,7 @@ function useLists(on: boolean) {
       cities.map(async (c) => ({
         id: c.id,
         name: cityName(c.id),
-        list: await loadList(c),
+        list: (await loadList(c)).list,
       })),
     ).then(setLists);
     void loadNumbers().then(setNumbers);
@@ -291,6 +291,7 @@ export function Frame() {
         </div>
         <div class="map" ref={mapBox}>
           <MapView
+            coarse={s.coarse}
             streets={s.streets}
             network={s.network}
             reach={s.reach}
@@ -310,11 +311,19 @@ export function Frame() {
             onLocate={goTo}
             onMap={setMapHandle}
           />
-          {s.status !== "ready" && (
+          {s.status === "loading" && <Load status="loading" city={cityName(s.city)} />}
+          {s.status === "failed" && (
             <Load
-              status={s.status === "failed" ? "failed" : "loading"}
+              status="failed"
               city={cityName(s.city)}
+              problem={s.problem ?? "damaged"}
               onRetry={store.retry}
+            />
+          )}
+          {s.savedOn && s.list && (
+            <Offline
+              date={s.list.list.fetched.slice(0, 10)}
+              days={listAgeDays(s.list, s.today)}
             />
           )}
         </div>

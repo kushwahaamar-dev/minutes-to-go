@@ -1,34 +1,90 @@
 import type { CityList } from "../core/types.ts";
-import { readStreets } from "../city/index.ts";
+import { coarseEnd, readCoarse, readStreets, type Coarse } from "../city/index.ts";
+import { getBytes, LoadProblem, problemOf } from "../load/fetch.ts";
 import type { CityInfo } from "./state.ts";
 
 const base = import.meta.env.BASE_URL;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-async function get(path: string): Promise<Response> {
-  const response = await fetch(base + path);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response;
-}
-
-/** A city's street file and its list. The only requests the map page makes. */
-export async function loadCity(city: CityInfo) {
-  const [bytes, list] = await Promise.all([
-    get(city.streets).then(async (r) => new Uint8Array(await r.arrayBuffer())),
-    get(city.list).then((r) => r.json() as Promise<CityList>),
-  ]);
-  return { streets: await readStreets(bytes), list };
-}
-
-const lists = new Map<string, Promise<CityList>>();
-
-/** Just the list, for the pages that compare cities. Kept once loaded. */
-export function loadList(city: CityInfo): Promise<CityList> {
-  let list = lists.get(city.id);
-  if (!list) {
-    list = get(city.list).then((r) => r.json() as Promise<CityList>);
-    lists.set(city.id, list);
+function readList(city: CityInfo, bytes: Uint8Array): CityList {
+  const text = new TextDecoder().decode(bytes);
+  if (/^\s*</.test(text))
+    throw new LoadProblem("page", `${city.list} is a web page, not a list`);
+  let list: CityList;
+  try {
+    list = JSON.parse(text) as CityList;
+  } catch {
+    throw new LoadProblem("cut", `${city.list} is not whole`);
   }
+  if (list.city !== city.id || !Array.isArray(list.toilets))
+    throw new LoadProblem("damaged", `${city.list} is not the list of ${city.id}`);
   return list;
+}
+
+interface Kept {
+  at: number;
+  list: CityList;
+  savedOn: Date | null;
+}
+const kept = new Map<string, Kept>();
+
+/**
+ * A city's list. It is fetched fresh, and at most once a day in one visit: a city that is
+ * opened again within the day uses the list already in hand.
+ */
+export async function loadList(city: CityInfo, signal = new AbortController().signal) {
+  const have = kept.get(city.id);
+  if (have && Date.now() - have.at < DAY_MS) return have;
+  const { bytes, savedOn } = await getBytes(base + city.list, { signal });
+  const next = { at: Date.now(), list: readList(city, bytes), savedOn };
+  kept.set(city.id, next);
+  return next;
+}
+
+export interface Loaded {
+  streets: Awaited<ReturnType<typeof readStreets>>;
+  list: CityList;
+  /** When the list is a copy saved on this device because the network did not answer. */
+  savedOn: Date | null;
+}
+
+/**
+ * A city's street file and its list, the only requests the map page makes. `onCoarse` gets the
+ * rough city as soon as the first part of the file is in, long before the rest.
+ */
+export async function loadCity(
+  city: CityInfo,
+  signal: AbortSignal,
+  onCoarse: (coarse: Coarse) => void,
+): Promise<Loaded> {
+  let end = 0;
+  let sent = false;
+  const streets = getBytes(base + city.streets, {
+    signal,
+    onProgress(head) {
+      if (sent) return;
+      try {
+        end ||= coarseEnd(head);
+      } catch {
+        return;
+      }
+      if (head.length < end) return;
+      sent = true;
+      readCoarse(head.subarray(0, end)).then(onCoarse, () => undefined);
+    },
+  });
+  const [file, list] = await Promise.all([streets, loadList(city, signal)]).catch((e) => {
+    throw problemOf(e) ?? e;
+  });
+  try {
+    return {
+      streets: await readStreets(file.bytes),
+      list: list.list,
+      savedOn: list.savedOn,
+    };
+  } catch (e) {
+    throw problemOf(e) ?? e;
+  }
 }
 
 export interface Numbers {
@@ -47,5 +103,9 @@ export interface Numbers {
   >;
 }
 
-export const loadNumbers = (): Promise<Numbers> =>
-  get("numbers.json").then((r) => r.json() as Promise<Numbers>);
+export async function loadNumbers(): Promise<Numbers> {
+  const { bytes } = await getBytes(`${base}numbers.json`, {
+    signal: new AbortController().signal,
+  });
+  return JSON.parse(new TextDecoder().decode(bytes)) as Numbers;
+}

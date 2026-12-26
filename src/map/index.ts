@@ -1,5 +1,7 @@
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
+import type { Coarse } from "../city/index.ts";
 import { WORLD } from "../core/types.ts";
+import { coarseNetwork } from "./coarse.ts";
 import { createHost, type Insets } from "./host.ts";
 import { Labels } from "./labels.ts";
 import { Marks } from "./marks.ts";
@@ -44,6 +46,8 @@ export interface MapStats {
 export interface CityMap {
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
+  /** The rough city, drawn at once from the first part of the file and looking at `box`. The whole city replaces it without moving the camera. */
+  setCoarse(coarse: Coarse, box: Bounds, padding?: number): void;
   setCity(streets: Streets, network: Network): void;
   show(reach: Reach, need: Need): void;
   /** Moves to another theme over `ms` milliseconds. */
@@ -72,6 +76,8 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   let card: WebGL2RenderingContext | undefined;
   let renderer: Renderer | undefined;
   let uploaded = 0;
+  /** True while the camera was placed for the rough city and the whole city has not yet taken over. */
+  let rough = false;
 
   /** The view that shows `box` in the part of the map nothing covers. */
   const viewOf = (box: Bounds, pad: number): View =>
@@ -155,15 +161,27 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const api: CityMap = {
     ready,
 
+    setCoarse(coarse, box, padding = 24) {
+      stage.setCity(coarse.ground, coarseNetwork(coarse));
+      furniture.marks.setToilets([]);
+      furniture.labels.setLabels(coarse.labels);
+      furniture.choice = {};
+      build();
+      host.setMinZoom(Math.max(0, viewOf(bounds()!, 24).zoom - 1));
+      host.jump(viewOf(box, padding));
+      rough = true;
+    },
+
     setCity(streets, network) {
-      stage.setCity(streets, network);
+      stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
       furniture.labels.setLabels(streets.labels);
       furniture.choice = {};
       build();
       const view = viewOf(bounds()!, 24);
       host.setMinZoom(Math.max(0, view.zoom - 1));
-      host.jump(view);
+      if (!rough) host.jump(view);
+      rough = false;
     },
 
     show(reach, need) {

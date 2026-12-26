@@ -42,3 +42,24 @@
     width: 100%;
   }
 }
+
+.load p {
+  margin: 0;
+  max-width: 28ch;
+  text-align: center;
+}
+
+.offline {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s2);
+  right: var(--s2);
+  z-index: 2;
+  margin: 0;
+  padding: var(--s1) var(--s2);
+  background: var(--ground);
+  border: 1px solid var(--ink);
+  font-size: var(--t-small);
+  line-height: 1.35;
+  pointer-events: none;
+}

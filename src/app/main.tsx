@@ -3,6 +3,7 @@ import cities from "virtual:cities";
 import { createClient } from "../engine/index.ts";
 import { now } from "../hours/index.ts";
 import { Frame } from "./Frame.tsx";
+import { keepOffline } from "../load/register.ts";
 import { loadCity } from "./files.ts";
 import { connectHistory, firstAddress } from "./history.ts";
 import { createStore, initialState, type Deps } from "./store.ts";
@@ -21,6 +22,16 @@ const { address, city } = firstAddress(cities, today);
 const store = createStore(deps, initialState(deps, address, city));
 connectHistory(store, cities, today);
 setInterval(store.tick, 30_000);
+
+const settled = () => store.get().page !== "map" || store.get().status !== "loading";
+if (settled()) keepOffline();
+else {
+  const stop = store.subscribe(() => {
+    if (!settled()) return;
+    stop();
+    keepOffline();
+  });
+}
 
 render(
   <StoreContext.Provider value={store}>

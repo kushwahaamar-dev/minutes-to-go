@@ -51,7 +51,8 @@ createServer((req, res) => {
     res.end();
   };
   if (path.length > 1 && path.endsWith("/")) return redirect(path.replace(/\/+$/, ""));
-  if (/\/index\.html$/.test(path)) return redirect(path.replace(/\/?index\.html$/, "") || "/");
+  if (/\/index\.html$/.test(path))
+    return redirect(path.replace(/\/?index\.html$/, "") || "/");
   if (/\.html$/.test(path)) return redirect(path.replace(/\.html$/, ""));
 
   const file = resolve(path);
