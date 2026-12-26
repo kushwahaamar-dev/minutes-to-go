@@ -67,7 +67,8 @@ def main():
         old.wait_for_selector(".prose", timeout=10000)
         old.go_back()
         ready(old)
-        old.select_option('select[aria-label="City"]', "berlin")
+        old.locator(".sentence h1 button.pick").click()
+        old.locator(".sheet").get_by_role("button", name="Berlin").click()
         ready(old)
         assert not errors, errors
 

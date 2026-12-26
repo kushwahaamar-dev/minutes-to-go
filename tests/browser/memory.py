@@ -92,13 +92,17 @@ def main():
         page = context.pages[0]
         page.goto(base + "/paris")
         ready(page)
-        ids = page.locator('select[aria-label="City"] option').evaluate_all("o => o.map(x => x.value)")
+        page.locator(".sentence h1 button.pick").click()
+        ids = page.locator(".sheet li button").evaluate_all("b => b.map(x => x.querySelector('.name, span')?.textContent?.trim() || x.textContent.trim())")
+        page.keyboard.press("Escape")
+        assert len(ids) >= 7, f"the city sheet listed {ids}"
         heaps = Heaps(browser, page)
         assert heaps.workers, "no engine worker found"
         rows = []
         for lap in range(LAPS):
             for city in ids:
-                page.select_option('select[aria-label="City"]', city)
+                page.locator(".sentence h1 button.pick").click()
+                page.locator(".sheet li button").filter(has_text=city).first.click()
                 ready(page)
             page.wait_for_timeout(1500)
             kinds = processes()
