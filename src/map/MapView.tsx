@@ -138,7 +138,7 @@ export function MapView(p: MapViewProps) {
     if (p.path)
       for (let i = 0; i < p.path.points.length; i += 2)
         points.push({ x: p.path.points[i]!, y: p.path.points[i + 1]! });
-    if (points.length) m.reveal(points, holding(points, 500), 56);
+    if (points.length) m.reveal(points, holding(points, 500), 80);
   }, [p.corner, p.toilet, p.path, p.network, p.insets.top, p.insets.bottom]);
 
   const toggleWhole = () => {

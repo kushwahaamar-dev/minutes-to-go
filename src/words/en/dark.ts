@@ -21,7 +21,7 @@ export const dark = {
     `${f.count(open)} of ${f.number(listed)}`,
   ofListed: (listed: string) => `of ${listed} listed as open`,
   streets: (percent: string, time: string) =>
-    `${percent} of its streets are within 10 minutes' walk of one at ${time}.`,
+    `At ${time}, from ${percent} of its streets you can reach one within 10 minutes.`,
   loading: "Loading the lists.",
   failed: "The lists could not be loaded.",
   table: {

@@ -202,7 +202,7 @@ export function Frame() {
       open: f.number(s.reach.count.open),
       listed: f.number(listed.length),
       minutes: s.minutes,
-      streets: f.percent(metres.all > 0 ? metres.open / metres.all : 0, true),
+      streets: f.percent(metres.all > 0 ? metres.open / metres.all : 0),
       dark: s.dark,
       toilets: front,
       states: listed.map((i) => s.reach!.states[i]!),
@@ -433,6 +433,7 @@ export function Frame() {
               date={s.date}
               minute={s.minute}
               minutes={s.minutes}
+              onShowOpen={() => mapHandle?.showOpen()}
               age={age > STALE_DAYS ? { days: age, dead: age > DEAD_DAYS } : null}
             />
           </div>

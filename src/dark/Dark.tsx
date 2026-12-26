@@ -279,7 +279,7 @@ export function Dark(p: DarkProps) {
                 />
                 {share !== undefined && (
                   <p class="streets">
-                    {w.dark.streets(f.percent(share, true), f.time(hour * 60))}
+                    {w.dark.streets(f.percent(share), f.time(hour * 60))}
                   </p>
                 )}
                 {w.dark.nights[c.id] && <p class="night">{w.dark.nights[c.id]}</p>}

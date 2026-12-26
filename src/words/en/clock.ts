@@ -4,8 +4,12 @@ export const clock = {
   /** The large figure is followed by this, then the time, then the date. */
   countRest: (f: Format, open: number, listed: number) =>
     `of ${f.number(listed)} ${f.plural(listed, { one: "toilet", other: "toilets" })} ${open === 1 ? "is" : "are"} listed as open at`,
-  /** The share comes first, in bold. */
-  shareRest: (minutes: number) => `of the streets are within ${minutes} minutes of one.`,
+  /** The share stands between "From" and this, in bold. One listed as open that is still listed as open on arrival. */
+  shareRest: (minutes: number) =>
+    `of the streets you can reach one within ${minutes} minutes.`,
+  shareFrom: "From",
+  showOpen: (f: Format, open: number) =>
+    `Show the ${f.number(open)} listed as open on the map`,
   legend: {
     open: "listed as open",
     unsure: "hours not known",

@@ -12,6 +12,8 @@ export interface CountProps {
   minutes: number;
   /** Set when the list is older than 45 days. */
   age: { days: number; dead: boolean } | null;
+  /** The large figure is a button: it shows every toilet listed as open on the map. */
+  onShowOpen?(): void;
 }
 
 export interface ClockProps {

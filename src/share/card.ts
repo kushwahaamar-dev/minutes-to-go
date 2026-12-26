@@ -26,7 +26,7 @@ export interface Card {
   open: string;
   listed: string;
   minutes: number;
-  /** The share of the streets within the minutes of a toilet listed as open, as written: "54%". */
+  /** The share of the streets within the minutes of a toilet listed as open, as written: "54%", written for the sentence "From 54% of the streets you can reach one within 10 minutes.". */
   streets: string;
   /** 0 in day, 1 in night. */
   dark: number;
@@ -83,7 +83,7 @@ export function drawCard(c: Card, size: Size, w: Words): HTMLCanvasElement {
   const wide = width > height;
   const pad = wide ? 56 : 64;
   const rest = w.share.card.of(c.listed);
-  const streets = `${c.streets} ${w.clock.shareRest(c.minutes)}`;
+  const streets = `${w.clock.shareFrom} ${c.streets} ${w.clock.shareRest(c.minutes)}`;
 
   if (wide) {
     const mapX = 600;

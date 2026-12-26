@@ -1,5 +1,6 @@
 import { loadWords } from "../words/languages.ts";
 import type { Coarse } from "../city/index.ts";
+import { metresPerUnit } from "../city/geometry.ts";
 import type { Engine, Lang, Moment, Network } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
@@ -119,6 +120,9 @@ export function initialState(deps: Deps, address: Address, city: string): State 
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** How far from the start of the walk a tap may land before the corner moves there. */
+const SNAP_METRES = 15;
 
 /**
  * The store is the only part that talks to the engine. It asks for reach, day, here and path
@@ -284,9 +288,24 @@ export function createStore(deps: Deps, first: State): Store {
       (here) => {
         if (state.corner !== corner) return {};
         const chosen = pinned ? state.toilet : (here.near[0]?.toilet ?? null);
-        return { here, hereFor: { moment, need }, toilet: chosen };
+        return {
+          here,
+          hereFor: { moment, need },
+          toilet: chosen,
+          ...onStreet(corner, here.joint),
+        };
       },
     );
+  }
+
+  /** The corner stands where the walk begins. A finger that was well away from it (in a river) is moved there. */
+  function onStreet(corner: Corner, joint: number): Partial<State> {
+    const joints = state.network?.joints;
+    if (!joints || joint < 0) return {};
+    const x = joints.x[joint]!;
+    const y = joints.y[joint]!;
+    const far = Math.hypot(x - corner.x, y - corner.y) * metresPerUnit(y) > SNAP_METRES;
+    return far ? { corner: { ...corner, x, y } } : {};
   }
 
   function askPath() {

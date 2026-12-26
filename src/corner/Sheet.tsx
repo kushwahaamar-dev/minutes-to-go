@@ -23,6 +23,13 @@ const OVERLAY =
 const DRAG_PX = 72;
 const FLICK_PX_PER_MS = 0.6;
 
+/** True when the last thing the visitor did was press a key: only then does a heading that takes focus from the page show its frame. */
+let usedKeyboard = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", () => (usedKeyboard = true), true);
+  document.addEventListener("pointerdown", () => (usedKeyboard = false), true);
+}
+
 /** The sheet over the lower part of the map. It is never modal: the map above it stays in use. */
 export function Sheet(p: SheetProps) {
   const id = useId();
@@ -38,7 +45,8 @@ export function Sheet(p: SheetProps) {
   if (open && opener.current === null) opener.current = document.activeElement;
 
   useEffect(() => {
-    if (open && !box.current?.contains(document.activeElement)) heading.current?.focus();
+    if (open && !box.current?.contains(document.activeElement))
+      heading.current?.focus({ focusVisible: usedKeyboard } as FocusOptions);
   }, [p.kind]);
 
   useEffect(() => {

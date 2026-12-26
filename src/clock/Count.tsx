@@ -28,10 +28,10 @@ export function Count(p: CountProps) {
   const { w, f } = useSpeech();
   const open = openAt(p);
   const { metres } = p.reach ?? {};
-  const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0, true);
+  const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0);
   const time = f.time(p.minute);
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${share} ${w.clock.shareRest(p.minutes)}`,
+    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`,
   );
   // The widest form it can take: the hour moves and the text beside the figure never needs more room than this.
   const text = (n: number, at: string, percent: string) => (
@@ -40,20 +40,36 @@ export function Count(p: CountProps) {
         {w.clock.countRest(f, n, p.listed)} <b>{at}</b>.
       </span>{" "}
       <span class="how-much">
-        <b class="share">{percent}</b> {w.clock.shareRest(p.minutes)}
+        {w.clock.shareFrom} <b class="share">{percent}</b> {w.clock.shareRest(p.minutes)}
       </span>
     </>
   );
   return (
     <div class="count">
-      <p aria-hidden="true">
-        <b class="figure" style={{ minWidth: `${f.number(p.listed).length}ch` }}>
-          {f.number(open)}
-        </b>
-        <span class="words">
+      <p>
+        {p.onShowOpen && open > 0 ? (
+          <button
+            class="figure"
+            type="button"
+            style={{ minWidth: `${f.number(p.listed).length}ch` }}
+            aria-label={w.clock.showOpen(f, open)}
+            onClick={p.onShowOpen}
+          >
+            {f.number(open)}
+          </button>
+        ) : (
+          <b
+            class="figure"
+            aria-hidden="true"
+            style={{ minWidth: `${f.number(p.listed).length}ch` }}
+          >
+            {f.number(open)}
+          </b>
+        )}
+        <span class="words" aria-hidden="true">
           <span class="live">{text(open, time, share)}</span>
           <span class="ghost" aria-hidden="true">
-            {text(p.listed, f.time(22 * 60 + 45), f.percent(0.88, true))}
+            {text(p.listed, f.time(22 * 60 + 45), f.percent(0.88))}
           </span>
         </span>
       </p>
