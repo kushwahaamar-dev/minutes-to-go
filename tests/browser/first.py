@@ -5,7 +5,8 @@
 
 Each run is a cold start in a fresh browser context. Prints, per city, the median and the slowest of
 the time to the rough city and to the lit streets (milliseconds from the start of the navigation) and
-what the first load weighs without the street file. Exits 1 when a budget is broken.
+what the first load weighs without the street file and how much had arrived at each of the two pictures.
+The last line is the same as JSON, for `npm run check`. Exits 1 when a budget is broken.
 """
 import json, statistics, sys
 from playwright.sync_api import sync_playwright
@@ -30,9 +31,14 @@ def once(browser, url):
         "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 9_000_000 / 8,
     })
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-    urls, sizes = {}, {}
-    cdp.on("Network.requestWillBeSent", lambda e: urls.__setitem__(e["requestId"], e["request"]["url"]))
+    urls, sizes, chunks, start = {}, {}, [], []
+    def sent(e):
+        urls[e["requestId"]] = e["request"]["url"]
+        if not start:
+            start.append(e["timestamp"])
+    cdp.on("Network.requestWillBeSent", sent)
     cdp.on("Network.loadingFinished", lambda e: sizes.__setitem__(e["requestId"], e["encodedDataLength"]))
+    cdp.on("Network.dataReceived", lambda e: chunks.append(((e["timestamp"] - start[0]) * 1000, e["encodedDataLength"])))
     page.goto(url, wait_until="commit")
     marks = {}
     for _ in range(300):
@@ -43,11 +49,13 @@ def once(browser, url):
     first_load = sum(n for r, n in sizes.items() if "/streets/" not in urls.get(r, "") and "/lists/" not in urls.get(r, ""))
     streets = sum(n for r, n in sizes.items() if "/streets/" in urls.get(r, ""))
     context.close()
-    return marks.get("city:rough"), marks.get("city:lit"), first_load, streets
+    arrived = lambda at: sum(n for t, n in chunks if at is not None and t <= at)
+    return marks.get("city:rough"), marks.get("city:lit"), first_load, arrived(marks.get("city:rough")), arrived(marks.get("city:lit"))
 
 
 def main():
     failed = False
+    result = {}
     with preview(PORT) as base, sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         for city in CITIES:
@@ -65,7 +73,16 @@ def main():
             weight = statistics.median(r[2] for r in rows)
             failed |= weight > FIRST_LOAD_BYTES
             print(f"{city:10} first load without the street file: {weight / 1000:.0f} kB  (budget {FIRST_LOAD_BYTES // 1000} kB)")
+            print(f"{city:10} bytes in at the rough picture: {statistics.median(r[3] for r in rows) / 1000:.0f} kB, at the lit streets: {statistics.median(r[4] for r in rows) / 1000:.0f} kB")
+            result[city] = {
+                "rough": [statistics.median(r[0] for r in rows), max(r[0] for r in rows)],
+                "lit": [statistics.median(r[1] for r in rows), max(r[1] for r in rows)],
+                "first_load": weight,
+                "at_rough": statistics.median(r[3] for r in rows),
+                "at_lit": statistics.median(r[4] for r in rows),
+            }
         browser.close()
+    print("RESULT " + json.dumps(result))
     sys.exit(1 if failed else 0)
 
 

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Adapter } from "../data/lists/adapter.ts";
 import { ADAPTERS } from "../data/lists/cities/index.ts";
 import { get as live } from "../data/lists/http.ts";
 import { refreshCity, type Outcome } from "../data/lists/refresh.ts";
@@ -44,6 +45,7 @@ export const recorded =
 
 export interface Night {
   root: string;
+  adapters: Adapter[];
   /** The day, "YYYY-MM-DD", in UTC. */
   today: string;
   get: Get;
@@ -61,7 +63,7 @@ export interface Result {
 
 export async function night(n: Night): Promise<Result> {
   const outcomes: Outcome[] = [];
-  for (const adapter of Object.values(ADAPTERS)) {
+  for (const adapter of n.adapters) {
     const out = await refreshCity(adapter, {
       dir: join(n.root, "lists"),
       root: n.root,
@@ -120,6 +122,7 @@ function main(args: string[]) {
     }).trim();
   return night({
     root: ROOT,
+    adapters: Object.values(ADAPTERS),
     today: new Date().toISOString().slice(0, 10),
     get,
     run,
