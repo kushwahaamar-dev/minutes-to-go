@@ -1,47 +1,69 @@
 import type { State } from "../core/types.ts";
 import type { Palette } from "../look/index.ts";
+import { cellOf, type Layout } from "./layout.ts";
 
-/** The biggest windows (height in CSS pixels) that fit all of them in the box, as columns, rows and size. */
-export function fitWindows(count: number, width: number, height: number) {
-  for (let h = 16; h >= 2; h--) {
-    const gap = Math.max(1, Math.round(h * 0.2));
-    const w = Math.max(2, Math.round(h * 0.72));
-    const cols = Math.max(1, Math.floor((width + gap) / (w + gap)));
-    const rows = Math.ceil(count / cols);
-    if (rows * (h + gap) - gap <= height) return { cols, rows, w, h, gap };
+type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function drawWindow(
+  g: Context,
+  x: number,
+  y: number,
+  layout: Layout,
+  state: State,
+  p: Palette,
+) {
+  const { w, h, line, bars } = layout.size;
+  if (state === "open") {
+    g.fillStyle = p.ink;
+    g.fillRect(x, y, w, h);
+    g.fillStyle = p.window;
+    if (!bars) {
+      g.fillRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
+      return;
+    }
+    const paneW = (w - 3 * line) / 2;
+    const paneH = (h - 3 * line) / 2;
+    for (const col of [0, 1])
+      for (const row of [0, 1])
+        g.fillRect(
+          x + line + col * (paneW + line),
+          y + line + row * (paneH + line),
+          paneW,
+          paneH,
+        );
+  } else if (state === "unsure") {
+    g.strokeStyle = p.unsure;
+    g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  } else {
+    g.fillStyle = p.ink;
+    g.fillRect(x, y, w, h);
   }
-  const cols = Math.max(1, Math.floor(width / 3));
-  return { cols, rows: Math.ceil(count / cols), w: 2, h: 2, gap: 1 };
 }
 
-/** A house front with one window for every toilet: lit when listed as open, an empty frame when hours are not known, dark otherwise. */
+/**
+ * A house front: one window for every toilet. White with its cross bars when the list gives
+ * it as open, an empty frame when hours are not known, ink when listed as shut.
+ * `placed[slot]` is the toilet that stands at that place.
+ */
 export function drawFront(
-  canvas: HTMLCanvasElement,
+  g: Context,
+  layout: Layout,
+  placed: readonly number[],
   states: readonly State[],
   palette: Palette,
+  focus = -1,
 ) {
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = canvas.clientWidth;
-  const cssH = canvas.clientHeight;
-  canvas.width = Math.max(1, Math.round(cssW * dpr));
-  canvas.height = Math.max(1, Math.round(cssH * dpr));
-  const g = canvas.getContext("2d")!;
-  g.scale(dpr, dpr);
-  const { cols, w, h, gap } = fitWindows(states.length, cssW, cssH);
-  const left = Math.max(0, Math.floor((cssW - (cols * (w + gap) - gap)) / 2));
-  g.strokeStyle = palette.unsure;
-  g.lineWidth = 1;
-  states.forEach((state, i) => {
-    const x = left + (i % cols) * (w + gap);
-    const y = Math.floor(i / cols) * (h + gap);
-    if (state === "open") {
-      g.fillStyle = palette.lit;
-      g.fillRect(x, y, w, h);
-    } else if (state === "unsure") {
-      g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    } else {
-      g.fillStyle = palette.skyDark;
-      g.fillRect(x, y, w, h);
-    }
+  placed.forEach((toilet, slot) => {
+    const { x, y } = cellOf(layout, slot);
+    drawWindow(g, x, y, layout, states[toilet]!, palette);
   });
+  if (focus >= 0 && focus < placed.length) {
+    const { x, y } = cellOf(layout, focus);
+    const { w, h } = layout.size;
+    const edge = Math.max(2, layout.size.line);
+    g.strokeStyle = palette.accent;
+    g.lineWidth = edge;
+    g.strokeRect(x - edge, y - edge, w + 2 * edge, h + 2 * edge);
+  }
 }

@@ -15,14 +15,16 @@ import { around } from "../map/framing.ts";
 import type { CityMap, Insets } from "../map/index.ts";
 import { fitView } from "../map/view.ts";
 import { Sentence } from "../sentence/index.ts";
-import { Share } from "../share/index.ts";
+import { drawCard, Share, type Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
-import { cityName } from "../words/index.ts";
+import { cityName, dateLabel } from "../words/index.ts";
+import { writeAddress } from "./address.ts";
 import { cityBounds, listedIndexes } from "./derive.ts";
 import { datesFrom } from "./cities.ts";
 import { loadList, loadNumbers, type Numbers } from "./files.ts";
 import { Menu } from "./Menu.tsx";
-import { MINUTES, needOf, type CityInfo } from "./state.ts";
+import { MINUTES, PACE, needOf, type CityInfo } from "./state.ts";
+import { project } from "../engine/geo.ts";
 import { useStore, useStoreActions } from "./useStore.ts";
 import type { CityList } from "../core/types.ts";
 import "./app.css";
@@ -58,7 +60,7 @@ function useCovered(
 
 function useLists(on: boolean) {
   const [lists, setLists] = useState<
-    { id: string; name: string; list: CityList }[] | null
+    { id: string; name: string; lat: number; lon: number; list: CityList }[] | null
   >(null);
   const [numbers, setNumbers] = useState<Numbers | null>(null);
   useEffect(() => {
@@ -67,6 +69,8 @@ function useLists(on: boolean) {
       cities.map(async (c) => ({
         id: c.id,
         name: cityName(c.id),
+        lat: c.lat,
+        lon: c.lon,
         list: await loadList(c),
       })),
     ).then(setLists);
@@ -79,11 +83,12 @@ export function Frame() {
   const store = useStoreActions();
   const s = useStore((state) => state);
   const [mapHandle, setMapHandle] = useState<CityMap | null>(null);
-  const [darkPageNight, setDarkPageNight] = useState(false);
+  const [darkPage, setDarkPage] = useState(0);
   const [message, setMessage] = useState<"outside" | "denied" | "looking" | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const sheetBox = useRef<HTMLElement>(null);
   const t = useMemo(() => speech(s.lang, s.city), [s.lang, s.city]);
+  const neutral = useMemo(() => speech(s.lang, ""), [s.lang]);
   const info = cities.find((c) => c.id === s.city) as CityInfo;
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
@@ -94,7 +99,9 @@ export function Frame() {
     document.documentElement.lang = s.lang;
   }, [s.page, s.lang]);
 
-  const paper = paperAt(s.page === "map" ? s.dark : darkPageNight ? 1 : 0);
+  const paper = paperAt(
+    s.page === "map" ? s.dark : s.page === "after-dark" ? darkPage : 0,
+  );
   useEffect(() => {
     document.documentElement.style.cssText = paper;
   }, [paper]);
@@ -104,8 +111,36 @@ export function Frame() {
   const need = needOf(s);
   const metresPerMinute = s.pace * 60;
   const age = s.list ? listAgeDays(s.list, s.date) : 0;
-  const reachOpen = s.reach?.count.open ?? 0;
   const dates = useMemo(() => datesFrom(s.today), [s.today]);
+
+  const picture = useMemo(() => {
+    if (!mapHandle || !s.reach || !s.network) return null;
+    const front = listed.map((i) => s.network!.toilets[i]!);
+    const metres = s.reach.metres;
+    const card = {
+      city: cityName(s.city),
+      day: dateLabel(s.date),
+      time: f.time(s.minute),
+      open: f.number(s.reach.count.open),
+      listed: f.number(listed.length),
+      minutes: s.minutes,
+      streets: metres.all > 0 ? Math.round((metres.open / metres.all) * 100) : 0,
+      dark: s.dark,
+      toilets: front,
+      states: listed.map((i) => s.reach!.states[i]!),
+      map: (width: number, height: number) =>
+        mapHandle.picture(
+          width,
+          height,
+          fitView(around(info.lon, info.lat, 6000), width, height, 24),
+        ),
+    };
+    return {
+      name: `minutes-to-go-${info.slug}`,
+      title: `${card.city}, ${card.day}, ${card.time}`,
+      draw: (size: Size) => drawCard(card, size, t.w),
+    };
+  }, [mapHandle, s.reach, s.network, s.city, s.date, s.minute, s.minutes, s.dark, t]);
 
   const goTo = async () => {
     if (!bounds) return;
@@ -118,13 +153,33 @@ export function Frame() {
 
   if (s.page === "after-dark")
     return (
-      <SpeechContext.Provider value={t}>
+      <SpeechContext.Provider value={neutral}>
         <Back />
         <Dark
           cities={compare.lists}
           numbers={compare.numbers}
-          date={s.today}
-          onNight={setDarkPageNight}
+          link={location.href}
+          onDark={setDarkPage}
+          addressOf={(city, toilet, minute) => {
+            const [x, y] = project(toilet.lon, toilet.lat);
+            const { path, hash } = writeAddress(
+              {
+                page: "map",
+                city,
+                minutes: s.minutes,
+                pace: PACE.normal,
+                date: s.today,
+                minute,
+                follow: false,
+                stepFree: false,
+                free: false,
+                baby: false,
+                corner: { x, y },
+              },
+              cities as CityInfo[],
+            );
+            return path + hash;
+          }}
         />
       </SpeechContext.Provider>
     );
@@ -179,30 +234,7 @@ export function Frame() {
         />
       );
     if (sheet === "filters") return filtersBlock;
-    if (sheet === "share")
-      return (
-        <Share
-          cityName={cityName(s.city)}
-          link={location.href}
-          picture={
-            mapHandle && s.reach
-              ? {
-                  map: (width, height) =>
-                    mapHandle.picture(
-                      width,
-                      height,
-                      fitView(around(info.lon, info.lat, 6000), width, height, 24),
-                    ),
-                  city: cityName(s.city),
-                  time: f.time(s.minute),
-                  open: f.number(reachOpen),
-                  listed: f.number(listed.length),
-                  dark: s.dark,
-                }
-              : null
-          }
-        />
-      );
+    if (sheet === "share") return <Share link={location.href} picture={picture} />;
     if (sheet === "toilet" && chosen && s.list)
       return (
         <ToiletCard

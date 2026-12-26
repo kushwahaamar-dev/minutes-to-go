@@ -245,7 +245,8 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       out.height = height;
       const c = out.getContext("2d")!;
       c.drawImage(glCanvas, 0, 0);
-      paintOverlay(c, cam, furniture, stage.theme.target);
+      // a picture never carries the corner or the way the visitor chose
+      paintOverlay(c, cam, { ...furniture, choice: {} }, stage.theme.target);
       own.dispose();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return out;

@@ -1,148 +1,334 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { Skyline } from "../clock/Skyline.tsx";
+import type { State } from "../core/types.ts";
+import { fitSize } from "../front/index.ts";
+import { Front, type FrontToilet } from "../front/index.ts";
 import { state } from "../hours/index.ts";
-import { Front } from "../front/index.ts";
+import { darkness, sunTimes, type Sun } from "../light/index.ts";
+import { drawCompare, Share, type SharePicture } from "../share/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { capital, dateLabel } from "../words/index.ts";
+import { csvOf, figuresOf, jsonOf, streetsWithinTen } from "./figures.ts";
 import type { DarkProps } from "./props.ts";
 import "./dark.css";
 
 const START = 14 * 60;
 const END = 23 * 60;
+/** Minutes of the clock for each second of the first run. */
+const RATE = 60;
+/** The gap between cities and the narrowest a city's column goes. */
+const GAP = 32;
+const NARROWEST = 300;
+const TALLEST = 420;
 
-/** From 14:00, after a second, to 23:00 once. With reduced motion it stands at 23:00. */
-function useClock(): [number, (minute: number) => void, () => void] {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [minute, setMinute] = useState(reduced ? END : START);
-  const [run, setRun] = useState(reduced ? 0 : 1);
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** From 14:00, after a second, to 23:00 once; then it belongs to the visitor. With reduced motion it stands at 23:00. */
+function useClock(ready: boolean) {
+  const [minute, setMinute] = useState(() => (reduced() ? END : START));
+  const [run, setRun] = useState(() => (reduced() ? 0 : 1));
   useEffect(() => {
-    if (!run) return;
+    if (!run || !ready) return;
+    const begin = performance.now() + 1000;
     setMinute(START);
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const wait = setTimeout(() => {
-      timer = setInterval(() => {
-        setMinute((m) => {
-          if (m >= END) clearInterval(timer);
-          return Math.min(END, m + 5);
-        });
-      }, 40);
-    }, 1000);
-    return () => {
-      clearTimeout(wait);
-      clearInterval(timer);
+    let frame = 0;
+    const tick = (now: number) => {
+      const m = START + (Math.max(0, now - begin) / 1000) * RATE;
+      if (m >= END) {
+        setMinute(END);
+        setRun(0);
+        return;
+      }
+      setMinute(Math.floor(m));
+      frame = requestAnimationFrame(tick);
     };
-  }, [run]);
-  return [
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run, ready]);
+  return {
     minute,
-    (m) => {
+    running: run > 0,
+    move(m: number) {
       setRun(0);
       setMinute(m);
     },
-    () => setRun((r) => r + 1),
-  ];
+    play: () => setRun((r) => r + 1),
+    stop: () => setRun(0),
+  };
 }
+
+/** The width of the box, kept up to date. */
+function useWidth() {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const observer = new ResizeObserver(([e]) =>
+      setWidth(Math.floor(e!.contentRect.width)),
+    );
+    observer.observe(box.current!);
+    return () => observer.disconnect();
+  }, []);
+  return [box, width] as const;
+}
+
+/** Goes to one of our own pages the way a click on a link does, so that the page does not load again. */
+function follow(href: string) {
+  const a = document.createElement("a");
+  a.href = href;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+const average = (a: number, b: number) => Math.round((a + b) / 2);
 
 export function Dark(p: DarkProps) {
   const { w, f } = useSpeech();
-  const [minute, move, play] = useClock();
-  const night = minute >= 17 * 60 + 30;
+  const clock = useClock(!!p.cities && !!p.numbers);
+  const [box, width] = useWidth();
+  const day = p.numbers?.days.wednesday ?? "";
+
   const rows = useMemo(
     () =>
-      (p.cities ?? []).map((c) => {
-        const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
-        return { ...c, listed };
-      }),
+      [...(p.cities ?? [])]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((c) => {
+          const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
+          const front: FrontToilet[] = listed.map((t) => ({
+            name: t.name,
+            where: t.where,
+            lon: t.lon,
+            lat: t.lat,
+          }));
+          const known = listed.filter((t) => t.hours.read === "read").length;
+          return {
+            ...c,
+            listed,
+            front,
+            known: Math.round((known / listed.length) * 100),
+          };
+        }),
     [p.cities],
   );
-  useEffect(() => p.onNight(night), [night]);
-  const hour = Math.floor(minute / 60);
-  const clock = f.time(minute);
+
+  /** One sun for the page: the cities' own, averaged, so that the paper turns blue in the evening of the cities shown. */
+  const sun: Sun = useMemo(() => {
+    const suns = !day
+      ? []
+      : rows.map((c) => sunTimes({ city: c.id, lat: c.lat, lon: c.lon }, day));
+    if (!suns.length) return { rise: 7 * 60, set: 17 * 60 };
+    return {
+      rise: average(
+        Math.min(...suns.map((s) => s.rise)),
+        Math.max(...suns.map((s) => s.rise)),
+      ),
+      set: average(
+        Math.min(...suns.map((s) => s.set)),
+        Math.max(...suns.map((s) => s.set)),
+      ),
+    };
+  }, [rows, day]);
+  const dark = Math.round(darkness(clock.minute, sun) * 48) / 48;
+  useEffect(() => p.onDark(dark), [dark]);
+
+  const states = useMemo(
+    () =>
+      day
+        ? rows.map((c) =>
+            c.listed.map((t) => state(t, { date: day, minute: clock.minute }, c.list)),
+          )
+        : rows.map(() => [] as State[]),
+    [rows, day, clock.minute],
+  );
+  const opens = states.map((s) => s.filter((x) => x === "open").length);
+  const hour = Math.floor(clock.minute / 60);
+  const time = f.time(clock.minute);
+
+  const most = Math.max(1, ...rows.map((c) => c.front.length));
+  const cols = Math.max(
+    1,
+    Math.min(rows.length || 1, Math.floor((width + GAP) / (NARROWEST + GAP))),
+  );
+  const column = (width - (cols - 1) * GAP) / cols;
+  const size = fitSize(most, column, TALLEST, window.devicePixelRatio || 1);
+
+  const files = useMemo(() => {
+    if (!p.numbers) return null;
+    const figures = figuresOf(
+      p.numbers,
+      Object.fromEntries(rows.map((c) => [c.id, c.name])),
+    );
+    return {
+      csv: URL.createObjectURL(new Blob([csvOf(figures)], { type: "text/csv" })),
+      json: URL.createObjectURL(
+        new Blob([jsonOf(figures)], { type: "application/json" }),
+      ),
+    };
+  }, [p.numbers, rows]);
+  useEffect(
+    () => () => {
+      if (files) for (const url of Object.values(files)) URL.revokeObjectURL(url);
+    },
+    [files],
+  );
+
+  const picture: SharePicture | null = rows.length
+    ? {
+        name: "minutes-to-go-after-dark",
+        title: w.dark.title,
+        draw: (shape) =>
+          drawCompare(
+            {
+              day: dateLabel(day),
+              time,
+              dark,
+              cities: rows.map((c, i) => ({
+                name: c.name,
+                toilets: c.front,
+                states: states[i]!,
+                open: opens[i]!,
+              })),
+            },
+            shape,
+            w,
+            f,
+          ),
+      }
+    : null;
+
+  const fullDay = day ? w.dark.longDay(day) : "";
 
   return (
     <article class="dark">
-      <h1>{w.dark.title}</h1>
-      <p class="intro">{w.dark.intro}</p>
-      <div class="controls">
-        <label>
-          <span class="visually-hidden">{w.dark.clock}</span>
-          <input
-            type="range"
-            min={0}
-            max={1425}
-            step={15}
-            value={minute}
-            aria-valuetext={clock}
-            onInput={(e) => move(Number(e.currentTarget.value))}
-          />
-        </label>
-        <b class="time">{clock}</b>
-        <button class="btn" type="button" onClick={play}>
-          {w.dark.play}
+      <header class="top">
+        <h1>{w.dark.title}</h1>
+        <p class="lead">
+          {p.cities && day
+            ? w.dark.intro(capital(f.count(rows.length)), fullDay)
+            : w.dark.loading}
+        </p>
+        <p class="key fact">
+          <span class="lead">{w.dark.key.lead}</span>
+          <i class="glyph open" aria-hidden="true" />
+          <span>{w.dark.key.open}</span>
+          <i class="glyph unsure" aria-hidden="true" />
+          <span>{w.dark.key.unsure}</span>
+          <i class="glyph shut" aria-hidden="true" />
+          <span>{w.dark.key.shut}</span>
+        </p>
+      </header>
+
+      <div class="band clock">
+        <Skyline
+          day={null}
+          minute={clock.minute}
+          dark={dark}
+          sun={sun}
+          cornerDay={null}
+          onMinute={clock.move}
+          onTouch={clock.stop}
+        />
+      </div>
+      <div class="play">
+        <button
+          class="btn"
+          type="button"
+          onClick={clock.running ? clock.stop : clock.play}
+        >
+          {clock.running ? w.dark.stop : w.dark.play}
         </button>
       </div>
-      {!p.cities && <p class="mute">{w.dark.loading}</p>}
-      <div class="cities">
-        {rows.map((c) => {
-          const states = c.listed.map((t) => state(t, { date: p.date, minute }, c.list));
-          const open = states.filter((s) => s === "open").length;
-          const share =
-            p.numbers?.cities[c.id]?.days.wednesday?.[hour]?.all.within["10"]?.open;
-          return (
-            <section key={c.id} class="city">
-              <h2>{c.name}</h2>
-              <p class="figures">
-                <b>{capital(w.dark.of(f, open, c.listed.length))}</b>
-              </p>
-              <div class="house">
+
+      <div class="cities-box" ref={box}>
+        <ul class="cities" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
+          {rows.map((c, i) => {
+            const share = p.numbers ? streetsWithinTen(p.numbers, c.id, hour) : undefined;
+            return (
+              <li key={c.id} class="city">
+                <h2>{c.name}</h2>
+                <p class="tally fact">
+                  <b>{capital(f.count(opens[i]!))}</b>
+                  {` ${w.dark.ofListed(f.number(c.front.length))}`}
+                </p>
                 <Front
-                  states={states}
-                  dark={night ? 1 : 0}
-                  label={w.front.label(f, open, c.listed.length, clock)}
+                  toilets={c.front}
+                  states={states[i]!}
+                  dark={dark}
+                  size={size}
+                  label={w.front.label(f, opens[i]!, c.front.length, time)}
+                  onPick={(t) => {
+                    follow(p.addressOf(c.id, c.front[t]!, clock.minute));
+                  }}
                 />
-              </div>
-              {share !== undefined && (
-                <p class="mute">{w.dark.streets(Math.round(share * 100))}</p>
-              )}
-              <p class="mute">{w.dark.night(c.name, open, clock, f)}</p>
-            </section>
-          );
-        })}
+                {share !== undefined && (
+                  <p class="streets">{w.dark.streets(share, f.time(hour * 60))}</p>
+                )}
+                {w.dark.nights[c.id] && <p class="night mute">{w.dark.nights[c.id]}</p>}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      {p.cities && (
+
+      {p.cities && p.numbers && (
         <>
-          <h2>{w.dark.table}</h2>
-          <p class="mute">
-            {dateLabel(p.date)}, {clock}
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>{w.dark.columns.city}</th>
-                <th>{w.dark.columns.listed}</th>
-                <th>{w.dark.columns.open}</th>
-                <th>{w.dark.columns.streets}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((c) => {
-                const open = c.listed.filter(
-                  (t) => state(t, { date: p.date, minute }, c.list) === "open",
-                ).length;
-                const share =
-                  p.numbers?.cities[c.id]?.days.wednesday?.[hour]?.all.within["10"]?.open;
-                return (
-                  <tr key={c.id}>
-                    <th>{c.name}</th>
-                    <td>{f.number(c.listed.length)}</td>
-                    <td>{f.number(open)}</td>
-                    <td>{share === undefined ? "" : `${Math.round(share * 100)}%`}</td>
+          <section class="share-block">
+            <h2>{w.dark.picture}</h2>
+            <Share picture={picture} link={p.link} />
+          </section>
+          <section class="table-block">
+            <h2>{w.dark.table.title}</h2>
+            <p class="mute fact">{w.dark.table.caption(fullDay, time)}</p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{w.dark.table.city}</th>
+                    <th scope="col">{w.dark.table.listed}</th>
+                    <th scope="col">{w.dark.table.known}</th>
+                    <th scope="col">{w.dark.table.open}</th>
+                    <th scope="col">{w.dark.table.streets}</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p>
-            <a href="/numbers.json">{w.dark.file}</a>
-          </p>
+                </thead>
+                <tbody class="fact">
+                  {rows.map((c, i) => {
+                    const share = streetsWithinTen(p.numbers!, c.id, hour);
+                    return (
+                      <tr key={c.id}>
+                        <th scope="row">{c.name}</th>
+                        <td>{f.number(c.front.length)}</td>
+                        <td>{c.known}%</td>
+                        <td>{f.number(opens[i]!)}</td>
+                        <td>{share === undefined ? "" : `${share}%`}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="text-block">
+            <h2>{w.dark.how.title}</h2>
+            <p>{w.dark.how.counted(fullDay)}</p>
+            <p>{w.dark.how.sentences}</p>
+            <h2>{w.dark.ranking.title}</h2>
+            <p>{w.dark.ranking.text}</p>
+          </section>
+          {files && (
+            <section class="text-block">
+              <h2>{w.dark.files.title}</h2>
+              <p>{w.dark.files.text}</p>
+              <p class="links fact">
+                <a href={files.csv} download="minutes-to-go-after-dark.csv">
+                  {w.dark.files.csv}
+                </a>
+                <a href={files.json} download="minutes-to-go-after-dark.json">
+                  {w.dark.files.json}
+                </a>
+                <a href="/numbers.json">{w.dark.files.full}</a>
+              </p>
+            </section>
+          )}
         </>
       )}
     </article>
