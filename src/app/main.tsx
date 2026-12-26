@@ -3,7 +3,7 @@ import cities from "virtual:cities";
 import { createClient } from "../engine/index.ts";
 import { now } from "../hours/index.ts";
 import { Frame } from "./Frame.tsx";
-import { afterFirstPicture } from "../load/idle.ts";
+import { afterFirstPicture, afterLit } from "../load/idle.ts";
 import { loadCity } from "./files.ts";
 import { connectHistory, firstAddress } from "./history.ts";
 import { keepChoices } from "./remember.ts";
@@ -37,7 +37,12 @@ const settled = () => {
   const s = store.get();
   return s.page !== "map" || s.status === "failed" || s.reach !== null;
 };
-const afterwards = () => afterFirstPicture(store.get().streets?.names ?? []);
+const afterwards = () => {
+  const s = store.get();
+  const run = () => afterFirstPicture(store.get().streets?.names ?? []);
+  if (s.page !== "map" || s.status === "failed") run();
+  else afterLit(run);
+};
 if (settled()) afterwards();
 else {
   const stop = store.subscribe(() => {

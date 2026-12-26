@@ -140,7 +140,8 @@ export const how = {
       changed
         ? `We took it on ${fetched}. The owner last changed it on ${changed}.`
         : `We took it on ${fetched}. The list carries no date of change, so we cannot show that the owner changed it in the last year.`,
-    old: (days: number) => `This list is ${days.toLocaleString("en")} days old at the time of reading.`,
+    old: (days: number) =>
+      `This list is ${days.toLocaleString("en")} days old at the time of reading.`,
     counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
       `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at ${late} and ${f.number(c.openAt4)} at ${early}.`,
     wrongTitle: "Known to be wrong or missing",

@@ -7,7 +7,8 @@ import { coarseNetwork } from "./coarse.ts";
 import { emptiness, type Nothing } from "./empty.ts";
 import { createHost, type Insets } from "./host.ts";
 import type { Box } from "./labels.ts";
-import { knownNames } from "./known.ts";
+import { afterLit } from "../load/idle.ts";
+import { knownNames, knownPlaces } from "./known.ts";
 import { coveredBy, furnish, paintOverlay, type Choice } from "./paint.ts";
 import { Renderer } from "./renderer.ts";
 import { Stage } from "./stage.ts";
@@ -252,13 +253,23 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
       flat = { streets, network };
       stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
-      const labels = [
-        ...knownNames(streets.city, streets.labels, streets.spots),
-        ...streets.labels,
-      ];
-      furniture.labels.setLabels(labels);
+      furniture.labels.setLabels(streets.labels);
+      afterLit(() =>
+        knownPlaces(streets.city)
+          .then((places) => {
+            if (flat?.streets !== streets) return;
+            const labels = [
+              ...knownNames(places, streets.labels, streets.spots),
+              ...streets.labels,
+            ];
+            furniture.labels.setLabels(labels);
+            void loadNames(namesOf(labels));
+            host.redraw();
+          })
+          .catch(() => undefined),
+      );
       furniture.streets.setCity(network, streets.names, () => host.redraw());
-      void loadNames(namesOf(labels));
+      void loadNames(namesOf(streets.labels));
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
@@ -278,6 +289,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
       );
       renderer?.setReach(reach.open, reach.unsure, !fresh);
       furniture.marks.setStates(reach.states);
+      furniture.streets.begin();
       host.redraw();
     },
 

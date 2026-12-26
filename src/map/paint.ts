@@ -1,6 +1,7 @@
 import type { Path } from "../core/types.ts";
 import { Labels, overlaps, type Box } from "./labels.ts";
-import { StreetNames, type Placed as PlacedStreet } from "./streetNames.ts";
+import type { Placed as PlacedStreet } from "./streetNames.ts";
+import { StreetNamesLater } from "./streetNamesLater.ts";
 import { Marks, type Placed } from "./marks.ts";
 import type { Insets } from "./host.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
@@ -16,7 +17,7 @@ export interface Choice {
 
 export interface Furniture {
   labels: Labels;
-  streets: StreetNames;
+  streets: StreetNamesLater;
   marks: Marks;
   choice: Choice;
   /** What covers the map and names keep clear of: the credit, the buttons, the sheet. CSS pixels. */
@@ -25,7 +26,7 @@ export interface Furniture {
 
 export const furnish = (): Furniture => ({
   labels: new Labels(),
-  streets: new StreetNames(),
+  streets: new StreetNamesLater(),
   marks: new Marks(),
   choice: {},
   clear: [],

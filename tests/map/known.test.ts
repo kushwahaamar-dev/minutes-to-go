@@ -1,7 +1,8 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import { WORLD } from "../../src/core/types.ts";
-import { KNOWN, knownNames } from "../../src/map/known.ts";
+import { knownNames } from "../../src/map/known.ts";
+import { KNOWN } from "../../src/map/knownPlaces.ts";
 import { mercatorX, mercatorY } from "../../src/map/view.ts";
 import { plainName } from "../../src/map/labels.ts";
 import { realCity } from "../real.ts";
@@ -25,7 +26,7 @@ for (const [city, names] of Object.entries(KNOWN)) {
     const real = await realCity(city);
     if (!real) return;
     const { streets } = real;
-    const found = knownNames(city, streets.labels, streets.spots);
+    const found = knownNames(names, streets.labels, streets.spots);
     const missing = names
       .filter((k) => !found.some((n) => n.text === (k.show ?? k.text)))
       .map((k) => k.text);
@@ -51,5 +52,5 @@ for (const [city, names] of Object.entries(KNOWN)) {
 }
 
 test("a name that is not in the file is left out, not drawn somewhere else", () => {
-  expect(knownNames("paris", [], [])).toEqual([]);
+  expect(knownNames([{ text: "Eiffel Tower" }], [], [])).toEqual([]);
 });

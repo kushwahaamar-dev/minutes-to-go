@@ -1,3 +1,14 @@
+/** Runs `run` once the first picture has been drawn and marked, so that nothing it fetches is counted as part of it. */
+export function afterLit(run: () => void): void {
+  const go = () => void setTimeout(run);
+  if (typeof PerformanceObserver !== "function") return go();
+  new PerformanceObserver((list, watch) => {
+    if (!list.getEntries().some((e) => e.name === "city:lit")) return;
+    watch.disconnect();
+    go();
+  }).observe({ type: "mark", buffered: true });
+}
+
 /**
  * What the page does once the first city is on screen, so that none of it competes with the picture
  * and using the map afterwards asks for nothing: it adds the second weight of both typefaces
@@ -7,6 +18,7 @@
  * the letters of another.
  */
 export function afterFirstPicture(names: readonly string[]): void {
+  document.documentElement.dataset.lit = "";
   const accents =
     document.documentElement.lang !== "en" ||
     names.some((n) => /[^\u0000-\u007f]/.test(n));

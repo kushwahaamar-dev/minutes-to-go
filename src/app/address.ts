@@ -57,7 +57,11 @@ function pageOf(
   if (page) return { page, city: null };
   const city = cities.find((c) => c.slug === decoded)?.id ?? null;
   const letters = decoded.replace(/[^\p{L}\p{N}]/gu, "");
-  return { page: "map", city, ...(!city && letters && { unknown: letters.slice(0, 40) }) };
+  return {
+    page: "map",
+    city,
+    ...(!city && letters && { unknown: letters.slice(0, 40) }),
+  };
 }
 
 const validDate = (text: string): boolean =>

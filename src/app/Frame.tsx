@@ -14,13 +14,14 @@ import { placeInCity, position, type Fix, type Refused } from "../find/locate.ts
 import type { Beyond } from "../find/props.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/age.ts";
 import { Load, Offline } from "../load/index.ts";
+import { afterLit } from "../load/idle.ts";
 import { useLazy } from "../load/lazy.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { heartOf } from "../map/hearts.ts";
 import type { CityMap, Insets } from "../map/index.ts";
 import { mercatorX, mercatorY } from "../map/view.ts";
-import { Cities, Sentence } from "../sentence/index.ts";
+import { Sentence } from "../sentence/index.ts";
 import type { Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
 
@@ -31,7 +32,6 @@ import { writeAddress } from "./address.ts";
 import { listedIndexes } from "./derive.ts";
 import { datesFrom } from "./cities.ts";
 import { loadList, loadNumbers, type Numbers } from "./files.ts";
-import { Menu } from "./Menu.tsx";
 import { elsewhere } from "./where.ts";
 import { MINUTES, PACE, needOf, type CityInfo } from "./state.ts";
 import { useStore, useStoreActions } from "./useStore.ts";
@@ -150,6 +150,8 @@ export function Frame() {
     s.sheet === "corner" || s.sheet === "toilet",
   );
   const finder = useLazy(() => import("../find/Find.tsx"), s.sheet === "find");
+  const cityList = useLazy(() => import("../sentence/Cities.tsx"), s.sheet === "city");
+  const menu = useLazy(() => import("./Menu.tsx"), s.sheet === "menu");
   const sharePart = useLazy(() => import("../share/index.ts"), s.sheet === "share");
 
   useEffect(() => {
@@ -169,10 +171,14 @@ export function Frame() {
     // a sheet needs, then the search index, which is built in small steps.
     if (s.streets && s.reach) {
       const streets = s.streets;
-      void import("../corner/card.ts");
-      void Promise.all([import("../find/Find.tsx"), import("../find/search.ts")]).then(
-        ([, search]) => search.warmIndex(streets),
-      );
+      afterLit(() => {
+        void import("../corner/card.ts");
+        void import("../sentence/Cities.tsx");
+        void import("./Menu.tsx");
+        void Promise.all([import("../find/Find.tsx"), import("../find/search.ts")]).then(
+          ([, search]) => search.warmIndex(streets),
+        );
+      });
     }
   }, [s.streets, s.reach !== null]);
 
@@ -414,21 +420,25 @@ export function Frame() {
       );
     if (sheet === "city")
       return (
-        <Cities
-          cities={cityChoices}
-          city={s.city}
-          onPick={(id) => {
-            store.setCity(id);
-          }}
-        />
+        cityList && (
+          <cityList.Cities
+            cities={cityChoices}
+            city={s.city}
+            onPick={(id) => {
+              store.setCity(id);
+            }}
+          />
+        )
       );
     if (sheet === "menu")
       return (
-        <Menu
-          lang={s.lang}
-          onLang={store.setLang}
-          onShare={() => store.openSheet("share")}
-        />
+        menu && (
+          <menu.Menu
+            lang={s.lang}
+            onLang={store.setLang}
+            onShare={() => store.openSheet("share")}
+          />
+        )
       );
     if (sheet === "filters") return filtersBlock;
     if (sheet === "share")

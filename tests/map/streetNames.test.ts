@@ -57,9 +57,10 @@ async function town(id: string) {
 async function streetsOf(id: string) {
   const { city, network } = await town(id);
   const furniture = furnish();
-  await new Promise<void>((done) =>
-    furniture.streets.setCity(network, city.streets.names, done),
-  );
+  await new Promise<void>((done) => {
+    furniture.streets.setCity(network, city.streets.names, done);
+    furniture.streets.begin();
+  });
   furniture.marks.setToilets(network.toilets);
   return { furniture, network, city };
 }

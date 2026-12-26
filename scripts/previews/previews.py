@@ -7,7 +7,8 @@
 One 1200 by 630 picture for each city, the front page, /after-dark and /how, each under 300 kB.
 The city pictures are the share pictures of the page itself, taken at 23:00 on the reference day of
 docs/numbers.json (the page only lets a visitor choose today and the next 13 days; PREVIEW_DAY
-overrides the day while numbers.json is old). No date is written here: the pictures take it from the page.
+overrides the day while numbers.json is old). No date is written here and none is printed: the pictures
+say "a winter Wednesday" (KIND_OF_DAY), because they are made by hand and sent for years.
 Needs Python Playwright and Pillow.
 """
 import base64, datetime, io, json, os, re, sys
@@ -41,6 +42,22 @@ def shrink(png: bytes) -> bytes:
         if out.tell() < LIMIT:
             return out.getvalue()
     raise SystemExit("a preview is still over 300 kB at 32 colours")
+
+
+# These pictures are sent for years and made again by hand, so they name no date: "a winter Wednesday".
+KIND_OF_DAY = """(() => {
+  const real = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format');
+  Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', { ...real, get() {
+    const format = real.get.call(this), o = this.resolvedOptions();
+    if (o.weekday !== 'short' || !o.day || !o.month || o.hour) return format;
+    return (date) => {
+      const d = new Date(date), zone = { timeZone: o.timeZone };
+      const month = +new Intl.DateTimeFormat('en-US', { month: 'numeric', ...zone }).format(d);
+      const season = [0, 'winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][month];
+      return `a ${season} ${new Intl.DateTimeFormat('en-US', { weekday: 'long', ...zone }).format(d)}`;
+    };
+  } });
+})()"""
 
 
 def canvas_png(page, selector: str) -> bytes:
@@ -102,14 +119,20 @@ def map_picture(page, base: str, date: str, hour: str):
     count = page.inner_text(".count")
     shown, listed = re.search(r"(\d[\d,]*)\s+of ([\d,]+)", count).groups()
     when = re.search(r" at (.+?)\.", count).group(1)
-    day = page.locator("button", has_text=re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)")).first.inner_text()
-    return page.locator(".map .canvas").screenshot(), f"{when}", shown, listed, day
+    return page.locator(".map .canvas").screenshot(), f"{when}", shown, listed
+
+
+def kind_of_day(date: str) -> str:
+    """"a winter Wednesday": the home picture is sent for years, so it names no date."""
+    day = datetime.date.fromisoformat(date)
+    season = ("winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter")[day.month - 1]
+    return f"a {season} {day.strftime('%A')}"
 
 
 def home(page, base: str, date: str):
     """The same part of Manhattan twice, in the same frame, at 14:00 and at 23:00."""
     page.set_viewport_size({"width": 1100, "height": 800})
-    (day_png, day_time, day_n, listed, day), (night_png, night_time, night_n, _, _) = (
+    (day_png, day_time, day_n, listed), (night_png, night_time, night_n, _) = (
         map_picture(page, base, date, "14:00"),
         map_picture(page, base, date, HOUR),
     )
@@ -126,7 +149,7 @@ def home(page, base: str, date: str):
 <span class="plain" style="position:absolute;left:24px;top:24px;font-weight:700;font-size:22px;background:#f4f6f3;padding:4px 10px">{day_time}: {day_n} of {listed}</span>
 <span class="plain" style="position:absolute;left:624px;top:24px;font-weight:700;font-size:22px;background:#a6b9c8;padding:4px 10px">{night_time}: {night_n} of {listed}</span>
 <div style="position:absolute;left:56px;top:498px"><div style="font-weight:700;font-size:40px"><span class="mark"></span>Minutes to go</div>
-<div style="margin-top:6px;font-size:26px;width:1090px">Every street within ten minutes' walk of a toilet listed as open. New York, {day}.</div></div></div>"""
+<div style="margin-top:6px;font-size:26px;width:1090px">Every street within ten minutes' walk of a toilet listed as open. New York on {kind_of_day(date)}.</div></div></div>"""
     compose(page, base, html, "home")
 
 
@@ -174,6 +197,7 @@ def main():
         page = browser.new_context(
             viewport={"width": 1440, "height": 900}, timezone_id="America/New_York", locale="en-US"
         ).new_page()
+        page.add_init_script(KIND_OF_DAY)
         for key, city in cities.items():
             if key not in OFF and (ROOT / "lists" / f"{key}.json").exists():
                 save(city["slug"], card(page, base, city["slug"], date, HOUR))

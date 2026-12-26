@@ -26,6 +26,18 @@ html:not([data-page="map"]) #plain {
   display: none;
 }
 
+/* Under the frame, for readers without the map and for search engines. With scripts on it is drawn only after the first picture (the page marks that with data-lit), so that its accented letters are not fetched ahead of the picture. */
+#plain {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40rem;
+}
+
+@media (scripting: enabled) {
+  html:not([data-lit]) #plain {
+    content-visibility: hidden;
+  }
+}
+
 .back {
   display: block;
   padding: var(--s3) var(--s4);

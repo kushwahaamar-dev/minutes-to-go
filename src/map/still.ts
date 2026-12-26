@@ -5,7 +5,7 @@ import { holding, viewFor, wayView, withView, type Frame } from "./framing.ts";
 import type { Insets } from "./host.ts";
 import type { CityMap, MapStats, Tap } from "./index.ts";
 import type { Box } from "./labels.ts";
-import { knownNames } from "./known.ts";
+import { knownNames, knownPlaces } from "./known.ts";
 import { coveredBy, furnish, paintOverlay, type Choice } from "./paint.ts";
 import { widthAt, type MapTheme } from "./theme.ts";
 import { walkMetres } from "./stage.ts";
@@ -269,10 +269,17 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       bounds = boundsOf(net.joints.x, net.joints.y);
       furniture.marks.setToilets(net.toilets);
       furniture.streets.setCity(net, next.names, later);
-      furniture.labels.setLabels([
-        ...knownNames(next.city, next.labels, next.spots),
-        ...next.labels,
-      ]);
+      furniture.labels.setLabels(next.labels);
+      void knownPlaces(next.city)
+        .then((places) => {
+          if (streets !== next) return;
+          furniture.labels.setLabels([
+            ...knownNames(places, next.labels, next.spots),
+            ...next.labels,
+          ]);
+          later();
+        })
+        .catch(() => undefined);
       furniture.choice = {};
       go(viewFor(open ?? bounds, frame(), open ? 0 : 24));
     },
@@ -280,6 +287,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       reach = next;
       need = wanted;
       furniture.marks.setStates(next.states);
+      furniture.streets.begin();
       later();
     },
     setTheme(next) {
