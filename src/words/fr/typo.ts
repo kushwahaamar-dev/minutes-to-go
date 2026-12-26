@@ -11,6 +11,7 @@ export const typeset = (s: string): string =>
     .replace(/ ([;?!])/g, `${FINE}$1`)
     .replace(/ ([:»])/g, `${NB}$1`)
     .replace(/« /g, `«${NB}`)
+    .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${FINE}`)
     .replace(WITH_FIGURE, `$1${NB}`);
 
 /** Every string of a tree of words, and every string a function of it returns, set the French way. Arity is kept. */

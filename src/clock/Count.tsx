@@ -40,7 +40,7 @@ export function Count(p: CountProps) {
         {w.clock.countRest(f, n, p.listed)} <b>{at}</b>.
       </span>{" "}
       <span class="how-much">
-        {w.clock.shareFrom} <b class="share">{percent}</b> {w.clock.shareRest(p.minutes)}
+        {w.clock.shareFrom} <b class="reach">{percent}</b> {w.clock.shareRest(p.minutes)}
       </span>
     </>
   );

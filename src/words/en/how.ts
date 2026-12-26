@@ -188,7 +188,7 @@ export const how = {
     nightTitle: "Listed as open late",
     nightColumns: ["City", "At 23:00", "At 04:00"],
     nightCaption: (date: string) =>
-      `Toilets listed as open on Wednesday ${date}, after the contradicted entries are set aside.`,
+      `Toilets listed as open on ${date}, after the contradicted entries are set aside.`,
     limits: [
       "Nobody went to a door. A verdict says what a page said on 26 December.",
       "Many venues have special hours between 24 December and 1 January. A page for those days was used only when it showed an ordinary Wednesday.",
@@ -211,7 +211,7 @@ export const how = {
   },
   numbers: {
     text: (monday: string, saturday: string, sunday: string) =>
-      `The counts and shares on this site are in one file, for Wednesday ${monday}, Saturday ${saturday} and Sunday ${sunday}, hour by hour, with and without the step-free filter. It is made from the same files the site serves.`,
+      `The counts and shares on this site are in one file, for ${monday}, ${saturday} and ${sunday}, hour by hour, with and without the step-free filter. It is made from the same files the site serves.`,
     link: "numbers.json",
   },
   credits: {

@@ -82,7 +82,7 @@ export const how = {
     figure: {
       label: "Un endroit, des toilettes, et une rue qui s’arrête entre les deux",
       corner: "Votre endroit",
-      toilet: "Indiquées comme ouvertes",
+      toilet: "Indiqué ouvert",
       end: "La rue s’arrête",
       block: "Immeubles",
       minutes: (n: number, f: Format) =>
@@ -175,7 +175,7 @@ export const how = {
     nightTitle: "Indiquées comme ouvertes tard",
     nightColumns: ["Ville", "À 23:00", "À 04:00"],
     nightCaption: (date: string) =>
-      `Toilettes indiquées comme ouvertes le mercredi ${date}, une fois écartées les entrées contredites.`,
+      `Toilettes indiquées comme ouvertes le ${date}, une fois écartées les entrées contredites.`,
     limits: [
       "Personne ne s’est rendu devant une porte. Un verdict dit ce qu’une page disait le 26 décembre.",
       "Beaucoup de lieux ont des horaires spéciaux entre le 24 décembre et le 1er janvier. Une page prévue pour ces jours n’a servi que si elle montrait un mercredi ordinaire.",
@@ -198,7 +198,7 @@ export const how = {
   },
   numbers: {
     text: (monday: string, saturday: string, sunday: string) =>
-      `Les décomptes et les parts de ce site sont dans un seul fichier, pour le mercredi ${monday}, le samedi ${saturday} et le dimanche ${sunday}, heure par heure, avec et sans le filtre « de plain-pied ». Il est fait à partir des mêmes fichiers que ceux que sert le site.`,
+      `Les décomptes et les parts de ce site sont dans un seul fichier, pour le ${monday}, le ${saturday} et le ${sunday}, heure par heure, avec et sans le filtre « de plain-pied ». Il est fait à partir des mêmes fichiers que ceux que sert le site.`,
     link: "numbers.json",
   },
   credits: {
