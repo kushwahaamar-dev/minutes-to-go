@@ -47,6 +47,7 @@ const STEPS: Step[] = [
   { name: "back and forward", command: browser("history") },
   { name: "the first minute", command: browser("arrive") },
   { name: "ways in, three browsers", command: browser("ways") },
+  { name: "each city file once, three browsers", command: browser("once") },
   { name: "every way in, walked", command: browser("walk") },
   { name: "broken answers, three browsers", command: browser("broken") },
   { name: "an update of the app", command: browser("update") },

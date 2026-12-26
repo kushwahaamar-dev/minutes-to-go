@@ -54,13 +54,15 @@ export interface Layout {
   rows: number;
   /** Columns that hold a window: the last may be shorter. */
   used: number;
+  /** Windows in the last column, which stands on the ground and leaves its roof open. */
+  last: number;
   top: number;
   /** The space the windows take up. */
   width: number;
   height: number;
 }
 
-/** Windows run down a column, then on to the next. `box` is the canvas in device pixels. */
+/** Windows run down a column, then on to the next. A column that is not full is filled from the ground up. `box` is the canvas in device pixels. */
 export function layoutOf(
   count: number,
   box: { width: number; height?: number },
@@ -69,6 +71,7 @@ export function layoutOf(
   const cols = Math.max(1, Math.floor((box.width + size.gx) / (size.w + size.gx)));
   const rows = Math.max(1, Math.ceil(count / cols));
   const used = Math.max(1, Math.ceil(count / rows));
+  const last = count - (used - 1) * rows;
   const width = used * (size.w + size.gx) - size.gx;
   const height = rows * (size.h + size.gy) - size.gy;
   return {
@@ -76,6 +79,7 @@ export function layoutOf(
     cols,
     rows,
     used,
+    last,
     top: Math.max(0, Math.floor(((box.height ?? height) - height) / 2)),
     width,
     height,
@@ -102,10 +106,14 @@ export function fitSize(
   return best;
 }
 
+/** A column that is not full stands on the ground: its windows are the lowest rows. */
+const rowOf = (layout: Layout, col: number, row: number) =>
+  col === layout.used - 1 ? row + layout.rows - layout.last : row;
+
 /** Where a window stands, from its place in the arrangement. */
 export const cellOf = (layout: Layout, slot: number) => {
   const col = Math.floor(slot / layout.rows);
-  const row = slot % layout.rows;
+  const row = rowOf(layout, col, slot % layout.rows);
   return {
     x: col * (layout.size.w + layout.size.gx),
     y: layout.top + row * (layout.size.h + layout.size.gy),
@@ -118,6 +126,8 @@ export function slotAt(layout: Layout, count: number, x: number, y: number): num
   const col = Math.floor(x / (size.w + size.gx));
   const row = Math.floor((y - layout.top) / (size.h + size.gy));
   if (col < 0 || row < 0 || col >= layout.used || row >= layout.rows) return -1;
-  const slot = col * layout.rows + row;
+  const above = col === layout.used - 1 ? layout.rows - layout.last : 0;
+  if (row < above) return -1;
+  const slot = col * layout.rows + row - above;
   return slot < count ? slot : -1;
 }

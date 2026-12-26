@@ -1,3 +1,4 @@
+import { EARLY } from "./early.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
@@ -40,13 +41,11 @@ function cities(): City[] {
   return siteCities().map(({ id, slug }) => ({ id, slug }));
 }
 
-/** A city's own files start downloading with the page, long before the script that asks for them runs. */
+/** A city's own files start downloading with the page, long before the script that asks for them runs (see scripts/early.ts). */
 function preloads(path: string): string[] {
   const city = siteCities().find((c) => `/${c.slug}` === path);
   return city
-    ? [city.streets, city.list].map(
-        (href) => `<link rel="preload" href="/${href}" as="fetch" crossorigin />`,
-      )
+    ? [`<script data-files="/${city.streets} /${city.list}">${EARLY}</script>`]
     : [];
 }
 

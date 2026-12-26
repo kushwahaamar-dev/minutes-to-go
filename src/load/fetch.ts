@@ -34,6 +34,20 @@ function grow(buffer: Uint8Array<ArrayBuffer>, need: number): Uint8Array<ArrayBu
   return bigger;
 }
 
+declare global {
+  interface Window {
+    /** The answers of the files scripts/early.ts started with the page, by address. Each is taken once. */
+    __early?: Record<string, Promise<Response | void> | undefined>;
+  }
+}
+
+/** The file the page started early, if it did: taken once, and null if it did not come. */
+function takeEarly(url: string): Promise<Response | void> | undefined {
+  const started = globalThis.window?.__early?.[url];
+  if (started) delete globalThis.window!.__early![url];
+  return started;
+}
+
 /** A file's bytes, or a `LoadProblem`. Stops quietly with the signal's reason when the signal aborts. */
 export async function getBytes(url: string, options: Options): Promise<Fetched> {
   const stalled = new AbortController();
@@ -52,7 +66,10 @@ export async function getBytes(url: string, options: Options): Promise<Fetched> 
   };
   alive();
   try {
-    const response = await fetch(url, { signal }).catch((e) => fail(e, false));
+    const early = takeEarly(url);
+    const response = await (
+      early?.then((r) => r ?? fetch(url, { signal })) ?? fetch(url, { signal })
+    ).catch((e) => fail(e, false));
     if (response.status === 404 || response.status === 410)
       throw new LoadProblem("missing", `${response.status} for ${url}`);
     if (!response.ok) throw new LoadProblem("server", `${response.status} for ${url}`);
@@ -61,6 +78,10 @@ export async function getBytes(url: string, options: Options): Promise<Fetched> 
     const saved = response.headers.get("x-saved-on");
     const expected = Number(response.headers.get("content-length")) || 0;
     const reader = response.body!.getReader();
+    // A response the page started early does not know our signal.
+    signal.addEventListener("abort", () => void reader.cancel().catch(() => undefined), {
+      once: true,
+    });
     let buffer = new Uint8Array(expected);
     let length = 0;
     for (;;) {

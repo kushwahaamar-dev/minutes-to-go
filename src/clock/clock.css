@@ -100,7 +100,7 @@ button.figure {
 }
 
 .clock .unit {
-  padding-inline: var(--bleed, var(--edge));
+  padding: 8px var(--bleed, var(--edge)) 0;
   font-size: var(--t-small);
   line-height: 1.1;
 }

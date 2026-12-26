@@ -247,6 +247,13 @@
   font-size: var(--t-small);
 }
 
+/* A finger cannot point at a window this small, so the page does not suggest it. */
+@media (hover: none) {
+  .dark .hint {
+    display: none;
+  }
+}
+
 .dark .rule {
   font-size: var(--t-small);
 }

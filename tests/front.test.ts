@@ -80,6 +80,18 @@ describe("where the windows stand", () => {
     expect(slotAt(layout, 50, past, 0)).toBe(-1);
   });
 
+  it("stands a column that is not full on the ground, so that the step is at the roof", () => {
+    for (const count of [50, 97, 1097, 15]) {
+      const layout = layoutOf(count, { width: 400 }, sizeOf(10, 1));
+      const bottom = layout.top + (layout.rows - 1) * (layout.size.h + layout.size.gy);
+      expect(cellOf(layout, count - 1).y).toBe(bottom);
+      const { x, y } = cellOf(layout, count - 1);
+      expect(slotAt(layout, count, x + 1, y + 1)).toBe(count - 1);
+      if (layout.last < layout.rows)
+        expect(slotAt(layout, count, x + 1, layout.top + 1)).toBe(-1);
+    }
+  });
+
   it("takes the largest step that fits, and a smaller one for more windows", () => {
     const few = fitSize(100, 400, 200, 1);
     const many = fitSize(1100, 400, 200, 1);
