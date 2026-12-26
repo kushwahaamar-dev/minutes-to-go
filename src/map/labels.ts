@@ -10,7 +10,7 @@ const MOST_ON_PHONE = 6;
 const MOST_ON_LAPTOP = 10;
 
 /** The water and the places a visitor knows (`known.ts`) are named from this zoom to that one. */
-const KNOWN_FROM = 9;
+const KNOWN_FROM = 7;
 const KNOWN_UNTIL = 19;
 
 /**

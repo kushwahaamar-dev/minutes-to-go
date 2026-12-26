@@ -22,7 +22,7 @@ export const KNOWN: Record<string, Known[]> = {
     { text: "Central Park" },
     { text: "Times Square" },
     { text: "Brooklyn Bridge" },
-    { text: "Hudson River", at: [40.7445, -74.0145], kind: "water" },
+    { text: "Hudson River", at: [40.7445, -74.0205], kind: "water" },
     { text: "East River", at: [40.7385, -73.9695], kind: "water" },
     { text: "Statue of Liberty" },
     { text: "Grand Central Terminal" },

@@ -20,7 +20,7 @@ const inside = (ring: Ring, x: number, y: number) => {
 };
 
 for (const [city, names] of Object.entries(KNOWN)) {
-  test(`${city}: every known name is in the city's file, and every river is where the water is`, async () => {
+  test(`${city}: every known name is in the city's file, and no river is on land`, async () => {
     if (!files.has(city)) return;
     const real = await realCity(city);
     if (!real) return;
@@ -30,15 +30,19 @@ for (const [city, names] of Object.entries(KNOWN)) {
       .filter((k) => !found.some((n) => n.text === (k.show ?? k.text)))
       .map((k) => k.text);
     expect(missing).toEqual([]);
-    const water = streets.ground.filter((g) => g.kind === "water");
+    const at = (kind: string, x: number, y: number) =>
+      streets.ground.some(
+        (g) =>
+          g.kind === kind &&
+          inside(g.rings[0]!, x, y) &&
+          !g.rings.slice(1).some((h) => inside(h, x, y)),
+      );
     for (const k of names.filter((n) => n.at)) {
       const x = mercatorX(k.at![1]) * WORLD;
       const y = mercatorY(k.at![0]) * WORLD;
-      const wet = water.some(
-        (g) =>
-          inside(g.rings[0]!, x, y) && !g.rings.slice(1).some((h) => inside(h, x, y)),
-      );
-      expect(wet, `${k.text} is not in the water`).toBe(true);
+      // in the water, or beyond the data where the water goes on in the same colour
+      const dry = !at("water", x, y) && (at("land", x, y) || at("green", x, y));
+      expect(dry, `${k.text} is on land`).toBe(false);
     }
     expect(found.every((n) => plainName(n.text) === n.text || city === "hongkong")).toBe(
       true,
