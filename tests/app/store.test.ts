@@ -1,0 +1,222 @@
+import { describe, expect, it } from "vitest";
+import { createStore, initialState, type Deps } from "../../src/app/store.ts";
+import type { CityInfo } from "../../src/app/state.ts";
+import type {
+  CityList,
+  Day,
+  Engine,
+  Here,
+  Network,
+  Path,
+  Reach,
+  Streets,
+} from "../../src/core/types.ts";
+import { Superseded } from "../../src/engine/index.ts";
+
+const city = (id: string, lon: number): CityInfo => ({
+  id,
+  slug: id,
+  name: id,
+  streets: "",
+  list: "",
+  lat: 45,
+  lon,
+});
+const cities = [city("paris", 2.3), city("berlin", 13.4)];
+
+/** Answers wait until the test lets them go, in whatever order it likes. */
+function controlled<T>() {
+  const waiting: { resolve: (v: T) => void; reject: (e: unknown) => void }[] = [];
+  return {
+    ask() {
+      return new Promise<T>((resolve, reject) => waiting.push({ resolve, reject }));
+    },
+    waiting,
+  };
+}
+
+function setup(today = "2026-12-23", minute = 840) {
+  const reach = controlled<Reach>();
+  const day = controlled<Day>();
+  const here = controlled<Here>();
+  const path = controlled<Path | null>();
+  const loads: string[] = [];
+  const engine: Engine = {
+    load: async (_s, list) => ({ id: list.city }) as unknown as Network,
+    reach: () => reach.ask(),
+    day: () => day.ask(),
+    here: () => here.ask(),
+    path: () => path.ask(),
+  };
+  const deps: Deps = {
+    engine,
+    cities,
+    load: async (c) => {
+      loads.push(c.id);
+      return {
+        streets: { city: c.id } as unknown as Streets,
+        list: { city: c.id } as unknown as CityList,
+      };
+    },
+    moment: () => ({ date: today, minute }),
+  };
+  const store = createStore(deps, initialState(deps, "paris"));
+  return { store, reach, day, here, path, loads };
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const answer = (n: number) => ({ count: { open: n } }) as unknown as Reach;
+
+describe("the store and the engine", () => {
+  it("loads the city and asks for reach and day, and nothing else", async () => {
+    const t = setup();
+    await settle();
+    expect(t.store.get().status).toBe("ready");
+    expect(t.reach.waiting).toHaveLength(1);
+    expect(t.day.waiting).toHaveLength(1);
+    expect(t.here.waiting).toHaveLength(0);
+    expect(t.path.waiting).toHaveLength(0);
+    t.reach.waiting[0]!.resolve(answer(5));
+    await settle();
+    expect(t.store.get().reach?.count.open).toBe(5);
+  });
+
+  it("never lets an old answer overwrite a newer one", async () => {
+    const t = setup();
+    await settle();
+    t.store.setMinute(900);
+    t.store.setMinute(960);
+    await settle();
+    expect(t.reach.waiting).toHaveLength(3);
+    t.reach.waiting[2]!.resolve(answer(30));
+    await settle();
+    t.reach.waiting[1]!.resolve(answer(20));
+    t.reach.waiting[0]!.resolve(answer(10));
+    await settle();
+    expect(t.store.get().reach?.count.open).toBe(30);
+  });
+
+  it("ignores Superseded and keeps the newer answer", async () => {
+    const t = setup();
+    await settle();
+    t.store.setMinute(900);
+    await settle();
+    t.reach.waiting[0]!.reject(new Superseded());
+    t.reach.waiting[1]!.resolve(answer(7));
+    await settle();
+    expect(t.store.get().reach?.count.open).toBe(7);
+    expect(t.store.get().error).toBeNull();
+  });
+
+  it("reports an error that is not Superseded", async () => {
+    const t = setup();
+    await settle();
+    t.reach.waiting[0]!.reject(new Error("worker died"));
+    await settle();
+    expect(t.store.get().error).toBe("worker died");
+  });
+
+  it("drops answers that belong to the city that was left", async () => {
+    const t = setup();
+    await settle();
+    t.store.setCity("berlin");
+    await settle();
+    expect(t.store.get().reach).toBeNull();
+    expect(t.loads).toEqual(["paris", "berlin"]);
+    t.reach.waiting[0]!.resolve(answer(99));
+    t.day.waiting[0]!.resolve({ date: "old" } as unknown as Day);
+    await settle();
+    expect(t.store.get().reach).toBeNull();
+    expect(t.store.get().day).toBeNull();
+    t.reach.waiting[1]!.resolve(answer(4));
+    await settle();
+    expect(t.store.get().reach?.count.open).toBe(4);
+  });
+
+  it("asks for the corner's day and the way once a corner and a toilet are chosen", async () => {
+    const t = setup();
+    await settle();
+    t.store.chooseCorner({ x: 1, y: 2 });
+    await settle();
+    expect(t.store.get().sheet).toBe("corner");
+    expect(t.here.waiting).toHaveLength(1);
+    t.here.waiting[0]!.resolve({
+      near: [{ toilet: 3 }, { toilet: 4 }],
+    } as unknown as Here);
+    await settle();
+    expect(t.store.get().toilet).toBe(3);
+    expect(t.path.waiting).toHaveLength(1);
+    t.store.chooseToilet(4);
+    await settle();
+    expect(t.store.get().sheet).toBe("toilet");
+    expect(t.path.waiting).toHaveLength(2);
+    t.path.waiting[1]!.resolve({ metres: 9 } as unknown as Path);
+    t.path.waiting[0]!.resolve({ metres: 1 } as unknown as Path);
+    await settle();
+    expect(t.store.get().path?.metres).toBe(9);
+  });
+
+  it("does not move a toilet the visitor picked when the clock moves", async () => {
+    const t = setup();
+    await settle();
+    t.store.chooseCorner({ x: 1, y: 2 });
+    await settle();
+    t.here.waiting[0]!.resolve({ near: [{ toilet: 3 }] } as unknown as Here);
+    await settle();
+    t.store.chooseToilet(8);
+    t.store.setMinute(1000);
+    await settle();
+    t.here.waiting[1]!.resolve({ near: [{ toilet: 3 }] } as unknown as Here);
+    await settle();
+    expect(t.store.get().toilet).toBe(8);
+  });
+
+  it("forgets the corner when its sheet is closed", async () => {
+    const t = setup();
+    await settle();
+    t.store.chooseCorner({ x: 1, y: 2 });
+    t.store.openSheet("find");
+    t.store.closeSheet();
+    expect(t.store.get().sheet).toBe("corner");
+    t.store.closeSheet();
+    expect(t.store.get()).toMatchObject({ sheet: null, corner: null, toilet: null });
+  });
+});
+
+describe("the clock and the two weeks", () => {
+  it("follows the present until the visitor moves the clock", () => {
+    const t = setup();
+    expect(t.store.get().follow).toBe(true);
+    t.store.setMinute(1300);
+    expect(t.store.get()).toMatchObject({ follow: false, minute: 1300 });
+    t.store.now();
+    expect(t.store.get()).toMatchObject({ follow: true, minute: 840 });
+  });
+
+  it("takes dates from today to thirteen days on, and no others", () => {
+    const t = setup();
+    t.store.setDate("2026-12-22");
+    expect(t.store.get().date).toBe("2026-12-23");
+    t.store.setDate("2027-01-06");
+    expect(t.store.get().date).toBe("2026-12-23");
+    t.store.setDate("2027-01-05");
+    expect(t.store.get().date).toBe("2027-01-05");
+  });
+
+  it("works out the darkness from the sun at the city, date and minute", () => {
+    const t = setup();
+    t.store.setMinute(12 * 60);
+    expect(t.store.get().dark).toBe(0);
+    t.store.setMinute(23 * 60);
+    expect(t.store.get().dark).toBe(1);
+    expect(t.store.get().sun.set).toBeGreaterThan(t.store.get().sun.rise);
+  });
+
+  it("clamps minutes to the day", () => {
+    const t = setup();
+    t.store.setMinute(5000);
+    expect(t.store.get().minute).toBe(1439);
+    t.store.setMinute(-4);
+    expect(t.store.get().minute).toBe(0);
+  });
+});

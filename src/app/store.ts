@@ -1,0 +1,377 @@
+import type { CityList, Engine, Moment, Streets } from "../core/types.ts";
+import { Superseded } from "../engine/index.ts";
+import { darkness, sunTimes } from "../light/index.ts";
+import { dayNumber, addDays } from "../hours/index.ts";
+import type { Address } from "./address.ts";
+import {
+  DAYS_AHEAD,
+  DEFAULT_MINUTES,
+  MINUTES,
+  PACE,
+  needOf,
+  type CityInfo,
+  type Corner,
+  type Page,
+  type Sheet,
+  type State,
+} from "./state.ts";
+
+export interface Deps {
+  engine: Engine;
+  cities: CityInfo[];
+  /** Fetches and reads a city's two files. This is the only request the page makes after it has loaded. */
+  load(city: CityInfo): Promise<{ streets: Streets; list: CityList }>;
+  /** The city's own clock. */
+  moment(city: string): Moment;
+}
+
+export type Filter = "stepFree" | "free" | "baby";
+
+export interface Store {
+  get(): State;
+  subscribe(listener: () => void): () => void;
+  /** Takes over everything an address says, as the back button does. */
+  restore(address: Address): void;
+  setPage(page: Page): void;
+  setCity(city: string): void;
+  setMinutes(minutes: number): void;
+  setSlow(slow: boolean): void;
+  setFilter(filter: Filter, on: boolean): void;
+  setDate(date: string): void;
+  setMinute(minute: number): void;
+  /** Follow the present again. */
+  now(): void;
+  /** Called every so often so that a clock that follows the present keeps up. */
+  tick(): void;
+  chooseCorner(corner: Corner): void;
+  chooseToilet(toilet: number): void;
+  openSheet(sheet: "find" | "menu" | "filters" | "share"): void;
+  /** Closes the sheet. Closing a corner forgets the corner. */
+  closeSheet(): void;
+}
+
+type Keys = (keyof State)[];
+const NEED: Keys = ["minutes", "pace", "stepFree", "free", "baby"];
+const MOMENT: Keys = ["date", "minute"];
+
+/** The state before anything is known: the first visit, in `city`, at the present moment. */
+export function initialState(deps: Deps, city: string): State {
+  const moment = deps.moment(city);
+  return {
+    page: "map",
+    city,
+    minutes: DEFAULT_MINUTES,
+    pace: PACE.normal,
+    date: moment.date,
+    minute: moment.minute,
+    follow: true,
+    stepFree: false,
+    free: false,
+    baby: false,
+    corner: null,
+    toilet: null,
+    sheet: null,
+    lang: "en",
+    today: moment.date,
+    dark: 0,
+    sun: { rise: 0, set: 0 },
+    status: "loading",
+    error: null,
+    streets: null,
+    list: null,
+    network: null,
+    reach: null,
+    day: null,
+    here: null,
+    path: null,
+  };
+}
+
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/**
+ * The store is the only part that talks to the engine. It asks for reach, day, here and path
+ * whenever what they depend on changes, keeps the newest answer of each kind and drops any
+ * that arrives after a newer question was asked, or after the city changed.
+ */
+export function createStore(deps: Deps, first: State): Store {
+  let state = first;
+  const listeners = new Set<() => void>();
+  /** Bumped when a question is asked: only the answer to the latest one is kept. */
+  const asked = { reach: 0, day: 0, here: 0, path: 0 };
+  let cityRun = 0;
+  let loading: string | null = null;
+  /** True when the visitor picked the toilet, so a new corner does not change it. */
+  let pinned = false;
+
+  const cityOf = (id: string) => deps.cities.find((c) => c.id === id)!;
+
+  function withLight(s: State): State {
+    const c = cityOf(s.city);
+    const sun = sunTimes({ city: c.id, lat: c.lat, lon: c.lon }, s.date);
+    return { ...s, sun, dark: darkness(s.minute, sun) };
+  }
+
+  state = withLight(first);
+
+  function update(patch: Partial<State>) {
+    const before = state;
+    let next = { ...state, ...patch };
+    if (next.city !== before.city || next.date !== before.date || next.minute !== before.minute)
+      next = withLight(next);
+    state = next;
+    react(before, next);
+    for (const l of [...listeners]) l();
+  }
+
+  const changed = (a: State, b: State, keys: Keys) => keys.some((k) => a[k] !== b[k]);
+
+  function react(before: State, now: State) {
+    if (now.page === "map" && (before.page !== "map" || before.city !== now.city))
+      void ensureCity();
+    const network = now.network;
+    if (!network) return;
+    const fresh = network !== before.network;
+    if (fresh || changed(before, now, [...MOMENT, ...NEED])) void askReach();
+    if (fresh || changed(before, now, ["date", ...NEED])) void askDay();
+    if (now.corner) {
+      if (fresh || changed(before, now, ["corner", ...MOMENT, ...NEED])) void askHere();
+    } else if (before.corner) {
+      asked.here++;
+      asked.path++;
+    }
+    if (fresh || changed(before, now, ["corner", "toilet", ...NEED])) void askPath();
+  }
+
+  async function ensureCity() {
+    const id = state.city;
+    if (state.network && state.list?.city === id) return;
+    if (loading === id) return;
+    loading = id;
+    const run = ++cityRun;
+    try {
+      const { streets, list } = await deps.load(cityOf(id));
+      if (run !== cityRun) return;
+      const network = await deps.engine.load(streets, list);
+      if (run !== cityRun) return;
+      loading = null;
+      update({ streets, list, network, status: "ready", error: null });
+    } catch (e) {
+      if (run !== cityRun || e instanceof Superseded) return;
+      loading = null;
+      update({ status: "failed", error: message(e) });
+    }
+  }
+
+  /** Runs a question and keeps the answer only if it is still the newest of its kind. */
+  async function ask<T>(
+    kind: keyof typeof asked,
+    question: () => Promise<T>,
+    keep: (answer: T) => Partial<State>,
+  ) {
+    const token = ++asked[kind];
+    const run = cityRun;
+    try {
+      const answer = await question();
+      if (token !== asked[kind] || run !== cityRun) return;
+      update(keep(answer));
+    } catch (e) {
+      if (e instanceof Superseded || token !== asked[kind] || run !== cityRun) return;
+      update({ error: message(e) });
+    }
+  }
+
+  const askReach = () =>
+    ask(
+      "reach",
+      () => deps.engine.reach({ date: state.date, minute: state.minute }, needOf(state)),
+      (reach) => ({ reach }),
+    );
+
+  const askDay = () =>
+    ask(
+      "day",
+      () => deps.engine.day(state.date, needOf(state)),
+      (day) => ({ day }),
+    );
+
+  function askHere() {
+    const corner = state.corner!;
+    return ask(
+      "here",
+      () =>
+        deps.engine.here(
+          corner.x,
+          corner.y,
+          { date: state.date, minute: state.minute },
+          needOf(state),
+        ),
+      (here) => {
+        if (state.corner !== corner) return {};
+        const chosen = pinned ? state.toilet : (here.near[0]?.toilet ?? null);
+        return { here, toilet: chosen };
+      },
+    );
+  }
+
+  function askPath() {
+    const { corner, toilet } = state;
+    if (!corner || toilet === null) {
+      asked.path++;
+      if (state.path) update({ path: null });
+      return Promise.resolve();
+    }
+    return ask(
+      "path",
+      () => deps.engine.path(corner.x, corner.y, toilet, needOf(state)),
+      (path) => (state.corner === corner && state.toilet === toilet ? { path } : {}),
+    );
+  }
+
+  const windowOf = (city: string) => {
+    const today = deps.moment(city).date;
+    return { first: today, last: addDays(today, DAYS_AHEAD) };
+  };
+  const inWindow = (date: string, city: string) => {
+    const w = windowOf(city);
+    return dayNumber(date) >= dayNumber(w.first) && dayNumber(date) <= dayNumber(w.last);
+  };
+
+  /** A moment that is not on the clock any more because the city changed, or midnight passed. */
+  function clampMoment(city: string, follow: boolean, date: string, minute: number) {
+    const present = deps.moment(city);
+    if (follow || !inWindow(date, city))
+      return { date: present.date, minute: follow ? present.minute : minute };
+    return { date, minute };
+  }
+
+  const ownSheets: (Sheet | null)[] = ["find", "menu", "filters", "share"];
+
+  const store: Store = {
+    get: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+
+    restore(address) {
+      const city = address.city ?? state.city;
+      const moved = city !== state.city;
+      const follow = address.date === undefined && address.minute === undefined;
+      const present = deps.moment(city);
+      pinned = false;
+      if (moved) {
+        asked.reach++;
+        asked.day++;
+        asked.here++;
+        asked.path++;
+        cityRun++;
+        loading = null;
+      }
+      update({
+        page: address.page,
+        city,
+        minutes: address.minutes ?? DEFAULT_MINUTES,
+        pace: address.pace ?? PACE.normal,
+        stepFree: address.stepFree ?? false,
+        free: address.free ?? false,
+        baby: address.baby ?? false,
+        follow,
+        date: address.date ?? present.date,
+        minute: address.minute ?? present.minute,
+        today: present.date,
+        corner: address.corner ?? null,
+        toilet: null,
+        sheet: address.corner ? "corner" : null,
+        ...(moved ? gone() : { here: null, path: null }),
+      });
+    },
+
+    setPage(page) {
+      update({ page, sheet: null });
+    },
+
+    setCity(city) {
+      if (city === state.city) return;
+      cityRun++;
+      loading = null;
+      asked.reach++;
+      asked.day++;
+      asked.here++;
+      asked.path++;
+      pinned = false;
+      const moment = clampMoment(city, state.follow, state.date, state.minute);
+      update({
+        city,
+        ...moment,
+        today: deps.moment(city).date,
+        corner: null,
+        toilet: null,
+        sheet: null,
+        ...gone(),
+      });
+    },
+
+    setMinutes(minutes) {
+      if ((MINUTES as readonly number[]).includes(minutes)) update({ minutes });
+    },
+    setSlow: (slow) => update({ pace: slow ? PACE.slow : PACE.normal }),
+    setFilter: (filter, on) => update({ [filter]: on }),
+
+    setDate(date) {
+      if (inWindow(date, state.city)) update({ date, follow: false });
+    },
+    setMinute(minute) {
+      update({ minute: Math.min(1439, Math.max(0, Math.round(minute))), follow: false });
+    },
+    now() {
+      const present = deps.moment(state.city);
+      update({ ...present, today: present.date, follow: true });
+    },
+    tick() {
+      const present = deps.moment(state.city);
+      if (state.follow) update({ ...present, today: present.date });
+      else if (present.date !== state.today) {
+        update({ today: present.date });
+        if (!inWindow(state.date, state.city)) update({ date: present.date });
+      }
+    },
+
+    chooseCorner(corner) {
+      pinned = false;
+      update({ corner, toilet: null, here: null, path: null, sheet: "corner" });
+    },
+    chooseToilet(toilet) {
+      pinned = true;
+      update({ toilet, sheet: "toilet" });
+    },
+    openSheet: (sheet) => update({ sheet }),
+    closeSheet() {
+      const s = state;
+      if (s.sheet === "corner") {
+        pinned = false;
+        update({ sheet: null, corner: null, toilet: null, here: null, path: null });
+      } else if (s.sheet === "toilet") {
+        if (s.corner) update({ sheet: "corner" });
+        else update({ sheet: null, toilet: null, path: null });
+      } else if (ownSheets.includes(s.sheet)) {
+        update({ sheet: s.corner ? "corner" : s.toilet !== null ? "toilet" : null });
+      }
+    },
+  };
+  if (state.page === "map") void ensureCity();
+  return store;
+}
+
+/** The answers that belong to the city that was left. */
+const gone = (): Partial<State> => ({
+  status: "loading",
+  error: null,
+  streets: null,
+  list: null,
+  network: null,
+  reach: null,
+  day: null,
+  here: null,
+  path: null,
+});

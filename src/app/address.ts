@@ -1,0 +1,128 @@
+import { WORLD } from "../core/types.ts";
+import { addDays, dayNumber } from "../hours/index.ts";
+import {
+  DAYS_AHEAD,
+  DEFAULT_MINUTES,
+  MINUTES,
+  PACE,
+  type CityInfo,
+  type Corner,
+  type Page,
+  type State,
+} from "./state.ts";
+
+/** What an address says. Anything it does not say is left out. */
+export interface Address {
+  page: Page;
+  /** Null on "/" and on a path that is no city: the caller picks one. */
+  city: string | null;
+  minutes?: number;
+  pace?: number;
+  date?: string;
+  minute?: number;
+  stepFree?: boolean;
+  free?: boolean;
+  baby?: boolean;
+  corner?: Corner;
+}
+
+/** Longer than anything we write, so it is somebody else's. */
+const LONGEST = 600;
+
+const PAGES: Record<string, Page> = { "after-dark": "after-dark", how: "how" };
+
+function pageOf(path: string, cities: CityInfo[]): Pick<Address, "page" | "city"> {
+  const name = path.slice(0, LONGEST).replace(/^\/+|\/+$/g, "");
+  let decoded = "";
+  try {
+    decoded = decodeURIComponent(name).toLowerCase();
+  } catch {
+    // a broken escape is a path that is nothing
+  }
+  const page = PAGES[decoded];
+  if (page) return { page, city: null };
+  return { page: "map", city: cities.find((c) => c.slug === decoded)?.id ?? null };
+}
+
+const validDate = (text: string): boolean =>
+  /^\d{4}-\d\d-\d\d$/.test(text) && addDays(text, 0) === text;
+
+/**
+ * Reads an address. Junk, very long input, cities that do not exist and dates outside
+ * the two weeks are left out, never an error. `today` is the city's date now.
+ */
+export function readAddress(
+  path: string,
+  hash: string,
+  cities: CityInfo[],
+  today: (city: string) => string,
+): Address {
+  const address: Address = pageOf(path, cities);
+  if (address.page !== "map" || !address.city || hash.length > LONGEST) return address;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+
+  const minutes = params.get("m") ?? "";
+  if (/^\d{1,2}$/.test(minutes) && (MINUTES as readonly number[]).includes(+minutes))
+    address.minutes = +minutes;
+  if (params.get("slow") === "1") address.pace = PACE.slow;
+  for (const [key, name] of [
+    ["stepfree", "stepFree"],
+    ["free", "free"],
+    ["baby", "baby"],
+  ] as const)
+    if (params.get(key) === "1") address[name] = true;
+
+  const date = params.get("d");
+  const first = today(address.city);
+  if (date && validDate(date)) {
+    const ahead = dayNumber(date) - dayNumber(first);
+    if (ahead >= 0 && ahead <= DAYS_AHEAD) address.date = date;
+  }
+  const time = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(params.get("t") ?? "");
+  if (time) address.minute = Number(time[1]) * 60 + Number(time[2]);
+
+  const at = /^(\d{1,10}),(\d{1,10})$/.exec(params.get("at") ?? "");
+  if (at) {
+    const [x, y] = [Number(at[1]), Number(at[2])];
+    if (x < WORLD && y < WORLD) address.corner = { x, y };
+  }
+  return address;
+}
+
+const hhmm = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+
+/** The address that says what the state says, and nothing that is the default. */
+export function writeAddress(
+  s: Pick<
+    State,
+    | "page"
+    | "city"
+    | "minutes"
+    | "pace"
+    | "date"
+    | "minute"
+    | "follow"
+    | "stepFree"
+    | "free"
+    | "baby"
+    | "corner"
+  >,
+  cities: CityInfo[],
+): { path: string; hash: string } {
+  if (s.page !== "map") return { path: `/${s.page}`, hash: "" };
+  const city = cities.find((c) => c.id === s.city);
+  const params = new URLSearchParams();
+  if (s.minutes !== DEFAULT_MINUTES) params.set("m", String(s.minutes));
+  if (s.pace === PACE.slow) params.set("slow", "1");
+  if (s.stepFree) params.set("stepfree", "1");
+  if (s.free) params.set("free", "1");
+  if (s.baby) params.set("baby", "1");
+  if (!s.follow) {
+    params.set("d", s.date);
+    params.set("t", hhmm(s.minute));
+  }
+  if (s.corner) params.set("at", `${Math.round(s.corner.x)},${Math.round(s.corner.y)}`);
+  const text = params.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
+  return { path: `/${city?.slug ?? ""}`, hash: text ? `#${text}` : "" };
+}

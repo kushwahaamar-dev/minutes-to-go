@@ -1,6 +1,7 @@
 {
   "newyork": {
     "name": "New York",
+    "slug": "new-york",
     "pbf": "new-york",
     "boundary": [8398124, 9691750, 9691819, 9691916, 9691948],
     "bbox": [-74.3, 40.47, -73.68, 40.93],
@@ -9,36 +10,42 @@
   },
   "paris": {
     "name": "Paris",
+    "slug": "paris",
     "pbf": "ile-de-france",
     "boundary": [7444],
     "bbox": [2.2, 48.8, 2.5, 48.92]
   },
   "berlin": {
     "name": "Berlin",
+    "slug": "berlin",
     "pbf": "@sd:berlin",
     "boundary": [62422],
     "bbox": [13.07, 52.3, 13.8, 52.7]
   },
   "munich": {
     "name": "M\u00fcnchen",
+    "slug": "munich",
     "pbf": "oberbayern",
     "boundary": [62428],
     "bbox": [11.35, 48.05, 11.73, 48.25]
   },
   "vienna": {
     "name": "Wien",
+    "slug": "vienna",
     "pbf": "austria",
     "boundary": [109166],
     "bbox": [16.17, 48.1, 16.58, 48.33]
   },
   "lyon": {
     "name": "Lyon",
+    "slug": "lyon",
     "pbf": "rhone-alpes",
     "boundary": [120965],
     "bbox": [4.76, 45.7, 4.9, 45.81]
   },
   "hongkong": {
     "name": "Hong Kong",
+    "slug": "hong-kong",
     "pbf": "hong-kong",
     "boundary": [10264792, 10268797, 10268964],
     "bbox": [113.8, 22.13, 114.45, 22.57],
