@@ -1,5 +1,6 @@
 import type { Label, Spot, Streets } from "../core/types.ts";
-import { streetSpots } from "./streets.ts";
+import { finish } from "./steps.ts";
+import { streetSpotsSteps } from "./streets.ts";
 import { near, shortFormsOf, slips, SMALL, words } from "./words.ts";
 
 /** The kinds of place people look for first. Higher goes first among equal matches. */
@@ -94,17 +95,30 @@ export function createIndex(
   spots: readonly Spot[],
   labels: readonly Label[] = [],
 ): Index {
-  const entries: Entry[] = spots.map((spot) => {
-    const tokens = words(spot.text).slice(0, MOST_WORDS);
-    return { spot, tokens, key: tokens.filter((t) => !SMALL.has(t)) };
-  });
+  return finish(assemble(spots, labels));
+}
+
+/** How many places are worked on between two chances to yield. */
+const CHUNK = 2500;
+
+/** The same, in steps: whoever runs it may stop between two of them and carry on later. */
+function* assemble(
+  spots: readonly Spot[],
+  labels: readonly Label[],
+): Generator<void, Index> {
+  const entries: Entry[] = [];
+  for (let i = 0; i < spots.length; i++) {
+    const tokens = words(spots[i]!.text).slice(0, MOST_WORDS);
+    entries.push({ spot: spots[i]!, tokens, key: tokens.filter((t) => !SMALL.has(t)) });
+    if (i % CHUNK === CHUNK - 1) yield;
+  }
   // Every different word once, with the places that have it.
   const vocab: string[] = [];
   const masks: number[] = [];
   const postings: number[][] = [];
   const known = new Map<string, number>();
-  entries.forEach((e, i) => {
-    for (const t of new Set(e.tokens)) {
+  for (let i = 0; i < entries.length; i++) {
+    for (const t of new Set(entries[i]!.tokens)) {
       let id = known.get(t);
       if (id === undefined) {
         id = vocab.length;
@@ -115,7 +129,8 @@ export function createIndex(
       }
       postings[id]!.push(i);
     }
-  });
+    if (i % CHUNK === CHUNK - 1) yield;
+  }
 
   const matching = (q: string, last: boolean): number[] => {
     const qm = letters(q);
@@ -210,12 +225,39 @@ export function createIndex(
 
 const indexes = new WeakMap<Streets, Index>();
 
-/** The search of a city, made once. Call it early, while nobody waits, to have it ready. */
+/** Every place the city file has, and a place for each named street. */
+function* assembleCity(streets: Streets): Generator<void, Index> {
+  const spots = [...streets.spots, ...(yield* streetSpotsSteps(streets))];
+  return yield* assemble(spots, streets.labels);
+}
+
+/** The search of a city, made now if it has not been made yet. */
 export function indexFor(streets: Streets): Index {
   let index = indexes.get(streets);
   if (!index) {
-    index = createIndex([...streets.spots, ...streetSpots(streets)], streets.labels);
+    index = finish(assembleCity(streets));
     indexes.set(streets, index);
   }
   return index;
 }
+
+/** Makes the search a little at a time, between other work, so that it is ready before anybody opens it. */
+export function warmIndex(streets: Streets): void {
+  if (indexes.has(streets)) return;
+  const steps = assembleCity(streets);
+  const work = () => {
+    if (indexes.has(streets)) return;
+    const until = performance.now() + SLICE_MS;
+    do {
+      const step = steps.next();
+      if (step.done) {
+        indexes.set(streets, step.value);
+        return;
+      }
+    } while (performance.now() < until);
+    setTimeout(work);
+  };
+  setTimeout(work);
+}
+
+const SLICE_MS = 6;

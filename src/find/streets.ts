@@ -1,4 +1,5 @@
 import { WORLD, type Spot, type Streets } from "../core/types.ts";
+import { finish } from "./steps.ts";
 
 /** About 3 km: the same street name this far apart is two stretches worth telling apart. */
 const CELL = Math.round(WORLD / 13000);
@@ -6,9 +7,9 @@ const CELL = Math.round(WORLD / 13000);
 /**
  * One place to search for each stretch of each named street. The city file keeps the longest
  * few thousand, which leaves out streets people look for ("W 72 St"), so every name is
- * taken from the streets themselves.
+ * taken from the streets themselves. Done in steps, so that it can wait for a free moment.
  */
-export function streetSpots(streets: Streets): Spot[] {
+export function* streetSpotsSteps(streets: Streets): Generator<void, Spot[]> {
   const { lines, names } = streets;
   const { first, x, y, name } = lines;
   const count = name.length;
@@ -25,6 +26,7 @@ export function streetSpots(streets: Streets): Spot[] {
   const midX = (i: number) => (x[first[i]!]! + x[first[i + 1]! - 1]!) / 2;
   const midY = (i: number) => (y[first[i]!]! + y[first[i + 1]! - 1]!) / 2;
   for (let n = 1; n < names.length; n++) {
+    if (n % 1500 === 0) yield;
     const from = start[n]!;
     const to = start[n + 1]!;
     if (from === to) continue;
@@ -64,3 +66,7 @@ export function streetSpots(streets: Streets): Spot[] {
   }
   return out;
 }
+
+/** All of it at once. */
+export const streetSpots = (streets: Streets): Spot[] =>
+  finish(streetSpotsSteps(streets));

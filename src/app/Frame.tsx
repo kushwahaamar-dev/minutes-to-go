@@ -12,7 +12,7 @@ import {
 } from "../corner/index.ts";
 import { Dark } from "../dark/index.ts";
 import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
-import { Find, indexFor, locate, type Refused } from "../find/index.ts";
+import { Find, locate, warmIndex, type Refused } from "../find/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
 import { How } from "../how/index.ts";
 import { Load } from "../load/index.ts";
@@ -111,12 +111,8 @@ export function Frame() {
   }, [paper]);
 
   useEffect(() => {
-    const streets = s.streets;
-    if (!streets) return;
     // Ready before anybody opens the search.
-    const warm = () => indexFor(streets);
-    if ("requestIdleCallback" in window) requestIdleCallback(warm);
-    else setTimeout(warm, 200);
+    if (s.streets) warmIndex(s.streets);
   }, [s.streets]);
 
   const centre = useMemo(
