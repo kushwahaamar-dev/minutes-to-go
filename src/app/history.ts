@@ -87,12 +87,18 @@ export function connectHistory(
     if (!open) linked = false;
     if (onSheet() && !open) {
       if (path !== location.pathname) {
-        // Another city or page: the entry we leave keeps what it was left with, the sheet too,
-        // and Back comes to it as it was.
+        // Another city or page. A sheet that is part of the address (a corner or a toilet) stays with the
+        // entry we leave, and Back comes to it as it was. A sheet that is not (the cities, the menu) goes,
+        // and its entry becomes the new page's.
         flush();
-        history.replaceState({ sheet: true, left: true }, "", location.href);
-        if (replace) history.replaceState(null, "", url);
-        else history.pushState(null, "", url);
+        const left = read(location.pathname, location.hash);
+        if (left.corner === undefined && left.toilet === undefined)
+          history.replaceState(null, "", url);
+        else {
+          history.replaceState({ sheet: true, left: true }, "", location.href);
+          if (replace) history.replaceState(null, "", url);
+          else history.pushState(null, "", url);
+        }
       } else {
         // The sheet closed, and its entry goes with it.
         if (history.state.left) history.replaceState({ sheet: true }, "", location.href);

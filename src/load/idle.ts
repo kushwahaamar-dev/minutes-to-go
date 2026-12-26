@@ -1,12 +1,8 @@
 /** Runs `run` once the first picture has been drawn and marked, so that nothing it fetches is counted as part of it. */
 export function afterLit(run: () => void): void {
   const go = () => void setTimeout(run);
-  if (typeof PerformanceObserver !== "function") return go();
-  new PerformanceObserver((list, watch) => {
-    if (!list.getEntries().some((e) => e.name === "city:lit")) return;
-    watch.disconnect();
-    go();
-  }).observe({ type: "mark", buffered: true });
+  if (performance.getEntriesByName("city:lit").length) go();
+  else addEventListener("city:lit", go, { once: true });
 }
 
 /**

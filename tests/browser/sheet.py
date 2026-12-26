@@ -20,6 +20,15 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44303
 ARGS = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
 
 
+def lit_and_quiet(page):
+    """The picture is lit, and the parts a sheet needs, which are fetched after it, are in."""
+    for _ in range(100):
+        if page.evaluate("performance.getEntriesByName('city:lit').length"):
+            break
+        page.wait_for_timeout(100)
+    page.wait_for_load_state("networkidle")
+
+
 def open_page(browser, base, path, size=(390, 844), zone="America/New_York", hour=14, **context):
     page = browser.new_context(
         viewport={"width": size[0], "height": size[1]}, timezone_id=zone, locale="en-US", **context
@@ -28,10 +37,7 @@ def open_page(browser, base, path, size=(390, 844), zone="America/New_York", hou
     page.goto(base + path)
     page.wait_for_selector(".mapview")
     page.wait_for_selector(".load", state="detached", timeout=60000)
-    for _ in range(100):
-        if page.evaluate("performance.getEntriesByName('city:lit').length"):
-            break
-        page.wait_for_timeout(100)
+    lit_and_quiet(page)
     page.wait_for_timeout(800)
     return page
 
@@ -98,6 +104,7 @@ def main():
         page.go_forward()
         page.wait_for_selector(".mapview")
         page.wait_for_selector(".load", state="detached", timeout=60000)
+        lit_and_quiet(page)
         page.wait_for_timeout(800)
         requests.clear()
 

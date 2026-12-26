@@ -76,6 +76,9 @@ def use_the_map(page):
 
 
 def quiet(page, seen, label):
+    # what the page fetches by itself after the first picture (the second weights, the parts a sheet needs) is not the map's doing
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(600)
     before = len(seen["requests"])
     use_the_map(page)
     after = seen["requests"][before:]

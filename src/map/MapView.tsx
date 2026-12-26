@@ -11,7 +11,9 @@ import "./map.css";
 /** Names the frame in which something first reached the screen, for tests/browser/first.py. */
 const drawn = (name: string) =>
   requestAnimationFrame(() => {
-    if (!performance.getEntriesByName(name).length) performance.mark(name);
+    if (performance.getEntriesByName(name).length) return;
+    performance.mark(name);
+    dispatchEvent(new Event(name));
   });
 
 const STEPS = 24;

@@ -31,7 +31,7 @@
   bottom: 0;
   max-width: calc(100% - 64px);
   z-index: 2;
-  font-size: 0.75rem;
+  font-size: var(--t-small);
   line-height: 1.3;
   /* Opaque: text on the map itself is only as clear as the street under it. */
   background: var(--ground);
@@ -85,7 +85,7 @@
   top: 0;
   max-width: calc(100% - 64px);
   z-index: 2;
-  font-size: 0.8125rem;
+  font-size: var(--t-small);
   line-height: 1.35;
   background: color-mix(in srgb, var(--ground) 90%, transparent);
   padding: var(--s1) var(--s2);

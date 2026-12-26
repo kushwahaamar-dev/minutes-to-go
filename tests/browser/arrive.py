@@ -123,6 +123,7 @@ def main():
         settle(page)
         check(urlparse(page.url).path == "/berlin", f"refused storage: {page.url}")
         page.click("button[aria-label=Menu]")
+        page.locator(".menu .memory").wait_for(timeout=5000)
         check(page.locator(".menu .memory").count() == 1, "the menu broke when storage is refused")
         check(not errors, f"errors with refused storage: {errors}")
         ctx.close()

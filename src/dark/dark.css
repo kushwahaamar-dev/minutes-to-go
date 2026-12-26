@@ -45,7 +45,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s1) 0;
-  font-size: 0.8125rem;
+  font-size: var(--t-small);
   color: var(--mute);
 }
 
@@ -350,7 +350,7 @@
   }
 
   .dark .key {
-    font-size: 0.75rem;
+    font-size: var(--t-small);
   }
 
   .dark .key .item {
