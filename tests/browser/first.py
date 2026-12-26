@@ -15,7 +15,7 @@ from preview import preview
 
 RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 44352
-CITIES = sys.argv[3:] or ["new-york", "lyon"]
+CITIES = sys.argv[3:] or ["new-york", "lyon", "berlin"]
 ROUGH_MS, LIT_MS, FIRST_LOAD_BYTES = 1500, 3000, 100_000
 MARKS = "performance.getEntriesByType('mark').filter(m => m.name.startsWith('city:')).map(m => [m.name, m.startTime])"
 PHONE = {"width": 390, "height": 844}

@@ -13,15 +13,26 @@ npm run check                     # everything, then a table of sizes and times 
 npm run build                     # dist/: one index.html for each page, 404.html, sw.js
 python3 tests/browser/clock.py    # needs the build; moves the clock, checks count, share and picture fall
 python3 tests/browser/address.py  # needs the build; addresses, city change, back button, corner kept
+python3 tests/browser/history.py  # needs the build; back and forward with a corner or a toilet in the address
 node scripts/serve.ts 44350       # dist/ with the headers of vercel.json: what the browser tests run against
 node scripts/numbers.ts           # makes docs/numbers.json again from the files the site serves
 ```
 
 The browser tests start `vite preview` on their own port and stop only that one. They use Python Playwright with cached Chromium (`--use-angle=metal`) and Pillow and numpy.
 
+## Type
+
+`public/fonts` holds eight files and `strong.css`, all made by `scripts/make-fonts.py` from the variable masters in `data/fonts` (`scripts/make-fonts.sh` cuts those from the fontsource files). Each family has its plain letters and its accents, each in two weights: Newsreader at 420 (with its kerning) and 620, Schibsted Grotesk at 450 and 700 (without kerning, which at 11 to 16 px changes no line by more than a pixel). The first weight and the accents a page uses are in the first load (`index.html`). The second weight is not: `src/load/idle.ts` adds `fonts/strong.css` once the first city is on screen, and until then bold text is the first weight thickened by the browser. Accents load only for text that has them, and ahead of use only when the city's names have some or the page is not English. The first load without the street file is measured by `tests/browser/first.py` (budget 100 kB).
+
+## Cities on and off
+
+`data/streets/cities.json` has an entry for each city. An entry with an `off` line (the reason) is switched off: `scripts/site-files.ts` leaves it out of the build and the sitemap, and the nightly job (`published()` in `data/lists/cities/index.ts`) and `node data/lists/refresh.ts` with no name leave its list alone. Hong Kong is off because the terms of its list make the user indemnify the government (see the launch notes); its adapter and the tests on made-up entries stay, but `lists/hongkong.json`, its street file, its share picture and its figures are not in the repository. To switch a city on: take the `off` line out of `cities.json`; run `node data/lists/refresh.ts hongkong` to write its list; make its street file with the commands in `data/streets/README.md` and put it in `public/streets/`; run `node scripts/numbers.ts` and `node scripts/readme.ts`; run `python3 scripts/previews/previews.py` for its picture; build.
+
+`first` in the cities the page is built with (`virtual:cities`) marks the cities that make a good first picture: a list of at least 100 toilets and at least a quarter of the streets within 10 minutes of one at 14:00 on the Wednesday, both from `docs/numbers.json`. The front page opens the one of those whose clock is nearest the visitor's.
+
 ## Pages
 
-`/` (becomes the city nearest the visitor's time zone), `/<city>` (`/new-york`, `/paris`, ...), `/after-dark`, `/how`. `scripts/pages.ts` writes one `index.html` for each at build time, with its own title, description and plain HTML from `src/know`. The same script bundle starts on all of them and reads `location`.
+`/` (becomes the city nearest the visitor's time zone among those with a good first picture, see below), `/<city>` (`/new-york`, `/paris`, ...), `/after-dark`, `/how`. `scripts/pages.ts` writes one `index.html` for each at build time, with its own title, description and plain HTML from `src/know`. The same script bundle starts on all of them and reads `location`.
 
 ## Folders and who owns them
 
@@ -70,11 +81,11 @@ The store is the only thing that talks to the engine. It asks for `reach` (the p
 
 ## The address (`src/app/address.ts`, `history.ts`)
 
-The city is the path. Everything else is after the `#`, which browsers do not send: `m` minutes, `d` date, `t` time, `stepfree`, `free`, `baby`, `slow`, `at=x,y` corner. A clock that follows the present leaves `d` and `t` out. Reading is defensive: junk, input over 600 characters, unknown cities, dates outside today and the next 13 days are left out. A change of city or page is `pushState`, so the back button works; every other change is `replaceState`. A click on a link to one of our own pages is followed without loading the page again.
+The city is the path. Everything else is after the `#`, which browsers do not send: `m` minutes, `d` date, `t` time, `stepfree`, `free`, `baby`, `slow`, `at=x,y` corner, `toilet=<id>` the toilet whose card is open (the id from the list or from the street file; looked up when the city has loaded, and dropped when the city does not have it). A clock that follows the present leaves `d` and `t` out. Reading is defensive: junk, input over 600 characters, unknown cities, dates outside today and the next 13 days are left out. A change of city or page is `pushState`, so the back button works; every other change is `replaceState`. A click on a link to one of our own pages is followed without loading the page again.
 
 The page makes no request after it has loaded, except a city's two files when the city changes and the lists for `/how` and `/after-dark`. The content security policy is `connect-src 'self'`.
 
-Sheets (`src/corner/Sheet.tsx`) add a history entry when they open (`{sheet: true}` in `history.ts`), so the back button closes them and goes no further; closing with the button, Escape or a drag steps that entry back. A corner found by position has `located: true` and is never written to the address, so a position cannot reach the history or a shared link. `hereFor` in the store keeps the moment and minutes a corner's answer was asked for, so the sheet's sentence says what it was asked and is asked again when the clock moves. Search (`src/find`) builds its index in small steps while the page is idle (`warmIndex`); every named street in the city file becomes a place (`streets.ts`).
+Sheets (`src/corner/Sheet.tsx`) that the visitor opens add a history entry (`{sheet: true}` in `history.ts`), so the back button closes them and goes no further; closing with the button, Escape or a drag steps that entry back. A sheet that an address opens (a link, back, forward, a reload) lives in the entry of that address and adds none, because a new entry would cut off the entries ahead of it; closing it rewrites the entry without the corner (`linked` in `history.ts`). A corner found by position has `located: true` and is never written to the address, so a position cannot reach the history or a shared link. `hereFor` in the store keeps the moment and minutes a corner's answer was asked for, so the sheet's sentence says what it was asked and is asked again when the clock moves. Search (`src/find`) builds its index in small steps while the page is idle (`warmIndex`); every named street in the city file becomes a place (`streets.ts`).
 
 ## The layout
 
@@ -90,7 +101,7 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 
 ## Tests
 
-`tests/app` (address, store, cities), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the two browser checks above.
+`tests/app` (address, store, cities, toilet in the address), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the browser checks above. Tests that measure time scale their limit with `busyFactor()` (`tests/busy.ts`), and `vitest.config.ts` gives every test 30 s, because the machine is shared.
 
 ## The house front, /after-dark, shared pictures, previews and the mark
 
@@ -102,7 +113,7 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 
 ## Loading, offline, headers and the night
 
-**First picture.** A city's own page preloads its street file and list (`scripts/pages.ts`). `src/load/fetch.ts` reads the file as a stream; when the first part is in (`coarseEnd`), `readCoarse` gives the rough city, the store keeps it in `state.coarse`, and the map draws it (`CityMap.setCoarse`, `src/map/coarse.ts`: the big roads as a network with no toilets). The whole city replaces it on the same card without moving the camera. `tests/browser/first.py` measures both pictures on 4G (170 ms, 9 Mbit/s) with a processor four times slower; the app sets the marks `city:rough` and `city:lit`.
+**First picture.** A city's own page preloads its street file and list (`scripts/pages.ts`). `src/load/fetch.ts` reads the file as a stream; when it is whole, `engine.open` (`src/engine`) hands it to the engine's worker, which decodes it, builds the network and gives the page both the streets and the network, so the page's own thread does no decoding (marks `city:bytes` when the file is in and `city:opened` when the page has the answer; `scripts/` and `tests/browser/first.py` read them); when the first part is in (`coarseEnd`), `readCoarse` gives the rough city, the store keeps it in `state.coarse`, and the map draws it (`CityMap.setCoarse`, `src/map/coarse.ts`: the big roads as a network with no toilets). The whole city replaces it on the same card without moving the camera. `tests/browser/first.py` measures both pictures on 4G (170 ms, 9 Mbit/s) with a processor four times slower; the app sets the marks `city:rough` and `city:lit`.
 
 **Failures.** `getBytes` turns every way a file can come wrong into one of six problems (`unreachable`, `missing`, `server`, `page`, `cut`, `damaged`), each with one sentence in `src/words/en/load.ts` and a "Try again". Nothing is kept after a failure. Leaving a city aborts its downloads; an answer that arrives after the city changed is dropped by the store.
 
@@ -110,4 +121,4 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 
 **Headers.** `vercel.json` is the one source. The content security policy, framing, referrer and permissions headers go on pages, code and the service worker; typefaces and data carry only their caching. `scripts/serve.ts` serves `dist/` with exactly these rules (clean addresses, brotli); `tests/vercel.test.ts` and `tests/browser/ways.py` check them. An unknown address gets `404.html`, which is the app and moves to a real address.
 
-**The night.** `.github/workflows/lists.yml` runs `scripts/nightly.ts`: refresh every list (a list that lost a fifth is refused, a city that fails keeps its file), `scripts/numbers.ts`, build, tests; then one commit, only when something changed and none was made today. It uses only the repository's token. The schedule is commented out until launch. `node scripts/nightly.ts --record DIR` keeps every answer, `--recorded DIR` replays them without a network: that is the dry run.
+**The night.** `.github/workflows/lists.yml` runs `scripts/nightly.ts`: refresh every list (a list that lost a fifth is refused, a city that fails keeps its file), `scripts/numbers.ts`, build, tests; then one commit, only when something changed and none was made today. An adapter with `byHand` (a list no script can fetch) is left alone and named as "BY HAND" in the report, a source that fails is named at the end and never stops the others, and cities switched off are not touched. It uses only the repository's token. The schedule is commented out until launch. `node scripts/nightly.ts --record DIR` keeps every answer, `--recorded DIR` replays them without a network: that is the dry run.

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync } from "node:zlib";
 import { readFileSync } from "node:fs";
@@ -29,6 +29,7 @@ const STEPS: Step[] = [
   { name: "build", command: ["npm", "run", "build"] },
   { name: "clock", command: ["python3", "tests/browser/clock.py", "44351"] },
   { name: "addresses", command: ["python3", "tests/browser/address.py", "44352"] },
+  { name: "back and forward", command: ["python3", "tests/browser/history.py", "44358"] },
   {
     name: "ways in, three browsers",
     command: ["python3", "tests/browser/ways.py", "44353"],
@@ -99,7 +100,13 @@ function sizes() {
     styles: sum(assets.filter((f) => f.endsWith(".css"))),
     // woff2 is compressed already
     fonts: fonts.reduce((n, f) => n + statSync(f).size, 0),
-    page: brotli(join(dist, "new-york/index.html")),
+    page: Math.max(
+      ...readdirSync(dist)
+        .filter((f) => !["how", "after-dark"].includes(f))
+        .map((f) => join(dist, f, "index.html"))
+        .filter((f) => existsSync(f))
+        .map(brotli),
+    ),
     biggestCity: Math.max(...streets),
   };
 }
@@ -175,8 +182,13 @@ const rows: Row[] = [
     ok: null,
   },
   { what: "styles (brotli)", measured: kB(s.styles), budget: "-", ok: null },
-  { what: "type, all four files", measured: kB(s.fonts), budget: "-", ok: null },
-  { what: "a city page", measured: kB(s.page), budget: "-", ok: null },
+  {
+    what: "type, every file (the second weights load after the first picture)",
+    measured: kB(s.fonts),
+    budget: "-",
+    ok: null,
+  },
+  { what: "the biggest city page (brotli)", measured: kB(s.page), budget: "-", ok: null },
   {
     what: "biggest city file",
     measured: kB(s.biggestCity),
