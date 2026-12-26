@@ -91,7 +91,7 @@ export const how = {
       line: "Línea recta",
       route: "El recorrido",
       caption: (straight: string, walk: string, straightMin: string, walkMin: string) =>
-        `En línea recta, el baño está a ${straight} del punto, unos ${straightMin}. La calle en la que está el punto se acaba antes de llegar, así que el recorrido vuelve a la última calle transversal, sube y sigue: ${walk}, unos ${walkMin}. El mapa usa el recorrido. Por eso un baño que parece cercano puede dejar a oscuras tu calle.`,
+        `En línea recta, el baño está a ${straight} del punto (${straightMin} a pie). La calle en la que está el punto se acaba antes de llegar, así que el recorrido vuelve a la última calle transversal, sube y sigue: ${walk} (${walkMin} a pie). El mapa usa el recorrido. Por eso un baño que parece cercano puede dejar a oscuras tu calle.`,
     },
     distanceTable: {
       columns: [

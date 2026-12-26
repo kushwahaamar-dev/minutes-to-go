@@ -19,7 +19,7 @@ export const dark = {
     `${f.count(open)} de ${f.number(listed)}`,
   ofListed: (listed: string) => `de ${listed}, abiertos según la lista`,
   streets: (percent: string, time: string) =>
-    `${At(time)}: ${percent} de sus calles quedan a menos de 10 minutos a pie de uno.`,
+    `${At(time)}, ${/^\d/.test(percent) ? `el ${percent}` : percent} de sus calles quedan a menos de 10 minutos a pie de un baño.`,
   loading: "Cargando las listas.",
   failed: "No se han podido cargar las listas.",
   table: {

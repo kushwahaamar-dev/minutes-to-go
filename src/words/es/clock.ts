@@ -1,4 +1,5 @@
 import type { Format } from "../format.ts";
+import { holidayName } from "./holidays.ts";
 import { At, at, hour } from "./time.ts";
 
 const toilets = (f: Format, n: number) =>
@@ -37,9 +38,10 @@ export const clock = {
   today: "Hoy",
   tomorrow: "Mañana",
   closeDays: "Cerrar",
-  square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
-  holidayOn: (day: string, name: string) => `${day}: ${name}.`,
-  holiday: (name: string) => `Día festivo: ${name}.`,
+  square: (day: string, holiday: string | null) =>
+    holiday ? `${day}, ${holidayName(holiday)}` : day,
+  holidayOn: (day: string, name: string) => `${day}: ${holidayName(name)}.`,
+  holiday: (name: string) => `Día festivo: ${holidayName(name)}.`,
   nothingAtAll: "Ningún baño figura como abierto este día.",
   flat: (f: Format, low: number, high: number) =>
     low === high
