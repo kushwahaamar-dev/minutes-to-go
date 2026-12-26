@@ -20,7 +20,6 @@ describe("lists/checked", () => {
   it("has a file for each city that was checked", () => {
     expect(files.sort()).toEqual([
       "berlin.json",
-      "london.json",
       "lyon.json",
       "munich.json",
       "newyork.json",

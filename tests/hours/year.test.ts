@@ -45,8 +45,7 @@ function naive(h: Hours, year: number): State[] {
       for (let m = from; m < to; m++)
         if (i * 1440 + m < open.length) open[i * 1440 + m] = 1;
     }
-    if (s.outside === "unsure")
-      base.fill(1, i * 1440, i * 1440 + 1440);
+    if (s.outside === "unsure") base.fill(1, i * 1440, i * 1440 + 1440);
   }
   const out: State[] = [];
   const offset = (start - first * 1440) as number;

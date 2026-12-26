@@ -1,7 +1,7 @@
 import json,os,sys,collections,math
 sys.argv=['x','newyork']
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'srccmp.py')).read().split("city=sys.argv[1]")[0])
-cities=['newyork','paris','berlin','munich','hongkong','lyon','vienna','london']
+cities=['newyork','paris','berlin','munich','hongkong','lyon','vienna']
 for city in cities:
     L=json.load(open(W+city+'.json'))['toilets']; src=load_src(city)
     # grid index

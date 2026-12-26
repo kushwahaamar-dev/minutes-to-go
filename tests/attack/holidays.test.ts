@@ -2,13 +2,9 @@ import { describe, expect, test } from "vitest";
 import { dayNumber, holidayOn } from "../../src/hours/index.ts";
 
 describe("a holiday that falls on a weekend is still that day", () => {
-  test("Christmas Day 2027 is a Saturday: London, New York and Hong Kong", () => {
-    expect(holidayOn("london", dayNumber("2027-12-25"))).not.toBeNull();
+  test("Christmas Day 2027 is a Saturday: New York", () => {
     expect(holidayOn("newyork", dayNumber("2027-12-25"))).not.toBeNull();
-  });
-  test("Boxing Day 2026 (26 December) is a Saturday: London", () => {
-    // The official list has Monday 28 December as the substitute day. Judgement call.
-    expect(holidayOn("london", dayNumber("2026-12-26"))).not.toBeNull();
+    expect(holidayOn("newyork", dayNumber("2027-12-24"))).not.toBeNull();
   });
 });
 

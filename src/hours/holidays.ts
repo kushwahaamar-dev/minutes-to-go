@@ -42,29 +42,6 @@ const newYorkCity: Rule = (y) => [
   [nthWeekday(y, 11, MON, 1) + 1, "Election Day"],
 ];
 
-/** England and Wales. A bank holiday that falls on a weekend moves to the next weekday. */
-const london: Rule = (y) => {
-  const taken = new Set<number>();
-  const substitute = (day: number): number => {
-    let d = day;
-    while (weekday(d) >= 5 || taken.has(d)) d++;
-    taken.add(d);
-    return d;
-  };
-  const jan1 = fixed(y, 1, 1);
-  const out: [number, string][] = [
-    [substitute(jan1), "New Year's Day"],
-    [easterBased(y, -2), "Good Friday"],
-    [easterBased(y, 1), "Easter Monday"],
-    [nthWeekday(y, 5, MON, 1), "Early May bank holiday"],
-    [nthWeekday(y, 5, MON, -1), "Spring bank holiday"],
-    [nthWeekday(y, 8, MON, -1), "Summer bank holiday"],
-  ];
-  out.push([substitute(fixed(y, 12, 25)), "Christmas Day"]);
-  out.push([substitute(fixed(y, 12, 26)), "Boxing Day"]);
-  return out;
-};
-
 const france: Rule = (y) => [
   [fixed(y, 1, 1), "New Year's Day"],
   [easterBased(y, 1), "Easter Monday"],
@@ -132,7 +109,6 @@ export interface CityRules {
 export const CITIES: Record<string, CityRules> = {
   "new-york": { zone: "America/New_York", holidays: newYorkCity },
   newyork: { zone: "America/New_York", holidays: newYorkCity },
-  london: { zone: "Europe/London", holidays: london },
   paris: { zone: "Europe/Paris", holidays: france },
   lyon: { zone: "Europe/Paris", holidays: france },
   berlin: { zone: "Europe/Berlin", holidays: berlin },

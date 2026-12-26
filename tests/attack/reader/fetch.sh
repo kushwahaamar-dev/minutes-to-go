@@ -10,8 +10,4 @@ get() { curl -sS -L -A "$UA" --max-time 120 -o "$1.tmp" -w "$1 %{http_code} %{si
 (get munich.json 'https://geoportal.muenchen.de/geoserver/gsm_wfs/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=gsm_wfs:wc_finder_opendata&outputFormat=application/json&srsName=EPSG:4326') &
 (get lyon.json 'https://data.grandlyon.com/geoserver/ville-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=ville-de-lyon:lyon.toilettepublique_latest&outputFormat=application/json&SRSNAME=EPSG:4326') &
 (get hk.xml 'https://www.fehd.gov.hk/english/map/fehd_map_e.xml') &
-(get tm_page.html 'https://www.toiletmap.org.uk/dataset') &
 wait
-# London: the export link is on the dataset page.
-LINK=$(grep -o 'href="https://[^"]*json?download=1"' tm_page.html | head -1 | sed 's/href="//;s/"$//')
-get london.json "$LINK"

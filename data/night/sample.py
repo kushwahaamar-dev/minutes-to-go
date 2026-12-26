@@ -43,7 +43,6 @@ def active(folder, name):
 def main(folder):
     out = {}
     out["newyork"] = [e["id"] for e in active(folder, "newyork") if any(open_at(e["hours"], m) for m in (23 * 60, 4 * 60))]
-    out["london"] = [e["id"] for e in active(folder, "gb-london") if open_at(e["hours"], 23 * 60)]
     for city in ("paris", "berlin", "vienna", "munich", "lyon"):
         out[city] = [e["id"] for e in random.Random(SEED).sample(active(folder, city), 25)]
     eight_to_four = [e for e in active(folder, "newyork") if "8am-4pm" in (e["hours"]["raw"] or "").replace(" ", "").lower()]

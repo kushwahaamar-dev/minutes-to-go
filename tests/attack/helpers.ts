@@ -4,7 +4,6 @@ import { state } from "../../src/hours/index.ts";
 
 export const CITIES = [
   "newyork",
-  "london",
   "paris",
   "berlin",
   "vienna",

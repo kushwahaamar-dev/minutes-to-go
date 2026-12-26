@@ -11,7 +11,7 @@ const cities = readdirSync(lists)
   .map((f) => f.slice(0, -5));
 
 test("there are lists", () => {
-  expect(cities.length).toBeGreaterThanOrEqual(8);
+  expect(cities.length).toBeGreaterThanOrEqual(7);
 });
 
 for (const city of cities) {

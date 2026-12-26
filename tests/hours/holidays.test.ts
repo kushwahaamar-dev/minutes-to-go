@@ -11,7 +11,6 @@ import { weekday } from "../../src/hours/dates.ts";
  */
 const sources: Record<string, string> = {
   "us-federal": "new-york",
-  "england-wales": "london",
   france: "paris",
   vienna: "vienna",
   munich: "munich",

@@ -2,7 +2,7 @@ import json,os,datetime as dt,sys
 sys.path.insert(0,'.')
 import myreader as R
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','lists')+os.sep
-CITIES=["newyork","london","paris","berlin","vienna","munich","lyon","hongkong"]
+CITIES=["newyork","paris","berlin","vienna","munich","lyon","hongkong"]
 
 def easter(y):
     a=y%19;b=y//100;c=y%100;d=b//4;e=b%4;f=(b+8)//25;g=(b-f+1)//3;h=(19*a+b-d-g+15)%30
@@ -23,17 +23,6 @@ def hols(city,y):
             add(d,n)
             if d.weekday()==5 and n in('Jul4','Xmas','NY','June','Vet'): add(d-td(1),n+' obs')
             if d.weekday()==6 and n in('Jul4','Xmas','NY','June','Vet'): add(d+td(1),n+' obs')
-    elif city=='london':
-        fx=[D(y,1,1),D(y,12,25),D(y,12,26)]
-        for d in fx:
-            add(d,'fixed')
-        # substitutes
-        if D(y,1,1).weekday()>=5: add(D(y,1,1)+td(7-D(y,1,1).weekday()),'sub')
-        x=D(y,12,25);b=D(y,12,26)
-        if x.weekday()==5: add(D(y,12,27),'sub');add(D(y,12,28),'sub')
-        elif x.weekday()==6: add(D(y,12,27),'sub')   # Boxing day Mon 26 already
-        if b.weekday()==5: add(D(y,12,28),'sub')
-        add(E-td(2),'GF');add(E+td(1),'EM');add(nth(y,5,0,1),'May');add(last(y,5,0),'spring');add(last(y,8,0),'summer')
     elif city in('paris','lyon'):
         for md in [(1,1),(5,1),(5,8),(7,14),(8,15),(11,1),(11,11),(12,25)]: add(D(y,*md),'fr')
         add(E+td(1),'EM');add(E+td(39),'Asc');add(E+td(50),'Pent')

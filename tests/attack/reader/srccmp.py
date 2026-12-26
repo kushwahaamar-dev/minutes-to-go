@@ -12,9 +12,6 @@ def load_src(city):
     elif city=='paris':
         for r in json.load(open(S+'paris.json')):
             out.append(dict(lat=r['geo_point_2d']['lat'],lon=r['geo_point_2d']['lon'],name=r['adresse'],raw=r['horaire'],extra={k:r.get(k) for k in('type','statut','acces_pmr')}))
-    elif city=='london':
-        for r in json.load(open(S+'london.json')):
-            out.append(dict(lat=r['location']['coordinates'][1],lon=r['location']['coordinates'][0],name=r['name'],raw=r['opening_times'],extra={k:r.get(k) for k in('id','notes','active','urinal_only','attended','no_payment','updated_at','verified_at','areas')}))
     elif city=='berlin':
         for f in json.load(open(S+'berlin.json'))['features']:
             p=f['properties'];c=f['geometry']['coordinates']

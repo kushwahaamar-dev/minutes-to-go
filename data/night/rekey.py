@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = {"newyork": "newyork", "london": "gb-london"}
+SOURCE = {"newyork": "newyork"}
 MAX_METRES = 30
 
 
@@ -56,5 +56,5 @@ def rekey(city, folder):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    for city in ("newyork", "london", "paris", "berlin", "vienna", "munich", "lyon"):
+    for city in ("newyork", "paris", "berlin", "vienna", "munich", "lyon"):
         rekey(city, folder)

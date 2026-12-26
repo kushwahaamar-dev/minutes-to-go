@@ -3,7 +3,6 @@ import { now } from "../../src/hours/index.ts";
 
 const ZONES: Record<string, string> = {
   newyork: "America/New_York",
-  london: "Europe/London",
   paris: "Europe/Paris",
   lyon: "Europe/Paris",
   berlin: "Europe/Berlin",

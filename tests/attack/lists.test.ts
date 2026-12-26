@@ -26,24 +26,6 @@ describe("Hong Kong: the note says suspended or closed", () => {
   });
 });
 
-describe("London: the entry's own notes", () => {
-  const london = listOf("london");
-  const cases: [string, string][] = [
-    ["gb-70a44304", "currently out of order (edited 2026-11-04)"],
-    ["gb-4194f9b7", "no longer accessible to the public"],
-    ["gb-1d0cd550", "Out of service when checked Oct 2018"],
-    ["gb-62bdd43f", "Customer toilets first floor."],
-    ["gb-db481e3e", "Customer toilets near cafe."],
-    ["gb-d24b1ab9", "Cafe Nero, notes: Code is 135."],
-    ["gb-e5371d64", "A Tower Hamlets Council Community Toilet venue (a grill)"],
-    ["gb-df687382", "A Tower Hamlets Council Community Toilet venue (a pub)"],
-    ["gb-5b2c0d8c", "Morley's Department Store (Community Toilet)"],
-  ];
-  test.each(cases)("%s is not open on a Wednesday at noon: %s", (id) => {
-    expect(stateAt(london, id, "2026-12-23", "12:00")).not.toBe("open");
-  });
-});
-
 describe("New York: key or staff needed, said in other words than 'a key is needed to enter'", () => {
   const ny = listOf("newyork");
   const cases: [string, string][] = [

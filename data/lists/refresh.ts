@@ -5,7 +5,7 @@ import type { CityList } from "../../src/core/types.ts";
 import type { Adapter } from "./adapter.ts";
 import { ADAPTERS } from "./cities/index.ts";
 import { readChecks, withChecks } from "./checks.ts";
-import { serialise } from "./common.ts";
+import { mergeTwins, serialise } from "./common.ts";
 import { get } from "./http.ts";
 
 /** Outside the box and more than this share of the list: something is wrong with the list. */
@@ -70,8 +70,8 @@ export async function refreshCity(
   try {
     const parsed = adapter.parse(await adapter.fetch(options.get));
     const [w, s, e, n] = adapter.box;
-    const toilets = parsed.toilets.filter(
-      (t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n,
+    const toilets = mergeTwins(
+      parsed.toilets.filter((t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n),
     );
     const next = withChecks(
       {

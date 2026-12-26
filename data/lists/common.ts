@@ -1,4 +1,4 @@
-import type { CityList, ToiletKind } from "../../src/core/types.ts";
+import type { CityList, Toilet, ToiletKind } from "../../src/core/types.ts";
 
 export function yesNo(v: unknown, yes: string[], no: string[]): boolean | null {
   const s = String(v ?? "")
@@ -36,6 +36,21 @@ export function idFor(
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
   taken.add(id);
   return id;
+}
+
+/**
+ * Some lists give one toilet twice: same name, same spot. Keeps one of each pair, the one
+ * whose hours we can read when only one of them has such hours.
+ */
+export function mergeTwins(toilets: Toilet[]): Toilet[] {
+  const kept = new Map<string, Toilet>();
+  for (const t of toilets) {
+    const key = `${t.name.trim().toLowerCase()}|${t.lat.toFixed(5)}|${t.lon.toFixed(5)}`;
+    const had = kept.get(key);
+    if (!had || (had.hours.read !== "read" && t.hours.read === "read")) kept.set(key, t);
+  }
+  const keep = new Set(kept.values());
+  return toilets.filter((t) => keep.has(t));
 }
 
 export type Kind = ToiletKind;
