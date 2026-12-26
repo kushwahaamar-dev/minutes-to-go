@@ -51,6 +51,7 @@ const STEPS: Step[] = [
   { name: "the clock and the calendar", command: browser("clockui") },
   { name: "after dark", command: browser("dark") },
   { name: "by hand", command: browser("hand") },
+  { name: "the map: windows, the way, keys, credit, names", command: browser("map") },
   {
     name: "first picture, ten runs",
     command: ["python3", "tests/browser/first.py", "10", "PORT"],

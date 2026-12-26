@@ -222,6 +222,12 @@ describe("the names of streets", () => {
       const cuts = calls.filter((c) => c.name === "fillRect");
       expect(cuts.length).toBeGreaterThanOrEqual(streets.length);
       for (const c of cuts) expect(c.fill).toBe(theme.labels.halo);
+      // each cut is wider than its name and taller than the letters, so the name stands on paper only
+      streets.forEach((street, i) => {
+        const cut = cuts[i]!.args as number[];
+        expect(cut[2]!).toBeGreaterThanOrEqual(street.text.length * 6.5 + 8 - 1e-9);
+        expect(cut[3]!).toBeGreaterThanOrEqual(theme.labels.streets.size);
+      });
       const [a, b] = [lum(theme.labels.color), lum(theme.labels.halo)].sort(
         (p, q) => q - p,
       );

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { WORLD, type Label } from "../../src/core/types.ts";
 import { Labels, plainName, type Box } from "../../src/map/labels.ts";
-import { whitePaper } from "../../src/look/index.ts";
+import { bluePaper, whitePaper } from "../../src/look/index.ts";
 import { cameraOf, mercatorX, mercatorY, project } from "../../src/map/view.ts";
 
 interface Drawn {
@@ -197,4 +197,9 @@ test("paint says where the names are, so that small marks under them can step as
     expect(x1).toBeGreaterThan(x0);
     expect(y1).toBeGreaterThan(y0);
   }
+});
+
+test("the halo of a name is as thin as it can be: a pixel on each side", () => {
+  expect(whitePaper.labels.haloPx).toBeLessThanOrEqual(2);
+  expect(bluePaper.labels.haloPx).toBeLessThanOrEqual(2);
 });
