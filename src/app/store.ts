@@ -1,3 +1,4 @@
+import { loadWords } from "../words/languages.ts";
 import type { Coarse } from "../city/index.ts";
 import type { Engine, Lang, Moment } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
@@ -78,6 +79,7 @@ function choices(deps: Deps, address: Address, city: string) {
     stepFree: address.stepFree ?? false,
     free: address.free ?? false,
     baby: address.baby ?? false,
+    lang: address.lang ?? ("en" as const),
     follow: address.date === undefined && address.minute === undefined,
     date: address.date ?? present.date,
     minute: address.minute ?? present.minute,
@@ -92,7 +94,6 @@ function choices(deps: Deps, address: Address, city: string) {
 export function initialState(deps: Deps, address: Address, city: string): State {
   return {
     ...choices(deps, address, city),
-    lang: "en",
     dark: 0,
     sun: { rise: 0, set: 0 },
     status: "loading",
@@ -328,7 +329,7 @@ export function createStore(deps: Deps, first: State): Store {
       void ensureCity();
     },
 
-    setLang: (lang) => update({ lang }),
+    setLang: (lang) => void loadWords(lang).then(() => update({ lang })),
 
     setPage(page) {
       update({ page, sheet: null });

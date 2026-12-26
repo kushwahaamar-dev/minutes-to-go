@@ -147,3 +147,42 @@ describe("writing an address", () => {
     expect(a).toMatchObject({ city: "newyork", minutes: 15, free: true, minute: 840 });
   });
 });
+
+describe("the language in the address", () => {
+  const offered = ["en", "de"] as const;
+  const readIn = (path: string, hash = "") =>
+    readAddress(path, hash, cities, today, offered);
+
+  it("reads /de/paris as Paris in German, and /paris as no language at all", () => {
+    expect(readIn("/de/paris")).toEqual({ page: "map", city: "paris", lang: "de" });
+    expect(readIn("/paris")).toEqual({ page: "map", city: "paris" });
+    expect(readIn("/de/how")).toEqual({ page: "how", city: null, lang: "de" });
+    expect(readIn("/de")).toMatchObject({ page: "map", city: null, lang: "de" });
+    expect(readIn("/de/paris", "#m=5")).toMatchObject({ minutes: 5, lang: "de" });
+  });
+
+  it("does not know a language that is not offered, so /de/paris is no city", () => {
+    expect(read("/de/paris")).toEqual({ page: "map", city: null });
+  });
+
+  it("writes the language in front of the path, English not at all", () => {
+    const base = {
+      page: "map" as const,
+      city: "paris",
+      minutes: 10,
+      pace: 1.2,
+      date: "2026-12-23",
+      minute: 840,
+      follow: true,
+      stepFree: false,
+      free: false,
+      baby: false,
+      corner: null,
+    };
+    expect(writeAddress({ ...base, lang: "de" }, cities).path).toBe("/de/paris");
+    expect(writeAddress({ ...base, lang: "en" }, cities).path).toBe("/paris");
+    expect(writeAddress({ ...base, lang: "de", page: "how" }, cities).path).toBe(
+      "/de/how",
+    );
+  });
+});

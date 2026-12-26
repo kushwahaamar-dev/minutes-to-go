@@ -242,6 +242,7 @@ export function Frame() {
                   free: false,
                   baby: false,
                   corner: { x, y },
+                  lang: s.lang,
                 },
                 cities as CityInfo[],
               );
