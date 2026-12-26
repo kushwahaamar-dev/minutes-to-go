@@ -7,7 +7,7 @@ const names: Record<string, string> = {
   lyon: "Lyon",
   strasbourg: "Estrasburgo",
   cologne: "Colonia",
-  freiburg: "Friburgo",
+  freiburg: "Friburgo de Brisgovia",
   rostock: "Rostock",
   bologna: "Bolonia",
   sanfrancisco: "San Francisco",
@@ -18,5 +18,5 @@ const names: Record<string, string> = {
 
 const name = (id: string) => names[id] ?? id;
 
-/** Spanish puts "en" in front of every city here. */
-export const cities = { name, in: (id: string) => `en ${name(id)}` };
+/** The sentence puts "En" in front of the city's control, so the control holds only the name. */
+export const cities = { name, in: name };

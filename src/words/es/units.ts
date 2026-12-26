@@ -5,7 +5,7 @@ export const es: Units = {
   kilometre: "km",
   foot: "ft",
   mile: "mi",
-  sunrise: "salida del sol",
-  sunset: "puesta del sol",
+  sunrise: "la salida del sol",
+  sunset: "la puesta del sol",
   lessThan: (percent) => `menos del ${percent}`,
 };
