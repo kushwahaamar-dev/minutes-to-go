@@ -254,7 +254,7 @@ export function Frame() {
     );
   if (s.page === "how")
     return (
-      <SpeechContext.Provider value={t}>
+      <SpeechContext.Provider value={neutral}>
         <Back />
         {howPage && (
           <howPage.How cities={compare.lists} numbers={compare.numbers} date={s.today} />

@@ -77,6 +77,8 @@ function head(page: Page, langs: readonly Lang[]): string {
     `<meta property="og:description" content="${esc(page.content.description)}" />`,
     `<meta property="og:type" content="website" />`,
     picture,
+    // Without a script the empty frame would stand above the text for a whole screen.
+    "<noscript><style>#app{display:none}</style></noscript>",
     ...languageLinks(page.path, page.lang, langs),
     ...preloads(page.path),
   ].join("\n    ");

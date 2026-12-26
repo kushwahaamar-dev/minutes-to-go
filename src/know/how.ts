@@ -91,8 +91,12 @@ function city({ w, f }: Speech, c: CityFacts, wednesday: string, open: boolean):
       "summary",
       cell("name", c.name) +
         cell("entries", h.row.entries(f, c.listed)) +
-        cell("late", h.row.late(f, c.openAt23, night)) +
-        cell("taken", h.row.taken(f.date(c.info.fetched))),
+        tag(
+          "span",
+          cell("late", h.row.late(f, c.openAt23, night)) +
+            cell("taken", h.row.taken(f.date(c.info.fetched))),
+          ' class="facts"',
+        ),
     ) +
       tag(
         "div",
