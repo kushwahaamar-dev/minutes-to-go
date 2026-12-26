@@ -42,11 +42,6 @@ function usePlay(onMinute: (minute: number) => void) {
 export function Clock(p: ClockProps) {
   const { w, f } = useSpeech();
   const play = usePlay(p.onMinute);
-  const open = p.reach?.count.open ?? 0;
-  const share =
-    p.reach && p.reach.metres.all > 0
-      ? Math.round((p.reach.metres.open / p.reach.metres.all) * 100)
-      : 0;
   const summary = p.day ? summarise(p.day) : null;
   const sentence = (() => {
     if (!summary) return "";
@@ -59,19 +54,6 @@ export function Clock(p: ClockProps) {
 
   return (
     <section class="clock" aria-label={w.clock.slider}>
-      <p class="count" aria-live="polite">
-        <b class="figure">{f.number(open)}</b>
-        <span>
-          {w.clock.countRest(f, p.listed, f.time(p.minute), p.date)}
-          {". "}
-          <b>{w.clock.share(share, p.minutes)}</b>
-        </span>
-      </p>
-      {p.age && (
-        <p class="age mute">
-          {p.age.dead ? w.clock.dead(p.age.days) : w.clock.age(p.age.days)}
-        </p>
-      )}
       <Skyline
         day={p.day}
         minute={p.minute}

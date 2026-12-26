@@ -1,12 +1,11 @@
 import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
-import { Clock, Legend } from "../clock/index.ts";
+import { Clock, Count, Legend } from "../clock/index.ts";
 import { Corner, ToiletCard } from "../corner/index.ts";
 import { Dark } from "../dark/index.ts";
 import { Filters } from "../filters/index.ts";
 import { Find, locate } from "../find/index.ts";
-import { Front } from "../front/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
 import { How } from "../how/index.ts";
 import { Load } from "../load/index.ts";
@@ -259,24 +258,14 @@ export function Frame() {
             />
             <Legend />
           </div>
-          <div class="bottom">
-            <Clock
-              day={s.day}
+          <div class="figures">
+            <Count
               reach={s.reach}
               listed={listed.length}
               date={s.date}
               minute={s.minute}
-              follow={s.follow}
-              dates={dates}
               minutes={s.minutes}
-              dark={s.dark}
-              sun={s.sun}
-              cornerDay={s.here?.day ?? null}
               age={age > STALE_DAYS ? { days: age, dead: age > DEAD_DAYS } : null}
-              onMinute={store.setMinute}
-              onDate={store.setDate}
-              onNow={store.now}
-              onFilters={() => store.openSheet("filters")}
             />
           </div>
           <div class="inline-filters">
@@ -329,11 +318,20 @@ export function Frame() {
             />
           )}
         </div>
-        <div class="front">
-          <Front
-            states={s.reach ? listed.map((i) => s.reach!.states[i]!) : []}
+        <div class="bottom">
+          <Clock
+            day={s.day}
+            date={s.date}
+            minute={s.minute}
+            follow={s.follow}
+            dates={dates}
             dark={s.dark}
-            label={w.front.label(f, reachOpen, listed.length, f.time(s.minute))}
+            sun={s.sun}
+            cornerDay={s.here?.day ?? null}
+            onMinute={store.setMinute}
+            onDate={store.setDate}
+            onNow={store.now}
+            onFilters={() => store.openSheet("filters")}
           />
         </div>
       </div>

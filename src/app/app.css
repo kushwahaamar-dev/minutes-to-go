@@ -29,16 +29,17 @@ html:not([data-page="map"]) #plain {
   text-decoration: none;
 }
 
-/* The page is one frame: the sentence, the map, the count and clock. On a laptop the map takes the left and a column the right. */
+/* The page is one frame: the sentence, the map, the count, the clock. On a laptop the map takes the left, a column the right, and the clock runs along the bottom. */
 .frame {
   position: relative;
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
     "head"
     "map"
+    "figures"
     "bottom";
   overflow: hidden;
 }
@@ -62,16 +63,18 @@ html:not([data-page="map"]) #plain {
   min-height: 0;
 }
 
-.bottom {
-  grid-area: bottom;
-  padding: var(--s2) var(--s4) var(--s2);
-  max-height: 250px;
-  overflow-y: auto;
+.figures {
+  grid-area: figures;
+  padding: var(--s2) var(--s4) var(--s1);
   border-top: 1px solid var(--rule);
 }
 
-.inline-filters,
-.front {
+.bottom {
+  grid-area: bottom;
+  padding: 0 var(--s4) var(--s2);
+}
+
+.inline-filters {
   display: none;
 }
 
@@ -154,10 +157,10 @@ html:not([data-page="map"]) #plain {
 @media (min-width: 900px) {
   .frame {
     grid-template-columns: minmax(0, 1fr) 380px;
-    grid-template-rows: minmax(0, 1fr) 72px;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
       "map column"
-      "front front";
+      "bottom bottom";
   }
 
   .column {
@@ -171,16 +174,16 @@ html:not([data-page="map"]) #plain {
   }
 
   .head,
-  .bottom {
+  .figures {
     grid-area: auto;
     padding: var(--s4) var(--s5) var(--s3);
-    max-height: none;
     border-top: 0;
   }
 
   .bottom {
-    --sky-height: 96px;
-    padding-top: var(--s2);
+    --sky-height: 84px;
+    padding: var(--s3) var(--s5);
+    border-top: 1px solid var(--rule);
   }
 
   .inline-filters {
@@ -207,13 +210,5 @@ html:not([data-page="map"]) #plain {
   .sheet-body {
     padding-left: var(--s5);
     padding-right: var(--s5);
-  }
-
-  .front {
-    grid-area: front;
-    display: block;
-    padding: var(--s2) var(--s4);
-    border-top: 1px solid var(--rule);
-    min-height: 0;
   }
 }
