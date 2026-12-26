@@ -52,17 +52,17 @@ test("projection and its inverse agree", () => {
   expect(y).toBeCloseTo(cy - 500, 3);
 });
 
-test("a tap within 22 px of a mark is on it, one beyond is not", () => {
+test("a tap within 16 px of a mark is on it, one beyond is not", () => {
   const marks = setup([at(0, "open")]);
-  expect(marks.hit(day, cam, 200 + 21, 200)).toBe(0);
-  expect(marks.hit(day, cam, 200 + 23, 200)).toBe(null);
-  expect(marks.hit(day, cam, 200, 200 - 21)).toBe(0);
+  expect(marks.hit(day, cam, 200 + 15, 200)).toBe(0);
+  expect(marks.hit(day, cam, 200 + 17, 200)).toBe(null);
+  expect(marks.hit(day, cam, 200, 200 - 15)).toBe(0);
 });
 
 test("a tap between two marks goes to the nearer one", () => {
   const marks = setup([at(-30, "open"), at(30, "open")]);
-  expect(marks.hit(day, cam, 190, 200)).toBe(0);
-  expect(marks.hit(day, cam, 212, 200)).toBe(1);
+  expect(marks.hit(day, cam, 185, 200)).toBe(0);
+  expect(marks.hit(day, cam, 215, 200)).toBe(1);
 });
 
 test("two marks never sit closer than the gap, and the open one wins", () => {

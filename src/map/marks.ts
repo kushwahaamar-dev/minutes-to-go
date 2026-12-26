@@ -3,7 +3,7 @@ import { widthAt, type MapTheme } from "./theme.ts";
 import { mercatorX, mercatorY, pxPerUnit, project, type Camera } from "./view.ts";
 
 /** A tap this close to a mark's middle counts as a tap on it: a target of 44 px. */
-export const HIT_RADIUS = 22;
+export const HIT_RADIUS = 16;
 
 const RANK: Record<State, number> = { open: 0, unsure: 1, shut: 2, out: 3 };
 

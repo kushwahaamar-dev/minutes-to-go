@@ -34,6 +34,10 @@ const STEPS: Step[] = [
     command: ["python3", "tests/browser/ways.py", "44353"],
   },
   {
+    name: "every way in, walked",
+    command: ["python3", "tests/browser/walk.py", "44359"],
+  },
+  {
     name: "broken answers, three browsers",
     command: ["python3", "tests/browser/broken.py", "44354"],
   },
