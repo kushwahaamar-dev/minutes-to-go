@@ -44,13 +44,13 @@ function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook) {
   ctx.stroke();
   if (p.state === "open" && h >= 10) {
     ctx.strokeStyle = look.ink;
-    ctx.lineWidth = Math.max(1, h * 0.07);
+    ctx.lineWidth = Math.max(1.3, h * 0.1);
     ctx.beginPath();
     ctx.moveTo(p.px, y);
     ctx.lineTo(p.px, y + h);
     if (h >= 13) {
-      ctx.moveTo(x, p.py - h * 0.1);
-      ctx.lineTo(x + w, p.py - h * 0.1);
+      ctx.moveTo(x, p.py);
+      ctx.lineTo(x + w, p.py);
     }
     ctx.stroke();
   }

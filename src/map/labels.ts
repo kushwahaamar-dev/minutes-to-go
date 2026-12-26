@@ -15,7 +15,10 @@ const MOST_ON_LAPTOP = 18;
  * names are chosen, only which of them are in view.
  */
 const CELL_PHONE = 170;
-const CELL_LAPTOP = 210;
+const CELL_LAPTOP = 170;
+
+/** The two buttons at the top right of the map: names keep out of their corner. */
+const CONTROLS = { width: 64, height: 120 };
 
 /** Room kept free round a name and between names, in pixels. */
 const MARGIN = 5;
@@ -120,6 +123,7 @@ export class Labels {
       b[2] + MARGIN,
       b[3] + MARGIN,
     ]);
+    room.push([cam.width - CONTROLS.width, 0, cam.width, CONTROLS.height]);
     const most = cam.width < 600 ? MOST_ON_PHONE : MOST_ON_LAPTOP;
     let shown = 0;
     for (const item of this.winners(theme, cam)) {
@@ -128,6 +132,7 @@ export class Labels {
       const [px, py] = project(cam, label.x, label.y);
       const h = t.sizes[label.kind];
       const w = item.width;
+      if (w > cam.width * 0.55) continue;
       if (px < w / 2 + 4 || py < h || px > cam.width - w / 2 - 4 || py > cam.height - h)
         continue;
       const box: Box = [
