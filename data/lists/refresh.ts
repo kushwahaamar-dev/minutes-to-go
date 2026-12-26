@@ -57,7 +57,7 @@ export interface Outcome {
 
 export async function refreshCity(
   adapter: Adapter,
-  options: { dir: string; today: string; get: (url: string) => Promise<string> },
+  options: { dir: string; today: string; get: (url: string) => Promise<string>; force?: boolean },
 ): Promise<Outcome> {
   const file = join(options.dir, `${adapter.city}.json`);
   try {
@@ -70,7 +70,7 @@ export async function refreshCity(
       toilets,
     };
     const prev = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as CityList) : null;
-    const wrong = problem(adapter, { ...next, toilets: parsed.toilets }, prev);
+    const wrong = problem(adapter, { ...next, toilets: parsed.toilets }, options.force ? null : prev);
     if (wrong) return { city: adapter.city, status: "failed", message: wrong };
     const text = serialise(next);
     if (prev) {
@@ -86,7 +86,10 @@ export async function refreshCity(
   }
 }
 
-async function main(names: string[]) {
+/** --force: take the new list although it differs a lot, after the adapter itself was changed. */
+async function main(args: string[]) {
+  const force = args.includes("--force");
+  const names = args.filter((a) => a !== "--force");
   const chosen = names.length > 0 ? names : Object.keys(ADAPTERS);
   const unknown = chosen.filter((c) => !ADAPTERS[c]);
   if (unknown.length > 0) {
@@ -96,7 +99,7 @@ async function main(names: string[]) {
   const today = new Date().toISOString().slice(0, 10);
   let failed = 0;
   for (const city of chosen) {
-    const out = await refreshCity(ADAPTERS[city]!, { dir: join(ROOT, "lists"), today, get });
+    const out = await refreshCity(ADAPTERS[city]!, { dir: join(ROOT, "lists"), today, get, force });
     console.log(`${out.city}: ${out.status}, ${out.message}`);
     if (out.status === "failed") failed++;
   }
