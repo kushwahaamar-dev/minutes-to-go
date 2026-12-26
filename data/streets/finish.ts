@@ -9,7 +9,9 @@ import type { Kind } from "./rules.ts";
 export const KINDS: Kind[] = ["street", "main", "path", "steps", "square", "bridge"];
 
 const MIN_COMPONENT = 1000;
-const TOLERANCE = 1;
+const TOLERANCE = 2;
+/** Lines shorter than this carry no street name: the street's spot in the search list has it. */
+const NAME_FROM = 25;
 
 /** Takes out parts of the network nobody can reach from the rest. Returns metres removed. */
 export function dropIslands(g: Graph): { parts: number; metres: number } {
@@ -34,6 +36,84 @@ export function dropIslands(g: Graph): { parts: number; metres: number } {
     removed.add(find(e.a));
   }
   return { parts: removed.size, metres };
+}
+
+const JOIN = 6;
+const CLUSTER = 12;
+const STUB = 15;
+
+/**
+ * Cleans up what mapping leaves behind: junctions drawn a few metres apart
+ * become one, and dead ends shorter than a stub are taken off.
+ */
+export function tidy(g: Graph, mpu: number): { joined: number; stubs: number } {
+  const parent = Int32Array.from({ length: g.vx.length }, (_, i) => i);
+  const box = g.vx.map((x, i) => ({ x0: x, x1: x, y0: g.vy[i]!, y1: g.vy[i]!, n: 1 }));
+  const find = (v: number): number => {
+    while (parent[v] !== v) {
+      parent[v] = parent[parent[v]!]!;
+      v = parent[v]!;
+    }
+    return v;
+  };
+  const short = g.edges
+    .map((e, i) => [e, i] as const)
+    .filter(([e]) => e.live && e.a !== e.b && e.metres < JOIN && e.kind !== "steps")
+    .sort((p, q) => p[0].metres - q[0].metres);
+  const reach = CLUSTER / mpu;
+  let joined = 0;
+  for (const [e] of short) {
+    const a = find(e.a);
+    const b = find(e.b);
+    if (a === b) continue;
+    const m = {
+      x0: Math.min(box[a]!.x0, box[b]!.x0),
+      x1: Math.max(box[a]!.x1, box[b]!.x1),
+      y0: Math.min(box[a]!.y0, box[b]!.y0),
+      y1: Math.max(box[a]!.y1, box[b]!.y1),
+      n: box[a]!.n + box[b]!.n,
+    };
+    if (m.x1 - m.x0 > reach || m.y1 - m.y0 > reach) continue;
+    parent[a] = b;
+    box[b] = m;
+    joined++;
+  }
+  const at = (v: number): [number, number] => {
+    const b = box[find(v)]!;
+    return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  };
+  for (const e of g.edges) {
+    if (!e.live) continue;
+    const a = find(e.a);
+    const b = find(e.b);
+    if (box[a]!.n === 1 && box[b]!.n === 1) continue;
+    if (a === b && e.metres < 8) {
+      e.live = false;
+      continue;
+    }
+    [e.x[0], e.y[0]] = at(e.a);
+    [e.x[e.x.length - 1], e.y[e.y.length - 1]] = at(e.b);
+    e.a = a;
+    e.b = b;
+  }
+  for (const v of new Set(g.edges.flatMap((e) => (e.live ? [e.a, e.b] : [])))) {
+    const r = find(v);
+    [g.vx[r], g.vy[r]] = at(r);
+  }
+
+  let stubs = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    const inc = incidence(g);
+    for (let v = 0; v < inc.length; v++) {
+      const list = inc[v]!;
+      if (list.length !== 1) continue;
+      const e = g.edges[list[0]!]!;
+      if (e.metres >= STUB || e.kind === "steps" || e.a === e.b) continue;
+      e.live = false;
+      stubs++;
+    }
+  }
+  return { joined, stubs };
 }
 
 interface Chain {
@@ -194,9 +274,9 @@ export function finish(g: Graph, mpu: number): Finished {
   lines.forEach((l, i) => {
     out.a[i] = l.a;
     out.b[i] = l.b;
-    out.metres[i] = Math.fround(Math.round(l.metres * 10) / 10);
+    out.metres[i] = Math.fround(Math.round(l.metres * 2) / 2);
     out.kind[i] = KINDS.indexOf(l.kind);
-    if (l.name && popular.has(l.name)) {
+    if (l.name && l.metres >= NAME_FROM && popular.has(l.name)) {
       let id = nameId.get(l.name);
       if (id === undefined) {
         id = names.length;

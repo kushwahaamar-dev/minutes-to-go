@@ -278,8 +278,8 @@ export function encodeCity(s: Streets): Uint8Array {
   // what the line measures on the ground is stored as the step from what its points add up to
   for (let i = 0; i < nl; i++)
     w.signed(
-      Math.round(L.metres[i]! * 10) -
-        Math.round(polylineMetres(L.x, L.y, L.first[i]!, L.first[i + 1]!) * 10),
+      Math.round(L.metres[i]! * 2) -
+        Math.round(polylineMetres(L.x, L.y, L.first[i]!, L.first[i + 1]!) * 2),
     );
   for (let i = 0; i < nl; i++) w.varint(L.first[i + 1]! - L.first[i]! - 2);
   for (let i = 0; i < nl; i++) {
@@ -369,7 +369,7 @@ export function decodeCity(bytes: Uint8Array): Streets {
     x[hi] = jx[b[i]!]!;
     y[hi] = jy[b[i]!]!;
     metres[i] = Math.fround(
-      (Math.round(polylineMetres(x, y, lo, hi + 1) * 10) + residue[i]!) / 10,
+      (Math.round(polylineMetres(x, y, lo, hi + 1) * 2) + residue[i]!) / 2,
     );
   }
   const names = readStrings(r);

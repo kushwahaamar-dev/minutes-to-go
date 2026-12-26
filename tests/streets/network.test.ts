@@ -132,7 +132,7 @@ describe("the made-up district", () => {
   });
 
   test("a crossing that is the only link stays", () => {
-    expect(walk([150, 300], [150, 340])).toBeCloseTo(40, 0);
+    expect(Math.abs(walk([150, 300], [150, 340]) - 40)).toBeLessThan(1);
     expect(joint(40, 340)).toBeGreaterThanOrEqual(0);
     expect(net.stats.crossingsKept).toBeGreaterThanOrEqual(1);
   });
@@ -162,7 +162,7 @@ describe("the made-up district", () => {
       (i) => KINDS[L.kind[i]!] === "steps",
     );
     expect(steps.length).toBe(1);
-    expect(L.metres[steps[0]!]).toBeCloseTo(60, 0);
+    expect(Math.abs(L.metres[steps[0]!]! - 60)).toBeLessThan(1);
     expect(joint(260, 500)).toBeGreaterThanOrEqual(0);
     expect(joint(260, 440)).toBeGreaterThanOrEqual(0);
   });
@@ -178,6 +178,23 @@ describe("the made-up district", () => {
     // Rue Boucle leaves and comes back: both loose ends are there
     expect(joint(700, 300, 2)).toBeGreaterThanOrEqual(0);
     expect(joint(700, 350, 2)).toBeGreaterThanOrEqual(0);
+  });
+
+  test("a stub of a few metres is taken off, a short street is not", () => {
+    expect(joint(300, 7, 2)).toBe(-1);
+    expect(joint(100, 25, 2)).toBeGreaterThanOrEqual(0);
+  });
+
+  test("junctions a couple of metres apart become one", () => {
+    const L = lines();
+    const side = Array.from({ length: L.a.length }, (_, i) => i).filter((i) =>
+      ["Rue Quinze", "Rue Seize"].includes(net.finished.names[L.name[i]!]!),
+    );
+    expect(side.length).toBe(2);
+    const meet = joint(0, -29, 2.5);
+    expect(meet).toBeGreaterThanOrEqual(0);
+    for (const i of side) expect([L.a[i], L.b[i]]).toContain(meet);
+    expect(joint(0, -30, 0.3) === meet || joint(0, -30, 0.3) === -1).toBe(true);
   });
 
   test("a ring with one way in is one line that starts and ends in the same joint", () => {

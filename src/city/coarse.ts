@@ -2,9 +2,11 @@ import type { Streets } from "../core/types.ts";
 import { QUANTUM, type Coarse } from "./sections.ts";
 import { simplifyIndexes } from "./simplify.ts";
 
-/** In world units: about 12 m for the ground and 7 m for the roads. */
-const GROUND_TOLERANCE = 400;
-const ROAD_TOLERANCE = 250;
+/** In world units: about 20 m for the ground and 16 m for the roads. */
+const GROUND_TOLERANCE = 800;
+const ROAD_TOLERANCE = 700;
+/** Ground whose outside is narrower than this (world units, about 300 m) is left out. */
+const GROUND_SMALLEST = 10000;
 const COARSE_RANK = 1;
 
 const snap = (v: number): number => Math.round(v / QUANTUM) * QUANTUM;
@@ -21,7 +23,11 @@ export function makeCoarse(s: Streets): Coarse {
         ys[i] = ring[2 * i + 1]!;
       }
       const keep = simplifyIndexes(xs, ys, GROUND_TOLERANCE);
-      if (keep.length < 4) {
+      const wide =
+        rings.length > 0 ||
+        Math.max(...xs) - Math.min(...xs) >= GROUND_SMALLEST ||
+        Math.max(...ys) - Math.min(...ys) >= GROUND_SMALLEST;
+      if (keep.length < 4 || !wide) {
         if (rings.length === 0) return [];
         continue;
       }
@@ -40,7 +46,7 @@ export function makeCoarse(s: Streets): Coarse {
   const x: number[] = [];
   const y: number[] = [];
   for (let i = 0; i < L.a.length; i++) {
-    if (L.kind[i] !== 1 && L.kind[i] !== 5) continue;
+    if (L.kind[i] !== 1) continue;
     const lo = L.first[i]!;
     const hi = L.first[i + 1]!;
     const xs = L.x.subarray(lo, hi);

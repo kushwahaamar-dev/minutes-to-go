@@ -12,6 +12,7 @@ stations, sights, gates). The street rules live in the TypeScript builder.
 import gzip
 import json
 import math
+import os
 import sys
 
 import osmium
@@ -208,6 +209,15 @@ def main():
                 continue
             ways[o.id] = {"t": "way", "id": o.id, "nodes": [n.ref for n in o.nodes], "xy": xy, "tags": {k: v for k, v in t.items() if k in WAY_TAGS}}
 
+    # A state extract stops at the state line: the coast beyond it comes from the neighbour's extract.
+    for other in spec.get("coast_from", []):
+        path = os.path.join(os.path.dirname(pbf), other + ".osm.pbf")
+        for o in osmium.FileProcessor(path, osmium.osm.NODE | osmium.osm.WAY).with_locations().with_filter(osmium.filter.TagFilter(("natural", "coastline"))):
+            if o.is_way():
+                xy = [(n.lon, n.lat) for n in o.nodes if n.location.valid()]
+                if len(xy) >= 2:
+                    coast.append(xy)
+
     if not boundary_parts:
         sys.exit(f"no boundary relation found among {sorted(wanted_boundary)}")
     border = unary_union(boundary_parts)
@@ -220,7 +230,7 @@ def main():
     border_m = to_metres(border).buffer(0)
     land_m = border_m
     if coast:
-        land_m = border_m.intersection(coast_land(coast, bbox, frame))
+        land_m = border_m.intersection(coast_land(coast, bbox, frame, spec["sea"]))
     prepared = prep(border.buffer(0))
 
     water_m = unary_union([to_metres(g) for k, t, g, w, i in areas if k == "water"]).intersection(border_m)
@@ -270,8 +280,6 @@ def main():
         for a in labels_from_areas:
             if prepared.contains(Point(a["lon"], a["lat"])):
                 put(a)
-    import os
-
     os.replace(tmp, out_path)
     print(f"{spec['id']}: {len(ways)} ways, {len(points)} points, {len(areas)} areas, {len(coast)} coast ways -> {out_path}")
 
@@ -280,24 +288,22 @@ def _parts(g):
     return ([g] if not g.is_empty else []) if g.geom_type == "LineString" else [p for p in getattr(g, "geoms", []) if p.geom_type == "LineString"]
 
 
-def coast_land(coast, bbox, frame):
-    """The dry part of the box, from coastline ways that keep land on their left."""
-    lines = shapely.MultiLineString([p for c in coast for p in _parts(LineString(c).intersection(bbox))])
-    merged = shapely.line_merge(lines, directed=True) if lines.geom_type == "MultiLineString" else lines
-    faces = list(polygonize(unary_union([merged, bbox.boundary])))
-    ls = [g for g in getattr(merged, "geoms", [merged]) if g.geom_type == "LineString"]
+def coast_land(coast, bbox, frame, sea):
+    """The dry part of the box. A face is land when a straight walk from it to a spot known to be sea crosses the coastline an odd number of times."""
+    clipped = [p for c in coast for p in _parts(LineString(c).intersection(bbox))]
+    tree = shapely.STRtree(clipped)
+    faces = list(polygonize(unary_union([unary_union(clipped), bbox.boundary])))
+    seed = Point(*sea)
     land = []
     for face in faces:
-        pf = prep(face)
-        for line in ls:
-            coords = list(line.coords)
-            (x1, y1), (x2, y2) = max(zip(coords, coords[1:]), key=lambda s: math.dist(*s))
-            dx, dy = x2 - x1, y2 - y1
-            n = math.hypot(dx, dy)
-            e = 1e-5
-            if n and pf.contains(Point((x1 + x2) / 2 - dy / n * e, (y1 + y2) / 2 + dx / n * e)):
-                land.append(face)
-                break
+        p = face.representative_point()
+        walk = LineString([(p.x, p.y), (seed.x, seed.y)])
+        hits = 0
+        for i in tree.query(walk):
+            crossing = clipped[i].intersection(walk)
+            hits += len(getattr(crossing, "geoms", [crossing])) if not crossing.is_empty else 0
+        if hits % 2 == 1:
+            land.append(face)
     g = unary_union(land) if land else bbox
     return shapely.transform(g, lambda a: __import__("numpy").column_stack(((a[:, 0] - frame.lon0) * frame.kx, (a[:, 1] - frame.lat0) * frame.ky)))
 

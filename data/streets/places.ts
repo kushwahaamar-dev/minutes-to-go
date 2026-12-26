@@ -240,7 +240,7 @@ function streetSpots(lines: Lines, names: string[]): Spot[] {
       metres += lines.metres[i]!;
       if (lines.metres[i]! > lines.metres[best]!) best = i;
     }
-    if (metres < 100) continue;
+    if (metres < 120) continue;
     const lo = lines.first[best]!;
     const hi = lines.first[best + 1]! - 1;
     const mid = lo + Math.floor((hi - lo) / 2);

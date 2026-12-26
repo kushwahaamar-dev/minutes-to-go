@@ -1,6 +1,6 @@
 import { cloneGraph, type Graph } from "./graph.ts";
 import { addSquareLines } from "./squares.ts";
-import { dropIslands, finish, type Finished } from "./finish.ts";
+import { dropIslands, finish, tidy, type Finished } from "./finish.ts";
 import { foldPavements, thin } from "./fold.ts";
 import { prepare, type Source } from "./prepare.ts";
 
@@ -14,6 +14,8 @@ export interface NetworkStats {
   endsMoved: number;
   crossings: number;
   crossingsKept: number;
+  joined: number;
+  stubs: number;
   islands: number;
   islandKm: number;
 }
@@ -40,6 +42,7 @@ export function buildNetwork(src: Source, mpu: number): Network {
   thin(g, ["square"], 1.15, 3);
   const crossingsKept = g.edges.filter((e) => e.live && e.role === "crossing").length;
   const squareLinesKept = g.edges.filter((e) => e.live && e.role === "square").length;
+  const tidied = tidy(g, mpu);
   const islands = dropIslands(g);
   const finished = finish(g, mpu);
   return {
@@ -55,6 +58,8 @@ export function buildNetwork(src: Source, mpu: number): Network {
       endsMoved: folded.moved,
       crossings,
       crossingsKept,
+      joined: tidied.joined,
+      stubs: tidied.stubs,
       islands: islands.parts,
       islandKm: Math.round(islands.metres / 100) / 10,
     },

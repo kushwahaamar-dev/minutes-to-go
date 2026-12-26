@@ -72,7 +72,7 @@ function small(): Streets {
     lines: {
       a: Uint32Array.from([0, 1, 2]),
       b: Uint32Array.from([1, 2, 2]),
-      metres: Float32Array.from([40.1, 37.5, 90].map(Math.fround)),
+      metres: Float32Array.from([40.5, 37.5, 90].map(Math.fround)),
       kind: Uint8Array.from([0, 1, 5]),
       name: Uint16Array.from([1, 0, 2]),
       first: Uint32Array.from(first),
@@ -84,7 +84,7 @@ function small(): Streets {
       {
         kind: "land",
         rings: [
-          Int32Array.from([0, 0, 4000, 0, 4000, 4000, 0, 0]),
+          Int32Array.from([0, 0, 40000, 0, 40000, 40000, 0, 0]),
           Int32Array.from([400, 400, 800, 400, 800, 800, 400, 400]),
         ],
       },
@@ -180,7 +180,7 @@ describe("the city file", () => {
           lines: {
             a: Uint32Array.from(ends.map((e) => e[0])),
             b: Uint32Array.from(ends.map((e) => e[1])),
-            metres: Float32Array.from(ends.map((_, i) => Math.fround(i * 12.3))),
+            metres: Float32Array.from(ends.map((_, i) => Math.fround(i * 12.5))),
             kind: Uint8Array.from(ends.map((_, i) => i % 6)),
             name: Uint16Array.from(ends.map((_, i) => i % 3)),
             first: Uint32Array.from(first),
@@ -199,11 +199,11 @@ describe("the city file", () => {
     );
   });
 
-  test("lengths are kept to a tenth of a metre", async () => {
+  test("lengths are kept to half a metre", async () => {
     const s = small();
     s.lines.metres[0] = Math.fround(40.137);
     const back = await readStreets(writeStreets(s));
-    expect(back.lines.metres[0]).toBeCloseTo(40.1, 5);
+    expect(back.lines.metres[0]).toBe(40);
   });
 
   test("refuses a position that is not on the grid", () => {
@@ -219,8 +219,8 @@ describe("the city file", () => {
     const coarse = await readCoarse(bytes.subarray(0, end));
     expect(coarse.city).toBe("test");
     expect(coarse.ground.length).toBe(1);
-    // the bend and the bridge are the two roads
-    expect(coarse.roads.first.length).toBe(3);
+    // only the main road with the bend is a road for the coarse picture
+    expect(coarse.roads.first.length).toBe(2);
     expect(coarse.labels.map((l) => l.text)).toEqual(["Seine"]);
   });
 });

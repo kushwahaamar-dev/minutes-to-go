@@ -53,6 +53,8 @@ export function hand(): { source: Source; nodes: number } {
     street(
       "Rue Ouest",
       [0, -60],
+      [0, -30],
+      [0, -28],
       [0, 0],
       [0, 60],
       [0, 100],
@@ -179,6 +181,14 @@ export function hand(): { source: Source; nodes: number } {
     ),
     street("Rue Sud-Est", [200, 420], [600, 420]),
     street("Rue Dehors", [1000, 0], [1050, 0]),
+
+    // dead ends: 7 m is mapping debris, 25 m is a street
+    street("Impasse Courte", [300, 0], [300, 7]),
+    street("Impasse Longue", [100, 0], [100, 25]),
+
+    // two junctions drawn 2 m apart
+    street("Rue Quinze", [0, -30], [-60, -30]),
+    street("Rue Seize", [0, -28], [-60, -28]),
 
     // a ring with one way in
     way(

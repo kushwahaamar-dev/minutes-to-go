@@ -15,7 +15,7 @@ import { buildNetwork } from "./network.ts";
 import { prove } from "./proof.ts";
 import { labelsOf, spotsOf } from "./places.ts";
 
-const MAX_STREET_SPOTS = 40000;
+const MAX_STREET_SPOTS = 15000;
 
 export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
   const extract = await loadExtract(input);
@@ -35,7 +35,7 @@ export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
     joints,
     lines,
     names,
-    ground: groundOf(extract.ground),
+    ground: groundOf(extract.ground, mpu),
     labels,
     spots: spotsOf(extract, lines, names, labels, mpu, maxStreets),
     mapped: mappedToilets(extract),
