@@ -9,15 +9,20 @@ function offset(city: string, at: number): number {
   return wall - Math.floor(at / 60000) - dayNumber("1970-01-01") * 1440;
 }
 
-/** The city whose clock is nearest to the visitor's. A tie goes to the earlier one in the list. */
+/**
+ * The city whose clock is nearest to the visitor's, among those that make a good first picture
+ * (all of them when none is marked). A tie goes to the earlier one in the list.
+ */
 export function closestCity(
   cities: CityInfo[],
   visitorOffset = -new Date().getTimezoneOffset(),
   at = Date.now(),
 ): CityInfo {
-  let best = cities[0]!;
+  const showcase = cities.filter((c) => c.first);
+  const choices = showcase.length > 0 ? showcase : cities;
+  let best = choices[0]!;
   let gap = Infinity;
-  for (const c of cities) {
+  for (const c of choices) {
     const d = Math.abs(offset(c.id, at) - visitorOffset);
     if (d < gap) {
       best = c;

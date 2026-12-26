@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { closestCity, datesFrom } from "../../src/app/cities.ts";
 import type { CityInfo } from "../../src/app/state.ts";
 
-const city = (id: string): CityInfo => ({
+const city = (id: string, first = true): CityInfo => ({
   id,
   slug: id,
   name: id,
@@ -10,10 +10,16 @@ const city = (id: string): CityInfo => ({
   list: "",
   lat: 0,
   lon: 0,
+  first,
 });
-const cities = ["newyork", "paris", "berlin", "munich", "vienna", "lyon", "hongkong"].map(
-  city,
-);
+const cities = [
+  city("newyork"),
+  city("paris"),
+  city("berlin"),
+  city("cologne", false),
+  city("brisbane"),
+  city("wellington", false),
+];
 const winter = Date.UTC(2026, 11, 23, 12);
 const summer = Date.UTC(2026, 6, 15, 12);
 
@@ -29,9 +35,29 @@ describe("the city closest to the visitor's time zone", () => {
     expect(closestCity(cities, 0, winter).id).toBe("paris");
   });
 
-  it("is Hong Kong for east Asia, in either season", () => {
-    expect(closestCity(cities, 480, winter).id).toBe("hongkong");
-    expect(closestCity(cities, 540, summer).id).toBe("hongkong");
+  it("is Brisbane for east Asia and Australia, in either season", () => {
+    expect(closestCity(cities, 480, winter).id).toBe("brisbane");
+    expect(closestCity(cities, 540, summer).id).toBe("brisbane");
+  });
+
+  it("never opens on a city with a poor picture, even when its clock is the same", () => {
+    // Wellington is one hour ahead of Brisbane in summer and exactly the visitor's zone
+    expect(closestCity(cities, 780, winter).id).toBe("brisbane");
+    // Cologne keeps Paris's hour and comes first in this list, and Paris is the one that is shown
+    expect(closestCity([city("cologne", false), city("paris")], 60, winter).id).toBe(
+      "paris",
+    );
+  });
+
+  it("falls back to all of them when none is marked", () => {
+    const plain = cities.map((c) => city(c.id, false));
+    expect(
+      closestCity(
+        plain.map(({ first, ...c }) => c),
+        780,
+        winter,
+      ).id,
+    ).toBe("wellington");
   });
 });
 
