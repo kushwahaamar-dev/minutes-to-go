@@ -14,7 +14,10 @@
 .sentence .tools {
   grid-area: tools;
   display: flex;
-  gap: var(--s1);
+}
+
+.sentence .tools .btn + .btn {
+  margin-left: -1px;
 }
 
 .sentence h1 {
@@ -66,6 +69,10 @@
       "sentence";
   }
 
+  .sentence {
+    row-gap: var(--s4);
+  }
+
   .sentence .tools {
     justify-self: end;
   }
@@ -81,6 +88,14 @@
 }
 
 @media (min-width: 600px) {
+  .sentence .tools {
+    gap: var(--s2);
+  }
+
+  .sentence .tools .btn + .btn {
+    margin-left: 0;
+  }
+
   .sentence .metres {
     display: inline;
   }

@@ -13,7 +13,8 @@ from preview import preview
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44302
 
 
-def time_of(page):
+def time_of(page, settle=450):
+    page.wait_for_timeout(settle)  # the address follows the clock at most every 400 ms
     m = re.search(r"t=(\d\d):(\d\d)", page.url)
     return int(m.group(1)) * 60 + int(m.group(2)) if m else None
 
@@ -44,6 +45,7 @@ def main():
         page.mouse.down()
         page.mouse.move(x + 60, y, steps=5)
         page.mouse.up()
+        page.wait_for_timeout(500)  # the address follows the clock at most every 400 ms
         dragged = time_of(page)
         assert dragged is not None and dragged > 18 * 60 and dragged % 15 == 0, dragged
         figure_after = page.inner_text(".count .figure")
@@ -73,17 +75,17 @@ def main():
         page.wait_for_timeout(1500)
         page.get_by_role("button", name="Play the day").click()
         page.wait_for_timeout(1500)
-        playing = time_of(page)
+        playing = time_of(page, 0)
         assert playing > 20 * 60, f"it did not play: {playing}"
         page.mouse.click(300, 300)
         page.wait_for_timeout(100)
-        stopped = time_of(page)
+        stopped = time_of(page, 0)
         page.wait_for_timeout(600)
-        assert time_of(page) == stopped, "a touch did not stop it"
+        assert time_of(page, 0) == stopped, "a touch did not stop it"
         assert page.get_by_role("button", name="Play the day").count() == 1
         page.get_by_role("button", name="Play the day").click()
         page.wait_for_timeout(700)
-        assert time_of(page) > stopped, "pressing again did not go on"
+        assert time_of(page, 0) > stopped, "pressing again did not go on"
         page.wait_for_timeout(6000)
         assert time_of(page) == 1425, f"it did not end at midnight: {time_of(page)}"
         assert page.get_by_role("button", name="Play the day").count() == 1

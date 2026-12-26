@@ -50,6 +50,8 @@ export function Skyline(p: SkyProps) {
     null,
   );
   const [unit, setUnit] = useState(1);
+  /** Fingers on the clock. Two of them are a pinch to zoom, which does nothing to the hour. */
+  const fingers = useRef(new Set<number>());
 
   useLayoutEffect(() => {
     const el = canvas.current!;
@@ -141,6 +143,11 @@ export function Skyline(p: SkyProps) {
         ref={canvas}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
+          fingers.current.add(e.pointerId);
+          if (fingers.current.size > 1) {
+            touch.current = null;
+            return;
+          }
           const moving = e.pointerType !== "touch";
           touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moving };
           if (moving) {
@@ -150,7 +157,7 @@ export function Skyline(p: SkyProps) {
         }}
         onPointerMove={(e) => {
           const t = touch.current;
-          if (!t || t.id !== e.pointerId) return;
+          if (!t || t.id !== e.pointerId || fingers.current.size > 1) return;
           if (!t.moving) {
             const dx = Math.abs(e.clientX - t.x);
             if (dx <= SLOP || dx < Math.abs(e.clientY - t.y)) return;
@@ -159,8 +166,16 @@ export function Skyline(p: SkyProps) {
           }
           at(e);
         }}
-        onPointerUp={release}
-        onPointerCancel={() => (touch.current = null)}
+        onPointerUp={(e) => {
+          const alone = fingers.current.size === 1;
+          fingers.current.delete(e.pointerId);
+          if (alone) release(e);
+          else touch.current = null;
+        }}
+        onPointerCancel={(e) => {
+          fingers.current.delete(e.pointerId);
+          touch.current = null;
+        }}
       />
       <div class="ticks" ref={ticks} aria-hidden="true">
         {[0, 6, 12, 18, 24].map((h) => (

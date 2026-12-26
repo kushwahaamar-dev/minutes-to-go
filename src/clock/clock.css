@@ -57,7 +57,7 @@ button.figure {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-inline: calc(-1 * var(--bleed, var(--s4)));
+  margin-inline: calc(-1 * var(--bleed, var(--edge)));
 }
 
 .clock .skyline {
@@ -91,16 +91,16 @@ button.figure {
 /* Midnight stands at the edge of the page: its two labels stay inside the margin. */
 .clock .ticks span:first-child {
   transform: none;
-  margin-left: max(0px, var(--s4) - 6px);
+  margin-left: max(0px, var(--edge) - 6px);
 }
 
 .clock .ticks span:last-child {
   transform: translateX(-100%);
-  margin-left: calc(-1 * max(0px, var(--s4) - 6px));
+  margin-left: calc(-1 * max(0px, var(--edge) - 6px));
 }
 
 .clock .unit {
-  padding-inline: var(--bleed, var(--s4));
+  padding-inline: var(--bleed, var(--edge));
   font-size: var(--t-small);
   line-height: 1.1;
 }
@@ -144,22 +144,15 @@ button.figure {
   }
 }
 
-/* Four buttons stand in one line on a phone, where there is room for them. */
+/* Four buttons stand in one line on a phone, where there is room for them, and wrap where there is not (large text, a very narrow window). */
 @media (max-width: 430px) {
   .clock .row {
     gap: 6px;
-    flex-wrap: nowrap;
   }
 
   .clock .row .btn {
     padding-inline: 9px;
     white-space: nowrap;
-  }
-}
-
-@media (max-width: 349px) {
-  .clock .row {
-    flex-wrap: wrap;
   }
 }
 

@@ -34,11 +34,11 @@ def main():
 
             page.goto(base + "/")
             ready(page)
-            assert page.url.endswith("/paris"), f"/ should become the city nearest the visitor's clock: {page.url}"
+            assert page.url.endswith("/berlin"), f"/ should become the city of the visitor's time zone: {page.url}"
 
             page.goto(base + "/atlantis#junk&m=99&d=1999-01-01&t=99:99&at=x,y")
             ready(page)
-            assert "/atlantis" not in page.url and city_of(page) == "Paris", (page.url, city_of(page))
+            assert "/atlantis" not in page.url and city_of(page) == "Berlin", (page.url, city_of(page))
 
             page.goto(base + "/new-york#m=5&d=2026-12-24&t=21:30&stepfree=1")
             ready(page)

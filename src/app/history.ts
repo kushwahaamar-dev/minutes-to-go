@@ -47,6 +47,39 @@ export function connectHistory(
     setTimeout(() => (stepping = false), 500);
   };
 
+  /**
+   * The one place that rewrites the address of the entry we are on. Browsers allow only so many calls in
+   * a few seconds (WebKit and Firefox throw), so while the clock is dragged or played the address is
+   * written at most every 400 ms, and the last one always follows. A refusal never reaches the page.
+   */
+  let lastWrite = -Infinity;
+  let waiting: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const writeNow = (url: string) => {
+    lastWrite = performance.now();
+    try {
+      history.replaceState(history.state, "", url);
+    } catch {
+      // too many calls just now: the next one carries the same address
+    }
+  };
+  const flush = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (waiting !== null) writeNow(waiting);
+    waiting = null;
+  };
+  const rewrite = (url: string) => {
+    const wait = 400 - (performance.now() - lastWrite);
+    if (wait <= 0 && waiting === null) return writeNow(url);
+    waiting = url;
+    timer ??= setTimeout(flush, Math.max(0, wait));
+  };
+  addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush();
+  });
+
   const sync = () => {
     const { path, hash } = writeAddress(store.get(), cities);
     const url = path + hash;
@@ -54,19 +87,29 @@ export function connectHistory(
     if (!open) linked = false;
     if (onSheet() && !open) {
       // The sheet closed, and its entry goes with it. When the page changed too, the entry is the new page's.
-      if (path !== location.pathname) history.replaceState(null, "", url);
-      else stepBack();
+      if (path !== location.pathname) {
+        flush();
+        history.replaceState(null, "", url);
+      } else stepBack();
       return;
     }
     if (stepping) return;
     // Only the map writes the hash: on the other pages it is an anchor, and stays.
     const page = store.get().page;
     if (path !== location.pathname || (hash !== location.hash && page === "map")) {
-      if (replace || path === location.pathname || onSheet())
+      if (path === location.pathname) rewrite(url);
+      else if (replace || onSheet()) {
+        flush();
         history.replaceState(history.state, "", url);
-      else history.pushState(null, "", url);
+      } else {
+        flush();
+        history.pushState(null, "", url);
+      }
     }
-    if (open && !onSheet() && !linked) history.pushState({ sheet: true }, "", url);
+    if (open && !onSheet() && !linked) {
+      flush();
+      history.pushState({ sheet: true }, "", url);
+    }
   };
 
   const follow = (path: string, hash: string, as: "replace" | "push") => {
@@ -80,6 +123,9 @@ export function connectHistory(
 
   store.subscribe(sync);
   window.addEventListener("popstate", () => {
+    clearTimeout(timer);
+    timer = undefined;
+    waiting = null;
     const open = store.get().sheet !== null;
     if (stepping) {
       stepping = false;

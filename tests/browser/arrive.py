@@ -84,6 +84,7 @@ def main():
         page.fill(".find input", "marienplatz")
         page.click(".find .results button >> nth=0")
         page.wait_for_selector(".sheet .corner")
+        page.wait_for_timeout(500)
         check("t=" in page.url and "at=" in page.url, f"the hour and the corner are not in the address before leaving: {page.url}")
         page = ctx.new_page()
         page.clock.set_fixed_time(datetime.datetime(2026, 12, 30, 14, 0, tzinfo=ZoneInfo("Europe/Berlin")))

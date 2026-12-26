@@ -13,10 +13,11 @@ export function openAt(p: Pick<CountProps, "reach" | "day" | "date" | "minute">)
   return day.open[p.minute / 15]!;
 }
 
-/** Text that settles for a moment before it is handed on, so that a drag is not read out. */
-function useSettled(text: string, ms = 700) {
-  const [settled, setSettled] = useState(text);
+/** Text that settles for a moment before it is handed on, so that a drag is not read out. Nothing is said until there is a true text. */
+function useSettled(text: string | null, ms = 500) {
+  const [settled, setSettled] = useState("");
   useEffect(() => {
+    if (text === null) return;
     const timer = setTimeout(() => setSettled(text), ms);
     return () => clearTimeout(timer);
   }, [text]);
@@ -30,8 +31,14 @@ export function Count(p: CountProps) {
   const { metres } = p.reach ?? {};
   const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0);
   const time = f.time(p.minute);
+  const answered =
+    p.reach !== null &&
+    p.reach.moment.date === p.date &&
+    p.reach.moment.minute === p.minute;
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`,
+    answered
+      ? `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`
+      : null,
   );
   // The widest form it can take: the hour moves and the text beside the figure never needs more room than this.
   const text = (n: number, at: string, percent: string) => (

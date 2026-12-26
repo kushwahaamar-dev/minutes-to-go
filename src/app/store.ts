@@ -1,7 +1,7 @@
 import { loadWords } from "../words/languages.ts";
 import type { Coarse } from "../city/index.ts";
 import { metresPerUnit } from "../city/geometry.ts";
-import type { Engine, Lang, Moment, Network } from "../core/types.ts";
+import type { Engine, Lang, Moment, Network, Streets } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
@@ -131,6 +131,20 @@ function withoutSilent(
   return { stepFree: s.stepFree, free: s.free, baby: s.baby, ...off, dropped };
 }
 
+/** How far from a street a corner of a link may be and still be taken: a corner in the sea is dropped. */
+const STREET_METRES = 300;
+
+function farFromStreets(streets: Streets, c: Corner): boolean {
+  const { x, y } = streets.joints ?? {};
+  if (!x || !y || x.length === 0) return false;
+  let nearest = Infinity;
+  for (let i = 0; i < x.length; i++) {
+    const d = Math.hypot(x[i]! - c.x, y[i]! - c.y);
+    if (d < nearest) nearest = d;
+  }
+  return nearest * metresPerUnit(c.y) > STREET_METRES;
+}
+
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** How far from the start of the walk a tap may land before the corner moves there. */
@@ -236,7 +250,21 @@ export function createStore(deps: Deps, first: State): Store {
       );
       if (run !== cityRun) return;
       loading = null;
+      const lost =
+        state.corner !== null &&
+        !state.corner.located &&
+        farFromStreets(streets, state.corner);
       update({
+        ...(lost
+          ? {
+              corner: null,
+              toilet: null,
+              here: null,
+              hereFor: null,
+              path: null,
+              sheet: null,
+            }
+          : {}),
         streets,
         list,
         network,

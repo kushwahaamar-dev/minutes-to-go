@@ -49,7 +49,7 @@ def main():
 
         # a link to a corner, opened from a blank page
         page.goto("about:blank")
-        page.goto(base + "/paris#at=330000000,420000000")
+        page.goto(base + "/paris#at=543666608,369325520")
         ready(page)
         check(page.locator(".sheet").count() == 1, "the corner's sheet is open after a link")
         entries = page.evaluate("history.length")
