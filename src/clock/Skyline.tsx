@@ -54,6 +54,8 @@ export function Skyline(p: SkyProps) {
   useLayoutEffect(() => {
     const el = canvas.current!;
     const paint = () => {
+      // The page can change under a resize that was already on its way.
+      if (!ticks.current) return;
       const dpr = window.devicePixelRatio || 1;
       const text =
         parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;

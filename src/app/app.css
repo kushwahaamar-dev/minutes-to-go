@@ -167,3 +167,8 @@ html:not([data-page="map"]) #plain {
     display: none;
   }
 }
+
+/* Until the city is in, the figures would say "0 of 0", which nobody has found out. */
+.frame:not([data-status="ready"]) .count {
+  visibility: hidden;
+}

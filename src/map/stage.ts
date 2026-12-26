@@ -1,4 +1,4 @@
-import type { Need, Network, Reach, Streets } from "../core/types.ts";
+import type { Ground, Need, Network, Reach } from "../core/types.ts";
 import { buildGeometry, type Geometry } from "./geometry.ts";
 import { lookAt } from "./look.ts";
 import type { Frame } from "./renderer.ts";
@@ -32,8 +32,8 @@ export class Stage {
     this.crossover.set(-1e4);
   }
 
-  setCity(streets: Streets, network: Network) {
-    this.geometry = buildGeometry(network, streets.ground);
+  setCity(ground: Ground[], network: Network) {
+    this.geometry = buildGeometry(network, ground);
     this.reach = undefined;
     this.crossover.set(-1e4);
   }

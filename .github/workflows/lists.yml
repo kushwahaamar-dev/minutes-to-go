@@ -6,28 +6,35 @@ on:
   # schedule:
   #   - cron: "17 3 * * *"
 
+# The repository's own token is all it uses: no other secret, no other account.
 permissions:
   contents: write
+
+concurrency:
+  group: lists
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
-      - name: Fetch every list; a city that fails keeps its old file
-        run: node data/lists/refresh.ts
-      - name: Commit only when a list changed
+      - run: |
+          git config user.name "lists-bot"
+          git config user.email "lists-bot@users.noreply.github.com"
+      # Fetches every list (a city that fails keeps its old file), makes the numbers, builds, tests,
+      # and commits once, only when something changed. See scripts/nightly.ts.
+      - run: node scripts/nightly.ts
+      - name: Push the commit, if there is one
         if: ${{ !cancelled() }}
         run: |
-          if [ -n "$(git status --porcelain lists)" ]; then
-            git config user.name "lists-bot"
-            git config user.email "lists-bot@users.noreply.github.com"
-            git add lists
-            git commit -m "Refresh city lists"
+          if [ "$(git rev-list --count '@{u}..HEAD')" != "0" ]; then
             git push
           fi

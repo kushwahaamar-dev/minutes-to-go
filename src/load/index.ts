@@ -1,2 +1,2 @@
-export { Load } from "./Load.tsx";
-export type { LoadProps } from "./props.ts";
+export { Load, Offline } from "./Load.tsx";
+export type { LoadProps, OfflineProps } from "./props.ts";

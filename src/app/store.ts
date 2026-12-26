@@ -1,8 +1,11 @@
-import type { CityList, Engine, Lang, Moment, Streets } from "../core/types.ts";
+import type { Coarse } from "../city/index.ts";
+import type { Engine, Lang, Moment } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
+import { LoadProblem } from "../load/fetch.ts";
 import type { Address } from "./address.ts";
+import type { Loaded } from "./files.ts";
 import {
   DAYS_AHEAD,
   DEFAULT_MINUTES,
@@ -19,8 +22,15 @@ import {
 export interface Deps {
   engine: Engine;
   cities: CityInfo[];
-  /** Fetches and reads a city's two files. This is the only request the page makes after it has loaded. */
-  load(city: CityInfo): Promise<{ streets: Streets; list: CityList }>;
+  /**
+   * Fetches and reads a city's two files, the only requests the page makes after it has loaded.
+   * Gives the rough city to `onCoarse` as soon as the first part of the street file is in.
+   */
+  load(
+    city: CityInfo,
+    signal: AbortSignal,
+    onCoarse: (coarse: Coarse) => void,
+  ): Promise<Loaded>;
   /** The city's own clock. */
   moment(city: string): Moment;
 }
@@ -87,8 +97,11 @@ export function initialState(deps: Deps, address: Address, city: string): State 
     sun: { rise: 0, set: 0 },
     status: "loading",
     error: null,
+    problem: null,
     streets: null,
+    coarse: null,
     list: null,
+    savedOn: null,
     network: null,
     reach: null,
     day: null,
@@ -112,8 +125,21 @@ export function createStore(deps: Deps, first: State): Store {
   const asked = { reach: 0, day: 0, here: 0, path: 0 };
   let cityRun = 0;
   let loading: string | null = null;
+  let fetching: AbortController | null = null;
   /** True when the visitor picked the toilet, so a new corner does not change it. */
   let pinned = false;
+
+  /** Forgets everything in flight for the city that was left, and stops its downloads. */
+  function leaveCity() {
+    cityRun++;
+    loading = null;
+    fetching?.abort();
+    fetching = null;
+    asked.reach++;
+    asked.day++;
+    asked.here++;
+    asked.path++;
+  }
 
   const cityOf = (id: string) => deps.cities.find((c) => c.id === id)!;
 
@@ -164,17 +190,37 @@ export function createStore(deps: Deps, first: State): Store {
     if (loading === id) return;
     loading = id;
     const run = ++cityRun;
+    const mine = (fetching = new AbortController());
     try {
-      const { streets, list } = await deps.load(cityOf(id));
+      const { streets, list, savedOn } = await deps.load(
+        cityOf(id),
+        mine.signal,
+        (coarse) => {
+          if (run === cityRun && !state.network) update({ coarse });
+        },
+      );
       if (run !== cityRun) return;
       const network = await deps.engine.load(streets, list);
       if (run !== cityRun) return;
       loading = null;
-      update({ streets, list, network, status: "ready", error: null });
+      update({
+        streets,
+        list,
+        network,
+        savedOn,
+        coarse: null,
+        status: "ready",
+        error: null,
+        problem: null,
+      });
     } catch (e) {
       if (run !== cityRun || e instanceof Superseded) return;
       loading = null;
-      update({ status: "failed", error: message(e) });
+      update({
+        status: "failed",
+        error: message(e),
+        problem: e instanceof LoadProblem ? e.problem : "damaged",
+      });
     }
   }
 
@@ -269,14 +315,7 @@ export function createStore(deps: Deps, first: State): Store {
       const city = address.city ?? state.city;
       const moved = city !== state.city;
       pinned = false;
-      if (moved) {
-        asked.reach++;
-        asked.day++;
-        asked.here++;
-        asked.path++;
-        cityRun++;
-        loading = null;
-      }
+      if (moved) leaveCity();
       update({
         ...choices(deps, address, city),
         ...(moved ? gone() : { here: null, hereFor: null, path: null }),
@@ -285,7 +324,7 @@ export function createStore(deps: Deps, first: State): Store {
 
     retry() {
       loading = null;
-      update({ status: "loading", error: null });
+      update({ status: "loading", error: null, problem: null });
       void ensureCity();
     },
 
@@ -297,12 +336,7 @@ export function createStore(deps: Deps, first: State): Store {
 
     setCity(city) {
       if (city === state.city) return;
-      cityRun++;
-      loading = null;
-      asked.reach++;
-      asked.day++;
-      asked.here++;
-      asked.path++;
+      leaveCity();
       pinned = false;
       const moment = clampMoment(city, state.follow, state.date, state.minute);
       update({
@@ -385,8 +419,11 @@ export function createStore(deps: Deps, first: State): Store {
 const gone = (): Partial<State> => ({
   status: "loading",
   error: null,
+  problem: null,
   streets: null,
+  coarse: null,
   list: null,
+  savedOn: null,
   network: null,
   reach: null,
   day: null,

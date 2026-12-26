@@ -9,6 +9,12 @@ import { mercatorX, mercatorY } from "./view.ts";
 import { WORLD } from "../core/types.ts";
 import "./map.css";
 
+/** Names the frame in which something first reached the screen, for tests/browser/first.py. */
+const drawn = (name: string) =>
+  requestAnimationFrame(() => {
+    if (!performance.getEntriesByName(name).length) performance.mark(name);
+  });
+
 /** The first view of a city: its middle, about 6 km across. */
 const HEART = 6000;
 const STEPS = 24;
@@ -58,13 +64,22 @@ export function MapView(p: MapViewProps) {
   };
 
   useEffect(() => {
+    if (!p.coarse || p.network || !map.current) return;
+    map.current.setCoarse(p.coarse, around(p.centre.lon, p.centre.lat, HEART), 0);
+    drawn("city:rough");
+    setWhole(false);
+  }, [p.coarse]);
+
+  useEffect(() => {
     if (!p.streets || !p.network || !map.current) return;
     map.current.setCity(p.streets, p.network, heartBox());
     setWhole(false);
   }, [p.network]);
 
   useEffect(() => {
-    if (p.reach && map.current) map.current.show(p.reach, p.need);
+    if (!p.reach || !map.current) return;
+    map.current.show(p.reach, p.need);
+    drawn("city:lit");
   }, [p.reach]);
 
   const step = Math.round(p.dark * STEPS);

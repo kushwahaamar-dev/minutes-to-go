@@ -10,12 +10,11 @@ import {
   mappedBeside,
   streetsAt,
 } from "../corner/index.ts";
-import { Dark } from "../dark/index.ts";
 import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
 import { Find, locate, warmIndex, type Refused } from "../find/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
-import { How } from "../how/index.ts";
-import { Load } from "../load/index.ts";
+import { Load, Offline } from "../load/index.ts";
+import { useLazy } from "../load/lazy.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { around } from "../map/framing.ts";
@@ -23,7 +22,7 @@ import { heartOf } from "../map/hearts.ts";
 import type { CityMap, Insets } from "../map/index.ts";
 import { fitView, mercatorX, mercatorY } from "../map/view.ts";
 import { Cities, Sentence } from "../sentence/index.ts";
-import { drawCard, Share, type Size } from "../share/index.ts";
+import type { Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
 import { cityName, dateLabel } from "../words/index.ts";
 import { project } from "../engine/geo.ts";
@@ -79,7 +78,7 @@ function useLists(on: boolean) {
         name: cityName(c.id),
         lat: c.lat,
         lon: c.lon,
-        list: await loadList(c),
+        list: (await loadList(c)).list,
       })),
     ).then(setLists);
     void loadNumbers().then(setNumbers);
@@ -91,7 +90,7 @@ export function Frame() {
   const store = useStoreActions();
   const s = useStore((state) => state);
   const [mapHandle, setMapHandle] = useState<CityMap | null>(null);
-  const [darkPage, setDarkPage] = useState(0);
+  const [afterDarkness, setAfterDarkness] = useState(0);
   const [message, setMessage] = useState<Refused | "looking" | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const sheetBox = useRef<HTMLElement | null>(null);
@@ -106,6 +105,9 @@ export function Frame() {
     () => cities.map((c) => ({ id: c.id, name: cityName(c.id) })),
     [],
   );
+  const darkPage = useLazy(() => import("../dark/index.ts"), s.page === "after-dark");
+  const howPage = useLazy(() => import("../how/index.ts"), s.page === "how");
+  const sharePart = useLazy(() => import("../share/index.ts"), s.sheet === "share");
 
   useEffect(() => {
     document.documentElement.dataset.page = s.page;
@@ -113,7 +115,7 @@ export function Frame() {
   }, [s.page, s.lang]);
 
   const paper = paperAt(
-    s.page === "map" ? s.dark : s.page === "after-dark" ? darkPage : 0,
+    s.page === "map" ? s.dark : s.page === "after-dark" ? afterDarkness : 0,
   );
   useEffect(() => {
     document.documentElement.style.cssText = paper;
@@ -157,7 +159,7 @@ export function Frame() {
   );
 
   const picture = useMemo(() => {
-    if (!mapHandle || !s.reach || !s.network) return null;
+    if (!sharePart || !mapHandle || !s.reach || !s.network) return null;
     const front = listed.map((i) => s.network!.toilets[i]!);
     const metres = s.reach.metres;
     const card = {
@@ -181,9 +183,20 @@ export function Frame() {
     return {
       name: `minutes-to-go-${info.slug}`,
       title: `${card.city}, ${card.day}, ${card.time}`,
-      draw: (size: Size) => drawCard(card, size, t.w),
+      draw: (size: Size) => sharePart.drawCard(card, size, t.w),
     };
-  }, [mapHandle, s.reach, s.network, s.city, s.date, s.minute, s.minutes, s.dark, t]);
+  }, [
+    mapHandle,
+    s.reach,
+    s.network,
+    s.city,
+    s.date,
+    s.minute,
+    s.minutes,
+    s.dark,
+    t,
+    sharePart,
+  ]);
 
   const goTo = async () => {
     if (!s.streets) return;
@@ -200,44 +213,48 @@ export function Frame() {
     return (
       <SpeechContext.Provider value={neutral}>
         <Back />
-        <Dark
-          cities={compare.lists}
-          numbers={compare.numbers}
-          link={location.href}
-          onDark={setDarkPage}
-          addressOf={(city, toilet, minute) => {
-            const [x, y] = project(toilet.lon, toilet.lat);
-            const { path, hash } = writeAddress(
-              {
-                page: "map",
-                city,
-                minutes: s.minutes,
-                pace: PACE.normal,
-                date: s.today,
-                minute,
-                follow: false,
-                stepFree: false,
-                free: false,
-                baby: false,
-                corner: { x, y },
-              },
-              cities as CityInfo[],
-            );
-            return path + hash;
-          }}
-        />
+        {darkPage && (
+          <darkPage.Dark
+            cities={compare.lists}
+            numbers={compare.numbers}
+            link={location.href}
+            onDark={setAfterDarkness}
+            addressOf={(city, toilet, minute) => {
+              const [x, y] = project(toilet.lon, toilet.lat);
+              const { path, hash } = writeAddress(
+                {
+                  page: "map",
+                  city,
+                  minutes: s.minutes,
+                  pace: PACE.normal,
+                  date: s.today,
+                  minute,
+                  follow: false,
+                  stepFree: false,
+                  free: false,
+                  baby: false,
+                  corner: { x, y },
+                },
+                cities as CityInfo[],
+              );
+              return path + hash;
+            }}
+          />
+        )}
       </SpeechContext.Provider>
     );
   if (s.page === "how")
     return (
       <SpeechContext.Provider value={t}>
         <Back />
-        <How
-          lists={
-            compare.lists &&
-            compare.lists.map((c) => ({ id: c.id, name: c.name, info: c.list.list }))
-          }
-        />
+        {howPage && (
+          <howPage.How
+            lists={
+              compare.lists &&
+              compare.lists.map((c) => ({ id: c.id, name: c.name, info: c.list.list }))
+            }
+          />
+        )}
       </SpeechContext.Provider>
     );
 
@@ -295,7 +312,8 @@ export function Frame() {
         />
       );
     if (sheet === "filters") return filtersBlock;
-    if (sheet === "share") return <Share link={location.href} picture={picture} />;
+    if (sheet === "share")
+      return sharePart && <sharePart.Share link={location.href} picture={picture} />;
     if (sheet === "toilet" && chosen && s.list)
       return (
         <ToiletCard
@@ -342,7 +360,7 @@ export function Frame() {
 
   return (
     <SpeechContext.Provider value={t}>
-      <div class="frame" data-sheet={sheet ?? ""}>
+      <div class="frame" data-sheet={sheet ?? ""} data-status={s.status}>
         <div class="column">
           <div class="head">
             <Sentence
@@ -394,6 +412,7 @@ export function Frame() {
         </div>
         <div class="map" ref={mapBox}>
           <MapView
+            coarse={s.coarse}
             streets={s.streets}
             network={s.network}
             reach={s.reach}
@@ -413,11 +432,19 @@ export function Frame() {
             onLocate={goTo}
             onMap={setMapHandle}
           />
-          {s.status !== "ready" && (
+          {s.status === "loading" && <Load status="loading" city={cityName(s.city)} />}
+          {s.status === "failed" && (
             <Load
-              status={s.status === "failed" ? "failed" : "loading"}
+              status="failed"
               city={cityName(s.city)}
+              problem={s.problem ?? "damaged"}
               onRetry={store.retry}
+            />
+          )}
+          {s.savedOn && s.list && (
+            <Offline
+              date={s.list.list.fetched.slice(0, 10)}
+              days={listAgeDays(s.list, s.today)}
             />
           )}
         </div>

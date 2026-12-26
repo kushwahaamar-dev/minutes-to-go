@@ -9,9 +9,11 @@ npm install
 npm run dev                       # http://127.0.0.1:5173, any city address works
 npx vitest run                    # unit tests
 npx tsc -b && npx prettier --check .
-npm run build                     # dist/: one index.html for each page
+npm run check                     # everything, then a table of sizes and times against the budgets
+npm run build                     # dist/: one index.html for each page, 404.html, sw.js
 python3 tests/browser/clock.py    # needs the build; moves the clock, checks count, share and picture fall
 python3 tests/browser/address.py  # needs the build; addresses, city change, back button, corner kept
+node scripts/serve.ts 44350       # dist/ with the headers of vercel.json: what the browser tests run against
 node scripts/numbers.ts           # makes docs/numbers.json again from the files the site serves
 ```
 
@@ -97,3 +99,15 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 - `src/share`: `Share.tsx` is only the buttons (share sheet where the browser can send files, download elsewhere, copy the link). What it draws comes from `drawCard` (one city) or `drawCompare` (all cities, packed by `shelves.ts`). `withoutPosition` takes `at` out of the link, and `CityMap.picture` leaves the corner and the way out of the picture.
 - `scripts/previews/previews.py` makes `public/share/*.png` from the built site (`npm run build`, run it, build again). `scripts/previews/icons.py` makes the favicon, app icons, maskable icon and `site.webmanifest`.
 - `tests/browser/dark.py` runs the clock to 23:00 and checks paper, windows, tooltip, tap, files, the saved picture, and that no corner is in the picture or the link.
+
+## Loading, offline, headers and the night
+
+**First picture.** A city's own page preloads its street file and list (`scripts/pages.ts`). `src/load/fetch.ts` reads the file as a stream; when the first part is in (`coarseEnd`), `readCoarse` gives the rough city, the store keeps it in `state.coarse`, and the map draws it (`CityMap.setCoarse`, `src/map/coarse.ts`: the big roads as a network with no toilets). The whole city replaces it on the same card without moving the camera. `tests/browser/first.py` measures both pictures on 4G (170 ms, 9 Mbit/s) with a processor four times slower; the app sets the marks `city:rough` and `city:lit`.
+
+**Failures.** `getBytes` turns every way a file can come wrong into one of six problems (`unreachable`, `missing`, `server`, `page`, `cut`, `damaged`), each with one sentence in `src/words/en/load.ts` and a "Try again". Nothing is kept after a failure. Leaving a city aborts its downloads; an answer that arrives after the city changed is dropped by the store.
+
+**Offline.** `scripts/sw.js` becomes `dist/sw.js` (`scripts/service-worker.ts` fills in the file names). The app's own files are saved when the worker installs, in a cache named for the build. Street files (named by content) and lists are saved as they are used, in `kept`. Pages and lists go to the network first and fall back to the saved copy after 6 s or without a network; a list that came from the saved copy sets `state.savedOn` and the page says how old it is. A new worker waits until the old pages are closed, so an open page keeps the files it started with; the old cache is deleted when the new worker takes over. A full or refused store never breaks an answer. In one visit a list is fetched at most once a day (`loadList`).
+
+**Headers.** `vercel.json` is the one source. The content security policy, framing, referrer and permissions headers go on pages, code and the service worker; typefaces and data carry only their caching. `scripts/serve.ts` serves `dist/` with exactly these rules (clean addresses, brotli); `tests/vercel.test.ts` and `tests/browser/ways.py` check them. An unknown address gets `404.html`, which is the app and moves to a real address.
+
+**The night.** `.github/workflows/lists.yml` runs `scripts/nightly.ts`: refresh every list (a list that lost a fifth is refused, a city that fails keeps its file), `scripts/numbers.ts`, build, tests; then one commit, only when something changed and none was made today. It uses only the repository's token. The schedule is commented out until launch. `node scripts/nightly.ts --record DIR` keeps every answer, `--recorded DIR` replays them without a network: that is the dry run.

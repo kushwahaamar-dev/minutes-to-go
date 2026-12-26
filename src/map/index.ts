@@ -1,7 +1,9 @@
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
+import type { Coarse } from "../city/index.ts";
 import { WORLD } from "../core/types.ts";
 import { moveTo } from "./camera.ts";
 import { allInSight, viewFor, type Frame } from "./framing.ts";
+import { coarseNetwork } from "./coarse.ts";
 import { createHost, type Insets } from "./host.ts";
 import { Labels } from "./labels.ts";
 import { Marks } from "./marks.ts";
@@ -48,6 +50,8 @@ export interface CityMap {
   live: boolean;
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
+  /** The rough city, drawn at once from the first part of the file and looking at `box`. The whole city replaces it without moving the camera. */
+  setCoarse(coarse: Coarse, box: Bounds, padding?: number): void;
   /** Opens on `open` (world units) when given, on the whole city otherwise. */
   setCity(streets: Streets, network: Network, open?: Bounds): void;
   show(reach: Reach, need: Need): void;
@@ -84,6 +88,8 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   let card: WebGL2RenderingContext | undefined;
   let renderer: Renderer | undefined;
   let uploaded = 0;
+  /** True while the camera was placed for the rough city and the whole city has not yet taken over. */
+  let rough = false;
 
   const frame = (): Frame => ({
     width: element.clientWidth,
@@ -132,9 +138,12 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     // hasWebGL2 was true a moment ago, so this is a context that failed to open; the page stays blank
     unsupported() {},
     draw(gl, cam, dpr, now) {
-      renderer?.draw(
-        stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
-      );
+      if (renderer) {
+        renderer.draw(
+          stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
+        );
+        element.dataset.drawn = "";
+      }
       paint(cam, now);
       return stage.moving(now);
     },
@@ -147,13 +156,20 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   });
   element.appendChild(overlay);
 
-  const ready = document.fonts
-    .load(`500 12px ${stage.theme.target.labels.font}`)
-    .then(() => {
-      furniture.labels.invalidate();
-      host.redraw();
-    })
-    .catch(() => undefined);
+  /**
+   * The page declares the typeface in two files, by the letters each holds. Asking for the letters
+   * of the names about to be drawn loads the second one only when some name needs it.
+   */
+  const loadNames = (text = "") =>
+    document.fonts
+      .load('500 12px "Schibsted Grotesk"', text)
+      .then(() => {
+        furniture.labels.invalidate();
+        host.redraw();
+      })
+      .catch(() => undefined);
+  const ready = loadNames();
+  const namesOf = (labels: { text: string }[]) => labels.map((l) => l.text).join("");
 
   const bounds = (): Bounds | undefined => stage.geometry?.bounds;
 
@@ -161,14 +177,30 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     live: true,
     ready,
 
-    setCity(streets, network, open) {
-      stage.setCity(streets, network);
-      furniture.marks.setToilets(network.toilets);
-      furniture.labels.setLabels(streets.labels);
+    setCoarse(coarse, box, padding = 24) {
+      stage.setCity(coarse.ground, coarseNetwork(coarse));
+      furniture.marks.setToilets([]);
+      furniture.labels.setLabels(coarse.labels);
+      void loadNames(namesOf(coarse.labels));
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
-      host.jump(viewFor(open ?? bounds()!, frame(), open ? 0 : 24));
+      host.setBounds(bounds()!);
+      host.jump(viewFor(box, frame(), padding));
+      rough = true;
+    },
+
+    setCity(streets, network, open) {
+      stage.setCity(streets.ground, network);
+      furniture.marks.setToilets(network.toilets);
+      furniture.labels.setLabels(streets.labels);
+      void loadNames(namesOf(streets.labels));
+      furniture.choice = {};
+      build();
+      host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
+      host.setBounds(bounds()!);
+      if (!rough) host.jump(viewFor(open ?? bounds()!, frame(), open ? 0 : 24));
+      rough = false;
     },
 
     show(reach, need) {

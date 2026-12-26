@@ -1,7 +1,10 @@
+import type { Coarse } from "../city/index.ts";
 import type { ListInfo, Need, Network, Path, Reach, Streets } from "../core/types.ts";
 import type { CityMap, Insets, Tap } from "./index.ts";
 
 export interface MapViewProps {
+  /** The rough city, there before the whole city is. */
+  coarse: Coarse | null;
   streets: Streets | null;
   network: Network | null;
   reach: Reach | null;

@@ -3,6 +3,7 @@ import cities from "virtual:cities";
 import { createClient } from "../engine/index.ts";
 import { now } from "../hours/index.ts";
 import { Frame } from "./Frame.tsx";
+import { afterFirstPicture } from "../load/idle.ts";
 import { loadCity } from "./files.ts";
 import { connectHistory, firstAddress } from "./history.ts";
 import { createStore, initialState, type Deps } from "./store.ts";
@@ -21,6 +22,20 @@ const { address, city } = firstAddress(cities, today);
 const store = createStore(deps, initialState(deps, address, city));
 connectHistory(store, cities, today);
 setInterval(store.tick, 30_000);
+
+/** The first picture is up: the streets are lit, or there will be none. */
+const settled = () => {
+  const s = store.get();
+  return s.page !== "map" || s.status === "failed" || s.reach !== null;
+};
+if (settled()) afterFirstPicture();
+else {
+  const stop = store.subscribe(() => {
+    if (!settled()) return;
+    stop();
+    afterFirstPicture();
+  });
+}
 
 render(
   <StoreContext.Provider value={store}>

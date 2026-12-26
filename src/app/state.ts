@@ -1,3 +1,5 @@
+import type { Coarse } from "../city/index.ts";
+import type { Problem } from "../load/fetch.ts";
 import type {
   CityList,
   Day,
@@ -76,8 +78,14 @@ export interface State {
   status: "loading" | "ready" | "failed";
   /** A message when something other than a city load failed, or the city did not load. */
   error: string | null;
+  /** What went wrong with the city's files, when they did not load. */
+  problem: Problem | null;
   streets: Streets | null;
+  /** The rough city, from the first part of the street file, until the whole city is there. */
+  coarse: Coarse | null;
   list: CityList | null;
+  /** When the list is a copy saved on this device because the network did not answer. */
+  savedOn: Date | null;
   network: Network | null;
   reach: Reach | null;
   day: Day | null;

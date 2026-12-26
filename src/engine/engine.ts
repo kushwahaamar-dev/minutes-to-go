@@ -125,6 +125,8 @@ export function createEngine(): Engine {
   return {
     async load(streets: Streets, list: CityList): Promise<Network> {
       generation++;
+      // The old city's tables are given back before the new one is built, not after.
+      L = null;
       const net = buildNetwork(streets, list);
       const graph = new Graph(net);
       let length = 0;

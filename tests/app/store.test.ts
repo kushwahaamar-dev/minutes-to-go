@@ -11,7 +11,9 @@ import type {
   Reach,
   Streets,
 } from "../../src/core/types.ts";
+import type { Coarse } from "../../src/city/index.ts";
 import { Superseded } from "../../src/engine/index.ts";
+import { LoadProblem } from "../../src/load/fetch.ts";
 
 const city = (id: string, lon: number): CityInfo => ({
   id,
@@ -35,7 +37,9 @@ function controlled<T>() {
   };
 }
 
-function setup(today = "2026-12-23", minute = 840) {
+type Load = Deps["load"];
+
+function setup(today = "2026-12-23", minute = 840, load?: Load) {
   const reach = controlled<Reach>();
   const day = controlled<Day>();
   const here = controlled<Here>();
@@ -51,13 +55,16 @@ function setup(today = "2026-12-23", minute = 840) {
   const deps: Deps = {
     engine,
     cities,
-    load: async (c) => {
-      loads.push(c.id);
-      return {
-        streets: { city: c.id } as unknown as Streets,
-        list: { city: c.id } as unknown as CityList,
-      };
-    },
+    load:
+      load ??
+      (async (c) => {
+        loads.push(c.id);
+        return {
+          streets: { city: c.id } as unknown as Streets,
+          list: { city: c.id } as unknown as CityList,
+          savedOn: null,
+        };
+      }),
     moment: () => ({ date: today, minute }),
   };
   const store = createStore(
@@ -234,6 +241,64 @@ describe("what a corner's answer is for", () => {
     expect(t.store.get().sheet).toBe("city");
     t.store.closeSheet();
     expect(t.store.get().sheet).toBeNull();
+  });
+});
+
+describe("a city that is slow, wrong or left", () => {
+  const files = (id: string) => ({
+    streets: { city: id } as unknown as Streets,
+    list: { city: id } as unknown as CityList,
+    savedOn: null,
+  });
+
+  it("shows the rough city first and drops it when the whole one is in", async () => {
+    let coarse!: (c: Coarse) => void;
+    let done!: () => void;
+    const t = setup("2026-12-23", 840, (c, _signal, onCoarse) => {
+      coarse = onCoarse;
+      return new Promise((resolve) => (done = () => resolve(files(c.id))));
+    });
+    await settle();
+    coarse({ city: "paris" } as unknown as Coarse);
+    expect(t.store.get()).toMatchObject({ status: "loading", coarse: { city: "paris" } });
+    done();
+    await settle();
+    expect(t.store.get()).toMatchObject({ status: "ready", coarse: null });
+    coarse({ city: "late" } as unknown as Coarse);
+    expect(t.store.get().coarse).toBeNull();
+  });
+
+  it("stops the download of a city that was left, and ignores what it had to say", async () => {
+    const signals: AbortSignal[] = [];
+    const finish = new Map<string, () => void>();
+    const t = setup("2026-12-23", 840, (c, signal) => {
+      signals.push(signal);
+      return new Promise((resolve) => finish.set(c.id, () => resolve(files(c.id))));
+    });
+    await settle();
+    t.store.setCity("berlin");
+    expect(signals.map((s) => s.aborted)).toEqual([true, false]);
+    finish.get("paris")!();
+    await settle();
+    expect(t.store.get().status).toBe("loading");
+    finish.get("berlin")!();
+    await settle();
+    expect(t.store.get()).toMatchObject({ status: "ready", city: "berlin" });
+    expect(t.store.get().list?.city).toBe("berlin");
+  });
+
+  it("says what went wrong and tries again when asked", async () => {
+    let tries = 0;
+    const t = setup("2026-12-23", 840, async (c) => {
+      if (++tries === 1) throw new LoadProblem("cut", "7 of 90 bytes");
+      return files(c.id);
+    });
+    await settle();
+    expect(t.store.get()).toMatchObject({ status: "failed", problem: "cut" });
+    t.store.retry();
+    expect(t.store.get()).toMatchObject({ status: "loading", problem: null });
+    await settle();
+    expect(t.store.get()).toMatchObject({ status: "ready", problem: null });
   });
 });
 

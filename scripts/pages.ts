@@ -10,6 +10,7 @@ import {
   type PageContent,
 } from "../src/know/index.ts";
 import { cssText } from "../src/look/index.ts";
+import { cities as siteCities } from "./site-files.ts";
 import { en } from "../src/words/en/index.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -36,6 +37,16 @@ function cities(): City[] {
     .map(([id, { slug }]) => ({ id, slug }));
 }
 
+/** A city's own files start downloading with the page, long before the script that asks for them runs. */
+function preloads(path: string): string[] {
+  const city = siteCities().find((c) => `/${c.slug}` === path);
+  return city
+    ? [city.streets, city.list].map(
+        (href) => `<link rel="preload" href="/${href}" as="fetch" crossorigin />`,
+      )
+    : [];
+}
+
 function head(page: PageContent, path: string): string {
   const picture = existsSync(join(ROOT, `public/share${path || "/home"}.png`))
     ? `<meta property="og:image" content="${SITE}/share${path || "/home"}.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="${esc(page.title)}" /><meta name="twitter:card" content="summary_large_image" />`
@@ -47,6 +58,7 @@ function head(page: PageContent, path: string): string {
     `<meta property="og:description" content="${esc(page.description)}" />`,
     `<meta property="og:type" content="website" />`,
     picture,
+    ...preloads(path),
   ].join("\n    ");
 }
 
@@ -97,6 +109,12 @@ export function pagesPlugin(): Plugin {
         const index = bundle["index.html"];
         if (index?.type !== "asset") throw new Error("no index.html in the bundle");
         const template = String(index.source);
+        // An address that is none of ours still opens the page, which then moves to a real one.
+        this.emitFile({
+          type: "asset",
+          fileName: "404.html",
+          source: stamp(template, all[0]!),
+        });
         for (const p of all.slice(1))
           this.emitFile({
             type: "asset",

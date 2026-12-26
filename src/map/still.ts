@@ -256,6 +256,8 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
   return {
     live: false,
     ready: labelFont,
+    // a half-drawn city on a picture that does not move is not worth a draw; the whole city comes soon
+    setCoarse() {},
     setCity(next, net, open) {
       streets = next;
       network = net;
