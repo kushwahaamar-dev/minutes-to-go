@@ -1,6 +1,7 @@
 import { Fragment } from "preact";
 import { useSpeech } from "../words/context.ts";
 import { pieces } from "../words/template.ts";
+import { withLanguage } from "../words/choose.ts";
 import type { SentenceProps } from "./props.ts";
 import "./sentence.css";
 
@@ -26,11 +27,11 @@ const Menu = () => (
 
 /** The sentence is the controls: bold words, one a real select, one a button that opens the cities. */
 export function Sentence(p: SentenceProps) {
-  const { w, f } = useSpeech();
+  const { w, f, lang } = useSpeech();
   const s = w.sentence;
   return (
     <header class="sentence">
-      <a class="wordmark" href="/">
+      <a class="wordmark" href={withLanguage(lang, "/")}>
         <Mark />
         {w.app.wordmark}
       </a>

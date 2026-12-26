@@ -18,6 +18,7 @@ import type { Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
 
 import { project } from "../engine/geo.ts";
+import { withLanguage } from "../words/choose.ts";
 import { cityName } from "../words/index.ts";
 import { writeAddress } from "./address.ts";
 import { listedIndexes } from "./derive.ts";
@@ -533,9 +534,9 @@ export function Frame() {
 }
 
 function Back() {
-  const { w } = useSpeech();
+  const { w, lang } = useSpeech();
   return (
-    <a class="back" href="/">
+    <a class="back" href={withLanguage(lang, "/")}>
       {w.app.wordmark}
     </a>
   );

@@ -4,7 +4,7 @@ const minutes = (f: Format, n: number) =>
   `${f.number(n)} ${f.plural(n, { one: "minute", other: "minutes" })}`;
 
 export const sentence = {
-  template: "À moins de {minutes} à pied d'une toilette indiquée comme ouverte {city}",
+  template: "À moins de {minutes} de toilettes indiquées ouvertes {city}",
   minutesLabel: "Minutes de marche",
   cityLabel: (city: string) => `Ville : ${city}. La changer`,
   minutes,
@@ -26,5 +26,5 @@ export const sentence = {
   found: (f: Format, n: number) =>
     `${f.number(n)} ${f.plural(n, { one: "ville trouvée", other: "villes trouvées" })}`,
   noneFound: "Aucune ville de ce nom.",
-  notHere: "Votre ville n'est pas là",
+  notHere: "Votre ville n’y figure pas",
 };

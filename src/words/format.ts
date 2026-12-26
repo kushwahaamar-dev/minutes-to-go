@@ -69,7 +69,10 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const words = UNITS[lang];
   const twelve = lang === "en" && TWELVE_HOUR.has(city);
   const imperial = region ? region.toUpperCase() === "US" : AMERICAN.has(city);
-  const numbers = new Intl.NumberFormat(locale);
+  // French leaves 1097 ungrouped by default; the newspapers write 1 097.
+  const numbers = new Intl.NumberFormat(locale, {
+    useGrouping: (lang === "fr" ? "always" : "auto") as unknown as boolean,
+  });
   const tenths = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const percents = new Intl.NumberFormat(locale, { style: "percent" });
   const rules = new Intl.PluralRules(locale);
@@ -83,10 +86,19 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const days = dates({ weekday: "short" });
 
   const number = (n: number) => numbers.format(n);
-  const space = (n: number, unit: string) => `${number(n)} ${unit}`;
+  const gap = lang === "fr" ? "\u00a0" : " ";
+  const space = (n: number, unit: string) => `${number(n)}${gap}${unit}`;
   // en-GB writes "Wed 23 Dec" and "Wednesday 23 December" with no commas; Intl puts them in for some.
   const plainDay = (s: string) =>
     lang === "en" && locale !== "en-US" ? s.replace(",", "") : s;
+  // French keeps the day, the month and the year together, and writes the first of the month "1er".
+  const french = (s: string) =>
+    lang === "fr"
+      ? s
+          .replace(/(\d) (?=\p{L})/gu, `$1\u00a0`)
+          .replace(/ (\d{4})$/, "\u00a0$1")
+          .replace(/\b1\u00a0/, "1er\u00a0")
+      : s;
 
   return {
     locale,
@@ -116,20 +128,20 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
         const feet = metres * FOOT;
         return feet < 1000
           ? space(Math.round(feet / 50) * 50, words.foot)
-          : `${tenths.format(metres / MILE)} ${words.mile}`;
+          : `${tenths.format(metres / MILE)}${gap}${words.mile}`;
       }
       return metres < 300
         ? space(Math.round(metres / 10) * 10, words.metre)
-        : `${tenths.format(metres / 1000)} ${words.kilometre}`;
+        : `${tenths.format(metres / 1000)}${gap}${words.kilometre}`;
     },
     measure: (metres) =>
       imperial
         ? space(Math.round((metres * FOOT) / 10) * 10, words.foot)
         : space(Math.round(metres / 10) * 10, words.metre),
-    date: (iso) => long.format(at(iso)),
-    dayShort: (iso) => plainDay(short.format(at(iso))),
-    dayLong: (iso) => plainDay(full.format(at(iso))),
-    monthDay: (md) => monthDay.format(new Date(`2001-${md}T12:00:00Z`)),
+    date: (iso) => french(long.format(at(iso))),
+    dayShort: (iso) => french(plainDay(short.format(at(iso)))),
+    dayLong: (iso) => french(plainDay(full.format(at(iso)))),
+    monthDay: (md) => french(monthDay.format(new Date(`2001-${md}T12:00:00Z`))),
     // 1 January 2001 was a Monday.
     weekday: (day) => days.format(new Date(Date.UTC(2001, 0, 1 + day, 12))),
     plural: (n, forms) => forms[rules.select(n)] ?? forms.other,

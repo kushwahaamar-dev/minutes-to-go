@@ -123,8 +123,8 @@ describe("the sentence is one template with two slots", () => {
     expect(fr.sentence.template.endsWith("{city}")).toBe(true);
     expect(de.cities.in("munich")).toBe("München");
     const f = formatFor("fr", "paris");
-    expect(fr.sentence.minutes(f, 1)).toBe("1 minute");
-    expect(fr.sentence.minutes(f, 10)).toBe("10 minutes");
+    expect(fr.sentence.minutes(f, 1)).toBe("1\u00a0minute");
+    expect(fr.sentence.minutes(f, 10)).toBe("10\u00a0minutes");
     expect(de.sentence.minutes(formatFor("de", "berlin"), 1)).toBe("1 Minute");
   });
 });
@@ -172,5 +172,22 @@ describe("choosing the language", () => {
     expect(regionFrom(["en", "fr-FR"])).toBe("FR");
     expect(regionFrom(["en"])).toBeUndefined();
     expect(regionFrom(["not a tag"])).toBeUndefined();
+  });
+});
+
+describe("French public holidays", () => {
+  it("has a French name for every holiday the rules know", async () => {
+    const { names } = await import("../../src/words/fr/holidays.ts");
+    const { CITIES, holidayOn } = await import("../../src/hours/index.ts");
+    const { dayNumber } = await import("../../src/hours/dates.ts");
+    const first = dayNumber("2026-01-01");
+    const seen = new Set<string>();
+    for (const city of Object.keys(CITIES))
+      for (let d = first; d < first + 3 * 366; d++) {
+        const name = holidayOn(city, d);
+        if (name) seen.add(name);
+      }
+    expect(seen.size).toBeGreaterThan(40);
+    expect([...seen].filter((n) => !(n in names))).toEqual([]);
   });
 });

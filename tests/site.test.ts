@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { allCities } from "../data/streets/switch.ts";
 import { pages } from "../scripts/pages.ts";
 import { cities } from "../scripts/site-files.ts";
+import { LANGUAGES } from "../src/words/languages.ts";
 
 const lists = readdirSync(new URL("../lists/", import.meta.url))
   .filter((f) => f.endsWith(".json"))
@@ -22,8 +23,9 @@ describe("the cities the site is built from", () => {
   });
 
   it("each have a page and a line in the sitemap, and nothing else has one", async () => {
-    const all = (await pages()).filter((p) => p.lang === "en");
-    const paths = all.map((p) => p.path);
+    const all = await pages();
+    const paths = all.filter((p) => p.lang === "en").map((p) => p.path);
+    expect(all).toHaveLength(paths.length * LANGUAGES.length);
     for (const c of on) expect(paths).toContain(`/${c.slug}`);
     expect(paths).not.toContain("/hong-kong");
     expect(paths).toHaveLength(on.length + 3);
