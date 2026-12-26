@@ -26,6 +26,10 @@ export function Corner(p: CornerProps) {
       .join(", ");
   const nearest = a.nearest;
   const lines: string[] = [];
+  if (!a.inTime) {
+    if (a.late) lines.push(c.late(minutes));
+    else if (nearest) lines.push(c.beyond(minutes));
+  }
   if (nearest) {
     lines.push(
       nearest.until === null
@@ -33,8 +37,7 @@ export function Corner(p: CornerProps) {
         : w.toilet.openUntil(c.untilText(f, nearest.until)),
     );
     if (a.leaveBy !== null) lines.push(c.leaveBy(c.untilText(f, a.leaveBy)));
-    if (!a.inTime) lines.push(a.late ? c.late(minutes) : c.beyond(minutes));
-  } else if (a.late) lines.push(c.late(minutes));
+  }
 
   const lead = nearest
     ? say((name) => c.nearest(nearest.minutes, name!), [named(nearest.toilet)])
@@ -54,9 +57,10 @@ export function Corner(p: CornerProps) {
           [named(without.toilet)],
         )
       : null;
-  const guess = a.unsure
-    ? say((name) => c.nearerUnsure(a.unsure!.minutes, name!), [named(a.unsure.toilet)])
-    : null;
+  const guess =
+    a.unsure && a.unsure.toilet !== without?.toilet
+      ? say((name) => c.nearerUnsure(a.unsure!.minutes, name!), [named(a.unsure.toilet)])
+      : null;
 
   const whole = a.spans.length === 1 && a.spans[0]![0] === 0 && a.spans[0]![1] === 1440;
   const sameAsUntil =
@@ -103,7 +107,11 @@ export function Corner(p: CornerProps) {
       </div>
       {start && <p class="start mute">{start}</p>}
       {p.way && p.chosen !== null && (
-        <Directions way={p.way} to={named(p.chosen)} tongue={tongue} />
+        <Directions
+          way={p.way}
+          to={p.chosen === nearest?.toilet ? null : named(p.chosen)}
+          tongue={tongue}
+        />
       )}
       {day && <p class="day mute">{day}</p>}
       {here.near.length > 0 && (

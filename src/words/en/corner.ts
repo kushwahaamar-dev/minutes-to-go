@@ -19,7 +19,7 @@ export const corner = {
   nearest: (walk: number, name: string) =>
     `The nearest toilet listed as open is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
   /** After it, when that is more than the minutes that were set. */
-  beyond: (minutes: number) => `That is more than the ${minutes} minutes you set.`,
+  beyond: (minutes: number) => `That is further than the ${minutes} minutes you set.`,
   late: (minutes: number) =>
     `Nothing within ${minutes} minutes of here is still listed as open by the time you get there.`,
   leaveBy: (time: string) => `Set out by ${time} to be there in time.`,
@@ -50,7 +50,9 @@ export const corner = {
   wayWithSteps: "The way is drawn on the map. It has steps.",
   /** The way in words, folded behind one line. */
   ways: {
-    title: (name: string) => `The way to ${name} in words`,
+    title: "The way in words",
+    /** When the way is to another toilet than the one the sheet names first. */
+    titleTo: (name: string) => `The way to ${name} in words`,
     compass: [
       "north",
       "north-east",
@@ -138,8 +140,7 @@ export const toilet = {
   shut: "Listed as shut.",
   out: "Listed as out of order.",
   unsure: "The list gives no hours we can read for this moment.",
-  onlyMapped:
-    "Only on OpenStreetMap, not on the city's list. Nobody has said when it is listed as open.",
+  onlyMapped: "Only on OpenStreetMap, not on the city's list. Its hours are not known.",
   facts: {
     walk: "Walk from the corner",
     price: "Price",
