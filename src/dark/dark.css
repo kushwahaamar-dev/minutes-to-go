@@ -133,7 +133,7 @@
 }
 
 .dark .still {
-  flex-basis: 100%;
+  margin-top: calc(-1 * var(--s2));
   max-width: 62ch;
   font-size: var(--t-small);
   line-height: 1.35;
@@ -349,5 +349,11 @@
   .dark .key .item {
     margin-right: var(--s1);
     gap: 4px;
+  }
+}
+
+@media (forced-colors: active) {
+  .dark .glyph {
+    forced-color-adjust: none;
   }
 }

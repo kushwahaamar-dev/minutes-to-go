@@ -17,18 +17,15 @@
   position: sticky;
   z-index: 2;
   background: var(--ground);
-  padding: var(--s1) 0;
+  padding: var(--s2) 0;
 }
 
 .share .sizes {
-  top: calc(-1 * var(--s3));
-  margin-top: calc(-1 * var(--s3));
-  padding-top: var(--s3);
+  top: 0;
 }
 
 .share .actions {
-  bottom: calc(-1 * var(--s4));
-  padding-bottom: var(--s4);
+  bottom: 0;
 }
 
 .share .preview canvas {

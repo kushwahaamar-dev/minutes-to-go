@@ -283,10 +283,14 @@ export function Dark(p: DarkProps) {
             </span>
           ))}
         </p>
-        {calm && <p class="still">{w.dark.still}</p>}
       </div>
+      {calm && <p class="still">{w.dark.still}</p>}
 
-      <div class="street" ref={box} style={{ height: `${(street?.height ?? 0) / dpr}px` }}>
+      <div
+        class="street"
+        ref={box}
+        style={{ height: `${(street?.height ?? 0) / dpr}px` }}
+      >
         {street?.lines.map((l) => (
           <div
             key={l.ground}
@@ -310,7 +314,13 @@ export function Dark(p: DarkProps) {
                   height: `${(line.ground - line.top) / dpr}px`,
                 }}
               >
-                <div class="block" style={{ marginTop: `${(h.top - line.top) / dpr}px`, height: `${h.height / dpr}px` }}>
+                <div
+                  class="block"
+                  style={{
+                    marginTop: `${(h.top - line.top) / dpr}px`,
+                    height: `${h.height / dpr}px`,
+                  }}
+                >
                   <Front
                     toilets={c.front}
                     states={states[h.index]!}

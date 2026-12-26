@@ -32,7 +32,8 @@ export function Front(p: FrontProps) {
   const dpr = dprNow();
   const size = p.size;
   const lay = useMemo(
-    () => layoutOf(p.toilets.length, { width: p.cols * (size.w + size.gx) - size.gx }, size),
+    () =>
+      layoutOf(p.toilets.length, { width: p.cols * (size.w + size.gx) - size.gx }, size),
     [p.toilets.length, p.cols, p.size],
   );
   const placed = useMemo(
@@ -47,7 +48,14 @@ export function Front(p: FrontProps) {
     el.height = lay.height;
     layout.current = lay;
     const g = el.getContext("2d")!;
-    drawFront(g, lay, placed, p.states, paletteAt(p.dark), at?.by === "keys" ? at.slot : -1);
+    drawFront(
+      g,
+      lay,
+      placed,
+      p.states,
+      paletteAt(p.dark),
+      at?.by === "keys" ? at.slot : -1,
+    );
   });
 
   const slotOf = (e: PointerEvent | MouseEvent) => {
@@ -86,7 +94,10 @@ export function Front(p: FrontProps) {
   const state = shown >= 0 ? p.states[placed[shown]!]! : null;
 
   return (
-    <div class="front-box" style={{ width: `${cssWidth}px`, height: `${lay.height / dpr}px` }}>
+    <div
+      class="front-box"
+      style={{ width: `${cssWidth}px`, height: `${lay.height / dpr}px` }}
+    >
       <canvas
         class="front"
         ref={canvas}
@@ -118,11 +129,7 @@ export function Front(p: FrontProps) {
         }}
       />
       {toilet && where && state && canvas.current && (
-        <p
-          class="front-tip fact"
-          role="status"
-          style={tipAt(canvas.current, where)}
-        >
+        <p class="front-tip fact" role="status" style={tipAt(canvas.current, where)}>
           <b>{toilet.name}</b>
           {toilet.where && toilet.where !== toilet.name ? (
             <span>{toilet.where}</span>

@@ -152,7 +152,11 @@ describe("a house front at the smallest window", () => {
   it("draws hours not known as an empty frame", () => {
     const { calls, layout } = front(["unsure"]);
     expect(calls).toEqual([
-      { op: "stroke", style: DAY.unsure, at: [0.5, 0.5, layout.size.w - 1, layout.size.h - 1] },
+      {
+        op: "stroke",
+        style: DAY.unsure,
+        at: [0.5, 0.5, layout.size.w - 1, layout.size.h - 1],
+      },
     ]);
   });
 });

@@ -16,13 +16,18 @@ describe("the street of houses", () => {
     const street = streetOf(counts, least, box(2, 1392), sizeOf(8, 2));
     for (const h of street.houses) {
       const cols = h.cols;
-      const rows = Math.round((h.height + street.size.gy) / (street.size.h + street.size.gy));
+      const rows = Math.round(
+        (h.height + street.size.gy) / (street.size.h + street.size.gy),
+      );
       expect(cols * rows).toBeGreaterThanOrEqual(counts[h.index]!);
       expect(cols * (rows - 1)).toBeLessThan(counts[h.index]!);
     }
     const area = (i: number) => {
       const h = street.houses.find((x) => x.index === i)!;
-      return h.cols * Math.round((h.height + street.size.gy) / (street.size.h + street.size.gy));
+      return (
+        h.cols *
+        Math.round((h.height + street.size.gy) / (street.size.h + street.size.gy))
+      );
     };
     expect(area(0)).toBeGreaterThan(area(13) * 50);
   });
@@ -58,7 +63,14 @@ describe("the street of houses", () => {
 
   it("puts all fourteen houses in one screen of a laptop, with a window as large as that allows", () => {
     for (const dpr of [1, 2]) {
-      const street = fitStreet(counts, least, box(dpr, 1392), dpr, 600 * dpr, counts.length);
+      const street = fitStreet(
+        counts,
+        least,
+        box(dpr, 1392),
+        dpr,
+        600 * dpr,
+        counts.length,
+      );
       expect(street.height).toBeLessThanOrEqual(600 * dpr);
       const larger = HEIGHTS.find((css) => sizeOf(css, dpr).h > street.size.h);
       if (larger)

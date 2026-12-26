@@ -68,7 +68,7 @@ export function streetOf(
   const houses: House[] = [];
   const lines: Line[] = [];
   let y = 0;
-  for (let i = 0; i < blocks.length; ) {
+  for (let i = 0; i < blocks.length;) {
     let x = 0;
     const row: typeof blocks = [];
     while (i < blocks.length) {

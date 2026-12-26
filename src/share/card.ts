@@ -20,7 +20,7 @@ export interface Card {
   /** The map as it is now, drawn at this size. */
   map(width: number, height: number): HTMLCanvasElement;
   city: string;
-  /** "Wed 23 Dec" and the hour, as the page says them. */
+  /** The short day and the hour, as the page says them. */
   day: string;
   time: string;
   /** The figures, already formatted. */
@@ -49,7 +49,11 @@ export function paintHouse(
   x: number,
   y: number,
 ) {
-  const layout = layoutOf(toilets.length, { width: cols * (size.w + size.gx) - size.gx }, size);
+  const layout = layoutOf(
+    toilets.length,
+    { width: cols * (size.w + size.gx) - size.gx },
+    size,
+  );
   const placed = arrange(toilets, westToEast(toilets), layout.rows);
   g.save();
   g.translate(x, y);

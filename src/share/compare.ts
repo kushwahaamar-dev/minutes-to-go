@@ -78,7 +78,9 @@ export function drawCompare(
     g.font = fonts.text(TYPE.text.strong, namePx);
     const name = g.measureText(city.name).width;
     g.font = fonts.plain(TYPE.plain.plain, figurePx);
-    const figure = g.measureText(w.dark.of(f, city.toilets.length, city.toilets.length)).width;
+    const figure = g.measureText(
+      w.dark.of(f, city.toilets.length, city.toilets.length),
+    ).width;
     return Math.ceil(Math.max(name, figure));
   });
   const street = fitStreet(
@@ -109,13 +111,17 @@ export function drawCompare(
       paintHouse(g, city.toilets, city.states, p, street.size, h.cols, x, lower + h.top);
       g.fillStyle = p.ink;
       g.textAlign = "left";
-      g.font = fonts.text(TYPE.text.strong, fitFont(g, city.name, h.slot, namePx, (px) =>
-        fonts.text(TYPE.text.strong, px)));
+      g.font = fonts.text(
+        TYPE.text.strong,
+        fitFont(g, city.name, h.slot, namePx, (px) => fonts.text(TYPE.text.strong, px)),
+      );
       g.fillText(city.name, x, lower + line.ground + 8 + namePx);
       g.fillStyle = p.mute;
       const figure = w.dark.of(f, city.open, city.toilets.length);
-      g.font = fonts.plain(TYPE.plain.plain, fitFont(g, figure, h.slot, figurePx, (px) =>
-        fonts.plain(TYPE.plain.plain, px)));
+      g.font = fonts.plain(
+        TYPE.plain.plain,
+        fitFont(g, figure, h.slot, figurePx, (px) => fonts.plain(TYPE.plain.plain, px)),
+      );
       g.fillText(figure, x, lower + line.ground + 12 + namePx + figurePx);
     }
   });
