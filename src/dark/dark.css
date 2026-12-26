@@ -271,7 +271,7 @@
 
 .dark .share .preview canvas {
   max-height: none;
-  max-width: 560px;
+  max-width: min(560px, 100%);
 }
 
 /* The smallest phones: the title, the hour and the first front share one screen. */

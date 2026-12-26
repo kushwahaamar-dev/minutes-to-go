@@ -96,6 +96,10 @@ body {
   width: 100%;
   font-family: var(--plain);
   font-size: var(--t-small);
+}
+
+.prose td.num,
+.prose th.num {
   font-variant-numeric: tabular-nums;
 }
 
@@ -162,7 +166,6 @@ body {
   cursor: pointer;
   font-family: var(--plain);
   font-size: var(--t-small);
-  font-variant-numeric: tabular-nums;
 }
 
 .prose .city .facts {

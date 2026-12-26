@@ -282,7 +282,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     showWithView(toilet) {
       const at = furniture.marks.at(toilet);
       if (!at) return;
-      moveTo(host, viewFor(withView(host.camera(), frame(), at), frame(), 24), reduced());
+      moveTo(host, viewFor(withView(host.camera(), frame(), at), frame(), 48), reduced());
     },
 
     showOpen() {

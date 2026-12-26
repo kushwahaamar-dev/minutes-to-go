@@ -302,7 +302,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
           viewFor(
             withView(cameraOf(view, frame().width, frame().height), frame(), at),
             frame(),
-            24,
+            48,
           ),
         );
     },

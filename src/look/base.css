@@ -37,7 +37,6 @@ strong {
 .fact {
   font-family: var(--plain);
   font-weight: var(--plain-plain);
-  font-variant-numeric: tabular-nums;
 }
 
 .fact b,
