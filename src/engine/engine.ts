@@ -142,8 +142,9 @@ function startAt(l: Loaded, x: number, y: number, steps: boolean): number {
 
 /**
  * Where a walk from this place may begin, the best guess first, and then, for the case that
- * the first reaches nothing, the nearest joint of each other piece of street that lies within
- * a few metres of the place: a street across a fence may reach what this one does not.
+ * the first reaches nothing within the minutes, the nearest joint of each other piece of street
+ * that lies within a few metres of the place: a street across a fence may reach what this one
+ * does not.
  */
 function startsAt(l: Loaded, x: number, y: number, steps: boolean): number[] {
   const first = startAt(l, x, y, steps);
@@ -381,7 +382,8 @@ export function createEngine(): Engine {
       const states = statesAt(l, moment);
       const reachDm = walked(need.minutes, need);
       let { opens, others } = scan(l, joint, moment, need, states, NEAR_ROWS, reachDm);
-      for (const other of opens.length === 0 ? starts.slice(1) : []) {
+      // A street across a fence that has one within the minutes is better than this one that has none.
+      for (const other of opens[0] && opens[0].dm <= reachDm ? [] : starts.slice(1)) {
         const found = scan(l, other, moment, need, states, NEAR_ROWS, reachDm);
         if (
           found.opens.length > 0 &&

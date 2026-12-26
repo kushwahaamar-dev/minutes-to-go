@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { Need, Network, State } from "../../src/core/types.ts";
 import { createEngine } from "../../src/engine/engine.ts";
-import { metresPerUnit } from "../../src/engine/geo.ts";
+import { metresPerUnit, project } from "../../src/engine/geo.ts";
 import { startable } from "../../src/engine/starts.ts";
 import { nextChange, state } from "../../src/hours/index.ts";
 import { realCity } from "../real.ts";
@@ -142,5 +142,26 @@ describe("a corner begins where one can get somewhere", () => {
       // The corners that were put on dead ends began somewhere else, and the page can say from where.
       if (islands > 0) expect(said).toBeGreaterThan(0);
     }, 240_000);
+  }
+});
+
+test("Marienplatz in Munich with step-free on finds the toilets of Marienplatz, not one half an hour away", async () => {
+  const city = (await realCity("munich"))!;
+  const engine = createEngine();
+  await engine.load(city.streets, city.list);
+  const need = { minutes: 10, pace: 1.2, stepFree: true, free: false, baby: false };
+  const [x, y] = project(11.5755, 48.1374);
+  for (const [dx, dy] of [
+    [0, 0],
+    [300, 0],
+    [0, 300],
+    [-300, -300],
+    [900, 0],
+    [0, -900],
+  ]) {
+    const here = await engine.here(x + dx, y + dy, MOMENT, need);
+    const first = here.near.find((n) => n.state === "open" && !n.late);
+    expect(first, `${dx},${dy}`).toBeDefined();
+    expect(first!.metres, `${dx},${dy}`).toBeLessThan(400);
   }
 });
