@@ -82,9 +82,9 @@ A list is taken only when at least 60 percent of the entries that could light a 
 - Licence: Datenlizenz Deutschland Zero 2.0, named on the distribution record. https://www.govdata.de/dl-de/zero-2-0
 - Permission: the licence text says "Jede Nutzung ist ohne Einschränkungen oder Bedingungen zulässig." The distribution record gives the licence as "Datenlizenz Deutschland – Zero – Version 2.0" and the rights as https://www.govdata.de/dl-de/zero-2-0. (The first sentence is the one quoted in the Berlin section; the Cologne record itself carries only the licence name and link.)
 - Credit: none required. We give "Öffentliche Toiletten Köln, AWB Köln (Datenlizenz Deutschland Zero 2.0)."
-- Changed: the record says "Aktualisierung: 27.11.2025" and an update interval of "kontinuierlich". The XML itself carries no date. See the open question below.
+- Changed: the record says "Aktualisierung: 27.11.2025" and an update interval of "kontinuierlich". The XML itself carries no date. That date is 13 months old, so by dates alone the list would fail the year rule. It is taken as a live register, which the rule allows, because the operator serves the file live (cache-control no-store) and calls the update interval continuous.
 - Read: 2026-12-26
-- Decision: taken, with one question for the coordinator. The data is served live from the operator (cache-control no-store), but the only date anywhere is 13 months old.
+- Decision: taken as a live register. If the lead reads the 13-month-old date as the last change, Cologne goes out.
 
 ## Strasbourg
 
@@ -144,7 +144,7 @@ A list is taken only when at least 60 percent of the entries that could light a 
 - Credit: none required. We give "Hanse- und Universitätsstadt Rostock, Toiletten, OpenData.HRO (CC0 1.0)."
 - Changed: the record gives `date_updated` 2026-07-21 (first published 2013-02-15). No date per entry.
 - Read: 2026-12-26
-- Decision: taken. Kept by the city, clear licence, hours on 77 percent of entries. One question, below: the list is 158 days old, so the page will show its age warning (45 days).
+- Decision: taken. Kept by the city, clear licence, hours on 77 percent of entries. The list is 158 days old at the time of reading, so the page shows its age warning, which starts after 45 days.
 
 ## Freiburg
 
@@ -162,7 +162,7 @@ A list is taken only when at least 60 percent of the entries that could light a 
 - Licence: Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright
 - Credit: "© OpenStreetMap contributors", linked to https://www.openstreetmap.org/copyright. The page has to show it; the lists' own credits do not cover it.
 - Share-alike: the street files are an adapted database and have to stay available under the ODbL.
-- Decision: taken. The page does not show the credit yet.
+- Decision: taken. The map's credit line and /how show the credit.
 
 ## Looked at and left out
 
