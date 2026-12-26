@@ -3,6 +3,7 @@ import {
   type CityList,
   type Ground,
   type Need,
+  type Polylines,
   type Streets,
   type Toilet,
 } from "../src/core/types.ts";
@@ -11,6 +12,12 @@ import { addDays } from "../src/hours/index.ts";
 import { everyDay, hours, season, toilet } from "./helpers.ts";
 import { randomHours } from "./randomHours.ts";
 import { between, pick, type Rng } from "./rng.ts";
+
+export const noBarriers: Polylines = {
+  first: new Uint32Array(1),
+  x: new Int32Array(0),
+  y: new Int32Array(0),
+};
 
 export function unproject(x: number, y: number): [lon: number, lat: number] {
   const lon = (x / WORLD) * 360 - 180;
@@ -43,6 +50,7 @@ export function streetsOf(
   }[],
   ground: Ground[],
   mapped: Toilet[],
+  barriers: Polylines = noBarriers,
 ): Streets {
   const x: number[] = [];
   const y: number[] = [];
@@ -74,6 +82,7 @@ export function streetsOf(
     },
     names: [""],
     ground,
+    barriers,
     labels: [],
     spots: [],
     mapped,
@@ -172,8 +181,22 @@ export function makeTown(r: Rng): Town {
     });
   }
 
+  // sometimes a road cars only, running the length of the town on a slant
+  let barriers = noBarriers;
+  if (r() < 0.35) {
+    const bx = ORIGIN[0] + u((cols - 1) * spacing * between(r, 0.2, 0.8));
+    const lean = u(between(r, -40, 40));
+    const y0 = ORIGIN[1] - u(100);
+    const y1 = ORIGIN[1] + u(rows * spacing + 100);
+    barriers = {
+      first: Uint32Array.from([0, 3]),
+      x: Int32Array.from([bx, bx + lean, bx].map(Math.round)),
+      y: Int32Array.from([y0, (y0 + y1) / 2, y1].map(Math.round)),
+    };
+  }
+
   const date = addDays("2027-01-01", Math.floor(r() * 364));
-  const draft = streetsOf(joints, lines, ground, []);
+  const draft = streetsOf(joints, lines, ground, [], barriers);
   const placed: [number, number][] = [];
   const toilets: Toilet[] = [];
   const mapped: Toilet[] = [];

@@ -98,6 +98,23 @@ describe("joining toilets to streets", () => {
     expect(net.joint[1]).toBeGreaterThanOrEqual(0);
   });
 
+  test("never across a road cars only: a toilet on the far side gets no joint", async () => {
+    // A parkway along y = 20, between the street (y = 0) and the doors.
+    const parkway = {
+      first: Uint32Array.from([0, 2]),
+      x: Int32Array.from([at(-50, 20)[0], at(400, 20)[0]]),
+      y: Int32Array.from([at(-50, 20)[1], at(400, 20)[1]]),
+    };
+    const base = street();
+    const streets = { ...base, barriers: parkway };
+    const { net } = await load(streets, [
+      door("own side", 150, 10),
+      door("across", 150, 30),
+    ]);
+    expect(net.joint[0]).toBeGreaterThanOrEqual(0);
+    expect(net.joint[1]).toBe(-1);
+  });
+
   test("OpenStreetMap toilets within 40 m of a listed one are the same toilet", async () => {
     const osmNear = door("osm-near", 152, 12, { from: "osm" });
     const osmFar = door("osm-far", 250, 10, { from: "osm" });

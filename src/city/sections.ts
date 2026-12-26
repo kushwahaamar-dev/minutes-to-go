@@ -3,7 +3,15 @@
  * the step from the one before, in units of QUANTUM (about 12 cm), so the
  * builder has to put every position on that grid first.
  */
-import type { Ground, Label, Lines, Spot, Streets, Toilet } from "../core/types.ts";
+import type {
+  Ground,
+  Label,
+  Lines,
+  Polylines,
+  Spot,
+  Streets,
+  Toilet,
+} from "../core/types.ts";
 import {
   CityFileError,
   Reader,
@@ -21,8 +29,8 @@ export interface Coarse {
   city: string;
   made: string;
   ground: Ground[];
-  /** Polylines of the biggest roads: line i runs through points first[i] .. first[i + 1] - 1. */
-  roads: { first: Uint32Array; x: Int32Array; y: Int32Array };
+  /** The biggest roads. */
+  roads: Polylines;
   labels: Label[];
 }
 
@@ -212,19 +220,14 @@ function readSpots(r: Reader): Spot[] {
   }));
 }
 
-function writePolylines(
-  w: Writer,
-  first: Uint32Array,
-  x: Int32Array,
-  y: Int32Array,
-): void {
+function writePolylines(w: Writer, { first, x, y }: Polylines): void {
   const n = first.length - 1;
   w.varint(n);
   for (let i = 0; i < n; i++) w.varint(first[i + 1]! - first[i]!);
   writeDeltas(w, x, y);
 }
 
-function readPolylines(r: Reader): { first: Uint32Array; x: Int32Array; y: Int32Array } {
+function readPolylines(r: Reader): Polylines {
   const n = r.count();
   const first = new Uint32Array(n + 1);
   for (let i = 0; i < n; i++) first[i + 1] = first[i]! + r.varint();
@@ -241,7 +244,7 @@ export function encodeCoarse(c: Coarse): Uint8Array {
   w.text(c.city);
   w.text(c.made);
   writeGround(w, c.ground);
-  writePolylines(w, c.roads.first, c.roads.x, c.roads.y);
+  writePolylines(w, c.roads);
   writeLabels(w, c.labels);
   return w.bytes();
 }
@@ -305,6 +308,7 @@ export function encodeCity(s: Streets): Uint8Array {
   strings(w, s.names);
 
   writeGround(w, s.ground);
+  writePolylines(w, s.barriers);
   writeLabels(w, s.labels);
   writeSpots(w, s.spots);
   w.text(JSON.stringify(s.mapped));
@@ -387,6 +391,7 @@ export function decodeCity(bytes: Uint8Array): Streets {
       throw new CityFileError("malformed", "street name does not exist");
 
   const ground = readGround(r);
+  const barriers = readPolylines(r);
   const labels = readLabels(r);
   const spots = readSpots(r);
   const mapped = JSON.parse(r.text()) as Toilet[];
@@ -400,6 +405,7 @@ export function decodeCity(bytes: Uint8Array): Streets {
     lines,
     names,
     ground,
+    barriers,
     labels,
     spots,
     mapped,

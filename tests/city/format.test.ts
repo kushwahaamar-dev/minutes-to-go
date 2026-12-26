@@ -11,6 +11,7 @@ import { crc32 } from "../../src/city/codec.ts";
 import { HEADER } from "../../src/city/container.ts";
 import { writeStreets } from "../../src/city/write.ts";
 import type { Streets, Toilet } from "../../src/core/types.ts";
+import { noBarriers } from "../town.ts";
 
 const Q = QUANTUM;
 
@@ -89,6 +90,11 @@ function small(): Streets {
         ],
       },
     ],
+    barriers: {
+      first: Uint32Array.from([0, 3, 5]),
+      x: Int32Array.from([0, 160, 480, 64, 64]),
+      y: Int32Array.from([800, 832, 832, 0, 1600]),
+    },
     labels: [
       { text: "Quartier", x: 400, y: 800, kind: "quarter", rank: 2 },
       { text: "Seine", x: 0, y: 48, kind: "water", rank: 0 },
@@ -135,6 +141,7 @@ describe("the city file", () => {
       },
       names: [""],
       ground: [],
+      barriers: noBarriers,
       labels: [],
       spots: [],
       mapped: [],
