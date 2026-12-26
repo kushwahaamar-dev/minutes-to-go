@@ -1,4 +1,5 @@
 import type { Hours, Interval, Season, Week } from "../../src/core/types.ts";
+import { MORE_LANGS } from "./langs/index.ts";
 
 /**
  * Reads the opening hours the cities write by hand. What it cannot read is "unread":
@@ -6,9 +7,25 @@ import type { Hours, Interval, Season, Week } from "../../src/core/types.ts";
  * "during the cemetery's hours" or "with the key" changes what the numbers mean.
  */
 
-export type HoursLang = "en" | "fr" | "de" | "nl";
+export type HoursLang = string;
 
-const LANGS: Record<HoursLang, { days: string[][]; months: string[][] }> = {
+/**
+ * A language the reader knows beyond the first four: its own files in ./langs. Words are
+ * lowercase; the regex parts are alternatives joined with "|" and added to the shared ones.
+ */
+export interface LangDef {
+  days: string[][];
+  months: string[][];
+  groups: [string, number[]][];
+  closed?: string;
+  holiday?: string;
+  all?: string;
+  filler?: string;
+  /** Words between two times, as in "9 a 21". */
+  sep?: string;
+}
+
+const LANGS: Record<string, { days: string[][]; months: string[][] }> = {
   en: {
     days: [
       ["monday", "mon"],
@@ -114,7 +131,7 @@ const LANGS: Record<HoursLang, { days: string[][]; months: string[][] }> = {
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 /** Words for groups of days, per language. They carry a plural or a longer form. */
-const DAY_GROUPS: Record<HoursLang, [string, number[]][]> = {
+const DAY_GROUPS: Record<string, [string, number[]][]> = {
   en: [
     ["everyday", EVERY_DAY],
     ["every day", EVERY_DAY],
@@ -144,6 +161,11 @@ const DAY_GROUPS: Record<HoursLang, [string, number[]][]> = {
   ],
 };
 
+for (const [code, def] of Object.entries(MORE_LANGS)) {
+  LANGS[code] = { days: def.days, months: def.months };
+  DAY_GROUPS[code] = def.groups;
+}
+
 const HOLIDAY =
   /(?:feiertage?|feiertags|ft|fenstertag|public holidays?|bank holidays?|holidays?|jours? fériés?|feestdagen)/;
 const CLOSED = /(?:closed|geschlossen|gesperrt|fermé|ferme|gesloten)/;
@@ -168,6 +190,20 @@ function altOf(words: string[][]): string {
 const TIME = String.raw`(?:(\d{1,2})(?:[:.h]\s?(\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?(?:\s?(?:uhr|h|u)(?![\p{L}\d]))?|(noon|midnight|mitternacht|midi|minuit))`;
 const SEP = String.raw`\s*(?:-|to|until|till|bis|à|au|tot|t/m)\s*`;
 const RANGE = new RegExp(`${TIME}${SEP}${TIME}`, "uy");
+const rangeFor = (lang: string): RegExp => {
+  const sep = MORE_LANGS[lang]?.sep;
+  return sep
+    ? new RegExp(`${TIME}${SEP.replace("(?:-", `(?:-|${sep}`)}${TIME}`, "uy")
+    : RANGE;
+};
+const extra = (
+  lang: string,
+  base: RegExp,
+  key: "closed" | "holiday" | "all" | "filler",
+) => {
+  const more = MORE_LANGS[lang]?.[key];
+  return more ? `${base.source}|(?:${more})` : base.source;
+};
 const LONE_TIME = new RegExp(TIME, "uy");
 
 type Token =
@@ -227,14 +263,15 @@ function tokenize(text: string, lang: HoursLang): Token[] {
     const bare = w.replace(/\.$/, "");
     return tab.months.findIndex((m) => m.includes(bare));
   };
+  const range = rangeFor(lang);
   const tokens: Token[] = [];
-  const reAll = word(ALL_DAY.source);
-  const reHoliday = word(HOLIDAY.source);
-  const reClosed = word(CLOSED.source);
+  const reAll = word(extra(lang, ALL_DAY, "all"));
+  const reHoliday = word(extra(lang, HOLIDAY, "holiday"));
+  const reClosed = word(extra(lang, CLOSED, "closed"));
   const reWinter = word("wintersperre");
   const reLater = word("open later seasonally");
   const reSeason = word(SEASON_NAME.source);
-  const reFiller = word(FILLER.source);
+  const reFiller = word(extra(lang, FILLER, "filler"));
   const reWord = /[\p{L}][\p{L}\p{M}'`]*\.?/uy;
   const rePunct = /[\s,;:|/+&()\[\]\-–.•]+/uy;
   const reNum = /\d+(?:[:.]\d+)*/uy;
@@ -257,7 +294,7 @@ function tokenize(text: string, lang: HoursLang): Token[] {
       i += m[0].length;
       continue;
     }
-    if ((m = try_(RANGE))) {
+    if ((m = try_(range))) {
       let a = clock(m[1], m[2], m[3], m[4]);
       let b = clock(m[5], m[6], m[7], m[8]);
       // "4:00-10:00pm": a start without am or pm takes the end's, unless that lands after it.
