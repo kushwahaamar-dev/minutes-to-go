@@ -19,8 +19,8 @@ export interface MapViewProps {
   path: Path | null;
   /** What covers the edges of the map: the sheet on a phone. */
   insets: Insets;
-  /** The middle of the city, where the first view looks. */
-  centre: { lat: number; lon: number };
+  /** Where the first view looks, and how many metres across it is. */
+  centre: { lat: number; lon: number; metres: number };
   /** The list that lights the streets, for the credit. */
   credit: ListInfo | null;
   onTap(tap: Tap): void;

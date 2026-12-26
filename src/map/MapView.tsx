@@ -14,8 +14,6 @@ const drawn = (name: string) =>
     if (!performance.getEntriesByName(name).length) performance.mark(name);
   });
 
-/** The first view of a city: its middle, about 6 km across. */
-const HEART = 6000;
 const STEPS = 24;
 
 const Target = () => (
@@ -91,7 +89,7 @@ export function MapView(p: MapViewProps) {
   const nearest =
     empty?.nearest && p.network ? p.network.toilets[empty.nearest.toilet] : undefined;
 
-  const opening = () => around(p.centre.lon, p.centre.lat, HEART);
+  const opening = () => around(p.centre.lon, p.centre.lat, p.centre.metres);
 
   useEffect(() => {
     if (!p.coarse || p.network || !map.current) return;
