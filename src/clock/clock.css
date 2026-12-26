@@ -25,8 +25,17 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.count p > span {
+.count p > .words {
   flex: 1 1 9rem;
+  display: grid;
+}
+
+.count .words > * {
+  grid-area: 1 / 1;
+}
+
+.count .ghost {
+  visibility: hidden;
 }
 
 .count .share {
@@ -172,7 +181,7 @@
   }
 }
 
-/* The days: a short sheet above the row, a list with a few times to jump to on each day. */
+/* The days: a small calendar above the row, two rows of seven squares. */
 .days {
   position: absolute;
   left: 0;
@@ -181,7 +190,8 @@
   z-index: 6;
   display: flex;
   flex-direction: column;
-  max-height: min(60vh, 28rem);
+  gap: var(--s2);
+  padding: var(--s2) var(--s3) var(--s3);
   background: var(--ground);
   border: 1px solid var(--ink);
   border-top-width: 2px;
@@ -191,64 +201,79 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--s2) var(--s3);
-  border-bottom: 1px solid var(--rule);
 }
 
-.days ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.days-bar .btn {
+  min-height: 32px;
 }
 
-.days li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-  padding: 0 var(--s3);
-  border-bottom: 1px solid var(--rule);
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
 }
 
-.days .day {
+.calendar .square {
   appearance: none;
-  background: none;
-  border: 0;
-  padding: var(--s2) 0;
-  min-height: 44px;
-  flex: 1;
+  background: transparent;
+  border: 1px solid var(--mute);
+  border-radius: var(--radius);
+  min-height: 46px;
+  padding: 2px 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-items: flex-start;
-  text-align: left;
+  gap: 0;
   font-family: var(--plain);
-  font-size: var(--t-small);
+  line-height: 1.15;
   cursor: pointer;
+  position: relative;
 }
 
-.days .day[aria-current="date"] span {
-  font-weight: var(--plain-strong);
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
-}
-
-.days .day small {
-  font-size: 0.75rem;
+.calendar .square small {
+  font-size: 0.6875rem;
   color: var(--mute);
 }
 
-.days .parts {
-  display: flex;
-  gap: var(--s1);
+.calendar .square b {
+  font-size: var(--t-small);
+  font-weight: var(--plain-strong);
+  font-variant-numeric: tabular-nums;
 }
 
-.days .parts .btn {
-  min-height: 32px;
-  padding-inline: 8px;
-  font-size: 0.75rem;
+.calendar .square[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+
+.calendar .square[aria-checked="true"] small {
+  color: inherit;
+}
+
+/* A holiday has a bar under its number, and its name stands in the line below. */
+.calendar .square[data-holiday]::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 4px;
+  border-bottom: 2px solid currentColor;
+}
+
+.days .holidays {
+  font-size: var(--t-small);
+  line-height: 1.3;
+  min-height: 1.3em;
+}
+
+@media (forced-colors: active) {
+  .calendar .square[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 @media (min-width: 900px) {
@@ -258,7 +283,7 @@
 
   .days {
     left: auto;
-    width: 26rem;
+    width: 24rem;
   }
 }
 
@@ -312,8 +337,39 @@
 }
 
 @media (min-width: 900px) {
+  /* The figure stands on its own line, large, and its two sentences under it. */
   .count p {
+    display: block;
     font-size: 0.9375rem;
+  }
+
+  .count .figure {
+    display: block;
+    text-align: left;
+    min-width: 0 !important;
+    font-size: 6.25rem;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0 0 var(--s2) -0.04em;
+  }
+
+  .count .words > * {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+  }
+
+  .legend {
+    gap: 0 var(--s2);
+    font-size: 0.6875rem;
+  }
+
+  .legend span {
+    gap: 4px;
+  }
+
+  .legend .line {
+    width: 12px;
   }
 
   /* One line under the day: what it says on the left, the buttons on the right. */
@@ -326,5 +382,94 @@
 
   .clock .skyline {
     grid-column: 1 / -1;
+  }
+}
+
+/* A phone on its side: the day is 64 px high and its buttons stand beside it. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .count p {
+    display: block;
+    font-size: var(--t-small);
+  }
+
+  .count .figure {
+    display: block;
+    min-width: 0 !important;
+    text-align: left;
+    font-size: 2.75rem;
+    line-height: 0.95;
+    margin-bottom: var(--s1);
+  }
+
+  .count .words > * {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .legend {
+    gap: 0 6px;
+    font-size: 0.625rem;
+    flex-wrap: nowrap;
+  }
+
+  .legend span {
+    gap: 3px;
+  }
+
+  .legend .line {
+    width: 9px;
+  }
+
+  .count .words {
+    font-size: 0.75rem;
+  }
+
+  .clock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "skyline said"
+      "skyline row";
+    align-items: start;
+    gap: var(--s1) var(--s3);
+  }
+
+  .clock .skyline {
+    grid-area: skyline;
+    margin-inline: 0;
+  }
+
+  .clock .skyline canvas {
+    height: 64px;
+  }
+
+  .clock .said {
+    grid-area: said;
+    width: 17rem;
+  }
+
+  .clock .summary,
+  .clock .there {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  /* Room for three lines, the longest it gets, so that the map never moves. */
+  .clock .summary {
+    min-height: 3.9em;
+  }
+
+  .clock .row {
+    grid-area: row;
+    flex-wrap: nowrap;
+    width: 17rem;
+    gap: 4px;
+  }
+
+  .clock .row .btn {
+    min-height: 32px;
+    padding-inline: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 }

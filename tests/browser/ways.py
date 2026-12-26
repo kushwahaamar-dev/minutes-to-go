@@ -60,7 +60,7 @@ def use_the_map(page):
         page.keyboard.press("ArrowRight")
     page.locator(".sentence select").first.select_option("5")
     page.locator("[data-days]").click()
-    page.locator(".days li").nth(1).get_by_role("button", name="Morning").click()
+    page.locator(".days [role=radio]").nth(1).click()
     page.wait_for_timeout(1500)
     visible = page.locator(".filters .check:visible")
     if visible.count():

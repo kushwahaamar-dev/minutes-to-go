@@ -65,6 +65,29 @@ function useCovered(
   return insets;
 }
 
+/** How tall the figure and the clock are together, measured. A sheet that opens over them covers all of it or none. */
+function useLower(
+  frame: RefObject<HTMLElement | null>,
+  figures: RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => {
+      const f = figures.current?.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      if (f) el.style.setProperty("--lower", `${Math.round(box.bottom - f.top)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (figures.current) observer.observe(figures.current);
+    const bottom = el.querySelector(".bottom");
+    if (bottom) observer.observe(bottom);
+    return () => observer.disconnect();
+  }, []);
+}
+
 function useLists(on: boolean) {
   const [lists, setLists] = useState<
     { id: string; name: string; lat: number; lon: number; list: CityList }[] | null
@@ -94,12 +117,15 @@ export function Frame() {
   const [message, setMessage] = useState<Refused | "looking" | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const sheetBox = useRef<HTMLElement | null>(null);
+  const frameBox = useRef<HTMLDivElement>(null);
+  const figuresBox = useRef<HTMLDivElement>(null);
   const t = useMemo(() => speech(s.lang, s.city), [s.lang, s.city]);
   const neutral = useMemo(() => speech(s.lang, ""), [s.lang]);
   const info = cities.find((c) => c.id === s.city) as CityInfo;
   const heart = heartOf(info.id, info);
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
+  useLower(frameBox, figuresBox);
   const compare = useLists(s.page !== "map");
   const cityChoices = useMemo(
     () => cities.map((c) => ({ id: c.id, name: cityName(c.id) })),
@@ -346,7 +372,7 @@ export function Frame() {
   const titles: Record<string, string> = {
     find: w.find.title,
     city: w.sentence.citiesTitle,
-    menu: w.app.menu,
+    menu: w.app.wordmark,
     filters: w.clock.filters,
     share: w.share.title,
     corner: cornerTitle(w.corner.title, w.corner.at, cornerStreets),
@@ -355,7 +381,7 @@ export function Frame() {
 
   return (
     <SpeechContext.Provider value={t}>
-      <div class="frame" data-sheet={sheet ?? ""} data-status={s.status}>
+      <div class="frame" ref={frameBox} data-sheet={sheet ?? ""} data-status={s.status}>
         <div class="column">
           <div class="head">
             <Sentence
@@ -378,7 +404,7 @@ export function Frame() {
               onChange={() => store.openSheet("filters")}
             />
           </div>
-          <div class="figures">
+          <div class="figures" ref={figuresBox}>
             <Count
               reach={s.reach}
               day={s.day}
@@ -389,12 +415,7 @@ export function Frame() {
               age={age > STALE_DAYS ? { days: age, dead: age > DEAD_DAYS } : null}
             />
           </div>
-          <div class="inline-filters">
-            {filtersBlock}
-            <button class="btn" type="button" onClick={() => store.openSheet("share")}>
-              {w.share.title}
-            </button>
-          </div>
+          <div class="inline-filters">{filtersBlock}</div>
           <Sheet
             kind={sheet}
             title={titles[sheet ?? ""] ?? ""}

@@ -53,6 +53,12 @@ export function ToiletCard(p: ToiletProps) {
         {t.kinds[toilet.kind]}
         {toilet.where ? `, ${toilet.where}` : ""}
       </p>
+      <p class="take">
+        <a class="btn" href={app.href} rel="noreferrer">
+          {t.takeMe.label}
+        </a>
+        <span class="mute">{t.takeMe.says[app.app]}</span>
+      </p>
       {toilet.urinalOnly && <p>{t.urinal}</p>}
       {!p.joined && <p>{t.unjoined}</p>}
       {toilet.note && <p>{toilet.note}</p>}
@@ -75,13 +81,6 @@ export function ToiletCard(p: ToiletProps) {
         <dt>{t.facts.who}</dt>
         <dd>{t.access[toilet.access]}</dd>
       </dl>
-
-      <p class="take">
-        <a class="btn" href={app.href} rel="noreferrer">
-          {t.takeMe.label}
-        </a>
-        <span class="mute">{t.takeMe.says(t.takeMe.apps[app.app])}</span>
-      </p>
 
       <section>
         <h3>{t.hours.title}</h3>

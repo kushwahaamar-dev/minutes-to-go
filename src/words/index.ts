@@ -2,7 +2,7 @@ import type { Lang } from "../core/types.ts";
 import { en } from "./en/index.ts";
 
 export { cityName } from "./en/cities.ts";
-export { dateLabel, dayLabel } from "./en/clock.ts";
+export { dateLabel, dayLabel, dayParts } from "./en/clock.ts";
 export { capital, formatFor, type Format } from "./format.ts";
 
 export type Words = typeof en;

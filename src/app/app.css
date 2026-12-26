@@ -131,10 +131,7 @@ html:not([data-page="map"]) #plain {
   }
 
   .inline-filters {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s3);
-    align-items: flex-start;
+    display: block;
     padding: var(--s2) var(--s5) var(--s3);
   }
 
@@ -146,4 +143,50 @@ html:not([data-page="map"]) #plain {
 /* Until the city is in, the figures would say "0 of 0", which nobody has found out. */
 .frame:not([data-status="ready"]) .count {
   visibility: hidden;
+}
+
+/* A phone on its side takes the laptop's order in small: the map left, the column right, the clock along the bottom. */
+@media (orientation: landscape) and (max-height: 480px) {
+  #app {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .frame {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(250px, 38vw, 330px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "map column"
+      "bottom bottom";
+  }
+
+  .column {
+    grid-area: column;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    overflow-y: auto;
+    border-left: 1px solid var(--rule);
+  }
+
+  .head,
+  .figures {
+    grid-area: auto;
+    padding: var(--s2) var(--s3) var(--s1);
+    border-top: 0;
+  }
+
+  .bottom {
+    --sky-height: 64px;
+    --bleed: var(--s3);
+    padding: var(--s1) var(--s3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .inline-filters {
+    display: none;
+  }
 }

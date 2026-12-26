@@ -79,7 +79,7 @@ def main():
 
         page.click("button[aria-label='Menu']")
         page.wait_for_timeout(200)
-        check(sheet_open(page) and "Menu" in page.inner_text(".sheet-bar h2"), "the menu did not open")
+        check(sheet_open(page) and "Minutes to go" in page.inner_text(".sheet-bar h2"), "the menu did not open")
         check("H2" in focused(page), f"focus did not go to the sheet's heading: {focused(page)}")
         page.go_back()
         page.wait_for_timeout(300)

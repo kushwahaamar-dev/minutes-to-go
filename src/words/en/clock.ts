@@ -52,6 +52,12 @@ export const dayLabel = (date: string) => {
   return `${WEEKDAYS_LONG[weekday(dayNumber(date))]} ${day} ${MONTHS_LONG[month - 1]}`;
 };
 
+/** The weekday and the number in a square of the calendar. */
+export const dayParts = (date: string) => ({
+  weekday: WEEKDAYS[weekday(dayNumber(date))]!,
+  number: Number(date.slice(8)),
+});
+
 export const clock = {
   /** The large figure is followed by this, then the time, then the date. */
   countRest: (f: Format, open: number, listed: number) =>
@@ -83,13 +89,10 @@ export const clock = {
   today: "Today",
   tomorrow: "Tomorrow",
   closeDays: "Close",
-  /** The times of day a row can jump to, on that day. */
-  parts: [
-    { name: "Morning", minute: 9 * 60 },
-    { name: "Evening", minute: 20 * 60 },
-    { name: "Night", minute: 23 * 60 },
-  ],
-  partOf: (part: string, day: string) => `${day}, ${part.toLowerCase()}`,
+  /** A square of the calendar, read out: the day, then its holiday if it has one. */
+  square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
+  /** The line under the calendar, one for each holiday in the two weeks. */
+  holidayOn: (day: string, name: string) => `${day}: ${name}.`,
   holiday: (name: string) => `Public holiday: ${name}.`,
   /** One computed sentence about the day. */
   nothingAtAll: "Nothing is listed as open on this day.",

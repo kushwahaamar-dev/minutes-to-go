@@ -28,8 +28,14 @@ describe("take me there", () => {
     );
   });
 
-  it("asks for the place and not for a route", () => {
-    for (const agent of [IPHONE, ANDROID, MAC])
+  it("asks Apple Maps for walking directions to the door", () => {
+    expect(mapAppFor(40.7, -74, "Bryant Park", IPHONE, 5).href).toBe(
+      "https://maps.apple.com/?daddr=40.700000,-74.000000&dirflg=w",
+    );
+  });
+
+  it("names only the place for the others, and nothing is in the link but a position and a name", () => {
+    for (const agent of [ANDROID, MAC])
       expect(mapAppFor(40.7, -74, "x", agent, 0).href).not.toMatch(
         /daddr|dirflg|directions/,
       );

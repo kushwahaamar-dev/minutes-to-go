@@ -34,15 +34,28 @@ export function Count(p: CountProps) {
   const spoken = useSettled(
     `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${share}% ${w.clock.shareRest(p.minutes)}`,
   );
+  // The widest form it can take: the hour moves and the text beside the figure never needs more room than this.
+  const text = (n: number, at: string, percent: number) => (
+    <>
+      <span class="what">
+        {w.clock.countRest(f, n, p.listed)} <b>{at}</b>.
+      </span>{" "}
+      <span class="how-much">
+        <b class="share">{percent}%</b> {w.clock.shareRest(p.minutes)}
+      </span>
+    </>
+  );
   return (
     <div class="count">
       <p aria-hidden="true">
         <b class="figure" style={{ minWidth: `${f.number(p.listed).length}ch` }}>
           {f.number(open)}
         </b>
-        <span>
-          {w.clock.countRest(f, open, p.listed)} <b>{time}</b>.{" "}
-          <b class="share">{share}%</b> {w.clock.shareRest(p.minutes)}
+        <span class="words">
+          <span class="live">{text(open, time, share)}</span>
+          <span class="ghost" aria-hidden="true">
+            {text(p.listed, f.time(22 * 60 + 45), 88)}
+          </span>
         </span>
       </p>
       <p class="visually-hidden" aria-live="polite">
