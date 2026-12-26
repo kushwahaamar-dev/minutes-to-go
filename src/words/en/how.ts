@@ -142,7 +142,8 @@ export const how = {
       `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at ${late} and ${f.number(c.openAt4)} at ${early}.`,
     wrongTitle: "Known to be wrong or missing",
     report: "Tell the owner that an entry is wrong:",
-    noReport: "The list gives no address for reports. Its page:",
+    noReport:
+      "We found no address that reaches whoever keeps this list. The page of the list itself:",
     known: {
       newyork: (c: CityFacts, f: Format) => [
         `${f.number(c.contradictedLibraries)} public library branches print their Tuesday and Thursday hours as "10:00 pm - 7:00 pm" where 10:00 am was meant. We opened every one of those pages: they close between 6 and 8 pm on a Wednesday. Our reader refuses such a range and each of these is marked as contradicted.`,

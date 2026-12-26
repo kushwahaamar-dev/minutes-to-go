@@ -123,7 +123,7 @@ export const sanfrancisco: Adapter = {
     licenceUrl: "https://opendatacommons.org/licenses/pddl/1.0/",
     credit:
       "San Francisco Public Bathrooms and Water Fountains, City and County of San Francisco (DataSF), PDDL 1.0. Hours and places are shown as the list gives them.",
-    report: "https://sf311.org/",
+    report: null,
   },
   async fetch(get) {
     return { data: await get(DATA), meta: await get(META) };

@@ -172,6 +172,6 @@ export const toilet = {
   listPage: "The list's page for this entry",
   report: "Tell the city something is wrong",
   noReport:
-    "This list has no page for corrections. Write to the city's office that keeps it.",
+    "We found no page that reaches whoever keeps this list. The page of the list itself:",
   back: "Back to the corner",
 };

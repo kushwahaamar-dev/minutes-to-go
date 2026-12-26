@@ -187,10 +187,23 @@ async function streetNamesOf(city: string, root: string): Promise<string[]> {
   return (await readStreets(new Uint8Array(readFileSync(join(folder, bin))))).names;
 }
 
+const DATED = / Dernière mise à jour du jeu de données : [\d-]+\.$/;
+
+/** The Licence Ouverte asks for the source and the day of the last update of the data. */
+function credited(list: CityList): CityList["list"] {
+  if (!list.list.licenceUrl.includes("etalab") || !list.list.changed) return list.list;
+  const base = list.list.credit.replace(DATED, "").replace(/\.?$/, ".");
+  return {
+    ...list.list,
+    credit: `${base} Dernière mise à jour du jeu de données : ${list.list.changed}.`,
+  };
+}
+
 /** Applies `finish` to a list as it comes from an adapter. */
 export async function finished(list: CityList, root = ROOT): Promise<CityList> {
   return {
     ...list,
+    list: credited(list),
     toilets: finish(list.city, list.toilets, await streetNamesOf(list.city, root)),
   };
 }

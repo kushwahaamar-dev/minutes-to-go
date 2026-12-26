@@ -59,8 +59,8 @@ export const paris: Adapter = {
     licence: "Open Database License (ODbL) 1.0",
     licenceUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
     credit:
-      "Source : Ville de Paris, Toilettes publiques (opendata.paris.fr), licence ODbL.",
-    report: "https://teleservices.paris.fr/dansmarue/",
+      "Source : Ville de Paris, Toilettes publiques (opendata.paris.fr), licence ODbL 1.0. Données modifiées : horaires lus dans un autre format, noms d'entrées écrits en toutes lettres, genre de lieu ajouté. This adapted list is made available under the ODbL.",
+    report: null,
   },
   async fetch(get) {
     return { data: await get(`${BASE}/exports/json`), meta: await get(`${BASE}/`) };

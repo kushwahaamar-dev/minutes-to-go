@@ -111,8 +111,9 @@ export const bologna: Adapter = {
     licence: "Creative Commons Attribution 4.0 (CC BY 4.0)",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     credit:
-      "Fonte: Comune di Bologna, Bagni pubblici (opendata.comune.bologna.it), CC BY 4.0.",
-    report: null,
+      "Fonte: Comune di Bologna, Bagni pubblici (opendata.comune.bologna.it), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Data changed: opening hours read into another format, entries at one spot merged.",
+    report:
+      "https://opendata.comune.bologna.it/explore/dataset/bagni-pubblici/information/",
   },
   async fetch(get) {
     return { data: await get(`${BASE}/exports/json`), meta: await get(BASE) };

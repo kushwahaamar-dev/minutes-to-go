@@ -39,7 +39,7 @@ export const munich: Adapter = {
     licence: "Datenlizenz Deutschland Namensnennung 2.0",
     licenceUrl: "https://www.govdata.de/dl-de/by-2-0",
     credit:
-      "Datenquelle: Landeshauptstadt München, WC-Standorte (Datenlizenz Deutschland Namensnennung 2.0).",
+      "Datenquelle: Landeshauptstadt München, WC-Standorte, https://opendata.muenchen.de/dataset/wc_finder (Datenlizenz Deutschland – Namensnennung – Version 2.0, https://www.govdata.de/dl-de/by-2-0). Daten geändert: Öffnungszeiten in ein anderes Format übertragen, Einträge am selben Ort zusammengeführt.",
     report: "https://opendata.muenchen.de/dataset/wc_finder",
   },
   async fetch(get) {

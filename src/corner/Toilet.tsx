@@ -208,7 +208,12 @@ export function ToiletCard(p: ToiletProps) {
               {t.report}
             </a>
           ) : (
-            <span class="mute">{t.noReport}</span>
+            <>
+              <span class="mute">{t.noReport}</span>{" "}
+              <a href={l.url} rel="noreferrer">
+                {l.title}
+              </a>
+            </>
           )}
         </p>
       )}

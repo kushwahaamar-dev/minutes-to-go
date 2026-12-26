@@ -97,7 +97,7 @@ export const freiburg: Adapter = {
     licence: "Datenlizenz Deutschland, Namensnennung, Version 2.0 (dl-de/by-2.0)",
     licenceUrl: "https://www.govdata.de/dl-de/by-2-0",
     credit:
-      "Datengrundlage: Stadt Freiburg, www.freiburg.de (Datenlizenz Deutschland – Namensnennung – Version 2.0, dl-de/by-2-0). Daten geändert: Öffnungszeiten in ein anderes Format übertragen.",
+      "Datengrundlage: Stadt Freiburg, www.freiburg.de, https://www.govdata.de/suche/daten/offentliche-toiletten-in-freiburg-i-bra2f69 (Datenlizenz Deutschland – Namensnennung – Version 2.0, dl-de/by-2-0, https://www.govdata.de/dl-de/by-2-0). Daten geändert: Öffnungszeiten in ein anderes Format übertragen.",
     report: "mailto:gmf@freiburg.de",
   },
   async fetch(get) {
