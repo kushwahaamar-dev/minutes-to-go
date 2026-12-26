@@ -5,7 +5,7 @@ const minutes = (f: Format, n: number) =>
 
 export const sentence = {
   template:
-    "Bis zu {minutes} zu Fuß von einer Toilette, die laut Liste geöffnet ist, in {city}",
+    "In {city}: höchstens {minutes} zu Fuß bis zu einer Toilette, die laut Liste geöffnet ist",
   minutesLabel: "Gehminuten",
   cityLabel: (city: string) => `Stadt: ${city}. Ändern`,
   minutes,
@@ -22,10 +22,10 @@ export const sentence = {
     nz: "Neuseeland",
   },
   otherCities: "Andere Städte",
-  searchLabel: "Städte suchen",
+  searchLabel: "Städte durchsuchen",
   searchHint: "Stadt oder Land",
   found: (f: Format, n: number) =>
     `${f.number(n)} ${f.plural(n, { one: "Stadt gefunden", other: "Städte gefunden" })}`,
   noneFound: "Keine Stadt mit diesem Namen.",
-  notHere: "Ihre Stadt fehlt",
+  notHere: "Fehlt eine Stadt?",
 };

@@ -91,7 +91,7 @@ describe("loading a language", () => {
     const de = await loadWords("de");
     expect(wordsFor("de")).toBe(de);
     expect(de.sentence.minutesLabel).toBe("Gehminuten");
-    expect(de.app.menu).toBe(en.app.menu);
+    expect(de.app.menu).toBe("Menü");
     expect(en.sentence.minutesLabel).toBe("Minutes of walking");
   });
 
