@@ -77,7 +77,7 @@ def main():
 
             page.goto(base + "/how")
             page.wait_for_selector(".prose")
-            assert page.locator("text=What listed as open means").count() == 1
+            assert "What listed as open means" in page.inner_text(".prose")
             page.goto(base + "/after-dark")
             page.wait_for_selector(".dark")
             browser.close()
