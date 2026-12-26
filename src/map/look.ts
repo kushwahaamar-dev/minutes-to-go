@@ -19,8 +19,10 @@ export interface Look {
   lit: Rgb;
   casing: Rgb;
   glow: Rgb;
-  /** Glow strength, casing width, glow radius. */
-  composite: [number, number, number];
+  /** Glow strength and casing width. */
+  composite: [number, number];
+  /** Glow radius in device pixels. */
+  glowRadius: number;
 }
 
 export function lookAt(theme: MapTheme, zoom: number, dpr: number): Look {
@@ -45,7 +47,7 @@ export function lookAt(theme: MapTheme, zoom: number, dpr: number): Look {
       unsure.outlineFromPx * dpr,
       unsure.outlineToPx * dpr,
     ],
-    range: Math.max(radius * 2.5, lit.casingPx * dpr + 2),
+    range: lit.casingPx * dpr + 2,
     colours: {
       sea: parseColour(ground.sea),
       land: parseColour(ground.land),
@@ -57,6 +59,7 @@ export function lookAt(theme: MapTheme, zoom: number, dpr: number): Look {
     lit: parseColour(lit.color),
     casing: parseColour(lit.casing),
     glow: parseColour(glow.color),
-    composite: [glow.alpha, lit.casingPx * dpr, Math.max(radius, 0.01)],
+    composite: [glow.alpha, lit.casingPx * dpr],
+    glowRadius: radius,
   };
 }

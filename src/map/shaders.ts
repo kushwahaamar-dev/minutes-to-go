@@ -150,7 +150,7 @@ void main() {
     float line = dash * clamp(h - r + 0.5, 0.0, 1.0);
     float ring = clamp(min(h - r, r - (h - u_dash.z)) + 0.5, 0.0, 1.0) * dash;
     float q = mod(u + v, u_dash.w);
-    float stripe = clamp(min(q, u_outline.x - q) + 0.5, 0.0, 1.0);
+    float stripe = clamp(min(q, u_outline.x - q) + 0.5, 0.0, 1.0) * clamp(1.0 - abs(over), 0.0, 1.0);
     float inner = clamp(h - u_dash.z - r + 0.5, 0.0, 1.0);
     float wide = smoothstep(u_outline.y, u_outline.z, 2.0 * v_geo.z);
     second = mix(line, max(ring, stripe * inner), wide) * clamp(cutSecond + 0.5, 0.0, 1.0) * v_second;
@@ -169,12 +169,14 @@ void main() {
 export const COMPOSITE_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_field;
+uniform sampler2D u_glowMap;
 uniform vec3 u_quiet;
 uniform vec3 u_unsure;
 uniform vec3 u_lit;
 uniform vec3 u_casing;
 uniform vec3 u_glow;
-uniform vec3 u_look;
+uniform vec2 u_look;
+uniform vec2 u_size;
 uniform float u_range;
 out vec4 outColor;
 
@@ -183,9 +185,7 @@ vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 void main() {
   vec4 f = texelFetch(u_field, ivec2(gl_FragCoord.xy), 0);
   float e = f.b * (u_range + 2.0) - u_range;
-  float falloff = exp(-u_range / u_look.z);
-  float glow = (exp(-max(-e, 0.0) / u_look.z) - falloff) / (1.0 - falloff);
-  float a = u_look.x * max(glow, 0.0) * f.a;
+  float a = clamp(texture(u_glowMap, gl_FragCoord.xy / u_size).r * 4.0, 0.0, 1.0) * u_look.x;
   vec4 c = vec4(u_quiet * f.r, f.r);
   c = over(vec4(u_unsure * f.g, f.g), c);
   c = over(vec4(u_glow * a, a), c);
@@ -194,6 +194,43 @@ void main() {
   float fill = clamp(e + 0.5, 0.0, 1.0) * f.a;
   c = over(vec4(u_lit * fill, fill), c);
   outColor = c;
+}`;
+
+/** Lit coverage of the field, averaged over 4 x 4 pixels. */
+export const LOW_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D u_field;
+uniform float u_range;
+out vec4 outColor;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy) * 4;
+  float sum = 0.0;
+  for (int y = 0; y < 4; y++)
+    for (int x = 0; x < 4; x++) {
+      vec4 f = texelFetch(u_field, p + ivec2(x, y), 0);
+      float e = f.b * (u_range + 2.0) - u_range;
+      sum += clamp(e + 0.5, 0.0, 1.0) * f.a;
+    }
+  outColor = vec4(sum / 16.0);
+}`;
+
+/** One direction of a Gaussian blur, nine taps. */
+export const BLUR_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D u_source;
+uniform vec2 u_step;
+uniform vec2 u_size;
+out vec4 outColor;
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_size;
+  float sum = 0.0;
+  float total = 0.0;
+  for (int k = -4; k <= 4; k++) {
+    float w = exp(-float(k * k) / 8.0);
+    sum += w * texture(u_source, uv + u_step * float(k)).r;
+    total += w;
+  }
+  outColor = vec4(sum / total);
 }`;
 
 export const GROUND_VERT = `#version 300 es

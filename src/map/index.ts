@@ -80,27 +80,17 @@ class Layer implements CustomLayerInterface {
   onAdd(map: MapLibreMap, gl: WebGL2RenderingContext) {
     this.map = map;
     this.gl = gl;
-    const canvas = map.getCanvas();
-    canvas.addEventListener("webglcontextlost", this.lost);
-    canvas.addEventListener("webglcontextrestored", this.restored);
     this.build();
   }
 
   onRemove() {
-    const canvas = this.map?.getCanvas();
-    canvas?.removeEventListener("webglcontextlost", this.lost);
-    canvas?.removeEventListener("webglcontextrestored", this.restored);
     this.drop();
   }
 
-  private lost = () => {
+  /** The context is gone: its buffers went with it. */
+  lose() {
     this.renderer = undefined;
-  };
-
-  private restored = () => {
-    this.build();
-    this.map?.triggerRepaint();
-  };
+  }
 
   /** Puts the city, and the reach shown, on the card. Also how a lost context comes back. */
   build() {
@@ -162,6 +152,14 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.once("load", () => map.addLayer(layer));
+  // MapLibre drops custom layers with the context; ours is put back and filled again from what the stage holds.
+  map.on("webglcontextlost", () => layer.lose());
+  const restore = () => {
+    if (map.getLayer(layer.id)) return;
+    if (map.isStyleLoaded()) map.addLayer(layer);
+    else map.once("styledata", restore);
+  };
+  map.on("webglcontextrestored", restore);
 
   const overlay = document.createElement("canvas");
   overlay.style.cssText =
