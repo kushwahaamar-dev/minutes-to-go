@@ -22,7 +22,7 @@ test("Hong Kong keeps only toilets, reads 24 hours, and closes a suspended one",
     ["hk-7", true, "read"],
     ["hk-1443", true, "none"],
   ]);
-  expect(toilets[0]!.name).toBe("Wa Hing Lane Public Toilet & Bathhouse");
+  expect(toilets[0]!.name).toBe("Harbour Lane Public Toilet & Bathhouse");
   expect(toilets[1]!.hours.seasons[0]!.week[2]).toEqual([[0, 1440]]);
 });
 
@@ -72,8 +72,8 @@ test.each([
 });
 
 test("Hong Kong names a urinal a urinal", () => {
-  expect(hongKong("Kimberley Road Urinal Toilet", "N/A").urinalOnly).toBe(true);
-  expect(hongKong("Kimberley Road Public Toilet", "N/A").urinalOnly).toBe(false);
+  expect(hongKong("Example Road Urinal Toilet", "N/A").urinalOnly).toBe(true);
+  expect(hongKong("Example Road Public Toilet", "N/A").urinalOnly).toBe(false);
 });
 
 const viennaOf = (hours: string, limit: string) =>

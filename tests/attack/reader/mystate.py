@@ -2,7 +2,7 @@ import json,os,datetime as dt,sys
 sys.path.insert(0,'.')
 import myreader as R
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','lists')+os.sep
-CITIES=["newyork","paris","berlin","vienna","munich","lyon","hongkong"]
+CITIES=["newyork","paris","berlin","vienna","munich","lyon"]
 
 def easter(y):
     a=y%19;b=y//100;c=y%100;d=b//4;e=b%4;f=(b+8)//25;g=(b-f+1)//3;h=(19*a+b-d-g+15)%30

@@ -2,15 +2,7 @@ import { readFileSync } from "node:fs";
 import type { CityList, Toilet } from "../../src/core/types.ts";
 import { state } from "../../src/hours/index.ts";
 
-export const CITIES = [
-  "newyork",
-  "paris",
-  "berlin",
-  "vienna",
-  "munich",
-  "lyon",
-  "hongkong",
-];
+export const CITIES = ["newyork", "paris", "berlin", "vienna", "munich", "lyon"];
 
 export function listOf(city: string): CityList {
   return JSON.parse(

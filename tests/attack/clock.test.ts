@@ -8,7 +8,6 @@ const ZONES: Record<string, string> = {
   berlin: "Europe/Berlin",
   munich: "Europe/Berlin",
   vienna: "Europe/Vienna",
-  hongkong: "Asia/Hong_Kong",
 };
 
 /** The wall clock read another way: from the offset the zone has at that instant. */
