@@ -87,6 +87,9 @@ export function MapView(p: MapViewProps) {
     };
   }, [empty, live]);
 
+  const nearest =
+    empty?.nearest && p.network ? p.network.toilets[empty.nearest.toilet] : undefined;
+
   const opening = () => around(p.centre.lon, p.centre.lat, HEART);
 
   useEffect(() => {
@@ -156,12 +159,12 @@ export function MapView(p: MapViewProps) {
       )}
       {empty && (
         <div class="nothing" role="status" data-clear>
-          {empty.nearest && p.network ? (
+          {empty.nearest && nearest ? (
             <>
               <p>
                 {w.map.none(
                   f,
-                  p.network.toilets[empty.nearest.toilet]!.name,
+                  nearest.name || nearest.where || "",
                   empty.nearest.metres,
                   empty.nearest.octant,
                 )}
