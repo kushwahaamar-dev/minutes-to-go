@@ -2,6 +2,8 @@
 
 This page says what was checked about the toilets listed as open late, how, and what came out. All checks were made on 26 December 2026. The verdicts are in `lists/checked/<city>.json`, one record per entry: `id`, `verdict`, `source`, `date`, `words`. The ids are the ones in the researchers' cleaned lists. The engine treats a `contradicted` entry as unsure and the card shows the `words`.
 
+London was taken out of the site after this check, because only a third of its entries have readable hours (see `data/lists/LICENCES.md`). Its figures and paragraphs below are kept as the record of what was checked; its verdict file is no longer in `lists/checked`.
+
 ## What was checked
 
 | Group                                                              | Entries                                   | How they were chosen                                                               |

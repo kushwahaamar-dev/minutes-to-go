@@ -6,7 +6,7 @@ import { readHours } from "../hours.ts";
 const WFS =
   "https://gdi.berlin.de/services/wfs/toiletten?service=WFS&version=2.0.0&request=GetFeature&typeNames=toiletten:toiletten&outputFormat=application/json&srsName=EPSG:4326";
 const RECORD =
-  "https://gdi.berlin.de/geonetwork/srv/api/records/d2c21f9d-3bdf-44d5-bc6e-5edf4b305fbe";
+  "https://gdi.berlin.de/geonetwork/srv/api/records/d2c21f9d-3bdf-44d5-bc6e-5edf4b305fbe/formatters/xml";
 
 /**
  * The list's own description (Oeffentliche_Toiletten.pdf, gdi.berlin.de) names the groups:
@@ -85,10 +85,9 @@ export const berlin: Adapter = {
         "raucherlokal",
       ],
     );
-    const revision =
-      /"#text": "(\d{4}-\d\d-\d\d)"\s*\}\s*\},?\s*"gmd:dateType":\s*\{[^}]*\{[^}]*"@codeListValue": "revision"/s.exec(
-        raw.meta!,
-      );
+    const revision = [...raw.meta!.matchAll(/<gmd:CI_Date>(.*?)<\/gmd:CI_Date>/gs)]
+      .find((m) => /codeListValue="revision"/.test(m[1]!))?.[1]
+      ?.match(/<gco:Date[^>]*>(\d{4}-\d\d-\d\d)</)?.[1];
     const toilets: Toilet[] = features.map(({ geometry, properties: p }) => {
       const [lon, lat] = geometry.coordinates as [number, number];
       const category = p.kategorie ?? "";
@@ -118,6 +117,6 @@ export const berlin: Adapter = {
         link: null,
       };
     });
-    return { toilets, changed: revision?.[1] ?? null };
+    return { toilets, changed: revision ?? null };
   },
 };
