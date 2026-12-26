@@ -1,53 +1,228 @@
+import type { Format } from "../format.ts";
+import type { CityFacts } from "../../know/facts.ts";
+
+/** Figures that come from the code or from the lists are passed in; none is typed here. */
+export interface Rules {
+  staleDays: number;
+  deadDays: number;
+  minReadable: number;
+  pace: number;
+  slowPace: number;
+  snapMetres: number;
+  sameMetres: number;
+}
+
 export const how = {
   title: "How we know",
-  intro:
-    "What the numbers on the map mean, where each list comes from, and how old it is.",
-  rules: {
-    title: "What listed as open means",
-    items: [
-      "A toilet is listed as open when the city's own list has it, working, for anyone to use, and its listed hours for that date include that minute.",
-      "Hours not known covers a toilet with no hours, with hours we cannot read, a café or front desk where you ask, a customers-only toilet and every toilet that is only on OpenStreetMap. On a public holiday it covers everything except toilets listed around the clock, unless the list itself says something about holidays.",
-      "Listed as shut means the listed hours leave that moment out.",
-      "Nothing is listed as open is the dark part of the map. It does not mean there is no toilet.",
-    ],
+  loading: "Loading the lists.",
+  intro: (date: string) =>
+    `This page says how the map decides what to light, how a walk is measured, where each city's list comes from and what is known to be wrong with it. Every figure on it is counted from the lists when the site is built, or in your browser when the lists have loaded. The lists were taken on ${date}.`,
+  contents: "On this page",
+  sections: {
+    rules: "What listed as open means",
+    walk: "How the walk is measured",
+    lists: "The lists, one by one",
+    night: "The night, checked",
+    privacy: "What the page does with your position",
+    wrong: "Telling a city that an entry is wrong",
+    numbers: "The numbers as a file",
+    credits: "Credits and licences",
+    missing: "Your city is not here",
   },
-  distance: {
-    title: "Distance",
-    text: "Walking distance along streets and paths from OpenStreetMap, at 1.2 metres a second, or 0.8 for a slow walk. Nothing is added for lights, stairs or queues. A walk of 10 minutes is 720 metres.",
+  rules: {
+    lead: "The map reports what a list says and nothing more. A toilet is listed as open at a given minute when all of these hold:",
+    all: [
+      "It is on the city's own list, and not only on OpenStreetMap.",
+      "The list does not call it closed or out of order.",
+      "Anyone may use it. It is not for customers only, and it is not a place where you have to ask.",
+      "It is not a urinal only.",
+      "The hours on the list, for that date and that minute, include it.",
+      "No second source that we checked says otherwise.",
+    ],
+    shutTitle: "Listed as shut, and listed as out of order",
+    shut: "A toilet is listed as shut when its hours are readable and leave that minute out. It is listed as out of order when the list calls it closed or out of order. Neither lights a street.",
+    unknownTitle: "Hours not known",
+    unknownLead:
+      "A toilet is drawn as hours not known when the list does not settle the matter. That is the case when:",
+    unknown: (r: Rules) => [
+      "The list gives no hours for it.",
+      "The list gives hours in words we cannot read. We count these in the table below.",
+      "It is a café, a front desk or another place where you ask, or a toilet for customers.",
+      "It is on OpenStreetMap and not on the city's list.",
+      "The date is a public holiday in that city. Toilets the list gives around the clock stay listed as open, and so do those whose list says what holidays do. Everything else is hours not known.",
+      `The list is more than ${r.staleDays} days old on that date. After ${r.deadDays} days nothing is lit and every toilet is hours not known.`,
+      "A filter is on (step-free, free or changing table) and the list does not say. A toilet the list says does not have it drops out of the count.",
+    ],
+    newYork:
+      'One New York rule needs its own sentence. The Parks list gives most restrooms as "8am-4pm, Open later seasonally". From 1 April to 31 October we treat the hours outside 8am to 4pm as hours not known. From 1 November to 31 March we treat them as listed as shut. The split follows the Parks Department\'s own definition of its in-season restrooms.',
+    dark: "The dark part of the map means that nothing is listed as open within the minutes you chose. It does not mean there is no toilet there. Urinals are on the lists too, and they are never counted.",
+    tableTitle: "What each list holds",
+    columns: ["City", "Listed", "Out of order", "Working", "Readable", "Not known"],
+    caption: (r: Rules, f: Format) =>
+      `Entries that are urinals only are left out. "Out of order" counts entries the list calls closed or out of order. "Readable" is the share of working entries whose hours we can read, and "Not known" the share that are hours not known. A city is taken only when that is at least ${f.number(Math.round(r.minReadable * 100))} percent.`,
+    share: (n: number, of: number, f: Format) =>
+      `${f.number(Math.round((n / of) * 100))}%`,
+  },
+  walk: {
+    pace: (r: Rules, f: Format, minutes: number) =>
+      `A walk is measured along the streets and paths of OpenStreetMap, at ${f.number(r.pace)} metres a second, or ${f.number(r.slowPace)} when you choose a slow walk. A walk of ${f.number(minutes)} minutes is ${f.number(Math.round(minutes * 60 * r.pace))} metres, or ${f.number(Math.round(minutes * 60 * r.slowPace))} metres slowly. The same pace is used for everybody.`,
+    join: (r: Rules) =>
+      `A toilet is joined to the nearest street within ${r.snapMetres} metres, never across water and never across a road nobody may walk along, such as a motorway. The walk from the door to that street counts. A toilet from OpenStreetMap within ${r.sameMetres} metres of a listed one is taken to be the same toilet.`,
+    leftOutTitle: "What the walk leaves out",
+    leftOut: [
+      "Traffic lights and waiting at crossings.",
+      "Queues at the door.",
+      "Stairs and slopes. Steps that OpenStreetMap has mapped are used, and no time is added for them.",
+      "Whether the way itself is step-free. The step-free filter is about the toilet, as the list describes it. The walk then avoids steps that OpenStreetMap knows about. It knows nothing of kerbs, steep slopes or a lift that is out of service, so a toilet with no step can have a way to it that does.",
+      "Weather, the time of day on the street, and whether a street feels safe.",
+    ],
+    unjoined:
+      "Some listed toilets could not be joined to a street you can walk. They are on the lists and in the counts, and they never light a street.",
+    figure: {
+      label: "A corner, a toilet, and a street that ends between them",
+      corner: "Your corner",
+      toilet: "Listed as open",
+      end: "The street ends",
+      block: "Buildings",
+      minutes: (n: number, f: Format) =>
+        n === 1 ? "1 minute" : `${f.number(n)} minutes`,
+      line: "Straight line",
+      route: "The walk",
+      caption: (straight: string, walk: string, straightMin: string, walkMin: string) =>
+        `In a straight line the toilet is ${straight} from the corner, about ${straightMin}. The street the corner is on stops before it gets there, so the walk goes back to the last cross street, up, and along: ${walk}, about ${walkMin}. The map uses the walk. This is why a toilet that looks near can leave your street dark.`,
+    },
+    distanceTable: {
+      columns: [
+        "City",
+        "OpenStreetMap extract of",
+        "Street length",
+        "Listed toilets no street joins",
+      ],
+      km: (km: number, f: Format) => `${f.number(km)} km`,
+    },
   },
   lists: {
-    title: "The lists",
-    row: (title: string, owner: string, licence: string, fetched: string) =>
-      `${title}, kept by ${owner}. Licence: ${licence}. Taken on ${fetched}.`,
-    stale:
-      "A list older than 45 days is marked where the numbers are. Older than a year, nothing is lit.",
-    loading: "Loading the lists.",
+    intro:
+      "Each list is kept by the city or by whoever runs its toilets. We reduce each list to one format: we read its hours, merge entries that sit at the same spot, and mark one closed when the list's own note says so. We add no toilet and change no hour. The lists are fetched again every night, and a file is rewritten only when something in it changed.",
+    kept: (owner: string) => `, kept by ${owner}. Licence: `,
+    credit: (text: string) => `Credit line: ${text}`,
+    taken: (fetched: string, changed: string | null) =>
+      changed
+        ? `We took it on ${fetched}. The owner last changed it on ${changed}.`
+        : `We took it on ${fetched}. The list carries no date of change, so we cannot show that the owner changed it in the last year.`,
+    old: (days: number) => `This list is ${days} days old at the time of reading.`,
+    counts: (f: Format, c: CityFacts, day: string) =>
+      `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at 23:00 and ${f.number(c.openAt4)} at 04:00.`,
+    wrongTitle: "Known to be wrong or missing",
+    report: "Tell the owner that an entry is wrong:",
+    noReport: "The list gives no address for reports. Its page:",
+    known: {
+      newyork: (c: CityFacts, f: Format) => [
+        `${f.number(c.contradictedLibraries)} public library branches print their Tuesday and Thursday hours as "10:00 pm - 7:00 pm" where 10:00 am was meant. We opened every one of those pages: they close between 6 and 8 pm on a Wednesday. Our reader refuses such a range and each of these is marked as contradicted.`,
+        "Hudson River Park gives Pier 45 and the Chelsea Waterside toilets shorter hours on its own page than the city's list does.",
+        "Most Parks restrooms read \"8am-4pm, Open later seasonally\". No page other than the city's own says they are shut after four in winter. Bryant Park's own page gives later hours, so the list is wrong there.",
+        "Grand Central Terminal and Moynihan Train Hall have public restrooms that this list does not carry with hours.",
+        "Tennis and golf venues are customer venues. A stranger may be asked to pay or may be turned away.",
+      ],
+      paris: () => [
+        'Two sampled entries carry a placeholder range, "00h00 - 01h00" and "06h00 - 06h02".',
+        "No sanisette could be checked one by one, because nobody else writes about a single one.",
+      ],
+      berlin: () => [
+        "The city's own file says some 24-hour toilets close in hard frost. The list has no field for that, so they stay listed as open.",
+      ],
+      vienna: () => [
+        'A toilet at the Donauinsel is listed around the clock, and the city\'s own record marks it "Wintersperre" in a column we do not read.',
+        "The attended toilet at Stephansplatz is listed around the clock. Wiener Linien says the attended hours end earlier, and that at night only an accessible cabin with a Euro key stays in use.",
+      ],
+      munich: () => [
+        "The operator refused 24-hour opening of the toilets in the central U-Bahn stations. A council report gives their hours as 6 am to midnight, and does not name the ones we sampled.",
+      ],
+      lyon: () => [
+        "Place Guichard is listed from 6 am to 2 am. The tourist office gives 6 am to 10 pm.",
+      ],
+      hongkong: () => [
+        'Every entry with hours says "24 hours". The department told the Legislative Council in December 2023 that its public toilets are in use 24 hours a day and free of charge. The list has no price, so "free" rests on that paper.',
+        "Many entries were last edited years ago. The department runs the toilets and publishes the register itself, so an unchanged entry still counts, and the date is shown with the toilet.",
+        "No public holidays are set for Hong Kong, because every entry with hours says 24 hours.",
+      ],
+    } as Record<string, (c: CityFacts, f: Format) => string[]>,
   },
-  numbers: {
-    title: "The numbers",
-    text: "Every figure on the site is worked out from the lists in this page or when the site is built. The figures for a Wednesday, a Saturday and a Sunday are in one file.",
-    link: "docs/numbers.json",
-  },
-  left: {
-    title: "Cities that were looked at",
-    items: [
-      "London: 33 percent of the working entries have readable hours, under the 60 percent a city needs.",
-      "Edinburgh and York: hours for about a quarter of the entries.",
-      "The Hague: the record carries no licence.",
-      "Canberra: the licence is not confirmed, and about 54 percent of the hours are readable.",
-      "Melbourne, Helsinki, Adelaide and Barcelona: the lists have no opening hours.",
-      "Zurich, Sydney, Amsterdam, Seoul and Taipei: not checked, because a server did not answer or no list was found.",
+  night: {
+    lead: "A street lit at 23:00 rests on one line of a list. On 26 December 2026 we looked for a second source for the toilets that the lists give as open late.",
+    method: [
+      "In New York we looked at every entry listed as open at 23:00 or at 04:00 on a Wednesday in December, and at a sample of Parks restrooms listed 8 am to 4 pm. In the other cities we drew 25 entries at random from the active ones, with a fixed seed, so the draw can be repeated. Hong Kong was not sampled: the department says its toilets are in use round the clock.",
+      "For each entry we looked for a page written by someone other than the list's owner: the operator, the park or the station, a council page, a news report or a place directory with hours. We wrote down the address, the date and a few words.",
+      "A verdict is confirmed when a second source gives hours that include the moment. It is contradicted when a second source says it is shut then, or that the entry is not what the list says. It is nothing found when there is no usable page, or the pages disagree.",
+      "OpenStreetMap was not used as a second source. Toilet maps that copy the city's open data were not counted either.",
+    ],
+    tableTitle: "What came out",
+    columns: ["City", "Entries checked", "Confirmed", "Contradicted", "Nothing found"],
+    nightTitle: "Listed as open late",
+    nightColumns: ["City", "At 23:00", "At 04:00"],
+    nightCaption: (date: string) =>
+      `Toilets listed as open on Wednesday ${date}, after the contradicted entries are set aside.`,
+    limits: [
+      "Nobody went to a door. A verdict says what a page said on 26 December.",
+      "Many venues have special hours between 24 December and 1 January. A page for those days was used only when it showed an ordinary Wednesday.",
+      "For most sampled entries nothing was found. A sentence that a toilet in Paris, Berlin, Vienna, Munich or Lyon is listed as open at night rests on the list alone.",
     ],
   },
   privacy: {
-    title: "What this page sends",
-    text: "Nothing. After the page and a city's files have loaded, using the map makes no request. Where you are, what you looked at and what you chose stay in this page. The address keeps its settings after the #, which browsers do not send.",
+    lead: "This site is static files. No server takes anything from you. This is what the page does with where you are:",
+    items: [
+      "It asks the browser for your position only when you press the button for it, and the browser asks you first.",
+      "It turns the position into a corner of the map inside your browser. If you are outside the city, it says so and does nothing else.",
+      "It does not send the position anywhere. After the page has loaded, it asks only for a city's own two files when you change city, and for the lists and numbers.json on this page and on After dark. Everybody gets the same files. The page's content security policy allows connections to this site only.",
+      "It keeps nothing: no cookies, no stored settings, no accounts, no analytics.",
+      "The corner you choose, by tapping, by searching or by position, is written into the address after the #, together with the minutes, the hour and the filters. Browsers do not send what comes after the #. A link you copy carries that corner with it, so send the link only if you are content to send that place.",
+      "The pictures you can save show the city, the hour and the count. They never show a position.",
+    ],
+  },
+  wrong: {
+    text: "Every toilet on the map has a link to the page where its owner takes reports. The owner of each list is named above, with that address where one exists. This site takes no reports and keeps none. When you write, give the name of the toilet, the day and time, and what you saw.",
+  },
+  numbers: {
+    text: (monday: string, saturday: string, sunday: string) =>
+      `The counts and shares on this site are in one file, for Wednesday ${monday}, Saturday ${saturday} and Sunday ${sunday}, hour by hour, with and without the step-free filter. It is made from the same files the site serves.`,
+    link: "numbers.json",
+  },
+  credits: {
+    osm: "Streets, water, parks and names come from OpenStreetMap, © OpenStreetMap contributors, under the Open Database Licence.",
+    fonts:
+      "The typefaces are Newsreader and Schibsted Grotesk, both under the SIL Open Font Licence.",
+    code: "The code is under the MIT licence. The street files are under the Open Database Licence. Each list keeps its owner's licence, given in its section above.",
+    madeBy: "Made by",
+    author: "Amar Kushwaha",
+    authorUrl: "https://amarkushwaha.com",
   },
   missing: {
-    title: "Your city is not here",
-    text: "A city is taken when its own list covers the whole city, gives readable opening hours for at least 60 percent of its working entries, has a licence that allows reuse, and was changed in the last year or is a live register. The list is kept by the city or by whoever runs the toilets.",
-    letter: "A short text to send to a council:",
-    letterText:
-      "Please publish the public toilets of the city as open data, with opening hours for each day, under a licence that allows reuse, and keep the file up to date.",
+    lead: "A city is taken when all of these hold:",
+    needs: (r: Rules, f: Format) => [
+      "Its own list covers the whole city.",
+      `The list has readable opening hours for at least ${f.number(Math.round(r.minReadable * 100))} percent of its working entries.`,
+      "Its licence allows reuse.",
+      "It was changed in the last year, or it is a register kept live.",
+      "It is kept by the city or by whoever runs the toilets, and not by volunteers.",
+    ],
+    none: "There is no mode for everywhere else. Without a list, there is no city.",
+    leftTitle: "Cities that were looked at and left out",
+    leftDate: "As of 26 December 2026:",
+    left: [
+      "London: hours we can read for 638 of 1,919 working entries, 33 percent, under the 60 percent a city needs. Edinburgh and York came from the same source, with hours for about a quarter.",
+      "The Hague: the record carries no licence.",
+      'Canberra: the licence is not confirmed, and 106 of 229 entries say "during sport bookings/reserve hours", which leaves about 54 percent readable.',
+      "Melbourne, Helsinki, Adelaide and Barcelona: the lists have no opening hours.",
+      "Zurich, Sydney, Amsterdam, Seoul and Taipei: not checked. A server did not answer, or no list was found.",
+    ],
+    letterTitle: "A text to send to a council",
+    letterNote: "Click the text to select all of it.",
+    letter: [
+      "Subject: Public toilets as open data",
+      "Dear colleagues,",
+      "Minutes to go is a free map that shows, hour by hour, which streets are within a few minutes' walk of a public toilet. It can only use lists that a city publishes itself.",
+      "Please publish the city's public toilets as an open data file with one row for each toilet: its name, address and position, whether it is working, who may use it, and its opening hours for each day of the week, including nights and public holidays. Please add a licence that allows reuse and the date of the last change, and keep the file up to date.",
+      "Thank you.",
+    ],
   },
 };

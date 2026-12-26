@@ -19,3 +19,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+The licence above covers the code. It does not cover the data.
+
+The street files in public/streets/ are made from OpenStreetMap, which is
+(c) OpenStreetMap contributors, and are available under the Open Database
+License (ODbL) 1.0: https://www.openstreetmap.org/copyright
+
+Each file in lists/ is a city's own list of public toilets, reduced to one
+format. It keeps its owner's licence, which its "list" block names with the
+owner, the credit line and the address of the licence text. The sentence that
+grants reuse for each list is in data/lists/LICENCES.md.

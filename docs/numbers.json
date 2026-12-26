@@ -15,6 +15,8 @@
     "changed": "2026-11-23"
    },
    "listed": 523,
+   "unjoined": 4,
+   "streetsMade": "2026-12-24",
    "streetKm": 16252,
    "days": {
     "wednesday": [
@@ -3130,6 +3132,8 @@
     "changed": "2026-12-18"
    },
    "listed": 803,
+   "unjoined": 16,
+   "streetsMade": "2026-12-25",
    "streetKm": 11598,
    "days": {
     "wednesday": [
@@ -6245,6 +6249,8 @@
     "changed": "2026-12-15"
    },
    "listed": 137,
+   "unjoined": 3,
+   "streetsMade": "2026-12-25",
    "streetKm": 1274,
    "days": {
     "wednesday": [
@@ -9360,6 +9366,8 @@
     "changed": "2026-12-26"
    },
    "listed": 233,
+   "unjoined": 2,
+   "streetsMade": "2026-12-25",
    "streetKm": 6605,
    "days": {
     "wednesday": [
@@ -12475,6 +12483,8 @@
     "changed": "2026-11-04"
    },
    "listed": 1097,
+   "unjoined": 24,
+   "streetsMade": "2026-12-25",
    "streetKm": 15660,
    "days": {
     "wednesday": [
@@ -15590,6 +15600,8 @@
     "changed": "2026-12-25"
    },
    "listed": 601,
+   "unjoined": 0,
+   "streetsMade": "2026-12-25",
    "streetKm": 3365,
    "days": {
     "wednesday": [
@@ -18705,6 +18717,8 @@
     "changed": null
    },
    "listed": 258,
+   "unjoined": 2,
+   "streetsMade": "2026-12-25",
    "streetKm": 7408,
    "days": {
     "wednesday": [

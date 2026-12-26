@@ -91,37 +91,6 @@ html:not([data-page="map"]) #plain {
   min-height: 44px;
 }
 
-#plain {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: var(--s6) var(--s4) var(--s7);
-}
-
-#plain h1 {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
-  margin-bottom: var(--s3);
-}
-
-#plain h2 {
-  font-size: var(--t-lead);
-  margin: var(--s5) 0 var(--s2);
-}
-
-#plain table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-#plain th,
-#plain td {
-  text-align: left;
-  padding: var(--s1) var(--s3) var(--s1) 0;
-  border-bottom: 1px solid var(--rule);
-  font-weight: var(--text-plain);
-  vertical-align: top;
-}
-
 @media (min-width: 900px) {
   .frame {
     grid-template-columns: minmax(0, 1fr) 380px;

@@ -1,0 +1,184 @@
+/* The plain pages: what the build writes into <main id="plain"> and what /how shows. It is
+   inlined into every page, so it styles the pages that never run a script. */
+html,
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--text-plain) var(--t-text) / 1.5 var(--text);
+}
+
+.prose {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: var(--s6) var(--s4) var(--s7);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose p,
+.prose ul,
+.prose ol,
+.prose figure {
+  margin: 0;
+}
+
+.prose h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: var(--s3);
+}
+
+.prose h2 {
+  font-size: var(--t-lead);
+  line-height: 1.25;
+  margin: var(--s6) 0 var(--s2);
+}
+
+.prose h3 {
+  font-size: var(--t-text);
+  margin: var(--s4) 0 var(--s2);
+}
+
+.prose h4 {
+  font-size: var(--t-small);
+  font-family: var(--plain);
+  font-weight: var(--plain-strong);
+  margin: var(--s3) 0 var(--s1);
+}
+
+.prose p + p,
+.prose p + ul,
+.prose p + ol,
+.prose ul + p,
+.prose ol + p,
+.prose p + .scroll,
+.prose .scroll + p,
+.prose ul + .scroll {
+  margin-top: var(--s3);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.prose a {
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}
+
+.prose .contents {
+  margin-top: var(--s4);
+}
+
+.prose .contents ul {
+  list-style: none;
+  padding: 0;
+  gap: var(--s1);
+  font-family: var(--plain);
+  font-size: var(--t-small);
+}
+
+.prose .scroll {
+  overflow-x: auto;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--plain);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose caption {
+  text-align: left;
+  padding-bottom: var(--s2);
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--s1) var(--s3) var(--s1) 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: var(--plain-plain);
+  vertical-align: top;
+}
+
+.prose thead th {
+  font-weight: var(--plain-strong);
+  border-bottom-color: var(--mute);
+}
+
+.prose .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.prose tbody th {
+  white-space: nowrap;
+}
+
+.prose .late tbody th {
+  white-space: normal;
+}
+
+.prose td.hours {
+  white-space: pre-line;
+}
+
+.prose .credit {
+  color: var(--mute);
+  font-size: var(--t-small);
+}
+
+.prose .city {
+  border-top: 1px solid var(--rule);
+  margin-top: var(--s4);
+}
+
+.prose .city h3 {
+  margin-top: var(--s3);
+}
+
+.prose .city p + p {
+  margin-top: var(--s2);
+}
+
+.prose .drawing {
+  margin: var(--s4) 0;
+}
+
+.prose .drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 500px;
+}
+
+.prose .drawing figcaption {
+  margin-top: var(--s2);
+  color: var(--mute);
+}
+
+.prose .letter {
+  border-left: 2px solid var(--mute);
+  padding-left: var(--s3);
+  user-select: all;
+}
+
+.prose .letter p + p {
+  margin-top: var(--s2);
+}
+
+.prose .made {
+  margin-top: var(--s4);
+}
