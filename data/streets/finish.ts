@@ -9,7 +9,7 @@ import type { Kind } from "./rules.ts";
 export const KINDS: Kind[] = ["street", "main", "path", "steps", "square", "bridge"];
 
 const MIN_COMPONENT = 1000;
-const TOLERANCE = 2;
+const TOLERANCE = 2.5;
 /** Lines shorter than this carry no street name: the street's spot in the search list has it. */
 const NAME_FROM = 25;
 
@@ -38,11 +38,11 @@ export function dropIslands(g: Graph): { parts: number; metres: number } {
   return { parts: removed.size, metres };
 }
 
-const JOIN = 8;
-const CLUSTER = 14;
+const JOIN = 3;
+const CLUSTER = 6;
 const STUB = 12;
 /** Dead ends without a name, which are mostly drives and alleys, may be this long before they go. */
-const NAMELESS_STUB = 30;
+const NAMELESS_STUB = 40;
 
 /**
  * Cleans up what mapping leaves behind: junctions drawn a few metres apart

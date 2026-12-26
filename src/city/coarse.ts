@@ -7,6 +7,8 @@ const GROUND_TOLERANCE = 1400;
 const ROAD_TOLERANCE = 1400;
 /** Ground whose outside is narrower than this (world units, about 300 m) is left out. */
 const GROUND_SMALLEST = 10000;
+/** Main road pieces shorter than this, in metres, are mostly junction clutter. */
+const ROAD_SHORTEST = 80;
 const COARSE_RANK = 1;
 
 const snap = (v: number): number => Math.round(v / QUANTUM) * QUANTUM;
@@ -46,7 +48,7 @@ export function makeCoarse(s: Streets): Coarse {
   const x: number[] = [];
   const y: number[] = [];
   for (let i = 0; i < L.a.length; i++) {
-    if (L.kind[i] !== 1) continue;
+    if (L.kind[i] !== 1 || L.metres[i]! < ROAD_SHORTEST) continue;
     const lo = L.first[i]!;
     const hi = L.first[i + 1]!;
     const xs = L.x.subarray(lo, hi);

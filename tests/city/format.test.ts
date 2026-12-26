@@ -72,7 +72,7 @@ function small(): Streets {
     lines: {
       a: Uint32Array.from([0, 1, 2]),
       b: Uint32Array.from([1, 2, 2]),
-      metres: Float32Array.from([40.5, 37.5, 90].map(Math.fround)),
+      metres: Float32Array.from([40.5, 96.5, 90].map(Math.fround)),
       kind: Uint8Array.from([0, 1, 5]),
       name: Uint16Array.from([1, 0, 2]),
       first: Uint32Array.from(first),

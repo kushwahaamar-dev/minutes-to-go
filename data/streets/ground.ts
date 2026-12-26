@@ -6,8 +6,8 @@ import type { GroundIn } from "./source.ts";
 
 /** Land, water and green as rings of whole numbers, one entry per polygon. */
 export function groundOf(input: GroundIn[], mpu: number): Ground[] {
-  const tolerance = { land: 4, water: 6, green: 10, border: 0 };
-  const smallest = { land: 5000, water: 3000, green: 10000, border: 0 };
+  const tolerance = { land: 4, water: 6, green: 12, border: 0 };
+  const smallest = { land: 5000, water: 5000, green: 20000, border: 0 };
   const out: Ground[] = [];
   for (const g of input) {
     if (g.kind === "border") continue;

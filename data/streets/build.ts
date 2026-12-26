@@ -15,7 +15,7 @@ import { buildNetwork } from "./network.ts";
 import { prove } from "./proof.ts";
 import { labelsOf, spotsOf } from "./places.ts";
 
-const MAX_STREET_SPOTS = 10000;
+const MAX_STREET_SPOTS = 3000;
 
 export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
   const extract = await loadExtract(input);
