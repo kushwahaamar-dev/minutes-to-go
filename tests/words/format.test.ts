@@ -91,6 +91,14 @@ describe("format", () => {
       expect(paris.percent(1)).toBe("100%");
     });
 
+    it("starts a sentence with a capital", () => {
+      expect(paris.percent(0.0004, true)).toBe("Less than 1%");
+      expect(paris.percent(0.544, true)).toBe("54%");
+      expect(plain(formatFor("de", "berlin").percent(0.0004, true))).toBe(
+        "Weniger als 1 %",
+      );
+    });
+
     it("does not round almost everything up to all of it", () => {
       expect(paris.percent(0.9951)).toBe("99%");
     });

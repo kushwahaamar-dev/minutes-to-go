@@ -3,7 +3,7 @@ import { PACE } from "../app/state.ts";
 import { SAME_METRES, SNAP_METRES } from "../engine/network.ts";
 import { DEAD_DAYS, STALE_DAYS } from "../hours/index.ts";
 import type { Rules } from "../words/en/how.ts";
-import type { Format } from "../words/format.ts";
+import { formatFor, type Format } from "../words/format.ts";
 import type { Speech } from "../words/speech.ts";
 import { drawing } from "./drawing.ts";
 import { MIN_READABLE, SHORT_LIST, type CityFacts } from "./facts.ts";
@@ -183,7 +183,7 @@ export function howPage(
       "walk",
       p(k.walk.pace(RULES, f, 10)) +
         p(k.walk.join(RULES)) +
-        drawing(k.walk.figure, f, RULES.pace) +
+        drawing(k.walk.figure, formatFor(say.lang, ""), RULES.pace) +
         tag("h3", esc(k.walk.leftOutTitle)) +
         ul(k.walk.leftOut) +
         p(k.walk.unjoined) +

@@ -50,27 +50,27 @@ The street files are an adapted OpenStreetMap database and are available under t
 
 The cities that are in, with the list that lights each:
 
+<!-- prettier-ignore-start -->
 <!--cities-->
-
-| City          | List and owner                                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Berlin        | Öffentliche Toiletten, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin                                                              |
-| Bologna       | Bagni pubblici, Comune di Bologna                                                                                                                          |
-| Brisbane      | Public Toilets in Brisbane, Brisbane City Council (from the National Public Toilet Map, Australian Government Department of Health, Disability and Ageing) |
-| Cologne       | Öffentliche Toiletten Köln, AWB Abfallwirtschaftsbetriebe Köln                                                                                             |
-| Freiburg      | Öffentliche Toiletten in Freiburg i. Br., Stadt Freiburg im Breisgau, Immobilienmanagement Freiburg (IMF)                                                  |
-| Hong Kong     | FEHD facility and service locations (map type: Public Toilets), Food and Environmental Hygiene Department, Hong Kong                                       |
-| Lyon          | Toilettes publiques de la commune de Lyon, Ville de Lyon                                                                                                   |
-| Munich        | WC-Standorte der Landeshauptstadt München, Landeshauptstadt München                                                                                        |
-| New York      | Public Restrooms, City of New York, NYC Open Data                                                                                                          |
-| Paris         | Toilettes publiques, Ville de Paris                                                                                                                        |
-| Rostock       | Toiletten (Standorte der Toiletten in der Hanse- und Universitätsstadt Rostock), Hanse- und Universitätsstadt Rostock (OpenData.HRO)                       |
-| San Francisco | San Francisco Public Bathrooms and Water Fountains, City and County of San Francisco, DataSF                                                               |
-| Strasbourg    | Lieux - Toilettes publiques, Ville et Eurométropole de Strasbourg                                                                                          |
-| Vienna        | Öffentliche WC Anlagen Standorte Wien, Stadt Wien                                                                                                          |
-| Wellington    | WCC Public Toilets, Wellington City Council                                                                                                                |
-
+| City | List and owner |
+|---|---|
+| Berlin | Öffentliche Toiletten, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin |
+| Bologna | Bagni pubblici, Comune di Bologna |
+| Brisbane | Public Toilets in Brisbane, Brisbane City Council (from the National Public Toilet Map, Australian Government Department of Health, Disability and Ageing) |
+| Cologne | Öffentliche Toiletten Köln, AWB Abfallwirtschaftsbetriebe Köln |
+| Freiburg | Öffentliche Toiletten in Freiburg i. Br., Stadt Freiburg im Breisgau, Immobilienmanagement Freiburg (IMF) |
+| Hong Kong | FEHD facility and service locations (map type: Public Toilets), Food and Environmental Hygiene Department, Hong Kong |
+| Lyon | Toilettes publiques de la commune de Lyon, Ville de Lyon |
+| Munich | WC-Standorte der Landeshauptstadt München, Landeshauptstadt München |
+| New York | Public Restrooms, City of New York, NYC Open Data |
+| Paris | Toilettes publiques, Ville de Paris |
+| Rostock | Toiletten (Standorte der Toiletten in der Hanse- und Universitätsstadt Rostock), Hanse- und Universitätsstadt Rostock (OpenData.HRO) |
+| San Francisco | San Francisco Public Bathrooms and Water Fountains, City and County of San Francisco, DataSF |
+| Strasbourg | Lieux - Toilettes publiques, Ville et Eurométropole de Strasbourg |
+| Vienna | Öffentliche WC Anlagen Standorte Wien, Stadt Wien |
+| Wellington | WCC Public Toilets, Wellington City Council |
 <!--/cities-->
+<!-- prettier-ignore-end -->
 
 Cities that were looked at and left out, with the reason, are in `data/lists/LICENCES.md` and on the page "Your city is not here".
 

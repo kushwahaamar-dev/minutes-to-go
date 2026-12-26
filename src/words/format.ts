@@ -14,8 +14,8 @@ export interface Format {
   number(n: number): string;
   /** A count. Always figures: "15", never "fifteen". */
   count(n: number): string;
-  /** A share from 0 to 1. Anything lit below one percent is "less than 1%", never "0%". */
-  percent(share: number): string;
+  /** A share from 0 to 1. Anything lit below one percent is "less than 1%", never "0%". `atStart` is for the start of a sentence: "Less than 1%". */
+  percent(share: number, atStart?: boolean): string;
   /** Minutes after midnight: "23:00", or "11 pm" where English is written that way. Past 1440 is the next day. SUNRISE and SUNSET are named. */
   time(minute: number): string;
   /** "720 m" and "0.7 km", or "700 ft" and "0.4 mi", rounded so that nothing looks more exact than it is. */
@@ -93,8 +93,11 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
     units: imperial ? "imperial" : "metric",
     number,
     count: number,
-    percent(share) {
-      if (share > 0 && share < 0.01) return words.lessThan(percents.format(0.01));
+    percent(share, atStart = false) {
+      if (share > 0 && share < 0.01) {
+        const text = words.lessThan(percents.format(0.01));
+        return atStart ? text.charAt(0).toLocaleUpperCase(locale) + text.slice(1) : text;
+      }
       const whole = Math.round(share * 100);
       return percents.format((share < 1 ? Math.min(whole, 99) : whole) / 100);
     },

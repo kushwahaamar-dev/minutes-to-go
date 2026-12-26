@@ -182,10 +182,11 @@ describe("figures", () => {
     }
   });
 
-  it("are in feet and miles for a reader in the United States, in metres otherwise", () => {
-    const metric = plain(howPage(all, numbers, speech("en", "")).body);
-    expect(metric).toMatch(/80 m from the corner/);
-    const york = plain(howPage(all, numbers, { ...speech("en", "newyork") }).body);
-    expect(york).toMatch(/260 ft from the corner/);
+  it("are in metres on /how, which gives its rules in metres a second, whoever reads it", () => {
+    for (const city of ["", "newyork"]) {
+      const text = plain(howPage(all, numbers, speech("en", city)).body);
+      expect(text).toMatch(/80 m from the corner/);
+      expect(text).toContain("A walk of 10 minutes is 720 metres");
+    }
   });
 });
