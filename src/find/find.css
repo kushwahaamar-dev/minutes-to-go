@@ -4,17 +4,6 @@
   gap: var(--s3);
 }
 
-.find input {
-  width: 100%;
-  min-height: 44px;
-  padding: var(--s2) var(--s3);
-  background: var(--ground);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  font-family: var(--plain);
-  font-size: 1rem;
-}
-
 .find .locate {
   display: flex;
   align-items: center;

@@ -83,7 +83,7 @@ export const day: MapTheme = {
       [100, 1.25],
     ],
     appear: { open: 0, unsure: 12, shut: 15, out: 16 },
-    scale: { open: 1, unsure: 0.85, shut: 0.55, out: 0.55 },
+    scale: { open: 1, unsure: 0.75, shut: 0.55, out: 0.55 },
     open: { fill: "#ffffff", edge: "#131b24", ink: "#131b24" },
     unsure: { fill: "#f4f6f3", edge: "#131b24", ink: "#131b24" },
     shut: { fill: "#131b24", edge: "#131b24", ink: "#f4f6f3" },

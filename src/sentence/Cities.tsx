@@ -31,7 +31,7 @@ export function Cities(p: CitiesProps) {
   return (
     <div class="cities">
       <input
-        class="search"
+        class="field search"
         type="search"
         value={query}
         placeholder={s.searchHint}

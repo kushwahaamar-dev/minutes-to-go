@@ -55,6 +55,7 @@
   font-size: 0.78em;
   color: var(--mute);
   white-space: nowrap;
+  font-variant-numeric: proportional-nums;
 }
 
 @media (min-width: 600px) {

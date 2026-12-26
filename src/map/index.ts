@@ -2,7 +2,7 @@ import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import type { Coarse } from "../city/index.ts";
 import { WORLD } from "../core/types.ts";
 import { moveTo } from "./camera.ts";
-import { allInSight, holding, viewFor, withView, type Frame } from "./framing.ts";
+import { allVisible, holding, viewFor, withView, type Frame } from "./framing.ts";
 import { coarseNetwork } from "./coarse.ts";
 import { emptiness, type Nothing } from "./empty.ts";
 import { createHost, type Insets } from "./host.ts";
@@ -291,9 +291,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     reveal(points, box, padding = 56) {
-      const now = host.camera();
-      const view = { lon: lonOfX(now.cx), lat: latOfY(now.cy), zoom: now.zoom };
-      if (allInSight(view, frame(), points, padding / 2)) return;
+      if (allVisible(host.camera(), frame(), points, padding / 2)) return;
       moveTo(host, viewFor(box, frame(), padding), reduced());
     },
 

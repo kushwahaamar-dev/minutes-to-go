@@ -5,6 +5,7 @@ import { WORLD } from "../../src/core/types.ts";
 import { EASE_MS, moveTo } from "../../src/map/camera.ts";
 import {
   allInSight,
+  allVisible,
   around,
   free,
   holding,
@@ -13,7 +14,7 @@ import {
   type Frame,
 } from "../../src/map/framing.ts";
 import { HEARTS } from "../../src/map/hearts.ts";
-import { mercatorX, mercatorY } from "../../src/map/view.ts";
+import { mercatorX, mercatorY, unproject } from "../../src/map/view.ts";
 
 const frame: Frame = {
   width: 390,
@@ -112,4 +113,27 @@ test("a move is eased and short, and not eased at all for someone who asked for 
   moveTo(host, view, true);
   expect(host.jump).toHaveBeenCalledWith(view);
   expect(host.ease).toHaveBeenCalledTimes(1);
+});
+
+test("a toilet near the sheet's edge is not visible to the camera as it is, one well above it is", () => {
+  const spot = point(8.54, 47.37);
+  // The camera's middle is the middle of the whole map, 300 px down; the sheet covers from 340.
+  const cam = {
+    cx: mercatorX(8.54),
+    cy: mercatorY(47.37),
+    zoom: 15,
+    width: frame.width,
+    height: frame.height,
+  };
+  const at = (py: number) => {
+    const [mx, my] = unproject(
+      cam,
+      frame.width / 2,
+      frame.height / 2 + (frame.height / 2 - py),
+    );
+    return { ...cam, cx: mx / WORLD, cy: my / WORLD };
+  };
+  expect(allVisible(at(200), frame, [spot], 40)).toBe(true);
+  expect(allVisible(at(310), frame, [spot], 40)).toBe(false);
+  expect(allVisible(at(380), frame, [spot], 0)).toBe(false);
 });

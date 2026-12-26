@@ -98,6 +98,20 @@ export function allInSight(
   });
 }
 
+/** True when every point of the camera as it is lies in the uncovered part, at least `pad` pixels from its edge. */
+export function allVisible(
+  cam: Camera,
+  frame: Frame,
+  points: { x: number; y: number }[],
+  pad: number,
+): boolean {
+  const [x0, y0, x1, y1] = free(frame);
+  return points.every((p) => {
+    const [px, py] = project(cam, p.x, p.y);
+    return px >= x0 + pad && px <= x1 - pad && py >= y0 + pad && py <= y1 - pad;
+  });
+}
+
 /** The box of what the camera shows in the part nothing covers, widened to hold a point. */
 export function withView(
   cam: Camera,

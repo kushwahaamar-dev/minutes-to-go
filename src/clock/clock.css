@@ -49,12 +49,6 @@ button.figure {
   visibility: hidden;
 }
 
-.count .share {
-  display: inline-block;
-  min-width: 3ch;
-  text-align: right;
-}
-
 .count .age {
   font-size: var(--t-small);
 }

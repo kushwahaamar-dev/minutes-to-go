@@ -42,6 +42,7 @@ export function Find(p: FindProps) {
     <div class="find">
       <input
         ref={input}
+        class="field"
         type="search"
         aria-label={w.find.label}
         placeholder={w.find.label}

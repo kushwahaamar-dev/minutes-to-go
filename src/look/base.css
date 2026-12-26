@@ -62,6 +62,18 @@ input {
   outline-offset: 2px;
 }
 
+/* A box to type in: the place search and the city search. */
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  background: var(--ground);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-family: var(--plain);
+  font-size: 1rem;
+}
+
 /* A button is a word with a line round it. */
 .btn {
   appearance: none;

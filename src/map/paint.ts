@@ -46,7 +46,12 @@ function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook) {
   ctx.globalAlpha = p.alpha;
   ctx.fillStyle = look.fill;
   ctx.strokeStyle = look.edge;
-  ctx.lineWidth = p.state === "shut" || p.state === "out" ? 1 : Math.max(1.5, h * 0.12);
+  ctx.lineWidth =
+    p.state === "open"
+      ? Math.max(1.5, h * 0.12)
+      : p.state === "unsure"
+        ? Math.max(1.25, h * 0.08)
+        : 1;
   ctx.lineJoin = "miter";
   ctx.beginPath();
   ctx.rect(x, y, w, h);
