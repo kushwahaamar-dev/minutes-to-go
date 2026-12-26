@@ -69,6 +69,17 @@ describe("seasons", () => {
     expect(state(t, at("2026-07-01", 23), L)).toBe("unsure");
     expect(state(t, at("2026-12-30", 17), L)).toBe("shut");
   });
+  test("a season with no hours and an unsure outside says nothing is known", () => {
+    const shoulder = toilet(
+      hours([
+        season(week(), { from: "04-01", to: "05-31", outside: "unsure" }),
+        season(everyDay(0, 24), { from: "06-01", to: "08-31" }),
+      ]),
+    );
+    expect(state(shoulder, at("2027-04-14", 12), L)).toBe("unsure");
+    expect(state(shoulder, at("2027-07-14", 12), L)).toBe("open");
+    expect(state(shoulder, at("2027-02-14", 12), L)).toBe("shut");
+  });
   test("days in no season are shut", () => {
     const gap = toilet(hours([season(everyDay(8, 20), { from: "05-01", to: "09-30" })]));
     expect(state(gap, at("2026-10-01", 12), L)).toBe("shut");

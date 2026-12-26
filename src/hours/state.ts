@@ -93,7 +93,6 @@ function weekState(hours: Hours, f: DayFacts, minute: number): State {
   const season = seasonOn(hours, f.md);
   if (!season) return "shut";
   const today = season.week[f.wd]!;
-  if (today.length === 0) return "shut";
   for (const [from, to] of today) if (minute >= from && minute < to) return "open";
   return season.outside === "shut" ? "shut" : "unsure";
 }

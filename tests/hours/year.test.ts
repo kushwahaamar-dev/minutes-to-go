@@ -45,7 +45,7 @@ function naive(h: Hours, year: number): State[] {
       for (let m = from; m < to; m++)
         if (i * 1440 + m < open.length) open[i * 1440 + m] = 1;
     }
-    if (s.week[wd]!.length > 0 && s.outside === "unsure")
+    if (s.outside === "unsure")
       base.fill(1, i * 1440, i * 1440 + 1440);
   }
   const out: State[] = [];
