@@ -2,16 +2,13 @@ import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
-import {
-  Corner,
-  Sheet,
-  ToiletCard,
-  cornerTitle,
-  mappedBeside,
-  streetsAt,
-} from "../corner/index.ts";
+import { Sheet } from "../corner/Sheet.tsx";
+import { cornerTitle } from "../corner/headline.ts";
+import { mappedBeside } from "../corner/osm.ts";
+import { streetsAt } from "../corner/street.ts";
 import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
-import { Find, locate, warmIndex, type Refused } from "../find/index.ts";
+import { locate, type Refused } from "../find/locate.ts";
+import { warmIndex } from "../find/search.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
 import { Load, Offline } from "../load/index.ts";
 import { useLazy } from "../load/lazy.ts";
@@ -107,6 +104,10 @@ export function Frame() {
   );
   const darkPage = useLazy(() => import("../dark/index.ts"), s.page === "after-dark");
   const howPage = useLazy(() => import("../how/index.ts"), s.page === "how");
+  const sheets = useLazy(
+    () => import("./sheets.ts"),
+    s.sheet === "find" || s.sheet === "corner" || s.sheet === "toilet",
+  );
   const sharePart = useLazy(() => import("../share/index.ts"), s.sheet === "share");
 
   useEffect(() => {
@@ -279,14 +280,16 @@ export function Frame() {
     if (!sheet) return null;
     if (sheet === "find")
       return (
-        <Find
-          streets={s.streets}
-          centre={centre}
-          city={cityName(s.city)}
-          message={message}
-          onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
-          onLocate={goTo}
-        />
+        sheets && (
+          <sheets.Find
+            streets={s.streets}
+            centre={centre}
+            city={cityName(s.city)}
+            message={message}
+            onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
+            onLocate={goTo}
+          />
+        )
       );
     if (sheet === "city")
       return (
@@ -311,34 +314,40 @@ export function Frame() {
       return sharePart && <sharePart.Share link={location.href} picture={picture} />;
     if (sheet === "toilet" && chosen && s.list)
       return (
-        <ToiletCard
-          toilet={chosen}
-          list={s.list}
-          moment={moment}
-          near={near}
-          pace={s.pace}
-          joined={s.network!.joint[s.toilet!]! >= 0}
-          osm={
-            chosen.from === "list" ? mappedBeside(chosen, s.streets?.mapped ?? []) : null
-          }
-        />
+        sheets && (
+          <sheets.ToiletCard
+            toilet={chosen}
+            list={s.list}
+            moment={moment}
+            near={near}
+            pace={s.pace}
+            joined={s.network!.joint[s.toilet!]! >= 0}
+            osm={
+              chosen.from === "list"
+                ? mappedBeside(chosen, s.streets?.mapped ?? [])
+                : null
+            }
+          />
+        )
       );
     if (sheet === "corner" && s.network)
       return (
-        <Corner
-          here={s.here}
-          asked={
-            s.hereFor && {
-              moment: s.hereFor.moment,
-              minutes: s.hereFor.need.minutes,
-              pace: s.hereFor.need.pace,
+        sheets && (
+          <sheets.Corner
+            here={s.here}
+            asked={
+              s.hereFor && {
+                moment: s.hereFor.moment,
+                minutes: s.hereFor.need.minutes,
+                pace: s.hereFor.need.pace,
+              }
             }
-          }
-          toilets={s.network.toilets}
-          chosen={s.toilet}
-          way={s.path}
-          onChoose={store.chooseToilet}
-        />
+            toilets={s.network.toilets}
+            chosen={s.toilet}
+            way={s.path}
+            onChoose={store.chooseToilet}
+          />
+        )
       );
     return null;
   })();
