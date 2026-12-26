@@ -5,6 +5,9 @@ import { DAY, NIGHT, RADIUS, SPACE, TYPE, type Palette } from "./tokens.ts";
 export { DAY, NIGHT, RADIUS, SPACE, TYPE, type Palette } from "./tokens.ts";
 export { orbit, plan } from "./mapThemes.ts";
 
+/** Type is in rem, so that the browser's text size setting moves it. */
+const rem = (px: number) => `${px / 16}rem`;
+
 const toVariables = (p: Palette) =>
   Object.entries(p)
     .map(([name, value]) => `--${name}:${value}`)
@@ -16,7 +19,7 @@ export function cssText(): string {
   return [
     `:root{${toVariables(DAY)};${space};--radius:${RADIUS}px;`,
     `--font:"${TYPE.family}",${TYPE.fallback};--w-text:${TYPE.weight.text};--w-strong:${TYPE.weight.strong};`,
-    `--t-small:${TYPE.size.small}px;--t-text:${TYPE.size.text}px;--t-lead:${TYPE.size.lead}px;--t-figure:${TYPE.size.figure}px}`,
+    `--t-small:${rem(TYPE.size.small)};--t-text:${rem(TYPE.size.text)};--t-lead:${rem(TYPE.size.lead)};--t-figure:${rem(TYPE.size.figure)}}`,
     `[data-night="0"]{${toVariables(DAY)}}`,
     `[data-night="1"]{${toVariables(NIGHT)}}`,
   ].join("");

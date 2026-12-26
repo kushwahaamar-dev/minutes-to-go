@@ -95,7 +95,7 @@ input {
   height: 100%;
   opacity: 0;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .pick:focus-within {

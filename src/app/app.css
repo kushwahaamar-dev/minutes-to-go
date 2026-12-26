@@ -66,6 +66,7 @@ html:not([data-page="map"]) #plain {
   grid-area: bottom;
   padding: var(--s2) var(--s4) var(--s2);
   max-height: 250px;
+  overflow-y: auto;
   border-top: 1px solid var(--rule);
 }
 
@@ -126,7 +127,7 @@ html:not([data-page="map"]) #plain {
 }
 
 #plain h1 {
-  font-size: 32px;
+  font-size: 2rem;
   letter-spacing: -0.02em;
   margin-bottom: var(--s3);
 }

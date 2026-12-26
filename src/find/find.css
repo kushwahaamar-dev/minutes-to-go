@@ -11,7 +11,7 @@
   background: transparent;
   border: 1px solid var(--mute);
   border-radius: var(--radius);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .find .btn {
