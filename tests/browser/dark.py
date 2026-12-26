@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from preview import preview
+from preview import city_count, preview
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44342
 WHITE_PAPER, BLUE_PAPER, SEAL = "#f4f6f3", "#a6b9c8", (0xB0, 0x27, 0x0E)
@@ -108,7 +108,7 @@ def main():
         with page.expect_download() as d:
             page.click("text=CSV")
         rows = open(d.value.path()).read().strip().split("\n")
-        assert rows[0].startswith("city,hour,on_the_list,listed_as_open") and len(rows) == 1 + 7 * 24, len(rows)
+        assert rows[0].startswith("city,hour,on_the_list,listed_as_open") and len(rows) == 1 + city_count() * 24, len(rows)
         with page.expect_download() as d:
             page.click("a:text-is('JSON')")
         assert open(d.value.path()).read().lstrip().startswith("["), "JSON file"

@@ -6,6 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def city_count(dist: Path = ROOT / "dist") -> int:
+    """How many cities the build has: one list for each."""
+    return len(list((dist / "lists").glob("*.json")))
+
+
 class Server(str):
     """The address of the server. Also starts it again after `stop()`, and says what was asked of it."""
 
