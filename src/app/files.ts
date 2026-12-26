@@ -4,6 +4,9 @@ import { getBytes, LoadProblem, problemOf } from "../load/fetch.ts";
 import type { CityInfo } from "./state.ts";
 
 const base = import.meta.env.BASE_URL;
+
+/** A moment on the way to the first picture, read by tests/browser/first.py. */
+const mark = (name: string) => performance.mark(name);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function readList(city: CityInfo, bytes: Uint8Array): CityList {
@@ -76,12 +79,11 @@ export async function loadCity(
   const [file, list] = await Promise.all([streets, loadList(city, signal)]).catch((e) => {
     throw problemOf(e) ?? e;
   });
+  mark("city:bytes");
   try {
-    return {
-      streets: await readStreets(file.bytes),
-      list: list.list,
-      savedOn: list.savedOn,
-    };
+    const streets = await readStreets(file.bytes);
+    mark("city:read");
+    return { streets, list: list.list, savedOn: list.savedOn };
   } catch (e) {
     throw problemOf(e) ?? e;
   }

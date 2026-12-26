@@ -167,3 +167,50 @@ describe("recorded answers", () => {
     );
   });
 });
+
+describe("the cities the job refreshes", () => {
+  it("leaves a list that cannot be fetched by a script alone, says so, and does not stop the others", async () => {
+    const hand = {
+      ...adapter("h", () => 40),
+      byHand: "Download the file by hand from the council's page.",
+    };
+    let asked = 0;
+    hand.fetch = async () => {
+      asked++;
+      return {};
+    };
+    const root = mkdtempSync(join(tmpdir(), "night-"));
+    mkdirSync(join(root, "lists"));
+    const r = await night({
+      root,
+      adapters: [
+        hand,
+        adapter("a", () => new Error("columns gone")),
+        adapter("b", () => 40),
+      ],
+      today: "2026-12-26",
+      get: async () => "",
+      say: () => undefined,
+      run: () => "",
+    });
+    expect(asked).toBe(0);
+    expect(r.outcomes.map((o) => [o.city, o.status])).toEqual([
+      ["h", "by hand"],
+      ["a", "failed"],
+      ["b", "written"],
+    ]);
+    expect(r.outcomes[0]!.message).toContain("by hand");
+  });
+
+  it("is only those that are switched on", async () => {
+    const { published } = await import("../data/lists/cities/index.ts");
+    const { allCities } = await import("../data/streets/switch.ts");
+    const off = Object.entries(allCities())
+      .filter(([, c]) => c.off)
+      .map(([id]) => id);
+    expect(off).toContain("hongkong");
+    const cities = published().map((a) => a.city);
+    expect(cities).not.toContain("hongkong");
+    expect(cities).toContain("newyork");
+  });
+});

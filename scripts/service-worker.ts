@@ -19,7 +19,7 @@ export function serviceWorker(): Plugin {
       handler(_options, bundle) {
         const files = Object.keys(bundle).filter((f) => f.startsWith("assets/"));
         const fonts = readdirSync(join(ROOT, "public/fonts")).filter((f) =>
-          f.endsWith(".woff2"),
+          /\.(woff2|css)$/.test(f),
         );
         const shell = [
           "/",

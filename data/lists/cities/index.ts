@@ -1,3 +1,4 @@
+import { publishedCities } from "../../streets/switch.ts";
 import type { Adapter } from "../adapter.ts";
 import { bologna } from "./bologna.ts";
 import { brisbane } from "./brisbane.ts";
@@ -31,4 +32,12 @@ export const ADAPTERS: Record<string, Adapter> = {
   sanfrancisco,
   strasbourg,
   wellington,
+};
+
+/** The adapters of the cities that are switched on. A city that is off is refreshed only when it is named. */
+export const published = (): Adapter[] => {
+  const on = publishedCities();
+  return Object.entries(ADAPTERS)
+    .filter(([id]) => id in on)
+    .map(([, adapter]) => adapter);
 };

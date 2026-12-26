@@ -34,12 +34,7 @@ interface City {
 }
 
 function cities(): City[] {
-  const all: Record<string, { slug: string }> = JSON.parse(
-    readFileSync(join(ROOT, "data/streets/cities.json"), "utf8"),
-  );
-  return Object.entries(all)
-    .filter(([id]) => existsSync(join(ROOT, `lists/${id}.json`)))
-    .map(([id, { slug }]) => ({ id, slug }));
+  return siteCities().map(({ id, slug }) => ({ id, slug }));
 }
 
 /** A city's own files start downloading with the page, long before the script that asks for them runs. */

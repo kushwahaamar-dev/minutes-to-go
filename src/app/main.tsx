@@ -28,12 +28,13 @@ const settled = () => {
   const s = store.get();
   return s.page !== "map" || s.status === "failed" || s.reach !== null;
 };
-if (settled()) afterFirstPicture();
+const afterwards = () => afterFirstPicture(store.get().streets?.names ?? []);
+if (settled()) afterwards();
 else {
   const stop = store.subscribe(() => {
     if (!settled()) return;
     stop();
-    afterFirstPicture();
+    afterwards();
   });
 }
 

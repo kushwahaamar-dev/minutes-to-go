@@ -8,6 +8,11 @@ export interface Adapter {
   /** west, south, east, north: the whole city fits inside and nothing far away does. */
   box: [number, number, number, number];
   info: Omit<ListInfo, "fetched" | "changed">;
+  /**
+   * Set when the list cannot be fetched by a script (a form, a login, a file somebody sends). Says how it is
+   * refreshed instead. The nightly job leaves such a list alone and names it in its report.
+   */
+  byHand?: string;
   fetch(get: (url: string) => Promise<string>): Promise<Raw>;
   /** `changed` is the day the owner says the list last changed. */
   parse(raw: Raw): { toilets: Toilet[]; changed: string | null };

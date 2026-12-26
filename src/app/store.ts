@@ -218,6 +218,7 @@ export function createStore(deps: Deps, first: State): Store {
       );
       if (run !== cityRun) return;
       const network = await deps.engine.load(streets, list);
+      performance.mark("city:network");
       if (run !== cityRun) return;
       loading = null;
       update({

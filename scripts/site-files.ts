@@ -1,16 +1,15 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { publishedCities } from "../data/streets/switch.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const LISTS = join(ROOT, "lists");
 const NUMBERS = join(ROOT, "docs/numbers.json");
 
-/** The cities the site has: those with both a street file and a list. Name, address, street file with its hash, list address and the middle of the city. */
+/** The cities the site has: those that are switched on and have both a street file and a list. Name, address, street file with its hash, list address and the middle of the city. */
 export function cities() {
-  const names: Record<string, { name: string; slug: string; bbox: number[] }> =
-    JSON.parse(readFileSync(join(ROOT, "data/streets/cities.json"), "utf8"));
-  return Object.entries(names)
+  return Object.entries(publishedCities())
     .map(([id, { name, slug, bbox }]) => {
       const file = readdirSync(join(ROOT, "public/streets")).find(
         (f) => f.startsWith(`${id}.`) && f.endsWith(".bin"),

@@ -44,6 +44,7 @@
     "bbox": [4.76, 45.7, 4.9, 45.81]
   },
   "hongkong": {
+    "off": "The list's terms (DATA.GOV.HK, version 1.2) make whoever uses it indemnify the government against claims. That is for the owner to accept, so the city is not published.",
     "name": "Hong Kong",
     "slug": "hong-kong",
     "pbf": "hong-kong",
