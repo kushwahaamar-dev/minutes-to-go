@@ -4,7 +4,9 @@
   right: 0;
   bottom: 0;
   z-index: 4;
-  max-height: 50%;
+  /* Over the figure and the clock it covers all of them, so no figure is cut through. */
+  min-height: var(--lower, 0px);
+  max-height: max(50%, var(--lower, 0px));
   display: flex;
   flex-direction: column;
   background: var(--ground);
@@ -68,7 +70,12 @@
   cursor: pointer;
 }
 
-/* Lowered, the sheet is its bar, and the clock under it is in reach. */
+/* Lowered, the sheet is its bar, standing on the figure and the clock, which stay whole and in reach. */
+.sheet[data-low] {
+  bottom: var(--lower, 0px);
+  min-height: 0;
+}
+
 .sheet[data-low] .sheet-body {
   display: none;
 }
@@ -108,5 +115,34 @@
 
   .sheet-bar .grip {
     display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .sheet {
+    position: absolute;
+    inset: 0;
+    max-height: none;
+    min-height: 0;
+    border-top: 0;
+  }
+
+  .sheet-bar .lowering,
+  .sheet-bar .grip {
+    display: none;
+  }
+
+  .sheet-bar {
+    grid-template-areas: "title close";
+    padding: var(--s2) var(--s3);
+    cursor: auto;
+  }
+
+  .sheet-body {
+    padding: var(--s2) var(--s3) var(--s3);
+  }
+
+  .sheet-bar .btn {
+    min-height: 36px;
   }
 }

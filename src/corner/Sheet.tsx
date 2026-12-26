@@ -15,6 +15,10 @@ export interface SheetProps {
   children: ComponentChildren;
 }
 
+/** Where the sheet lies over the map: a phone held upright. On a laptop and a phone on its side it fills the column. */
+const OVERLAY =
+  "(max-width: 899px) and (not ((orientation: landscape) and (max-height: 480px)))";
+
 /** A sheet dragged down more than this, or flicked down faster, closes. */
 const DRAG_PX = 72;
 const FLICK_PX_PER_MS = 0.6;
@@ -81,7 +85,7 @@ export function Sheet(p: SheetProps) {
       <div
         class="sheet-bar"
         onPointerDown={(e) => {
-          if (!matchMedia("(max-width: 899px)").matches || e.button !== 0) return;
+          if (!matchMedia(OVERLAY).matches || e.button !== 0) return;
           if ((e.target as Element).closest("button")) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { y: e.clientY, at: e.timeStamp, dy: 0 };

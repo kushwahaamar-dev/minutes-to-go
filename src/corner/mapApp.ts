@@ -17,7 +17,7 @@ export function mapAppFor(
   if (iPhone || iPadAsMac)
     return {
       app: "apple",
-      href: `https://maps.apple.com/?ll=${at}&q=${encodeURIComponent(label)}`,
+      href: `https://maps.apple.com/?daddr=${at}&dirflg=w`,
     };
   if (/Android/.test(agent))
     return { app: "phone", href: `geo:0,0?q=${at}(${encodeURIComponent(label)})` };

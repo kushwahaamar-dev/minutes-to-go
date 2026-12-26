@@ -201,9 +201,9 @@ def run(base):
 
         page.get_by_role("button", name="Wed 30 Dec").click()
         page.wait_for_timeout(500)
-        page.locator(".days li, .days [role=listitem]").nth(2).get_by_role("button", name="Evening").click()
+        page.locator(".days [role=radio]").nth(2).click()
         page.wait_for_timeout(2000)
-        say("day changed", f"{page.url.replace(base, '')}", "d=" in page.url and "t=20:00" in page.url)
+        say("day changed", f"{page.url.replace(base, '')}", "d=" in page.url)
 
         page.keyboard.press("Escape")
         tap_map(page, 0.3, 0.3)

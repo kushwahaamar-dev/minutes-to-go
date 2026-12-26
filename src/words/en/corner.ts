@@ -92,9 +92,13 @@ export const toilet = {
   access: { public: "Anyone", ask: "Ask a member of staff", customers: "Customers only" },
   takeMe: {
     label: "Take me there",
-    apps: { apple: "Apple Maps", phone: "your maps app", osm: "OpenStreetMap" },
-    says: (app: string) =>
-      `Opens ${app} at this toilet. The way drawn on our map is the only route we show.`,
+    says: {
+      apple:
+        "Opens Apple Maps with walking directions to this toilet. Nothing is sent before you press it.",
+      phone:
+        "Opens your phone's own maps app at this toilet. Nothing is sent before you press it.",
+      osm: "Opens OpenStreetMap at this toilet. Nothing is sent before you press it.",
+    },
   },
   hours: {
     title: "Hours",

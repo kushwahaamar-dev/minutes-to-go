@@ -90,10 +90,12 @@ def main():
         page.goto(f"{base}/new-york#d=2026-12-23&t=14:00")
         page.wait_for_timeout(1500)
         page.get_by_role("button", name="Today").click()
-        assert page.locator(".days li").count() == 14
-        page.get_by_role("button", name="Saturday 26 December, evening").click()
+        assert page.locator(".days [role=radio]").count() == 14
+        assert page.locator(".days [role=radiogroup]").count() == 1
+        hour = time_of(page)
+        page.get_by_role("radio", name="Saturday 26 December").click()
         page.wait_for_timeout(300)
-        assert "d=2026-12-26" in page.url and time_of(page) == 20 * 60, page.url
+        assert "d=2026-12-26" in page.url and time_of(page) == hour, page.url
         assert page.locator(".days").count() == 0
         page.close()
 

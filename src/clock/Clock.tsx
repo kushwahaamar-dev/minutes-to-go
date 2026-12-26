@@ -101,11 +101,9 @@ export function Clock(p: ClockProps) {
               setChoosing(false);
               trigger.current?.focus();
             }}
-            onPick={(date, minute) => {
+            onPick={(date) => {
               play.stop();
-              setChoosing(false);
               p.onDate(date);
-              if (minute !== null) p.onMinute(minute);
             }}
           />
         )}
