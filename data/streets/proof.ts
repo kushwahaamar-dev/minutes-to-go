@@ -44,7 +44,7 @@ interface Snap {
   off: number;
 }
 
-class Index {
+export class Index {
   private grid: SegmentGrid;
   private segs: [number, number][] = [];
   private g: Graph;

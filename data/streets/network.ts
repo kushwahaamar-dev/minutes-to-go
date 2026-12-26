@@ -36,7 +36,7 @@ export function buildNetwork(src: Source, mpu: number): Network {
   const g = cloneGraph(prep.graph);
   const crossings = g.edges.filter((e) => e.live && e.role === "crossing").length;
   const folded = foldPavements(g, mpu);
-  thin(g, ["crossing"], 1.3, 6);
+  thin(g, ["crossing"], 1.2, 3);
   thin(g, ["square"], 1.15, 3);
   const crossingsKept = g.edges.filter((e) => e.live && e.role === "crossing").length;
   const squareLinesKept = g.edges.filter((e) => e.live && e.role === "square").length;

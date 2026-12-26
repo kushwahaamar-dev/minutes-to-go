@@ -277,10 +277,11 @@ function push(
 }
 
 /**
- * Takes out edges of the given roles that the rest of the network makes
- * unnecessary: there is another way between their ends no longer than
- * `stretch` times their length plus `slack` metres. Longest first, and each
- * one is judged against what is left.
+ * Keeps only as many edges of the given roles as the rest of the network
+ * needs. They are put back shortest first, and only where there is no other
+ * way between their ends no longer than `stretch` times their length plus
+ * `slack` metres. Every walk that used one of them is therefore at most that
+ * much longer. Returns how many were left out.
  */
 export function thin(g: Graph, roles: Role[], stretch: number, slack: number): number {
   const inc = incidence(g);
@@ -288,18 +289,14 @@ export function thin(g: Graph, roles: Role[], stretch: number, slack: number): n
   const order = g.edges
     .map((_, i) => i)
     .filter((i) => g.edges[i]!.live && roles.includes(g.edges[i]!.role));
-  order.sort((p, q) => g.edges[q]!.metres - g.edges[p]!.metres);
-  let removed = 0;
+  for (const i of order) g.edges[i]!.live = false;
+  order.sort((p, q) => g.edges[p]!.metres - g.edges[q]!.metres);
+  let left = 0;
   for (const i of order) {
     const e = g.edges[i]!;
-    if (
-      e.a === e.b ||
-      router.between(e.a, e.b, stretch * e.metres + slack, i) <=
-        stretch * e.metres + slack
-    ) {
-      e.live = false;
-      removed++;
-    }
+    const cap = stretch * e.metres + slack;
+    if (e.a !== e.b && router.between(e.a, e.b, cap) > cap) e.live = true;
+    else left++;
   }
-  return removed;
+  return left;
 }
