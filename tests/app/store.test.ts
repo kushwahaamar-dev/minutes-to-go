@@ -61,7 +61,7 @@ function setup(today = "2026-12-23", minute = 840, load?: Load) {
         loads.push(c.id);
         return {
           streets: { city: c.id } as unknown as Streets,
-          network: { id: c.id } as unknown as Network,
+          network: { id: c.id, toilets: [] } as unknown as Network,
           list: { city: c.id } as unknown as CityList,
           savedOn: null,
         };
@@ -248,7 +248,7 @@ describe("what a corner's answer is for", () => {
 describe("a city that is slow, wrong or left", () => {
   const files = (id: string) => ({
     streets: { city: id } as unknown as Streets,
-    network: { id } as unknown as Network,
+    network: { id, toilets: [] } as unknown as Network,
     list: { city: id } as unknown as CityList,
     savedOn: null,
   });

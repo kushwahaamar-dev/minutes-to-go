@@ -30,6 +30,8 @@ export interface CityInfo {
   list: string;
   lat: number;
   lon: number;
+  /** West, south, east and north in degrees: where the city lies, for saying which city a position is in. */
+  bbox?: [number, number, number, number];
   /** A first picture worth opening on: a long list and a good share of the streets lit by day. */
   first?: boolean;
 }
@@ -63,6 +65,8 @@ export interface State {
   stepFree: boolean;
   free: boolean;
   baby: boolean;
+  /** Filters an address or this device asked for that the city's list cannot answer: they were left out, and the page says so once. */
+  dropped: ("stepFree" | "free" | "baby")[];
   corner: Corner | null;
   /** An index into `network.toilets`. */
   toilet: number | null;

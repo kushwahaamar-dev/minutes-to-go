@@ -3,8 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
 import { Sheet, cornerTitle, streetsAt } from "../corner/index.ts";
-import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
-import { locate, type Refused } from "../find/locate.ts";
+import {
+  ActiveFilters,
+  DroppedFilters,
+  Filters,
+  filterCounts,
+  silentFilters,
+} from "../filters/index.ts";
+import { placeInCity, position, type Fix, type Refused } from "../find/locate.ts";
+import type { Beyond } from "../find/props.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/age.ts";
 import { Load, Offline } from "../load/index.ts";
 import { useLazy } from "../load/lazy.ts";
@@ -24,6 +31,7 @@ import { listedIndexes } from "./derive.ts";
 import { datesFrom } from "./cities.ts";
 import { loadList, loadNumbers, type Numbers } from "./files.ts";
 import { Menu } from "./Menu.tsx";
+import { elsewhere } from "./where.ts";
 import { MINUTES, PACE, needOf, type CityInfo } from "./state.ts";
 import { useStore, useStoreActions } from "./useStore.ts";
 import { WORLD, type CityList } from "../core/types.ts";
@@ -108,6 +116,9 @@ export function Frame() {
   const [mapHandle, setMapHandle] = useState<CityMap | null>(null);
   const [afterDarkness, setAfterDarkness] = useState(0);
   const [message, setMessage] = useState<Refused | "looking" | null>(null);
+  const [beyond, setBeyond] = useState<{ fix: Fix; place: Beyond } | null>(null);
+  /** The position of somebody who chose to open the city they are in: placed as soon as that city is here. */
+  const arriving = useRef<{ fix: Fix; city: string } | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const sheetBox = useRef<HTMLElement | null>(null);
   const frameBox = useRef<HTMLDivElement>(null);
@@ -177,6 +188,10 @@ export function Frame() {
   const age = s.list ? listAgeDays(s.list, s.date) : 0;
   const dates = useMemo(() => datesFrom(s.today), [s.today]);
 
+  const silent = useMemo(
+    () => (s.network ? silentFilters(s.network.toilets) : []),
+    [s.network],
+  );
   const counts = useMemo(
     () =>
       s.network && s.reach
@@ -254,11 +269,58 @@ export function Frame() {
     // The sheet that says what happens to the position is in view while it is asked for.
     store.openSheet("find");
     setMessage("looking");
-    const found = await locate(s.streets);
-    if (typeof found === "string") return setMessage(found);
-    setMessage(null);
-    store.chooseCorner({ ...found, located: true });
+    setBeyond(null);
+    const fix = await position();
+    if (typeof fix === "string") return setMessage(fix);
+    const placed = placeInCity(s.streets, fix.lat, fix.lon, fix.accuracy);
+    if (typeof placed !== "string") {
+      setMessage(null);
+      return store.chooseCorner({ ...placed, located: true });
+    }
+    const place =
+      placed === "outside"
+        ? elsewhere(cities as CityInfo[], s.city, fix.lat, fix.lon)
+        : null;
+    if (place?.kind === "in") {
+      setMessage(null);
+      setBeyond({
+        fix,
+        place: {
+          kind: "in",
+          city: w.cities.name(place.city.id),
+          onOpen: () => {
+            arriving.current = { fix, city: place.city.id };
+            store.setCity(place.city.id);
+          },
+        },
+      });
+    } else if (place?.kind === "near") {
+      setMessage(null);
+      setBeyond({
+        fix,
+        place: { kind: "near", city: w.cities.name(place.city.id), metres: place.metres },
+      });
+    } else setMessage(placed);
   };
+
+  useEffect(() => {
+    const coming = arriving.current;
+    if (!coming || coming.city !== s.city || !s.streets) return;
+    arriving.current = null;
+    const { fix } = coming;
+    const placed = placeInCity(s.streets, fix.lat, fix.lon, fix.accuracy);
+    if (typeof placed !== "string") store.chooseCorner({ ...placed, located: true });
+    else {
+      store.openSheet("find");
+      setMessage(placed);
+    }
+  }, [s.streets, s.city]);
+
+  useEffect(() => {
+    if (s.sheet === "find") return;
+    setMessage(null);
+    setBeyond(null);
+  }, [s.sheet]);
 
   if (s.page === "after-dark")
     return (
@@ -317,6 +379,8 @@ export function Frame() {
       baby={s.baby}
       slow={s.pace < 1}
       counts={counts}
+      silent={silent}
+      speed={PACE}
       time={f.time(s.minute)}
       minutes={s.minutes}
       metres={{ normal: s.minutes * PACE.normal * 60, slow: s.minutes * PACE.slow * 60 }}
@@ -337,6 +401,7 @@ export function Frame() {
             centre={centre}
             city={w.cities.name(s.city)}
             message={message}
+            beyond={beyond?.place ?? null}
             onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
             onLocate={goTo}
           />
@@ -435,8 +500,10 @@ export function Frame() {
               free={s.free}
               baby={s.baby}
               slow={s.pace < 1}
+              slowSpeed={PACE.slow}
               onChange={() => store.openSheet("filters")}
             />
+            <DroppedFilters dropped={s.dropped} />
           </div>
           <div class="figures" ref={figuresBox}>
             <Count

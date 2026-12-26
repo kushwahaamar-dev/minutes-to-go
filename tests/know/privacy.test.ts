@@ -33,10 +33,13 @@ describe("what the page does with your position", () => {
     expect(fetcher).not.toMatch(/https?:\/\//);
   });
 
-  it("stores nothing of the visitor on the device", () => {
+  it("stores on the device only the last city, the minutes and the filters, in one place", () => {
     expect(
       using(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.open/),
-    ).toEqual([]);
+    ).toEqual(["app/remember.ts"]);
+    const kept = readFileSync(join(SRC, "app/remember.ts"), "utf8");
+    expect(kept).toContain("localStorage");
+    expect(kept).not.toMatch(/corner|geolocation|coords|\.minute\b|\.date\b/i);
   });
 
   it("lets nothing leave the site: the content security policy", () => {

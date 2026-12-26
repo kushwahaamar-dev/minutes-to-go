@@ -21,6 +21,22 @@ function listedOpen(toilets: readonly Toilet[], states: readonly State[], wants:
   return n;
 }
 
+const FILTERS: readonly Filter[] = ["stepFree", "free", "baby"];
+
+/**
+ * The filters whose answer the city's own list never gives: not one of its entries says yes or no.
+ * Asking for them would turn the list's silence into "none", so they cannot be asked for.
+ */
+export function silentFilters(toilets: readonly Toilet[]): Filter[] {
+  const said = new Set<Filter>();
+  for (const t of toilets) {
+    if (t.from !== "list") continue;
+    for (const filter of FILTERS) if (t[filter] !== null) said.add(filter);
+    if (said.size === FILTERS.length) return [];
+  }
+  return FILTERS.filter((f) => !said.has(f));
+}
+
 export interface FilterCount {
   /** Listed as open if this is asked for, the others staying as they are. */
   on: number;

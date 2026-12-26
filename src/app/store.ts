@@ -5,6 +5,7 @@ import type { Engine, Lang, Moment, Network } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
+import { silentFilters, type Filter as FilterKey } from "../filters/counts.ts";
 import { LoadProblem } from "../load/fetch.ts";
 import type { Address } from "./address.ts";
 import type { Loaded } from "./files.ts";
@@ -38,7 +39,7 @@ export interface Deps {
   moment(city: string): Moment;
 }
 
-export type Filter = "stepFree" | "free" | "baby";
+export type Filter = FilterKey;
 
 export interface Store {
   get(): State;
@@ -81,6 +82,7 @@ function choices(deps: Deps, address: Address, city: string) {
     stepFree: address.stepFree ?? false,
     free: address.free ?? false,
     baby: address.baby ?? false,
+    dropped: [] as Filter[],
     lang: address.lang ?? ("en" as const),
     follow: address.date === undefined && address.minute === undefined,
     date: address.date ?? present.date,
@@ -117,6 +119,16 @@ export function initialState(deps: Deps, address: Address, city: string): State 
     hereFor: null,
     path: null,
   };
+}
+
+/** A filter that the city's list says nothing about is not asked for. What was left out is named, so that the page says so once. */
+function withoutSilent(
+  network: Network,
+  s: Pick<State, Filter>,
+): Pick<State, Filter | "dropped"> {
+  const dropped = silentFilters(network.toilets).filter((f) => s[f]);
+  const off = Object.fromEntries(dropped.map((f) => [f, false]));
+  return { stepFree: s.stepFree, free: s.free, baby: s.baby, ...off, dropped };
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -233,6 +245,7 @@ export function createStore(deps: Deps, first: State): Store {
         status: "ready",
         error: null,
         problem: null,
+        ...withoutSilent(network, state),
         ...foundToilet(network, state.want, state.corner),
       });
     } catch (e) {
@@ -358,7 +371,10 @@ export function createStore(deps: Deps, first: State): Store {
         ...next,
         ...(moved ? gone() : { here: null, hereFor: null, path: null }),
         ...(!moved && state.network
-          ? foundToilet(state.network, next.want, next.corner)
+          ? {
+              ...withoutSilent(state.network, next),
+              ...foundToilet(state.network, next.want, next.corner),
+            }
           : {}),
       });
     },
@@ -396,7 +412,11 @@ export function createStore(deps: Deps, first: State): Store {
       if ((MINUTES as readonly number[]).includes(minutes)) update({ minutes });
     },
     setSlow: (slow) => update({ pace: slow ? PACE.slow : PACE.normal }),
-    setFilter: (filter, on) => update({ [filter]: on }),
+    setFilter(filter, on) {
+      const silent =
+        on && !!state.network && silentFilters(state.network.toilets).includes(filter);
+      if (!silent) update({ [filter]: on, dropped: [] });
+    },
 
     setDate(date) {
       if (inWindow(date, state.city)) update({ date, follow: false });
@@ -461,6 +481,7 @@ export function createStore(deps: Deps, first: State): Store {
 
 /** The answers that belong to the city that was left. */
 const gone = (): Partial<State> => ({
+  dropped: [],
   status: "loading",
   error: null,
   problem: null,

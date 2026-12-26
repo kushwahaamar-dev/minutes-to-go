@@ -1,7 +1,19 @@
-import { closestCity } from "./cities.ts";
-import { readAddress, writeAddress } from "./address.ts";
+import { homeCity } from "./cities.ts";
+import { readAddress, writeAddress, type Address } from "./address.ts";
+import { readKept } from "./remember.ts";
 import type { CityInfo } from "./state.ts";
 import type { Store } from "./store.ts";
+
+/**
+ * "/" and paths that are no city open the city the device was last used on, with its minutes and
+ * filters, or else the city of the phone's time zone. An address that names a city is taken as it is.
+ */
+function arrive(address: Address, cities: CityInfo[]): Address {
+  if (address.page !== "map" || address.city !== null) return address;
+  const kept = readKept(cities);
+  if (!kept) return { ...address, city: homeCity(cities).id };
+  return { ...address, ...kept };
+}
 
 /**
  * Keeps the address and the store the same thing. A change of city or page is a new entry
@@ -24,10 +36,7 @@ export function connectHistory(
   let linked = false;
 
   const read = (path: string, hash: string) => {
-    const address = readAddress(path, hash, cities, today);
-    if (address.page === "map" && address.city === null)
-      address.city = closestCity(cities).id;
-    return address;
+    return arrive(readAddress(path, hash, cities, today), cities);
   };
 
   const stepBack = () => {
@@ -112,7 +121,9 @@ export function connectHistory(
 }
 
 export const firstAddress = (cities: CityInfo[], today: (city: string) => string) => {
-  const address = readAddress(location.pathname, location.hash, cities, today);
-  const city = address.city ?? closestCity(cities).id;
-  return { address, city };
+  const address = arrive(
+    readAddress(location.pathname, location.hash, cities, today),
+    cities,
+  );
+  return { address, city: address.city ?? homeCity(cities).id };
 };
