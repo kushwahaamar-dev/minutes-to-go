@@ -1,7 +1,7 @@
 export const how = {
   title: "How we know",
   intro:
-    "This page says what the numbers on the map mean, where each list comes from and how old it is.",
+    "What the numbers on the map mean, where each list comes from, and how old it is.",
   rules: {
     title: "What listed as open means",
     items: [
