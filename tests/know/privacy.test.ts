@@ -27,10 +27,10 @@ describe("what the page does with your position", () => {
   it("makes requests in one place only, and for this site's own files", () => {
     expect(
       using(/\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|importScripts/),
-    ).toEqual(["app/files.ts"]);
-    const files = readFileSync(join(SRC, "app/files.ts"), "utf8");
-    expect(files).toContain("fetch(base + path)");
-    expect(files).not.toMatch(/https?:\/\//);
+    ).toEqual(["load/fetch.ts"]);
+    const fetcher = readFileSync(join(SRC, "load/fetch.ts"), "utf8");
+    expect(fetcher).toContain("fetch(url, { signal })");
+    expect(fetcher).not.toMatch(/https?:\/\//);
   });
 
   it("keeps nothing on the device", () => {
@@ -46,7 +46,9 @@ describe("what the page does with your position", () => {
   });
 
   it("does not put a position in the picture to save", () => {
-    const draw = readFileSync(join(SRC, "share/draw.ts"), "utf8");
-    expect(draw).not.toMatch(/corner|geolocation|coords/i);
+    for (const file of ["card.ts", "compare.ts", "shelves.ts", "text.ts"]) {
+      const draw = readFileSync(join(SRC, "share", file), "utf8");
+      expect(draw, file).not.toMatch(/corner|geolocation|coords/i);
+    }
   });
 });
