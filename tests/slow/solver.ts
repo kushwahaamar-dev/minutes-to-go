@@ -1,0 +1,338 @@
+/**
+ * A slow second solver, written from the brief and sharing nothing with src/. It works in
+ * metres on floats, tries every street for every toilet, and measures covered street by
+ * walking along each line in small steps.
+ */
+import type { Hours, Season, State, Toilet } from "../../src/core/types.ts";
+import fixtures from "../fixtures/holidays.json";
+import type { Town } from "../town.ts";
+
+type Fixtures = Record<string, { dates: object }>;
+const datesOf = (key: string) =>
+  new Set(Object.keys((fixtures as unknown as Fixtures)[key]!.dates));
+const frenchHolidays = datesOf("france");
+export const usHolidays = datesOf("us-federal");
+
+const days = (iso: string) => Date.parse(iso + "T00:00:00Z") / 86400000;
+const plusDays = (iso: string, n: number) =>
+  new Date((days(iso) + n) * 86400000).toISOString().slice(0, 10);
+/** Monday is 0. */
+const dow = (iso: string) => (new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7;
+
+function seasonFor(h: Hours, iso: string): Season | undefined {
+  const code = Number(iso.slice(5, 7)) * 100 + Number(iso.slice(8, 10));
+  return h.seasons.find((s) => {
+    const from = s.from ? Number(s.from.replace("-", "")) : 101;
+    const to = s.to ? Number(s.to.replace("-", "")) : 1231;
+    return from <= to ? from <= code && code <= to : code >= from || code <= to;
+  });
+}
+
+/** Whether the season's own week says open at this weekday and minute, nights from the day before included. */
+function weekOpen(s: Season, wd: number, minute: number): boolean {
+  if (s.week[wd]!.some(([f, t]) => f <= minute && minute < t)) return true;
+  return s.week[(wd + 6) % 7]!.some(([f, t]) => f <= minute + 1440 && minute + 1440 < t);
+}
+
+function aroundTheClock(s: Season): boolean {
+  for (let wd = 0; wd < 7; wd++)
+    for (let m = 0; m < 1440; m++) if (!weekOpen(s, wd, m)) return false;
+  return true;
+}
+
+export function listedState(
+  t: Toilet,
+  date: string,
+  minute: number,
+  fetched: string,
+  holidays: Set<string> = frenchHolidays,
+): State {
+  if (days(date) - days(fetched) > 365) return "unsure";
+  if (!t.working) return "out";
+  if (t.from === "osm") return "unsure";
+  if (t.touched) {
+    const y = Number(t.touched.slice(0, 4)) + 3;
+    if (`${y}${t.touched.slice(4)}` < date) return "unsure";
+  }
+  if (t.access !== "public" || t.hours.read !== "read") return "unsure";
+  const h = t.hours;
+  const today = seasonFor(h, date);
+  if (holidays.has(date) && h.holidays !== "same") {
+    if (h.holidays === "shut") return "shut";
+    if (!today || !aroundTheClock(today)) return "unsure";
+  }
+  let result: State;
+  const yesterday = seasonFor(h, plusDays(date, -1));
+  const wd = dow(date);
+  if (
+    yesterday?.week[(wd + 6) % 7]!.some(
+      ([f, to]) => f <= minute + 1440 && minute + 1440 < to,
+    )
+  )
+    result = "open";
+  else if (!today) result = "shut";
+  else if (today.week[wd]!.some(([f, to]) => f <= minute && minute < to)) result = "open";
+  else if (today.week[wd]!.length === 0) result = "shut";
+  else result = today.outside === "unsure" ? "unsure" : "shut";
+  return result === "open" && t.urinalOnly ? "unsure" : result;
+}
+
+// ---- geometry, in metres ----
+
+export interface Answer {
+  ids: string[];
+  states: State[];
+  count: { open: number; unsure: number; shut: number; out: number };
+  /** Per original joint, metres to the nearest lit toilet, Infinity if none. */
+  open: number[];
+  unsure: number[];
+  metres: { open: number; unsure: number; all: number };
+  joined: boolean[];
+  spurs: number[];
+  /** A door whose street point sits on the edge of water: whether it crosses depends on a rounding. */
+  ambiguous: boolean;
+}
+
+export function solve(town: Town): Answer {
+  const { streets: s, list } = town;
+  const unit = town.scale;
+  // Positions of the street points in metres, in the same frame as the toilets.
+  const pos = (x: number, y: number): [number, number] => [x * unit, y * unit];
+  const toiletPos = (t: Toilet): [number, number] => {
+    // lon/lat back to map units, the long way
+    const x = ((t.lon + 180) / 360) * 2 ** 30;
+    const sinLat = Math.sin((t.lat * Math.PI) / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * 2 ** 30;
+    return pos(x, y);
+  };
+
+  const all: Toilet[] = [...list.toilets];
+  for (const m of s.mapped) {
+    const [mx, my] = toiletPos(m);
+    if (
+      !list.toilets.some(
+        (t) => Math.hypot(toiletPos(t)[0] - mx, toiletPos(t)[1] - my) <= 40,
+      )
+    )
+      all.push(m);
+  }
+
+  const L = s.lines;
+  const lineCount = L.a.length;
+  const geometry = (l: number) => {
+    const pts: [number, number][] = [];
+    for (let p = L.first[l]!; p < L.first[l + 1]!; p++) pts.push(pos(L.x[p]!, L.y[p]!));
+    return pts;
+  };
+  const lines = Array.from({ length: lineCount }, (_, l) => {
+    const pts = geometry(l);
+    let total = 0;
+    for (let k = 1; k < pts.length; k++)
+      total += Math.hypot(pts[k]![0] - pts[k - 1]![0], pts[k]![1] - pts[k - 1]![1]);
+    return {
+      pts,
+      total,
+      metres: L.metres[l]!,
+      a: L.a[l]!,
+      b: L.b[l]!,
+      steps: L.kind[l] === 3,
+    };
+  });
+  const waterEdges: [number, number, number, number][] = [];
+  for (const g of s.ground) {
+    if (g.kind !== "water") continue;
+    for (const ring of g.rings) {
+      for (let i = 0; i < ring.length / 2; i++) {
+        const j = (i + 1) % (ring.length / 2);
+        const [x0, y0] = pos(ring[2 * i]!, ring[2 * i + 1]!);
+        const [x1, y1] = pos(ring[2 * j]!, ring[2 * j + 1]!);
+        waterEdges.push([x0, y0, x1, y1]);
+      }
+    }
+  }
+  const crossesWater = (ax: number, ay: number, bx: number, by: number) =>
+    waterEdges.some(([cx, cy, dx, dy]) => {
+      // solve a + t (b - a) = c + u (d - c)
+      const r1 = bx - ax;
+      const r2 = by - ay;
+      const q1 = dx - cx;
+      const q2 = dy - cy;
+      const det = r1 * q2 - r2 * q1;
+      if (det === 0) return false;
+      const t = ((cx - ax) * q2 - (cy - ay) * q1) / det;
+      const u = ((cx - ax) * r2 - (cy - ay) * r1) / det;
+      return t > 0 && t < 1 && u > 0 && u < 1;
+    });
+
+  const onWaterEdge = (px: number, py: number) =>
+    waterEdges.some(([x0, y0, x1, y1]) => {
+      const len2 = (x1 - x0) ** 2 + (y1 - y0) ** 2;
+      const u = Math.max(
+        0,
+        Math.min(1, ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / len2),
+      );
+      return Math.hypot(px - x0 - u * (x1 - x0), py - y0 - u * (y1 - y0)) < 0.15;
+    });
+
+  interface Door {
+    line: number;
+    /** Metres along the street from its first joint. */
+    along: number;
+    spur: number;
+  }
+  let ambiguous = false;
+  const doors: (Door | null)[] = all.map((t) => {
+    const [tx, ty] = toiletPos(t);
+    const options: { line: number; along: number; d: number; px: number; py: number }[] =
+      [];
+    lines.forEach((ln, l) => {
+      let walked = 0;
+      for (let k = 1; k < ln.pts.length; k++) {
+        const [x0, y0] = ln.pts[k - 1]!;
+        const [x1, y1] = ln.pts[k]!;
+        const seg = Math.hypot(x1 - x0, y1 - y0);
+        const u =
+          seg === 0
+            ? 0
+            : Math.max(
+                0,
+                Math.min(
+                  1,
+                  ((tx - x0) * (x1 - x0) + (ty - y0) * (y1 - y0)) / (seg * seg),
+                ),
+              );
+        const px = x0 + u * (x1 - x0);
+        const py = y0 + u * (y1 - y0);
+        options.push({
+          line: l,
+          along: ((walked + u * seg) / (ln.total || 1)) * ln.metres,
+          d: Math.hypot(tx - px, ty - py),
+          px,
+          py,
+        });
+        walked += seg;
+      }
+    });
+    options.sort((p, q) => p.d - q.d);
+    for (const o of options) {
+      if (o.d > 60) return null;
+      if (onWaterEdge(o.px, o.py)) ambiguous = true;
+      if (!crossesWater(tx, ty, o.px, o.py))
+        return { line: o.line, along: o.along, spur: o.d };
+    }
+    return null;
+  });
+
+  const states = all.map((t) =>
+    listedState(
+      t,
+      town.date,
+      town.minute,
+      list.list.fetched,
+      town.holidays ?? frenchHolidays,
+    ),
+  );
+  const { need } = town;
+  const limit = need.minutes * 60 * need.pace;
+  const view = (t: Toilet, st: State): State | null => {
+    if (t.urinalOnly) return null;
+    let v = st;
+    for (const [wanted, has] of [
+      [need.stepFree, t.stepFree],
+      [need.free, t.free],
+      [need.baby, t.baby],
+    ] as const) {
+      if (!wanted) continue;
+      if (has === false) return null;
+      if (has === null && v === "open") v = "unsure";
+    }
+    return v;
+  };
+  const views = all.map((t, i) => view(t, states[i]!));
+  const count = { open: 0, unsure: 0, shut: 0, out: 0 };
+  for (const v of views) if (v) count[v]++;
+
+  const nJoints = s.joints.x.length;
+  const walkable = (l: number) => !(need.stepFree && lines[l]!.steps);
+  /** Distance from the nearest toilet of one kind to every joint: repeated relaxation, no cleverness. */
+  const distances = (kind: "open" | "unsure"): number[] => {
+    const d = new Array<number>(nJoints).fill(Infinity);
+    all.forEach((_, i) => {
+      const door = doors[i];
+      if (!door || views[i] !== kind) return;
+      const ln = lines[door.line]!;
+      // A door within 30 cm of a street's end stands at that joint, whatever the street is.
+      const atA = door.along <= 0.3;
+      const atB = ln.metres - door.along <= 0.3;
+      if (!atA && !atB && !walkable(door.line)) return;
+      if (!atB) d[ln.a] = Math.min(d[ln.a]!, door.spur + door.along);
+      if (!atA) d[ln.b] = Math.min(d[ln.b]!, door.spur + (ln.metres - door.along));
+    });
+    for (let round = 0; round < nJoints + 1; round++) {
+      let changed = false;
+      lines.forEach((ln, l) => {
+        if (!walkable(l)) return;
+        for (const [from, to] of [
+          [ln.a, ln.b],
+          [ln.b, ln.a],
+        ] as const) {
+          if (d[from]! + ln.metres < d[to]!) {
+            d[to] = d[from]! + ln.metres;
+            changed = true;
+          }
+        }
+      });
+      if (!changed) break;
+    }
+    return d;
+  };
+  const openD = distances("open");
+  const unsureD = distances("unsure");
+
+  const covered = (kinds: ("open" | "unsure")[]): number => {
+    let sum = 0;
+    lines.forEach((ln, l) => {
+      if (!walkable(l)) return;
+      const steps = Math.max(1, Math.ceil(ln.metres / 0.05));
+      const doorsHere = all
+        .map((_, i) => ({ i, door: doors[i] }))
+        .filter(
+          ({ i, door }) =>
+            door &&
+            door.line === l &&
+            views[i] &&
+            kinds.includes(views[i] as "open" | "unsure"),
+        );
+      let hit = 0;
+      for (let k = 0; k < steps; k++) {
+        const at = ((k + 0.5) / steps) * ln.metres;
+        let best = Infinity;
+        for (const d of kinds.map((x) => (x === "open" ? openD : unsureD))) {
+          best = Math.min(best, d[ln.a]! + at, d[ln.b]! + (ln.metres - at));
+        }
+        for (const { door } of doorsHere)
+          best = Math.min(best, door!.spur + Math.abs(at - door!.along));
+        if (best <= limit) hit++;
+      }
+      sum += (hit / steps) * ln.metres;
+    });
+    return sum;
+  };
+  const byOpen = covered(["open"]);
+  const byEither = covered(["open", "unsure"]);
+  return {
+    ids: all.map((t) => t.id),
+    states,
+    count,
+    open: openD,
+    unsure: unsureD,
+    metres: {
+      open: byOpen,
+      unsure: byEither - byOpen,
+      all: lines.reduce((a, l) => a + l.metres, 0),
+    },
+    joined: doors.map((d) => d !== null),
+    spurs: doors.map((d) => d?.spur ?? -1),
+    ambiguous,
+  };
+}
