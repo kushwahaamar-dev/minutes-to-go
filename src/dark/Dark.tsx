@@ -216,6 +216,7 @@ export function Dark(p: DarkProps) {
           <i class="glyph shut" aria-hidden="true" />
           <span>{w.dark.key.shut}</span>
         </p>
+        <p class="mute hint">{w.front.hint}</p>
       </header>
 
       <div class="band clock">

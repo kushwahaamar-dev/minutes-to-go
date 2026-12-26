@@ -8,7 +8,7 @@ export const share = {
   link: "Copy the link",
   copied: "Link copied.",
   failed: "The link could not be copied. Copy it from the address bar.",
-  note: "The picture shows the city, the day, the hour, the minutes and the count. It never shows where you are.",
+  note: "The picture shows the city, the hour and the count, and never where you are.",
   alt: "The picture that would be saved",
   card: {
     of: (listed: string) => `of ${listed} toilets on the list are listed as open`,

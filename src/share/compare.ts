@@ -1,11 +1,11 @@
 import type { State } from "../core/types.ts";
-import { fitSize } from "../front/index.ts";
 import type { FrontToilet } from "../front/index.ts";
 import { TYPE, paletteAt } from "../look/index.ts";
 import { capital, type Format, type Words } from "../words/index.ts";
 import { drawMark } from "./mark.ts";
 import { paintFront } from "./card.ts";
 import type { Size } from "./props.ts";
+import { shelves } from "./shelves.ts";
 import { fonts } from "./text.ts";
 
 export interface CompareCity {
@@ -21,45 +21,6 @@ export interface Compare {
   time: string;
   dark: number;
   cities: readonly CompareCity[];
-}
-
-interface Cell {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-const GAP = 24;
-/** Room for a city's name, whatever its list is like. */
-const LEAST = 110;
-
-/**
- * Cities in shelves, as many to a shelf as give the biggest windows. On a shelf each city is
- * as wide as its list is long, so that every window has the same size in every city.
- */
-function shelves(counts: number[], box: Size, label: number) {
-  let best = { css: 0, cells: [] as Cell[] };
-  for (let perShelf = 1; perShelf <= counts.length; perShelf++) {
-    const shelfCount = Math.ceil(counts.length / perShelf);
-    const height = box.height / shelfCount;
-    const cells: Cell[] = [];
-    let css = Infinity;
-    for (let from = 0; from < counts.length; from += perShelf) {
-      const row = counts.slice(from, from + perShelf);
-      const room = Math.max(0, box.width - GAP * (row.length - 1) - LEAST * row.length);
-      const total = row.reduce((a, b) => a + b, 0);
-      let x = 0;
-      for (const n of row) {
-        const width = LEAST + (room * n) / total;
-        cells.push({ x, y: (from / perShelf) * height, width, height });
-        css = Math.min(css, fitSize(n, width, height - label - 20, 1));
-        x += width + GAP;
-      }
-    }
-    if (css > best.css) best = { css, cells };
-  }
-  return best;
 }
 
 /** The largest size up to `most` at which the text is no wider than `width`. */
@@ -109,47 +70,46 @@ export function drawCompare(
   g.textAlign = "left";
 
   const area = { width: width - pad * 2, height: height - head - pad };
-  const label = wide ? 54 : 62;
+  // with many cities the name and the figure share one line
+  const compact = c.cities.length > 12;
+  const label = compact ? 36 : wide ? 54 : 62;
   const { css, cells } = shelves(
     c.cities.map((city) => city.toilets.length),
     area,
     label,
   );
+  const nameFont = fonts.text.bind(null, TYPE.text.strong);
+  const figureFont = fonts.plain.bind(null, TYPE.plain.plain);
   c.cities.forEach((city, i) => {
     const cell = cells[i]!;
     const x = pad + cell.x;
     const y = head + cell.y;
+    const figure = capital(w.dark.of(f, city.open, city.toilets.length));
     g.fillStyle = p.ink;
-    g.font = fonts.text(
-      TYPE.text.strong,
-      fitFont(
-        g,
-        city.name,
-        cell.width,
-        wide ? 26 : 30,
-        fonts.text.bind(null, TYPE.text.strong),
-      ),
+    const nameWidth = compact ? cell.width * 0.55 : cell.width;
+    g.font = nameFont(
+      fitFont(g, city.name, nameWidth, compact ? 18 : wide ? 26 : 30, nameFont),
     );
     g.fillText(city.name, x, y + 22);
     g.fillStyle = p.mute;
-    const figure = capital(w.dark.of(f, city.open, city.toilets.length));
-    g.font = fonts.plain(
-      TYPE.plain.plain,
+    g.font = figureFont(
       fitFont(
         g,
         figure,
-        cell.width,
-        wide ? 18 : 22,
-        fonts.plain.bind(null, TYPE.plain.plain),
+        compact ? cell.width * 0.4 : cell.width,
+        compact ? 13 : wide ? 18 : 22,
+        figureFont,
       ),
     );
-    g.fillText(figure, x, y + label - 14);
+    g.textAlign = compact ? "right" : "left";
+    g.fillText(figure, compact ? x + cell.width : x, y + (compact ? 22 : label - 14));
+    g.textAlign = "left";
     paintFront(
       g,
       city.toilets,
       city.states,
       p,
-      { x, y: y + label, width: cell.width, height: cell.height - label - 20 },
+      { x, y: y + label, width: cell.width, height: cell.height - label - 10 },
       css,
     );
   });

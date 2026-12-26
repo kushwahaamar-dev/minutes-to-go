@@ -47,6 +47,11 @@
   font-size: inherit;
 }
 
+.dark .hint {
+  font-size: var(--t-small);
+  margin-top: calc(-1 * var(--s1));
+}
+
 .dark .fact {
   font-variant-numeric: lining-nums proportional-nums;
 }

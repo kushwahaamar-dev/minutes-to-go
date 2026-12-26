@@ -49,13 +49,13 @@ export const dark = {
   how: {
     title: "How these were counted",
     counted: (day: string) =>
-      `A toilet counts when the city's own list gives it as working, open to anyone, not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read or customers-only toilets are not counted as open. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within ten minutes of a toilet counted as open. Nothing is added for lights, stairs or queues.`,
+      `We count a toilet when the city's own list says it is working, anyone may use it, it is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within ten minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
     sentences:
-      "The sentence under each city says only what we checked against a second source, and where we did not check, it says nothing.",
+      "The sentence under a city says only what we checked against a second source. Where we did not check, there is no sentence.",
   },
   ranking: {
     title: "Why the cities are not ranked",
-    text: "The lists are not alike. Some name only the toilets the city runs, some add stations, parks and libraries, and the share of entries with hours we can read goes from about two thirds to nearly all. A city with a short list can look dark because its list is short, or light because it says 24 hours of everything. The cities stand in alphabetical order for that reason.",
+    text: "The lists are not alike. Some name only the toilets the city runs, others add stations, parks and libraries, and the share of entries with hours we can read differs from city to city; the table gives it. A short list can make a city look dark, and a list that says 24 hours for everything can make it look lit. The cities stand in alphabetical order for that reason.",
   },
   /** What a city's list says about its nights, where we checked enough to say. */
   nights: {

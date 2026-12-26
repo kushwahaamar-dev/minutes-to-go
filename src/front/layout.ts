@@ -1,7 +1,7 @@
 /** Where each window of a house front stands, in whole device pixels. */
 
 /** Window heights in CSS pixels, the steps a front can be drawn at. */
-export const HEIGHTS = [4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 34, 40];
+export const HEIGHTS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 34, 40];
 
 export interface Size {
   w: number;
