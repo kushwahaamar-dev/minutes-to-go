@@ -1,4 +1,4 @@
-import type { Hours, Toilet, ToiletKind } from "../../../src/core/types.ts";
+import type { Hours, Toilet, ToiletKind, Week } from "../../../src/core/types.ts";
 import type { Adapter } from "../adapter.ts";
 import { expectColumns } from "../common.ts";
 import { readHours } from "../hours.ts";
@@ -10,11 +10,14 @@ const WFS =
  * A third of the list says "Wintersperre" and no months. The older layer of the same city
  * says it for six toilets: "Mo-So: 0-24 Uhr/ Wintersperre von November bis März". The
  * city's WC service says the closure holds for the frost ("circa von November bis Ende
- * Februar", MA 48 in meinbezirk.at, 6 January 2026). We take the longer, the list's own
- * November to March.
+ * Februar", MA 48 in meinbezirk.at, 6 January 2026). Both agree on December to February
+ * and on June to August, so that is shut and open. The months in between are unsure.
  */
-const WINTER_TO_NEXT = "04-01";
-const WINTER_FROM_PREV = "10-31";
+const SUMMER: [string, string] = ["06-01", "08-31"];
+const UNSURE_MONTHS: [string, string][] = [
+  ["03-01", "05-31"],
+  ["09-01", "11-30"],
+];
 
 interface Props {
   WC_ID: string;
@@ -47,19 +50,39 @@ export function viennaHours(
     p.OEFFNUNGSZEIT === "siehe Personalbetreuung" ? staff : p.OEFFNUNGSZEIT,
     "de",
   );
-  const holidays = /Sonn- und Feiertag geschlossen/.test(limit) ? "shut" : hours.holidays;
+  const noSunday = /Sonn- und Feiertag geschlossen/.test(limit);
+  const holidays = noSunday ? "shut" : hours.holidays;
   if (hours.read !== "read") return { ...hours, raw, holidays };
-  if (limit !== "Wintersperre") return { ...hours, raw, holidays };
-  const only =
-    hours.seasons.length === 1 && !hours.seasons[0]!.from ? hours.seasons[0]! : null;
+  const closeSunday = (week: Week): Week => (noSunday ? withoutSunday(week) : week);
+  const open = hours.seasons.map((s) => ({ ...s, week: closeSunday(s.week) }));
+  if (limit !== "Wintersperre") return { ...hours, raw, holidays, seasons: open };
+  const only = open.length === 1 && !open[0]!.from ? open[0]! : null;
   if (!only) return unread;
   return {
     ...hours,
     raw,
     holidays,
-    seasons: [{ ...only, from: WINTER_TO_NEXT, to: WINTER_FROM_PREV }],
+    seasons: [
+      ...UNSURE_MONTHS.map(([from, to]) => ({
+        from,
+        to,
+        week: [[], [], [], [], [], [], []] satisfies Week,
+        outside: "unsure" as const,
+      })),
+      { ...only, from: SUMMER[0], to: SUMMER[1] },
+    ],
   };
 }
+
+const withoutSunday = ([mo, tu, we, th, fr, sa]: Week): Week => [
+  mo,
+  tu,
+  we,
+  th,
+  fr,
+  sa,
+  [],
+];
 
 export const vienna: Adapter = {
   city: "vienna",

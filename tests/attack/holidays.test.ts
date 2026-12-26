@@ -1,0 +1,22 @@
+import { describe, expect, test } from "vitest";
+import { dayNumber, holidayOn } from "../../src/hours/index.ts";
+
+describe("a holiday that falls on a weekend is still that day", () => {
+  test("Christmas Day 2027 is a Saturday: New York", () => {
+    expect(holidayOn("newyork", dayNumber("2027-12-25"))).not.toBeNull();
+    expect(holidayOn("newyork", dayNumber("2027-12-24"))).not.toBeNull();
+  });
+});
+
+describe("a holiday the city has", () => {
+  test("Easter Sunday 2027-03-28 is a public holiday in Austria", () => {
+    expect(holidayOn("vienna", dayNumber("2027-03-28"))).not.toBeNull();
+  });
+});
+
+describe("the name shown for 26 December", () => {
+  test("Berlin and Munich do not call it Boxing Day", () => {
+    expect(holidayOn("berlin", dayNumber("2026-12-26"))).not.toBe("Boxing Day");
+    expect(holidayOn("munich", dayNumber("2026-12-26"))).not.toBe("Boxing Day");
+  });
+});

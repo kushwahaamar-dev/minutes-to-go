@@ -3,3 +3,4 @@ package-lock.json
 public/streets
 lists/*.json
 data/raw
+docs/numbers.json

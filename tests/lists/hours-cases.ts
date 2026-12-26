@@ -15,6 +15,8 @@ export const CASES: Case[] = [
   ["en", "24 Hours", `${ALL} 00:00-24:00`],
   ["en", "24 hours", `${ALL} 00:00-24:00`],
   ["en", "Open 24/7", `${ALL} 00:00-24:00`],
+  ["en", "6am - 12am, 8am - 10pm", "unread"],
+  ["en", "6am - 1am, 7am - 10pm", "unread"],
   ["en", "7am - dusk", "unread"],
   ["en", "7:30am - dusk", "unread"],
   ["en", "7:30am - 8:30pm/dusk", "unread"],
@@ -109,8 +111,6 @@ export const CASES: Case[] = [
   ["en", "5 am – 1 am", `${ALL} 05:00-25:00`],
   ["en", "6:30am-2:00am", `${ALL} 06:30-26:00`],
   ["en", "9am - 12am", `${ALL} 09:00-24:00`],
-  ["en", "6am - 12am, 8am - 10pm", `${ALL} 06:00-24:00`],
-  ["en", "6am - 1am, 7am - 10pm", `${ALL} 06:00-25:00`],
   ["en", "5 AM - 10 PM", `${ALL} 05:00-22:00`],
   ["en", "6:30 AM-9:00 PM", `${ALL} 06:30-21:00`],
   ["en", "Open all days, 5am-10pm ET", `${ALL} 05:00-22:00`],
@@ -486,7 +486,7 @@ export const CASES: Case[] = [
   [
     "de",
     "Jan-Apr, Okt-Nov Mo-Sa: 10-18 Uhr; Mai-Sep, Dez Mo-So, Ft: 10-19 Uhr",
-    "Jan-Apr,Oct-Nov Mo-Sa 10:00-18:00; May-Sep,Dec Mo-Su 10:00-19:00 |ph=same",
+    "Jan-Apr,Oct-Nov Mo-Sa 10:00-18:00; May-Sep,Dec Mo-Su 10:00-19:00",
   ],
   [
     "de",

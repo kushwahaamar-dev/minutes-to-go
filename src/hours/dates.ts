@@ -20,14 +20,6 @@ export function weekday(day: number): number {
   return (((day + 3) % 7) + 7) % 7;
 }
 
-/** The same month and day `years` earlier; 29 February becomes 28 February. */
-export function yearsBefore(date: string, years: number): string {
-  const y = Number(date.slice(0, 4)) - years;
-  const md = date.slice(5);
-  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-  return `${String(y).padStart(4, "0")}-${md === "02-29" && !leap ? "02-28" : md}`;
-}
-
 /** Western Easter Sunday (anonymous Gregorian algorithm). */
 export function easter(year: number): number {
   const a = year % 19;

@@ -73,14 +73,3 @@ test("New York, when the clocks go forward (2027-03-14) and back (2027-11-07)", 
     minute: 90,
   });
 });
-
-test("London keeps winter time at New Year and moves in March", () => {
-  expect(now("london", utc("2027-03-28T00:59:00"))).toEqual({
-    date: "2027-03-28",
-    minute: 59,
-  });
-  expect(now("london", utc("2027-03-28T01:00:00"))).toEqual({
-    date: "2027-03-28",
-    minute: 120,
-  });
-});

@@ -5,7 +5,7 @@ import type { Plugin } from "vite";
 const ROOT = new URL("..", import.meta.url).pathname;
 const LISTS = join(ROOT, "lists");
 
-/** The cities the site has: name, street file with its hash, and the list address. */
+/** The cities the site has: those with both a street file and a list. Name, street file with its hash, and the list address. */
 function cities() {
   const names: Record<string, { name: string }> = JSON.parse(
     readFileSync(join(ROOT, "data/streets/cities.json"), "utf8"),
@@ -15,7 +15,7 @@ function cities() {
       const file = readdirSync(join(ROOT, "public/streets")).find(
         (f) => f.startsWith(`${id}.`) && f.endsWith(".bin"),
       );
-      return file
+      return file && existsSync(join(LISTS, `${id}.json`))
         ? { id, name, streets: `streets/${file}`, list: `lists/${id}.json` }
         : null;
     })

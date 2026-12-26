@@ -50,10 +50,6 @@ export function listedState(
   if (days(date) - days(fetched) > 365) return "unsure";
   if (!t.working) return "out";
   if (t.from === "osm") return "unsure";
-  if (t.touched) {
-    const y = Number(t.touched.slice(0, 4)) + 3;
-    if (`${y}${t.touched.slice(4)}` < date) return "unsure";
-  }
   if (t.access !== "public" || t.hours.read !== "read") return "unsure";
   const h = t.hours;
   const today = seasonFor(h, date);
@@ -72,7 +68,6 @@ export function listedState(
     result = "open";
   else if (!today) result = "shut";
   else if (today.week[wd]!.some(([f, to]) => f <= minute && minute < to)) result = "open";
-  else if (today.week[wd]!.length === 0) result = "shut";
   else result = today.outside === "unsure" ? "unsure" : "shut";
   return result === "open" && (t.urinalOnly || t.check?.verdict === "contradicted")
     ? "unsure"

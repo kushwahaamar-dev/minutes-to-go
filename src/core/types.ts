@@ -14,7 +14,7 @@ export type Lang = "en" | "fr" | "de" | "es";
 /** Minutes after midnight. `to` is always after `from`; past 1440 it runs into the next day. */
 export type Interval = [from: number, to: number];
 
-/** Monday to Sunday. An empty day is a day it stays shut. */
+/** Monday to Sunday. An empty day is a day it stays shut, or a day nothing is known about when the season's `outside` is "unsure". */
 export type Week = [
   Interval[],
   Interval[],

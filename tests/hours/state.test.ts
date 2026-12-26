@@ -69,6 +69,17 @@ describe("seasons", () => {
     expect(state(t, at("2026-07-01", 23), L)).toBe("unsure");
     expect(state(t, at("2026-12-30", 17), L)).toBe("shut");
   });
+  test("a season with no hours and an unsure outside says nothing is known", () => {
+    const shoulder = toilet(
+      hours([
+        season(week(), { from: "04-01", to: "05-31", outside: "unsure" }),
+        season(everyDay(0, 24), { from: "06-01", to: "08-31" }),
+      ]),
+    );
+    expect(state(shoulder, at("2027-04-14", 12), L)).toBe("unsure");
+    expect(state(shoulder, at("2027-07-14", 12), L)).toBe("open");
+    expect(state(shoulder, at("2027-02-14", 12), L)).toBe("shut");
+  });
   test("days in no season are shut", () => {
     const gap = toilet(hours([season(everyDay(8, 20), { from: "05-01", to: "09-30" })]));
     expect(state(gap, at("2026-10-01", 12), L)).toBe("shut");
@@ -122,22 +133,10 @@ describe("what is never open", () => {
   });
 });
 
-describe("the three year rule", () => {
-  const t = (touched: string | null) =>
-    toilet(hours([season(everyDay(0, 24))]), { touched });
-  const m = at("2026-12-23", 12);
-  test("exactly three years is still fresh, a day more is not", () => {
-    expect(state(t("2023-12-23"), m, L)).toBe("open");
-    expect(state(t("2023-12-22"), m, L)).toBe("unsure");
-    expect(state(t(null), m, L)).toBe("open");
-  });
-  test("an old shut toilet is unsure rather than shut", () => {
-    const shut = toilet(hours([season(week())]), { touched: "2020-01-01" });
-    expect(state(shut, m, L)).toBe("unsure");
-  });
-  test("it is measured at the date asked about", () => {
-    expect(state(t("2023-12-30"), at("2026-12-29", 12), L)).toBe("open");
-    expect(state(t("2023-12-30"), at("2026-12-31", 12), L)).toBe("unsure");
+describe("an entry's own date", () => {
+  test("a register kept by the owner may leave an entry alone for years", () => {
+    const old = toilet(hours([season(everyDay(0, 24))]), { touched: "2012-05-01" });
+    expect(state(old, at("2026-12-23", 12), L)).toBe("open");
   });
 });
 

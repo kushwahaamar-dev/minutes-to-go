@@ -480,6 +480,16 @@ function merge(list: Interval[]): Interval[] {
   return out;
 }
 
+/** "6am - 1am, 7am - 10pm" could be two places or two seasons: two windows that cross say nothing sure. */
+function overlap(list: Interval[]): boolean {
+  let reach = 0;
+  for (const [from, to] of [...list].sort((p, q) => p[0] - q[0])) {
+    if (from < reach) return true;
+    reach = Math.max(reach, to);
+  }
+  return false;
+}
+
 const LAST_DAY = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const mm = (m: number) => String(m + 1).padStart(2, "0");
 
@@ -501,18 +511,20 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
   const ex: (Interval[] | null)[][] = Array.from({ length: 12 }, () =>
     Array(7).fill(null),
   );
-  let holidays: Hours["holidays"] = null;
+  const saidSame = new Set<number>();
+  const saidShut = new Set<number>();
   let later = false;
   for (const g of groups) {
     const months = g.months ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     const days = g.days.length > 0 ? g.days : g.ph ? [] : EVERY_DAY;
     if (!g.closed && g.times.length === 0 && days.length > 0) return unread;
     if (g.closed && g.times.length > 0) return unread;
+    if (overlap(g.times)) return unread;
     const times = merge(g.times);
     later ||= g.later;
     if (g.ph) {
-      if (g.closed) holidays = "shut";
-      else if (g.every || days.length === 7) holidays = "same";
+      const said = g.closed ? saidShut : g.every || days.length === 7 ? saidSame : null;
+      for (const m of months) said?.add(m);
     }
     if (g.times.length === 0 && !g.closed) continue;
     for (const m of months) {
@@ -531,10 +543,18 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
   };
   const sig = (m: number) => JSON.stringify(week(m));
   const live = (m: number) => week(m).some((d) => d.length > 0);
+  const liveMonths = Array.from({ length: 12 }, (_, m) => m).filter(live);
   const outside: Season["outside"] = later ? "unsure" : "shut";
+  // One value for the whole year: only when every month with hours is covered by what the words say.
+  const covered = (said: Set<number>) =>
+    liveMonths.length > 0 && liveMonths.every((m) => said.has(m));
+  const holidays: Hours["holidays"] = covered(saidShut)
+    ? "shut"
+    : covered(saidSame)
+      ? "same"
+      : null;
 
   const seasons: Season[] = [];
-  const liveMonths = Array.from({ length: 12 }, (_, m) => m).filter(live);
   if (liveMonths.length === 0) return { raw, read: "read", seasons, holidays };
   if (liveMonths.length === 12 && new Set(liveMonths.map(sig)).size === 1) {
     seasons.push({ week: week(0), outside });
