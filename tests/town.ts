@@ -26,11 +26,13 @@ export interface Town {
   need: Need;
   /** Metres in one map unit here. */
   scale: number;
+  /** The city's public holidays as dates, for the solver; the French ones when left out. */
+  holidays?: Set<string>;
 }
 
-const ORIGIN = project(-74.0, 40.7);
+export const ORIGIN = project(-74.0, 40.7);
 
-function streetsOf(
+export function streetsOf(
   joints: [number, number][],
   lines: {
     a: number;

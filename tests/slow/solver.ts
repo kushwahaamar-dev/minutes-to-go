@@ -7,9 +7,11 @@ import type { Hours, Season, State, Toilet } from "../../src/core/types.ts";
 import fixtures from "../fixtures/holidays.json";
 import type { Town } from "../town.ts";
 
-const frenchHolidays = new Set(
-  Object.keys((fixtures as { france: { dates: object } }).france.dates),
-);
+type Fixtures = Record<string, { dates: object }>;
+const datesOf = (key: string) =>
+  new Set(Object.keys((fixtures as unknown as Fixtures)[key]!.dates));
+const frenchHolidays = datesOf("france");
+export const usHolidays = datesOf("us-federal");
 
 const days = (iso: string) => Date.parse(iso + "T00:00:00Z") / 86400000;
 const plusDays = (iso: string, n: number) =>
@@ -43,6 +45,7 @@ export function listedState(
   date: string,
   minute: number,
   fetched: string,
+  holidays: Set<string> = frenchHolidays,
 ): State {
   if (days(date) - days(fetched) > 365) return "unsure";
   if (!t.working) return "out";
@@ -54,7 +57,7 @@ export function listedState(
   if (t.access !== "public" || t.hours.read !== "read") return "unsure";
   const h = t.hours;
   const today = seasonFor(h, date);
-  if (frenchHolidays.has(date) && h.holidays !== "same") {
+  if (holidays.has(date) && h.holidays !== "same") {
     if (h.holidays === "shut") return "shut";
     if (!today || !aroundTheClock(today)) return "unsure";
   }
@@ -221,7 +224,13 @@ export function solve(town: Town): Answer {
   });
 
   const states = all.map((t) =>
-    listedState(t, town.date, town.minute, list.list.fetched),
+    listedState(
+      t,
+      town.date,
+      town.minute,
+      list.list.fetched,
+      town.holidays ?? frenchHolidays,
+    ),
   );
   const { need } = town;
   const limit = need.minutes * 60 * need.pace;

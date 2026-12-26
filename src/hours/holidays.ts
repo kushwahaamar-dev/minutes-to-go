@@ -121,6 +121,7 @@ export interface CityRules {
 /** Everything that depends on which city a list belongs to. A new city is one line here. */
 export const CITIES: Record<string, CityRules> = {
   "new-york": { zone: "America/New_York", holidays: newYorkCity },
+  newyork: { zone: "America/New_York", holidays: newYorkCity },
   london: { zone: "Europe/London", holidays: london },
   paris: { zone: "Europe/Paris", holidays: france },
   lyon: { zone: "Europe/Paris", holidays: france },
