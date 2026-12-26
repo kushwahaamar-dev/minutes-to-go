@@ -1,4 +1,5 @@
 import { app } from "./app.ts";
+import { cityWords } from "./cities.ts";
 import { clock } from "./clock.ts";
 import { corner, toilet } from "./corner.ts";
 import { dark } from "./dark.ts";
@@ -27,4 +28,5 @@ export const en = {
   how,
   know,
   map,
+  cities: cityWords,
 };

@@ -18,3 +18,10 @@ export const cities: Record<string, string> = {
 };
 
 export const cityName = (id: string) => cities[id] ?? id;
+
+/** How a language names its cities. */
+export const cityWords = {
+  name: cityName,
+  /** The name as it stands after "in": French says "à Paris" and "au Havre", so the slot of the sentence takes this. English keeps its "in" in the sentence. */
+  in: cityName,
+};

@@ -1,3 +1,4 @@
+import { useMemo, useState } from "preact/hooks";
 import { useSpeech } from "../words/context.ts";
 import { grouped, type CityChoice } from "./places.ts";
 import "./cities.css";
@@ -8,15 +9,42 @@ interface CitiesProps {
   onPick(id: string): void;
 }
 
-/** The cities by region, each with its country, and the way to ask for another at the end. */
+/** The cities by country, a search over them, and the way to ask for another at the end. */
 export function Cities(p: CitiesProps) {
   const { w, f } = useSpeech();
-  const groups = grouped(p.cities, f.locale);
+  const s = w.sentence;
+  const [query, setQuery] = useState("");
+  const groups = useMemo(
+    () =>
+      grouped(
+        p.cities,
+        {
+          locale: f.locale,
+          countryName: (code) => s.countries[code] ?? code,
+          otherCities: s.otherCities,
+        },
+        query,
+      ),
+    [p.cities, f.locale, s, query],
+  );
+  const found = groups.reduce((n, g) => n + g.cities.length, 0);
   return (
     <div class="cities">
+      <input
+        class="search"
+        type="search"
+        value={query}
+        placeholder={s.searchHint}
+        aria-label={s.searchLabel}
+        autocomplete="off"
+        onInput={(e) => setQuery(e.currentTarget.value)}
+      />
+      <p class="mute found" role="status">
+        {query && (found ? s.found(f, found) : s.noneFound)}
+      </p>
       {groups.map((g) => (
-        <section key={g.region ?? "other"}>
-          <h3>{g.region ? w.sentence.regions[g.region] : w.sentence.otherCities}</h3>
+        <section key={g.country ?? "other"}>
+          <h3>{g.title}</h3>
           <ul>
             {g.cities.map((c) => (
               <li key={c.id}>
@@ -26,11 +54,6 @@ export function Cities(p: CitiesProps) {
                   onClick={() => p.onPick(c.id)}
                 >
                   <span class="name">{c.name}</span>
-                  {c.country && (
-                    <span class="mute">
-                      {w.sentence.countries[c.country] ?? c.country}
-                    </span>
-                  )}
                 </button>
               </li>
             ))}
@@ -38,7 +61,7 @@ export function Cities(p: CitiesProps) {
         </section>
       ))}
       <a class="missing" href="/how#missing">
-        {w.sentence.notHere}
+        {s.notHere}
       </a>
     </div>
   );

@@ -1,96 +1,129 @@
-import type { Lang } from "../core/types.ts";
+import { SUNRISE, SUNSET, type Lang } from "../core/types.ts";
+import { units as en } from "./en/units.ts";
+import { de } from "./de/units.ts";
+import { es } from "./es/units.ts";
+import { fr } from "./fr/units.ts";
 
-/** Figures, times, distances and plurals, said the way the language and the city say them. */
+/** Figures, times, distances and plurals, said the way the language, the city and the reader say them. */
 export interface Format {
   /** The language tag the figures are written in, for sorting names. */
   locale: string;
+  /** Which units distances are in. */
+  units: "metric" | "imperial";
   /** 1097 becomes "1,097". */
   number(n: number): string;
-  /** A count in words under 20 where English reads better that way, otherwise figures. */
+  /** A count. Always figures: "15", never "fifteen". */
   count(n: number): string;
-  /** Minutes after midnight: "23:00", or "11 pm" in American English. Past 1440 is the next day. */
+  /** A share from 0 to 1. Anything lit below one percent is "less than 1%", never "0%". */
+  percent(share: number): string;
+  /** Minutes after midnight: "23:00", or "11 pm" where English is written that way. Past 1440 is the next day. SUNRISE and SUNSET are named. */
   time(minute: number): string;
-  /** Metres below a kilometre, kilometres above. */
+  /** "720 m" and "0.7 km", or "700 ft" and "0.4 mi", rounded so that nothing looks more exact than it is. */
   distance(metres: number): string;
   /** "YYYY-MM-DD" as "26 December 2026". */
   date(iso: string): string;
+  /** "Wed 23 Dec". */
+  dayShort(iso: string): string;
+  /** "Wednesday 23 December". */
+  dayLong(iso: string): string;
   /** "MM-DD" as "1 April". */
   monthDay(md: string): string;
   /** Monday is 0: "Mon". */
   weekday(day: number): string;
-  /** The form that goes with n. */
-  plural(n: number, forms: { one: string; other: string }): string;
+  /** The form that goes with n, among the forms the language has. */
+  plural(n: number, forms: Forms): string;
 }
 
-const SMALL = [
-  "no",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-  "ten",
-  "eleven",
-  "twelve",
-  "thirteen",
-  "fourteen",
-  "fifteen",
-  "sixteen",
-  "seventeen",
-  "eighteen",
-  "nineteen",
-];
+/** Every form Intl.PluralRules can name; `other` is always needed. */
+export type Forms = { other: string } & Partial<Record<Intl.LDMLPluralRule, string>>;
 
-/** Cities where English is American English. */
+const UNITS = { en, fr, de, es } as const;
+
 const AMERICAN = new Set(["newyork", "sanfrancisco"]);
+const AUSTRALIAN = new Set(["brisbane"]);
+const NEW_ZEALAND = new Set(["wellington"]);
 
-const LOCALE: Record<Lang, string> = { en: "en", fr: "fr", de: "de", es: "es" };
+/** English is written with a twelve-hour clock in these cities. */
+const TWELVE_HOUR = new Set([...AMERICAN, ...AUSTRALIAN, ...NEW_ZEALAND]);
 
-export function formatFor(lang: Lang, city: string): Format {
-  const locale = lang === "en" && AMERICAN.has(city) ? "en-US" : LOCALE[lang];
+const FOOT = 3.28084;
+const MILE = 1609.344;
+
+function localeOf(lang: Lang, city: string): string {
+  if (lang !== "en") return lang;
+  if (AMERICAN.has(city)) return "en-US";
+  if (AUSTRALIAN.has(city)) return "en-AU";
+  if (NEW_ZEALAND.has(city)) return "en-NZ";
+  return "en-GB";
+}
+
+/**
+ * The format of a language in a city. `region` is the visitor's own country from the browser
+ * ("US"): feet and miles when it is the United States, or when it is not known and the city is in
+ * the United States; metres and kilometres otherwise.
+ */
+export function formatFor(lang: Lang, city: string, region?: string): Format {
+  const locale = localeOf(lang, city);
+  const words = UNITS[lang];
+  const twelve = lang === "en" && TWELVE_HOUR.has(city);
+  const imperial = region ? region.toUpperCase() === "US" : AMERICAN.has(city);
   const numbers = new Intl.NumberFormat(locale);
-  const decimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const tenths = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const percents = new Intl.NumberFormat(locale, { style: "percent" });
   const rules = new Intl.PluralRules(locale);
-  const twelve = locale === "en-US";
+  const at = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  const dates = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+  const long = dates({ day: "numeric", month: "long", year: "numeric" });
+  const monthDay = dates({ day: "numeric", month: "long" });
+  const short = dates({ weekday: "short", day: "numeric", month: "short" });
+  const full = dates({ weekday: "long", day: "numeric", month: "long" });
+  const days = dates({ weekday: "short" });
 
   const number = (n: number) => numbers.format(n);
-  const long = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  const short = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
-  const days = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  const space = (n: number, unit: string) => `${number(n)} ${unit}`;
+  // en-GB writes "Wed 23 Dec" and "Wednesday 23 December" with no commas; Intl puts them in for some.
+  const plainDay = (s: string) =>
+    lang === "en" && locale !== "en-US" ? s.replace(",", "") : s;
+
   return {
     locale,
+    units: imperial ? "imperial" : "metric",
     number,
-    count: (n) => (lang === "en" && n >= 0 && n < 20 ? SMALL[n]! : number(n)),
+    count: number,
+    percent(share) {
+      if (share > 0 && share < 0.01) return words.lessThan(percents.format(0.01));
+      const whole = Math.round(share * 100);
+      return percents.format((share < 1 ? Math.min(whole, 99) : whole) / 100);
+    },
     time(minute) {
+      if (minute === SUNRISE) return words.sunrise;
+      if (minute === SUNSET) return words.sunset;
       const m = ((Math.round(minute) % 1440) + 1440) % 1440;
       const h = Math.floor(m / 60);
       const mm = m % 60;
       if (!twelve) return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
       const hour = h % 12 === 0 ? 12 : h % 12;
-      return `${hour}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+      return `${hour}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${h < 12 ? en.am : en.pm}`;
     },
-    distance: (metres) =>
-      metres < 1000
-        ? `${number(Math.round(metres))} m`
-        : `${decimals.format(metres / 1000)} km`,
-    date: (iso) => long.format(new Date(`${iso.slice(0, 10)}T12:00:00Z`)),
-    monthDay: (md) => short.format(new Date(`2001-${md}T12:00:00Z`)),
+    distance(metres) {
+      if (imperial) {
+        const feet = metres * FOOT;
+        return feet < 1000
+          ? space(Math.round(feet / 50) * 50, words.foot)
+          : `${tenths.format(metres / MILE)} ${words.mile}`;
+      }
+      return metres < 300
+        ? space(Math.round(metres / 10) * 10, words.metre)
+        : `${tenths.format(metres / 1000)} ${words.kilometre}`;
+    },
+    date: (iso) => long.format(at(iso)),
+    dayShort: (iso) => plainDay(short.format(at(iso))),
+    dayLong: (iso) => plainDay(full.format(at(iso))),
+    monthDay: (md) => monthDay.format(new Date(`2001-${md}T12:00:00Z`)),
     // 1 January 2001 was a Monday.
     weekday: (day) => days.format(new Date(Date.UTC(2001, 0, 1 + day, 12))),
-    plural: (n, forms) => (rules.select(n) === "one" ? forms.one : forms.other),
+    plural: (n, forms) => forms[rules.select(n)] ?? forms.other,
   };
 }
 
