@@ -6,7 +6,6 @@ export const know = {
     heading: (name: string) => `Public toilets listed as open late in ${name}`,
     intro: (name: string, owner: string, listed: string, day: string) =>
       `${name}'s own list, kept by ${owner}, has ${listed} public toilets. The tables below say what it lists for ${day}, the next Wednesday that is not a public holiday.`,
-    source: (credit: string) => `Source: ${credit}`,
     howLink: "How we know",
     byHour: (day: string) => `Toilets listed as open, hour by hour, on ${day}`,
     hour: "Hour",

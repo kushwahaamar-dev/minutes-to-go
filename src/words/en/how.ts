@@ -78,20 +78,20 @@ export const how = {
     ],
     unjoined:
       "Some listed toilets could not be joined to a street you can walk. They are on the lists and in the counts, and they never light a street.",
-    figureTitle: "Why a straight line is not the walk",
     figure: {
       label: "A corner, a toilet, and a street that ends between them",
       corner: "Your corner",
       toilet: "Listed as open",
       end: "The street ends",
+      block: "Buildings",
+      minutes: (n: number, f: Format) =>
+        n === 1 ? "1 minute" : `${f.number(n)} minutes`,
       line: "Straight line",
       route: "The walk",
       caption: (straight: string, walk: string, straightMin: string, walkMin: string) =>
         `In a straight line the toilet is ${straight} from the corner, about ${straightMin}. The street the corner is on stops before it gets there, so the walk goes back to the last cross street, up, and along: ${walk}, about ${walkMin}. The map uses the walk. This is why a toilet that looks near can leave your street dark.`,
     },
-    minute: (n: number) => (n === 1 ? "1 minute" : `${n} minutes`),
     distanceTable: {
-      title: "The street files",
       columns: [
         "City",
         "OpenStreetMap extract of",

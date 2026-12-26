@@ -135,6 +135,11 @@ body {
   white-space: pre-line;
 }
 
+.prose .credit {
+  color: var(--mute);
+  font-size: var(--t-small);
+}
+
 .prose .city {
   border-top: 1px solid var(--rule);
   margin-top: var(--s4);

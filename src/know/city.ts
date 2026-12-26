@@ -62,7 +62,8 @@ export function cityPage(cityId: string, list: CityList, today: string): PageCon
     description: k.description(name, f.number(late.length), f.time(23 * 60), day),
     body: `<h1>${esc(k.heading(name))}</h1>
 <p>${esc(k.intro(name, list.list.owner, f.number(listed(list).length), day))}</p>
-<p>${esc(k.source(list.list.credit))} <a href="/how#list-${esc(cityId)}">${esc(k.howLink)}</a></p>
+<p class="credit">${esc(list.list.credit)}</p>
+<p><a href="/how#list-${esc(cityId)}">${esc(k.howLink)}</a></p>
 <h2>${esc(k.byHour(day))}</h2>
 <div class="scroll"><table><thead><tr><th scope="col">${esc(k.hour)}</th><th scope="col" class="num">${esc(k.listedAsOpen)}</th><th scope="col" class="num">${esc(k.hoursNotKnown)}</th></tr></thead><tbody>${hours}</tbody></table></div>
 <h2>${esc(k.lateTitle(f.time(23 * 60), day))}</h2>

@@ -46,7 +46,7 @@ export function drawingFigures(pace: number) {
 /** A corner, a toilet, and a street that stops between them. */
 export function drawing(w: Words, f: Format, pace: number): string {
   const m = drawingFigures(pace);
-  const minute = (n: number) => (n === 1 ? "1 minute" : `${f.number(n)} minutes`);
+  const minute = (n: number) => w.minutes(n, f);
   const caption = w.caption(
     f.distance(Math.round(m.straight / 10) * 10),
     f.distance(Math.round(m.walk / 10) * 10),
@@ -59,7 +59,8 @@ export function drawing(w: Words, f: Format, pace: number): string {
 <svg viewBox="0 0 500 250" role="img" aria-labelledby="drawing-title drawing-text">
 <title id="drawing-title">${esc(w.label)}</title>
 <desc id="drawing-text">${esc(caption)}</desc>
-<g class="streets" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-linecap="round">
+<rect x="${CROSS_X + 10}" y="${STREET_TOP + 10}" width="${480 - CROSS_X - 30}" height="${STREET_BOTTOM - STREET_TOP - 20}" fill="var(--rule)" opacity="0.7"/>
+<g class="streets" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round">
 ${street({ x: 20, y: STREET_BOTTOM }, END)}
 ${street({ x: 20, y: STREET_TOP }, { x: 480, y: STREET_TOP })}
 ${street({ x: CROSS_X, y: STREET_TOP }, { x: CROSS_X, y: STREET_BOTTOM })}
@@ -71,7 +72,8 @@ ${street({ x: CROSS_X, y: STREET_TOP }, { x: CROSS_X, y: STREET_BOTTOM })}
 <line x1="${TOILET.x}" y1="${TOILET.y - 9}" x2="${TOILET.x}" y2="${TOILET.y + 9}" stroke="var(--ink)" stroke-width="1"/>
 <line x1="${TOILET.x - 9}" y1="${TOILET.y}" x2="${TOILET.x + 9}" y2="${TOILET.y}" stroke="var(--ink)" stroke-width="1"/>
 <circle cx="${CORNER.x}" cy="${CORNER.y}" r="7" fill="var(--accent)"/>
-<g class="fact" font-size="16" fill="var(--ink)">
+<g class="fact" font-size="16" fill="var(--ink)" stroke="var(--ground)" stroke-width="4" paint-order="stroke">
+<text x="${CORNER.x + 110}" y="${STREET_TOP + 55}" fill="var(--mute)">${esc(w.block)}</text>
 <text x="${CORNER.x - 12}" y="${CORNER.y + 28}" text-anchor="end">${esc(w.corner)}</text>
 <text x="${END.x + 8}" y="${END.y + 28}">${esc(w.end)}</text>
 <text x="${TOILET.x + 16}" y="${TOILET.y - 14}">${esc(w.toilet)}</text>
