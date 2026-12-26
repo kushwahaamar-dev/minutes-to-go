@@ -1,7 +1,8 @@
-import type { Engine, Need } from "../src/core/types.ts";
+import type { CityList, Engine, Need } from "../src/core/types.ts";
 import { createClient } from "../src/engine/client.ts";
 import { createEngine } from "../src/engine/engine.ts";
 import { bigCity } from "../tests/big.ts";
+import { readStreets } from "@city";
 
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode") ?? "worker";
@@ -12,7 +13,15 @@ const median = (xs: number[]) =>
   [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 async function run() {
-  const city = bigCity();
+  const real = params.get("city");
+  const city = real
+    ? {
+        streets: await readStreets(
+          new Uint8Array(await (await fetch(`${real}.bin`)).arrayBuffer()),
+        ),
+        list: (await (await fetch(`${real}.json`)).json()) as CityList,
+      }
+    : bigCity();
   const engine: Engine = mode === "worker" ? createClient() : createEngine();
   const t0 = performance.now();
   await engine.load(city.streets, city.list);
@@ -20,6 +29,9 @@ async function run() {
   await engine.reach({ date: day, minute: 14 * 60 }, need);
   const t2 = performance.now();
 
+  const s0 = performance.now();
+  await engine.reach({ date: day, minute: 14 * 60 + 1 }, { ...need, minutes: 15 });
+  const switchRightAway = performance.now() - s0;
   const early: number[] = [];
   for (let i = 1; i <= 20; i++) {
     const s = performance.now();
@@ -64,7 +76,10 @@ async function run() {
     earlyMax: Math.max(...early),
     lateMedian: median(late),
     lateMax: Math.max(...late),
+    switchRightAway,
     stepFreeFirst: stepFree,
+    joints: city.streets.joints.x.length,
+    lines: city.streets.lines.a.length,
     memoryMB: memory,
   };
 }

@@ -23,6 +23,16 @@ import { MAX_DM, TableBuilder, type Table } from "./tables.ts";
 
 /** How long a slice of background work may take before the worker looks at its messages. */
 const SLICE_MS = 6;
+
+/** Runs `fn` after the messages already waiting; unlike a timer it is not held back by nesting. */
+function afterMessages(fn: () => void): void {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => {
+    port1.close();
+    fn();
+  };
+  port2.postMessage(null);
+}
 /** Open toilets listed for a corner, and unsure ones nearer than the first. */
 const NEAR_OPEN = 5;
 const NEAR_UNSURE = 3;
@@ -107,9 +117,9 @@ export function createEngine(): Engine {
       if (builder.done) {
         l.tables[v] = builder.table();
         l.background[v] = null;
-      } else setTimeout(slice, 0);
+      } else afterMessages(slice);
     };
-    setTimeout(slice, 0);
+    afterMessages(slice);
   };
 
   return {
