@@ -7,28 +7,28 @@ export const dark = {
   when: (day: string) => `${day}.`,
   key: {
     lead: "Ein Fenster für jede Toilette der Liste.",
-    open: "laut Liste geöffnet",
+    open: "laut\u00a0Liste geöffnet",
     unsure: "Zeiten unbekannt",
-    shut: "laut Liste geschlossen",
+    shut: "laut\u00a0Liste geschlossen",
   },
   play: "Ab 14:00 Uhr abspielen",
   stop: "Stopp",
   clock: "Uhrzeit, in allen Städten gleich",
   of: (f: Format, open: number, listed: number) =>
     `${f.count(open)} von ${f.number(listed)}`,
-  ofListed: (listed: string) => `von ${listed} laut Liste geöffnet`,
+  ofListed: (listed: string) => `von ${listed} laut\u00a0Liste geöffnet`,
   streets: (percent: string, time: string) =>
-    `Um ${time} Uhr sind es von ${percent} der Straßen aus höchstens 10 Minuten zu Fuß bis zu einer dieser Toiletten.`,
+    `Um ${time}\u00a0Uhr sind es von ${percent} der Straßen aus höchstens 10 Minuten zu Fuß bis zu einer dieser Toiletten.`,
   loading: "Die Listen werden geladen.",
   failed: "Die Listen konnten nicht geladen werden.",
   table: {
     title: "Dieselben Zahlen als Tabelle",
     caption: (day: string, time: string) =>
-      `${day}, ${time} Uhr. Die Straßen sind zur vollen Stunde gezählt.`,
+      `${day}, ${time}\u00a0Uhr. Die Straßen sind zur vollen Stunde gezählt.`,
     city: "Stadt",
     listed: "In der Liste",
     known: "Lesbare Öffnungszeiten",
-    open: "Laut Liste geöffnet",
+    open: "Laut\u00a0Liste geöffnet",
     streets: "Straßen im Umkreis von 10 Minuten",
     change: "Fenster, die sich ändern, 14:00 bis 23:00 Uhr",
     changed: (changed: string, readable: string, percent: string) =>
@@ -50,15 +50,15 @@ export const dark = {
   },
   ranking: {
     title: "Wie die Städte geordnet sind",
-    text: "Ein Fenster ändert sich, wenn laut Liste eine Toilette zu einer der beiden Stunden geöffnet ist und zur anderen nicht. Gezählt werden nur Einträge mit lesbaren Öffnungszeiten, und die Stadt mit den meisten veränderten Fenstern steht vorn. Eine lange Liste ändert mehr Fenster als eine kurze, deshalb nennt die Tabelle auch den Anteil. Die Listen sind nicht vergleichbar: Manche führen nur Toiletten, die die Stadt selbst betreibt, andere nehmen Bahnhöfe, Parks und Bibliotheken dazu. Eine kurze Liste kann eine Stadt dunkel wirken lassen, und eine Liste, die für alles 24 Stunden angibt, kann sie hell wirken lassen.",
+    text: "Ein Fenster ändert sich, wenn laut\u00a0Liste eine Toilette zu einer der beiden Stunden geöffnet ist und zur anderen nicht. Gezählt werden nur Einträge mit lesbaren Öffnungszeiten, und die Stadt mit den meisten veränderten Fenstern steht vorn. Eine lange Liste ändert mehr Fenster als eine kurze, deshalb nennt die Tabelle auch den Anteil. Die Listen sind nicht vergleichbar: Manche führen nur Toiletten, die die Stadt selbst betreibt, andere nehmen Bahnhöfe, Parks und Bibliotheken dazu. Eine kurze Liste kann eine Stadt dunkel wirken lassen, und eine Liste, die für alles 24 Stunden angibt, kann sie hell wirken lassen.",
   },
   pictureRule: (shown: string, all: string) =>
-    `Das Bild zeigt ${shown} der ${all} Städte, und zwar die, die einander am wenigsten ähneln. Es beginnt mit der Stadt, in der sich die meisten Fenster ändern. Als Nächstes kommt jeweils die Stadt, deren Anteile an Fenstern, die laut Liste um 14:00 und um 23:00 Uhr geöffnet sind, von allen schon gewählten am weitesten entfernt liegen.`,
+    `Das Bild zeigt ${shown} der ${all} Städte, und zwar die, die einander am wenigsten ähneln. Es beginnt mit der Stadt, in der sich die meisten Fenster ändern. Als Nächstes kommt jeweils die Stadt, deren Anteile an Fenstern, die laut\u00a0Liste um 14:00 und um 23:00 Uhr geöffnet sind, von allen schon gewählten am weitesten entfernt liegen.`,
   nights: {
     newyork:
       "Die Liste besteht zum größten Teil aus Toiletten der Parkverwaltung, eingetragen von 8 bis 16 Uhr. Von den 26 Einträgen, deren Zeiten an einem Mittwoch im Dezember 23 Uhr einschließen, hat eine zweite Quelle 12 bestätigt und 8 widerlegt.",
     paris:
-      "Die Liste führt 156 Sanisettes, die laut Liste rund um die Uhr geöffnet sind. Das Tourismusbüro nennt etwa 150 von rund 400 als rund um die Uhr geöffnet. Keine einzige davon konnten wir prüfen.",
+      "Die Liste führt 156 Sanisettes, die laut\u00a0Liste rund um die Uhr geöffnet sind. Das Tourismusbüro nennt etwa 150 von rund 400 als rund um die Uhr geöffnet. Keine einzige davon konnten wir prüfen.",
     berlin:
       "Außer der Stadt selbst nennt keine Seite Öffnungszeiten für eine einzelne Toilette. In der Datei der Stadt steht, dass einige 24-Stunden-Toiletten bei strengem Frost schließen.",
     vienna:

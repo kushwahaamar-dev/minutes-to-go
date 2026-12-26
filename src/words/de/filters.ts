@@ -5,11 +5,12 @@ export const filters = {
   baby: "Wickeltisch",
   slow: "Langsamer gehen",
   count: (on: string, off: string) => `${on} von ${off}`,
-  counting: (time: string) => `Toiletten, die um ${time} Uhr laut Liste geöffnet sind.`,
+  counting: (time: string) =>
+    `Toiletten, die um ${time}\u00a0Uhr laut\u00a0Liste geöffnet sind.`,
   unknown:
     "Eine Toilette, zu der die Liste nichts sagt, zählt bei eingeschaltetem Filter nicht mit.",
   slowCount: (minutes: number, normal: string, slow: string) =>
-    `${minutes} Minuten sind dann ${slow} statt ${normal}`,
+    `${minutes}\u00a0Minuten sind dann ${slow} statt ${normal}`,
   walking:
     "Gerechnet wird mit 1,2 Metern pro Sekunde auf Straßen und Wegen, bei langsamem Gehen mit 0,8. Für Ampeln, Treppen und Warteschlangen wird nichts aufgeschlagen.",
   active: {

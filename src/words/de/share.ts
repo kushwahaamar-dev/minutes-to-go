@@ -12,6 +12,6 @@ export const share = {
   alt: "Das Bild, das gespeichert würde",
   card: {
     of: (listed: string) =>
-      `von ${listed} aufgeführten Toiletten sind laut Liste geöffnet`,
+      `von ${listed} aufgeführten Toiletten sind laut\u00a0Liste geöffnet`,
   },
 };

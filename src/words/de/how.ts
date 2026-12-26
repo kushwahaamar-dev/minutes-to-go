@@ -21,7 +21,7 @@ export const how = {
     `Diese Seite erklärt, wie die Karte entscheidet, was sie hervorhebt, wie ein Fußweg gemessen wird, woher die Liste jeder Stadt stammt und was daran bekanntermaßen nicht stimmt. Jede Zahl auf dieser Seite wird beim Bau der Seite aus den Listen gezählt, oder im Browser, sobald die Listen geladen sind. Die Listen wurden am ${date} abgerufen.`,
   contents: "Auf dieser Seite",
   sections: {
-    rules: "Was „laut Liste geöffnet“ heißt",
+    rules: "Was „laut\u00a0Liste geöffnet“ heißt",
     walk: "Wie der Fußweg gemessen wird",
     lists: "Die Listen, eine nach der anderen",
     night: "Die Nacht, nachgeprüft",
@@ -32,7 +32,7 @@ export const how = {
     missing: "Fehlt eine Stadt?",
   },
   rules: {
-    lead: "Die Karte gibt wieder, was eine Liste sagt, und nicht mehr. Eine Toilette ist zu einer bestimmten Minute laut Liste geöffnet, wenn alles Folgende zutrifft:",
+    lead: "Die Karte gibt wieder, was eine Liste sagt, und nicht mehr. Eine Toilette ist zu einer bestimmten Minute laut\u00a0Liste geöffnet, wenn alles Folgende zutrifft:",
     all: [
       "Sie steht in der eigenen Liste der Stadt, nicht nur bei OpenStreetMap.",
       "Die Liste nennt sie weder geschlossen noch außer Betrieb.",
@@ -41,8 +41,8 @@ export const how = {
       "Die Öffnungszeiten in der Liste schließen dieses Datum und diese Minute ein.",
       "Keine zweite Quelle, die wir geprüft haben, sagt etwas anderes.",
     ],
-    shutTitle: "Laut Liste geschlossen und laut Liste außer Betrieb",
-    shut: "Laut Liste geschlossen ist eine Toilette, wenn ihre Öffnungszeiten lesbar sind und diese Minute nicht einschließen. Laut Liste außer Betrieb ist sie, wenn die Liste sie geschlossen oder außer Betrieb nennt. Keins von beiden hebt eine Straße hervor.",
+    shutTitle: "Laut\u00a0Liste geschlossen und laut\u00a0Liste außer Betrieb",
+    shut: "Laut\u00a0Liste geschlossen ist eine Toilette, wenn ihre Öffnungszeiten lesbar sind und diese Minute nicht einschließen. Laut\u00a0Liste außer Betrieb ist sie, wenn die Liste sie geschlossen oder außer Betrieb nennt. Keins von beiden hebt eine Straße hervor.",
     unknownTitle: "Öffnungszeiten unbekannt",
     unknownLead:
       "Eine Toilette gilt als „Öffnungszeiten unbekannt“, wenn die Liste die Frage nicht klärt. Das ist der Fall, wenn:",
@@ -51,13 +51,13 @@ export const how = {
       "die Liste Zeiten in Worten nennt, die wir nicht lesen können. Diese zählen wir in der Tabelle unten.",
       "es ein Café, ein Empfang oder ein anderer Ort ist, an dem man nachfragen muss, oder eine Toilette für Kundschaft.",
       "sie bei OpenStreetMap steht und nicht in der Liste der Stadt.",
-      "das Datum in dieser Stadt ein Feiertag ist. Toiletten, die laut Liste rund um die Uhr geöffnet sind, bleiben laut Liste geöffnet, ebenso die, bei denen die Liste sagt, was an Feiertagen gilt. Alle anderen gelten als „Öffnungszeiten unbekannt“.",
+      "das Datum in dieser Stadt ein Feiertag ist. Toiletten, die laut\u00a0Liste rund um die Uhr geöffnet sind, bleiben laut\u00a0Liste geöffnet, ebenso die, bei denen die Liste sagt, was an Feiertagen gilt. Alle anderen gelten als „Öffnungszeiten unbekannt“.",
       `die Liste an diesem Datum älter als ${r.staleDays} Tage ist. Nach ${r.deadDays} Tagen wird nichts mehr hervorgehoben, und jede Toilette gilt als „Öffnungszeiten unbekannt“.`,
       "ein Filter eingeschaltet ist (stufenloser Zugang, kostenlos oder Wickeltisch) und die Liste dazu nichts sagt. Eine Toilette, bei der die Liste sagt, dass sie das nicht hat, fällt aus der Zählung.",
     ],
     newYork:
-      "Eine Regel für New York braucht einen eigenen Absatz. Die Liste der Parkverwaltung nennt die meisten Toiletten mit „8am-4pm, Open later seasonally“. Vom 1. April bis 31. Oktober behandeln wir die Zeit außerhalb von 8 bis 16 Uhr als „Öffnungszeiten unbekannt“. Vom 1. November bis 31. März behandeln wir sie als laut Liste geschlossen. Die Trennung folgt der eigenen Definition der Parkverwaltung für ihre Toiletten, die in der Saison betrieben werden.",
-    dark: "Der blasse Teil der Karte bedeutet, dass innerhalb der gewählten Minuten laut Liste nichts geöffnet ist. Er bedeutet nicht, dass dort keine Toilette steht. Auch Urinale stehen in den Listen, sie werden nie mitgezählt.",
+      "Eine Regel für New York braucht einen eigenen Absatz. Die Liste der Parkverwaltung nennt die meisten Toiletten mit „8am-4pm, Open later seasonally“. Vom 1. April bis 31. Oktober behandeln wir die Zeit außerhalb von 8 bis 16 Uhr als „Öffnungszeiten unbekannt“. Vom 1. November bis 31. März behandeln wir sie als laut\u00a0Liste geschlossen. Die Trennung folgt der eigenen Definition der Parkverwaltung für ihre Toiletten, die in der Saison betrieben werden.",
+    dark: "Der blasse Teil der Karte bedeutet, dass innerhalb der gewählten Minuten laut\u00a0Liste nichts geöffnet ist. Er bedeutet nicht, dass dort keine Toilette steht. Auch Urinale stehen in den Listen, sie werden nie mitgezählt.",
     tableTitle: "Was jede Liste enthält",
     columns: [
       "Stadt",
@@ -77,7 +77,7 @@ export const how = {
     join: (r: Rules) =>
       `Eine Toilette wird an die nächste Straße im Umkreis von ${r.snapMetres} Metern angeschlossen, nie über Wasser hinweg und nie über eine Straße, auf der niemand zu Fuß gehen darf, etwa eine Autobahn. Der Weg von der Tür bis zu dieser Straße zählt mit. Eine Toilette aus OpenStreetMap, die höchstens ${r.sameMetres} Meter von einer aufgeführten entfernt liegt, gilt als dieselbe Toilette.`,
     inTime:
-      "Die Uhr läuft, während man geht. Eine Straße wird nur hervorgehoben, wenn die Toilette laut Liste noch geöffnet ist, bis man dort ankommt. In den letzten Minuten vor Schließung ziehen sich die hervorgehobenen Straßen zur Tür hin zusammen.",
+      "Die Uhr läuft, während man geht. Eine Straße wird nur hervorgehoben, wenn die Toilette laut\u00a0Liste noch geöffnet ist, bis man dort ankommt. In den letzten Minuten vor Schließung ziehen sich die hervorgehobenen Straßen zur Tür hin zusammen.",
     leftOutTitle: "Was der Fußweg nicht berücksichtigt",
     leftOut: [
       "Ampeln und das Warten an Kreuzungen.",
@@ -91,7 +91,7 @@ export const how = {
     figure: {
       label: "Eine Ecke, eine Toilette und eine Straße, die dazwischen endet",
       corner: "Die Ecke",
-      toilet: "Laut Liste geöffnet",
+      toilet: "Laut\u00a0Liste geöffnet",
       end: "Die Straße endet",
       block: "Gebäude",
       minutes: (n: number, f: Format) =>
@@ -118,14 +118,14 @@ export const how = {
       entries: (f: Format, n: number) =>
         `${f.number(n)} ${f.plural(n, { one: "Eintrag", other: "Einträge" })}`,
       late: (f: Format, n: number, time: string) =>
-        `${f.number(n)} laut Liste um ${time} Uhr geöffnet`,
+        `${f.number(n)} laut\u00a0Liste um ${time}\u00a0Uhr geöffnet`,
       taken: (date: string) => `Abgerufen am ${date}`,
     },
     short: (f: Format, n: number, atNight: number, time: string) =>
       `Diese Liste enthält ${f.number(n)} ${f.plural(n, { one: "Toilette, die eine Straße hervorheben kann", other: "Toiletten, die eine Straße hervorheben können" })}${
         atNight === 0
-          ? `, und keine davon ist laut Liste um ${time} Uhr geöffnet`
-          : `, und ${f.number(atNight)} davon ${atNight === 1 ? "ist" : "sind"} laut Liste um ${time} Uhr geöffnet`
+          ? `, und keine davon ist laut\u00a0Liste um ${time}\u00a0Uhr geöffnet`
+          : `, und ${f.number(atNight)} davon ${atNight === 1 ? "ist" : "sind"} laut\u00a0Liste um ${time}\u00a0Uhr geöffnet`
       }. Die Karte zeigt hier diese Toiletten und die Straßen um sie herum. Sie ist keine Karte der Stadt.`,
     kept: (owner: string) => `, geführt von ${owner}. Lizenz: `,
     creditText: (text: string) =>
@@ -140,7 +140,7 @@ export const how = {
         : `Wir haben sie am ${fetched} abgerufen. Die Liste trägt kein Änderungsdatum, deshalb können wir nicht belegen, dass der Herausgeber sie im letzten Jahr geändert hat.`,
     old: (days: number) => `Diese Liste war beim Abruf ${days} Tage alt.`,
     counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
-      `${f.number(c.listed)} Einträge. Für ${day} sind darin ${f.number(c.openAt23)} um ${late} Uhr und ${f.number(c.openAt4)} um ${early} Uhr als geöffnet eingetragen.`,
+      `${f.number(c.listed)} Einträge. Für ${day} sind darin ${f.number(c.openAt23)} um ${late}\u00a0Uhr und ${f.number(c.openAt4)} um ${early}\u00a0Uhr als geöffnet eingetragen.`,
     wrongTitle: "Bekannte Fehler und Lücken",
     report: "Dem Herausgeber einen falschen Eintrag melden:",
     noReport: "Die Liste nennt keine Adresse für Meldungen. Ihre Seite:",
@@ -157,7 +157,7 @@ export const how = {
         "Keine Sanisette ließ sich einzeln prüfen, weil niemand sonst über einzelne schreibt.",
       ],
       berlin: () => [
-        "In der Datei der Stadt steht, dass einige 24-Stunden-Toiletten bei strengem Frost schließen. Die Liste hat dafür kein Feld, deshalb bleiben sie laut Liste geöffnet.",
+        "In der Datei der Stadt steht, dass einige 24-Stunden-Toiletten bei strengem Frost schließen. Die Liste hat dafür kein Feld, deshalb bleiben sie laut\u00a0Liste geöffnet.",
       ],
       vienna: () => [
         "Eine Toilette auf der Donauinsel ist rund um die Uhr eingetragen, und im eigenen Datensatz der Stadt steht „Wintersperre“ in einer Spalte, die wir nicht lesen.",
@@ -186,14 +186,14 @@ export const how = {
     ],
     tableTitle: "Was dabei herauskam",
     columns: ["Stadt", "Geprüfte Einträge", "Bestätigt", "Widerlegt", "Nichts gefunden"],
-    nightTitle: "Laut Liste spät geöffnet",
+    nightTitle: "Laut\u00a0Liste spät geöffnet",
     nightColumns: ["Stadt", "Um 23:00 Uhr", "Um 4:00 Uhr"],
     nightCaption: (date: string) =>
-      `Laut Liste geöffnete Toiletten am Mittwoch, ${date}, ohne die widerlegten Einträge.`,
+      `Laut\u00a0Liste geöffnete Toiletten am Mittwoch, ${date}, ohne die widerlegten Einträge.`,
     limits: [
       "Niemand war an einer Tür. Ein Urteil sagt, was eine Seite am 26. Dezember sagte.",
       "Viele Betriebe haben zwischen dem 24. Dezember und dem 1. Januar besondere Zeiten. Eine Seite für diese Tage haben wir nur benutzt, wenn sie einen gewöhnlichen Mittwoch zeigte.",
-      "Für die meisten Stichproben haben wir nichts gefunden. Ein Satz, dass eine Toilette in Paris, Berlin, Wien, München oder Lyon laut Liste nachts geöffnet ist, beruht allein auf der Liste.",
+      "Für die meisten Stichproben haben wir nichts gefunden. Ein Satz, dass eine Toilette in Paris, Berlin, Wien, München oder Lyon laut\u00a0Liste nachts geöffnet ist, beruht allein auf der Liste.",
     ],
   },
   privacy: {

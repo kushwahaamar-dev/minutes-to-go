@@ -20,7 +20,8 @@ export const map = {
   creditList: "Toiletten",
   creditLicence: "Lizenz",
   osm: "OpenStreetMap contributors, Open Database Licence",
-  nothing: (time: string) => `Um ${time} Uhr ist hier laut Liste nichts geöffnet.`,
+  nothing: (time: string) =>
+    `Um ${time}\u00a0Uhr ist hier laut\u00a0Liste nichts geöffnet.`,
   none: (f: Format, nearest: string, metres: number, octant: number) =>
     `Im Ausschnitt ist keine. Die nächste, ${nearest}, liegt ${f.distance(metres)} ${COMPASS[octant]}.`,
   showNearest: "Zeigen",

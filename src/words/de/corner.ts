@@ -2,12 +2,12 @@ import type { Format } from "../format.ts";
 
 /** Das Ende einer Zeitspanne: der Tag endet um Mitternacht, nicht um "24:00 Uhr". */
 const endText = (f: Format, end: number) =>
-  end === 1440 ? "Mitternacht" : `${f.time(end)} Uhr`;
+  end === 1440 ? "Mitternacht" : `${f.time(end)}\u00a0Uhr`;
 
 const untilText = (f: Format, until: number) =>
-  until > 1440 ? `morgen ${f.time(until)} Uhr` : endText(f, until);
+  until > 1440 ? `morgen ${f.time(until)}\u00a0Uhr` : endText(f, until);
 
-const walk = (minutes: number, distance: string) => `${minutes} Min., ${distance}`;
+const walk = (minutes: number, distance: string) => `${minutes}\u00a0Min., ${distance}`;
 
 const minutesOf = (n: number) => `${n} ${n === 1 ? "Minute" : "Minuten"}`;
 
@@ -17,23 +17,23 @@ export const corner = {
     second ? `${first} Ecke ${second}` : first,
   open: (f: Format, minutes: number, until: number | null) =>
     until === null
-      ? `Von hier aus ist in höchstens ${minutes} Minuten zu Fuß eine Toilette zu erreichen, die laut Liste rund um die Uhr geöffnet ist.`
-      : `Von hier aus ist in höchstens ${minutes} Minuten zu Fuß eine Toilette zu erreichen, die laut Liste bis ${untilText(f, until)} geöffnet ist.`,
+      ? `Von hier aus ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet, rund um die Uhr.`
+      : `Von hier aus ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet, bis ${untilText(f, until)}.`,
   none: (minutes: number, time: string) =>
-    `Um ${time} Uhr ist laut Liste in höchstens ${minutes} Minuten zu Fuß von hier keine Toilette geöffnet.`,
+    `Um ${time}\u00a0Uhr ist von hier aus laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette geöffnet.`,
   late: (minutes: number) =>
-    `Bis man dort ankommt, ist laut Liste keine Toilette im Umkreis von ${minutes} Minuten mehr geöffnet.`,
+    `Bis man dort ankommt, ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette mehr geöffnet.`,
   leaveBy: (time: string) => `Spätester Aufbruch: ${time}, um rechtzeitig dort zu sein.`,
   nearest: (walk: number, name: string) =>
-    `Die nächste laut Liste geöffnete Toilette ist ${minutesOf(walk)} zu Fuß entfernt: ${name}.`,
+    `Die nächste laut\u00a0Liste geöffnete Toilette ist ${minutesOf(walk)} zu Fuß entfernt: ${name}.`,
   nothingNear:
-    "Von hier aus ist keine laut Liste geöffnete Toilette rechtzeitig zu Fuß zu erreichen.",
+    "Von hier aus ist keine laut\u00a0Liste geöffnete Toilette rechtzeitig zu Fuß zu erreichen.",
   noStreet: "In der Nähe dieses Ortes kennen wir keine Straße.",
   working: "Dieser Ort wird berechnet.",
   day: (minutes: number, spans: string) =>
-    `An diesem Tag gibt es ${spans} eine Toilette, die laut Liste geöffnet und von hier aus in höchstens ${minutes} Minuten zu Fuß zu erreichen ist.`,
+    `Laut\u00a0Liste ist an diesem Tag ${spans} innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet.`,
   dayNever: (minutes: number) =>
-    `An diesem Tag ist laut Liste in höchstens ${minutes} Minuten zu Fuß von hier keine Toilette geöffnet.`,
+    `An diesem Tag ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette geöffnet.`,
   dayAll: "ganztägig",
   span: (f: Format, from: number, to: number) =>
     `von ${f.time(from)} bis ${endText(f, to)}`,
@@ -43,13 +43,15 @@ export const corner = {
   wayWithSteps: "Der Weg ist auf der Karte eingezeichnet. Er hat Stufen.",
   state: {
     open: (until: string | null) =>
-      until ? `Laut Liste geöffnet bis ${until}` : "Laut Liste rund um die Uhr geöffnet",
+      until
+        ? `Laut\u00a0Liste geöffnet bis ${until}`
+        : "Laut\u00a0Liste rund um die Uhr geöffnet",
     unsure: "Öffnungszeiten unbekannt",
-    shut: "Laut Liste geschlossen",
-    out: "Laut Liste außer Betrieb",
+    shut: "Laut\u00a0Liste geschlossen",
+    out: "Laut\u00a0Liste außer Betrieb",
   },
   openLate: (until: string) =>
-    `Laut Liste geöffnet bis ${until}, das reicht nicht bis zur Ankunft`,
+    `Laut\u00a0Liste geöffnet bis ${until}, das reicht nicht bis zur Ankunft`,
   untilText,
   nextDay: "morgen",
   onlyMapped: "Nur bei OpenStreetMap",
@@ -66,14 +68,14 @@ export const toilet = {
     building: "Gebäude",
     other: "Toilette",
   },
-  openUntil: (until: string) => `Laut Liste geöffnet bis ${until}.`,
+  openUntil: (until: string) => `Laut\u00a0Liste geöffnet bis ${until}.`,
   openLate: (until: string) =>
-    `Laut Liste geöffnet bis ${until}, das reicht nicht für den Weg von hier.`,
-  openAlways: "Laut Liste rund um die Uhr geöffnet.",
+    `Laut\u00a0Liste geöffnet bis ${until}, das reicht nicht für den Weg von hier.`,
+  openAlways: "Laut\u00a0Liste rund um die Uhr geöffnet.",
   shutUntil: (at: string) =>
-    `Laut Liste geschlossen. Ab ${at} ist sie laut Liste geöffnet.`,
-  shut: "Laut Liste geschlossen.",
-  out: "Laut Liste außer Betrieb.",
+    `Laut\u00a0Liste geschlossen. Ab ${at} ist sie laut\u00a0Liste geöffnet.`,
+  shut: "Laut\u00a0Liste geschlossen.",
+  out: "Laut\u00a0Liste außer Betrieb.",
   unsure:
     "Für diesen Zeitpunkt nennt die Liste keine Öffnungszeiten, die wir lesen können.",
   onlyMapped:
@@ -117,16 +119,16 @@ export const toilet = {
     days: (f: Format, from: number, to: number) =>
       from === to ? f.weekday(from) : `${f.weekday(from)} bis ${f.weekday(to)}`,
     span: (f: Format, from: number, to: number) =>
-      `${f.time(from)} bis ${to > 1440 ? `${f.time(to)} Uhr am nächsten Tag` : endText(f, to)}`,
+      `${f.time(from)} bis ${to > 1440 ? `${f.time(to)}\u00a0Uhr am nächsten Tag` : endText(f, to)}`,
     season: (f: Format, from: string, to: string) =>
       `${f.monthDay(from)} bis ${f.monthDay(to)}`,
-    outsideShut: "Außerhalb dieser Zeiten ist sie laut Liste geschlossen.",
+    outsideShut: "Außerhalb dieser Zeiten ist sie laut\u00a0Liste geschlossen.",
     outsideUnsure:
       "Für diese Jahreszeit erwähnt die Liste spätere Öffnungszeiten, ohne zu sagen, wann.",
     holidays: {
       same: "Diese Zeiten gelten auch an Feiertagen.",
       shut: "An Feiertagen geschlossen.",
-      none: "Die Liste sagt nicht, was an Feiertagen gilt. An diesen Tagen zeigen wir jede Toilette mit „Öffnungszeiten unbekannt“, außer denen, die laut Liste rund um die Uhr geöffnet sind.",
+      none: "Die Liste sagt nicht, was an Feiertagen gilt. An diesen Tagen zeigen wir jede Toilette mit „Öffnungszeiten unbekannt“, außer denen, die laut\u00a0Liste rund um die Uhr geöffnet sind.",
     },
     noSeason:
       "Für dieses Datum nennt die Liste keine Zeiten, deshalb gilt die Toilette als geschlossen.",
@@ -144,7 +146,7 @@ export const toilet = {
     verdicts: {
       confirmed: "hat die Öffnungszeiten bestätigt",
       contradicted:
-        "nannte andere Zeiten, deshalb zählt diese Toilette nicht als laut Liste geöffnet",
+        "nannte andere Zeiten, deshalb zählt diese Toilette nicht als laut\u00a0Liste geöffnet",
       "nothing found": "fand nichts, was sie bestätigt oder widerlegt",
     },
   },
