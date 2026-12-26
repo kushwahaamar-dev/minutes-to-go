@@ -1,20 +1,40 @@
-import type { State } from "../../core/types.ts";
+import type { State, ToiletKind } from "../../core/types.ts";
+import type { Format } from "../format.ts";
+
+const untilText = (f: Format, until: number) =>
+  until === 1440
+    ? "midnight"
+    : until > 1440
+      ? `tomorrow ${f.time(until)}`
+      : f.time(until);
 
 export const corner = {
   title: "This corner",
-  here: (minutes: number, spans: string) =>
-    `Here, a toilet is listed as open within ${minutes} minutes ${spans}.`,
-  hereNever: (minutes: number) =>
-    `Here, nothing is listed as open within ${minutes} minutes at any time on this day.`,
-  hereAllDay: "all day",
-  span: (from: string, to: string) => `from ${from} to ${to}`,
+  /** "Rue Rambuteau at Boulevard de Sébastopol", or one street. */
+  at: (first: string, second: string | null) =>
+    second ? `${first} at ${second}` : first,
+  /** The sentence the sheet leads with: until when, or where the nearest is. */
+  open: (f: Format, minutes: number, until: number | null) =>
+    until === null
+      ? `A toilet is listed as open within ${minutes} minutes of here, around the clock.`
+      : `A toilet is listed as open within ${minutes} minutes of here until ${untilText(f, until)}.`,
   none: (minutes: number, time: string) =>
     `Nothing is listed as open within ${minutes} minutes of here at ${time}.`,
   nearest: (walk: number, name: string) =>
-    `The nearest is ${walk} minutes away: ${name}.`,
-  nothingNear: (time: string) => `Nothing is listed as open near here at ${time}.`,
+    `The nearest one listed as open is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
+  nothingNear: "No toilet listed as open can be reached on foot from here.",
+  noStreet: "There is no street we know of near this place.",
+  working: "Working out this corner.",
+  day: (minutes: number, spans: string) =>
+    `On this day, a toilet is listed as open within ${minutes} minutes of here ${spans}.`,
+  dayNever: (minutes: number) =>
+    `On this day, nothing is listed as open within ${minutes} minutes of here.`,
+  dayAll: "all day",
+  span: (from: string, to: string) => `from ${from} to ${to}`,
   list: "Nearest toilets",
   walk: (minutes: number, distance: string) => `${minutes} min, ${distance}`,
+  way: "The way is drawn on the map.",
+  wayWithSteps: "The way is drawn on the map. It has steps.",
   state: {
     open: (until: string | null) =>
       until ? `Listed as open until ${until}` : "Listed as open",
@@ -22,41 +42,101 @@ export const corner = {
     shut: "Listed as shut",
     out: "Listed as out of order",
   } satisfies Record<State, string | ((until: string | null) => string)>,
+  untilText,
   nextDay: "tomorrow",
+  onlyMapped: "Only on OpenStreetMap",
 };
 
 export const toilet = {
+  kinds: {
+    street: "Street toilet",
+    park: "Park",
+    library: "Library",
+    station: "Station",
+    market: "Market",
+    cemetery: "Cemetery",
+    building: "Building",
+    other: "Toilet",
+  } satisfies Record<ToiletKind, string>,
   openUntil: (until: string) => `Listed as open until ${until}.`,
   openAlways: "Listed as open around the clock.",
   shutUntil: (at: string) => `Listed as shut. It is listed as open from ${at}.`,
   shut: "Listed as shut.",
   out: "Listed as out of order.",
   unsure: "The list gives no hours we can read for this moment.",
-  onlyMapped: "Only on OpenStreetMap, not on the city's list.",
-  hoursToday: "Hours on this day",
-  hoursNone: "None listed",
-  hoursWords: "The list's own words",
-  price: "Price",
-  stepFree: "Step-free",
-  baby: "Changing table",
-  who: "Who may use it",
+  onlyMapped:
+    "Only on OpenStreetMap, not on the city's list. Nobody has said when it is open.",
+  facts: {
+    walk: "Walk from the corner",
+    price: "Price",
+    stepFree: "Step-free",
+    baby: "Changing table",
+    who: "Who may use it",
+  },
   yes: "Yes",
   no: "No",
   unknown: "The list does not say",
   free: "Free",
+  notFree: "Not free",
+  walk: (minutes: number, distance: string) => `${minutes} min, ${distance}`,
   access: { public: "Anyone", ask: "Ask a member of staff", customers: "Customers only" },
-  from: (title: string, owner: string, fetched: string) =>
-    `From the list "${title}", kept by ${owner}, taken on ${fetched}.`,
-  touched: (date: string) => `This entry was last changed on ${date}.`,
-  checked: (verdict: string, words: string, source: string, date: string) =>
-    `Checked on ${date}, ${source}: ${verdict}. ${words}`,
-  verdicts: {
-    confirmed: "confirmed",
-    contradicted: "contradicted",
-    "nothing found": "nothing found",
+  takeMe: {
+    label: "Take me there",
+    apps: { apple: "Apple Maps", phone: "your maps app", osm: "OpenStreetMap" },
+    says: (app: string) =>
+      `Opens ${app} at this toilet. The way drawn on our map is the only route we show.`,
   },
-  listPage: "The list's page",
-  report: "Tell the city something is wrong",
-  unjoined: "We could not connect this one to a street you can walk.",
+  hours: {
+    title: "Hours",
+    cityWords: "The city writes",
+    ourReading: "As we read them",
+    none: "The list gives no hours.",
+    unread: "We could not read these hours, so they are not used.",
+    shut: "Shut",
+    unclear: "The list does not say",
+    days: (f: Format, from: number, to: number) =>
+      from === to ? f.weekday(from) : `${f.weekday(from)} to ${f.weekday(to)}`,
+    span: (f: Format, from: number, to: number) =>
+      `${f.time(from)} to ${to > 1440 ? `${f.time(to)} the next day` : f.time(to)}`,
+    season: (f: Format, from: string, to: string) =>
+      `${f.monthDay(from)} to ${f.monthDay(to)}`,
+    outsideShut: "Outside these hours it is listed as shut.",
+    outsideUnsure: "The list hints at later hours in this season without saying when.",
+    holidays: {
+      same: "These hours stay the same on public holidays.",
+      shut: "Shut on public holidays.",
+      none: "The list does not say about public holidays. On those days we call everything except toilets listed around the clock hours not known.",
+    },
+    noSeason: "On this date the list gives no hours, so it is listed as shut.",
+  },
+  sourceTitle: "Where this comes from",
   urinal: "Urinal only. It is not counted.",
+  unjoined: "We could not connect this one to a street you can walk.",
+  from: (f: Format, title: string, owner: string, fetched: string) =>
+    `From the list "${title}", kept by ${owner}. We took it on ${f.date(fetched)}.`,
+  touched: (f: Format, date: string) => `This entry was last changed on ${f.date(date)}.`,
+  second: {
+    title: "A second source",
+    checked: (f: Format, date: string) => `Looked at on ${f.date(date)}:`,
+    verdicts: {
+      confirmed: "confirmed the hours",
+      contradicted: "gave other hours, so this one is not lit as listed as open",
+      "nothing found": "found nothing to confirm or contradict them",
+    },
+  },
+  osm: {
+    title: "OpenStreetMap",
+    differs: (hours: string) =>
+      `OpenStreetMap gives other hours for this place: ${hours}. The light follows the city's list.`,
+    same: (hours: string) =>
+      `OpenStreetMap gives the same hours for this place: ${hours}.`,
+    unread: (hours: string) =>
+      `OpenStreetMap gives these hours for this place: ${hours}. We could not compare them with the list.`,
+    link: "See it on OpenStreetMap",
+  },
+  listPage: "The list's page for this entry",
+  report: "Tell the city something is wrong",
+  noReport:
+    "This list has no page for corrections. Write to the city's office that keeps it.",
+  back: "Back to the corner",
 };

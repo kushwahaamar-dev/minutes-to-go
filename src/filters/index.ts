@@ -1,2 +1,3 @@
-export { Filters } from "./Filters.tsx";
-export type { FiltersProps } from "./props.ts";
+export { ActiveFilters, Filters } from "./Filters.tsx";
+export { filterCounts, type Filter, type FilterCount, type Wants } from "./counts.ts";
+export type { ActiveFiltersProps, FiltersProps } from "./props.ts";

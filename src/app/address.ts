@@ -122,7 +122,8 @@ export function writeAddress(
     params.set("d", s.date);
     params.set("t", hhmm(s.minute));
   }
-  if (s.corner) params.set("at", `${Math.round(s.corner.x)},${Math.round(s.corner.y)}`);
+  if (s.corner && !s.corner.located)
+    params.set("at", `${Math.round(s.corner.x)},${Math.round(s.corner.y)}`);
   const text = params.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
   return { path: `/${city?.slug ?? ""}`, hash: text ? `#${text}` : "" };
 }

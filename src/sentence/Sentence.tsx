@@ -1,5 +1,4 @@
 import { useSpeech } from "../words/context.ts";
-import { cityName } from "../words/index.ts";
 import type { SentenceProps } from "./props.ts";
 import "./sentence.css";
 
@@ -23,9 +22,10 @@ const Menu = () => (
   </svg>
 );
 
-/** The sentence is the controls: the minutes and the city are real selects under bold words. */
+/** The sentence is the controls: bold words, one a real select, one a button that opens the cities. */
 export function Sentence(p: SentenceProps) {
   const { w, f } = useSpeech();
+  const s = w.sentence;
   return (
     <header class="sentence">
       <a class="wordmark" href="/">
@@ -51,36 +51,33 @@ export function Sentence(p: SentenceProps) {
         </button>
       </div>
       <h1>
-        {w.sentence.within}{" "}
+        {s.before}{" "}
         <span class="pick">
-          {w.sentence.minutes(p.minutes)}
+          {s.minutes(p.minutes)}
           <select
-            aria-label={w.sentence.minutesLabel}
+            aria-label={s.minutesLabel}
             value={p.minutes}
             onChange={(e) => p.onMinutes(Number(e.currentTarget.value))}
           >
             {p.minuteChoices.map((m) => (
               <option value={m} key={m}>
-                {w.sentence.option(m, f.distance(m * p.metresPerMinute))}
+                {s.option(m, f.distance(m * p.metresPerMinute))}
               </option>
             ))}
           </select>
         </span>{" "}
-        {w.sentence.of}{" "}
-        <span class="pick">
-          {cityName(p.city)}
-          <select
-            aria-label={w.sentence.cityLabel}
-            value={p.city}
-            onChange={(e) => p.onCity(e.currentTarget.value)}
-          >
-            {p.cities.map((c) => (
-              <option value={c.id} key={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </span>
+        <span class="metres fact">{f.distance(p.minutes * p.metresPerMinute)}</span>{" "}
+        {s.between}{" "}
+        <button
+          class="pick"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={s.cityLabel(p.cityName)}
+          onClick={p.onCity}
+        >
+          {p.cityName}
+        </button>
+        {s.after}
       </h1>
     </header>
   );

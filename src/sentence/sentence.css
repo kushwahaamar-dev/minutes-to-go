@@ -31,6 +31,30 @@
   text-wrap: balance;
 }
 
+.sentence button.pick {
+  appearance: none;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.sentence .metres {
+  font-size: 0.78em;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
 .sentence .mark {
   width: 16px;
   height: 16px;

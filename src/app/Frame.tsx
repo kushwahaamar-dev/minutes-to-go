@@ -2,10 +2,17 @@ import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
-import { Corner, ToiletCard } from "../corner/index.ts";
+import {
+  Corner,
+  Sheet,
+  ToiletCard,
+  cornerTitle,
+  mappedBeside,
+  streetsAt,
+} from "../corner/index.ts";
 import { Dark } from "../dark/index.ts";
-import { Filters } from "../filters/index.ts";
-import { Find, locate } from "../find/index.ts";
+import { ActiveFilters, Filters, filterCounts } from "../filters/index.ts";
+import { Find, indexFor, locate, type Refused } from "../find/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
 import { How } from "../how/index.ts";
 import { Load } from "../load/index.ts";
@@ -13,18 +20,18 @@ import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { around } from "../map/framing.ts";
 import type { CityMap, Insets } from "../map/index.ts";
-import { fitView } from "../map/view.ts";
-import { Sentence } from "../sentence/index.ts";
+import { fitView, mercatorX, mercatorY } from "../map/view.ts";
+import { Cities, Sentence } from "../sentence/index.ts";
 import { Share } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
 import { cityName } from "../words/index.ts";
-import { cityBounds, listedIndexes } from "./derive.ts";
+import { listedIndexes } from "./derive.ts";
 import { datesFrom } from "./cities.ts";
 import { loadList, loadNumbers, type Numbers } from "./files.ts";
 import { Menu } from "./Menu.tsx";
-import { MINUTES, needOf, type CityInfo } from "./state.ts";
+import { MINUTES, PACE, needOf, type CityInfo } from "./state.ts";
 import { useStore, useStoreActions } from "./useStore.ts";
-import type { CityList } from "../core/types.ts";
+import { WORLD, type CityList } from "../core/types.ts";
 import "./app.css";
 
 const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -80,14 +87,18 @@ export function Frame() {
   const s = useStore((state) => state);
   const [mapHandle, setMapHandle] = useState<CityMap | null>(null);
   const [darkPageNight, setDarkPageNight] = useState(false);
-  const [message, setMessage] = useState<"outside" | "denied" | "looking" | null>(null);
+  const [message, setMessage] = useState<Refused | "looking" | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
-  const sheetBox = useRef<HTMLElement>(null);
+  const sheetBox = useRef<HTMLElement | null>(null);
   const t = useMemo(() => speech(s.lang, s.city), [s.lang, s.city]);
   const info = cities.find((c) => c.id === s.city) as CityInfo;
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
   const compare = useLists(s.page !== "map");
+  const cityChoices = useMemo(
+    () => cities.map((c) => ({ id: c.id, name: cityName(c.id) })),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.page = s.page;
@@ -99,7 +110,22 @@ export function Frame() {
     document.documentElement.style.cssText = paper;
   }, [paper]);
 
-  const bounds = useMemo(() => (s.streets ? cityBounds(s.streets) : null), [s.streets]);
+  useEffect(() => {
+    const streets = s.streets;
+    if (!streets) return;
+    // Ready before anybody opens the search.
+    const warm = () => indexFor(streets);
+    if ("requestIdleCallback" in window) requestIdleCallback(warm);
+    else setTimeout(warm, 200);
+  }, [s.streets]);
+
+  const centre = useMemo(
+    () => ({
+      x: mercatorX(info.lon) * WORLD,
+      y: mercatorY(info.lat) * WORLD,
+    }),
+    [info],
+  );
   const listed = useMemo(() => (s.network ? listedIndexes(s.network) : []), [s.network]);
   const need = needOf(s);
   const metresPerMinute = s.pace * 60;
@@ -107,13 +133,34 @@ export function Frame() {
   const reachOpen = s.reach?.count.open ?? 0;
   const dates = useMemo(() => datesFrom(s.today), [s.today]);
 
+  const counts = useMemo(
+    () =>
+      s.network && s.reach
+        ? filterCounts(s.network.toilets, s.reach.states, {
+            stepFree: s.stepFree,
+            free: s.free,
+            baby: s.baby,
+          })
+        : null,
+    [s.network, s.reach, s.stepFree, s.free, s.baby],
+  );
+  const cornerStreets = useMemo(
+    () =>
+      s.network && s.streets && s.here && s.here.joint >= 0
+        ? streetsAt(s.network, s.streets.names, s.here.joint)
+        : [],
+    [s.network, s.streets, s.here],
+  );
+
   const goTo = async () => {
-    if (!bounds) return;
+    if (!s.streets) return;
+    // The sheet that says what happens to the position is in view while it is asked for.
+    store.openSheet("find");
     setMessage("looking");
-    const found = await locate(bounds);
-    if (found === "outside" || found === "denied") return setMessage(found);
+    const found = await locate(s.streets);
+    if (typeof found === "string") return setMessage(found);
     setMessage(null);
-    store.chooseCorner(found);
+    store.chooseCorner({ ...found, located: true });
   };
 
   if (s.page === "after-dark")
@@ -152,6 +199,10 @@ export function Frame() {
       free={s.free}
       baby={s.baby}
       slow={s.pace < 1}
+      counts={counts}
+      time={f.time(s.minute)}
+      minutes={s.minutes}
+      metres={{ normal: s.minutes * PACE.normal * 60, slow: s.minutes * PACE.slow * 60 }}
       onStepFree={(on) => store.setFilter("stepFree", on)}
       onFree={(on) => store.setFilter("free", on)}
       onBaby={(on) => store.setFilter("baby", on)}
@@ -164,10 +215,22 @@ export function Frame() {
     if (sheet === "find")
       return (
         <Find
-          spots={s.streets?.spots ?? []}
+          streets={s.streets}
+          centre={centre}
+          city={cityName(s.city)}
           message={message}
           onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
           onLocate={goTo}
+        />
+      );
+    if (sheet === "city")
+      return (
+        <Cities
+          cities={cityChoices}
+          city={s.city}
+          onPick={(id) => {
+            store.setCity(id);
+          }}
         />
       );
     if (sheet === "menu")
@@ -212,33 +275,40 @@ export function Frame() {
           near={near}
           pace={s.pace}
           joined={s.network!.joint[s.toilet!]! >= 0}
+          osm={
+            chosen.from === "list" ? mappedBeside(chosen, s.streets?.mapped ?? []) : null
+          }
         />
       );
     if (sheet === "corner" && s.network)
       return (
         <Corner
           here={s.here}
+          asked={
+            s.hereFor && {
+              moment: s.hereFor.moment,
+              minutes: s.hereFor.need.minutes,
+              pace: s.hereFor.need.pace,
+            }
+          }
           toilets={s.network.toilets}
-          minutes={s.minutes}
-          pace={s.pace}
-          moment={moment}
           chosen={s.toilet}
+          way={s.path}
           onChoose={store.chooseToilet}
         />
       );
     return null;
   })();
 
-  const title =
-    sheet === "find"
-      ? w.find.title
-      : sheet === "menu"
-        ? w.app.menu
-        : sheet === "share"
-          ? w.share.title
-          : sheet === "corner"
-            ? w.corner.title
-            : "";
+  const titles: Record<string, string> = {
+    find: w.find.title,
+    city: w.sentence.citiesTitle,
+    menu: w.app.menu,
+    filters: w.filters.title,
+    share: w.share.title,
+    corner: cornerTitle(w.corner.title, w.corner.at, cornerStreets),
+    toilet: chosen?.name ?? "",
+  };
 
   return (
     <SpeechContext.Provider value={t}>
@@ -246,17 +316,24 @@ export function Frame() {
         <div class="column">
           <div class="head">
             <Sentence
-              cities={cities.map((c) => ({ id: c.id, name: cityName(c.id) }))}
               city={s.city}
+              cityName={cityName(s.city)}
               minutes={s.minutes}
               minuteChoices={MINUTES}
               metresPerMinute={metresPerMinute}
-              onCity={store.setCity}
+              onCity={() => store.openSheet("city")}
               onMinutes={store.setMinutes}
               onFind={() => store.openSheet("find")}
               onMenu={() => store.openSheet("menu")}
             />
             <Legend />
+            <ActiveFilters
+              stepFree={s.stepFree}
+              free={s.free}
+              baby={s.baby}
+              slow={s.pace < 1}
+              onChange={() => store.openSheet("filters")}
+            />
           </div>
           <div class="figures">
             <Count
@@ -274,20 +351,15 @@ export function Frame() {
               {w.share.title}
             </button>
           </div>
-          <aside
-            class="sheet"
-            ref={sheetBox}
-            hidden={!sheet}
-            aria-label={title || undefined}
+          <Sheet
+            kind={sheet}
+            title={titles[sheet ?? ""] ?? ""}
+            closeLabel={sheet === "toilet" && s.corner ? w.app.back : w.app.close}
+            onClose={store.closeSheet}
+            boxRef={sheetBox}
           >
-            <div class="sheet-bar">
-              <b>{title}</b>
-              <button class="btn" type="button" onClick={store.closeSheet}>
-                {sheet === "toilet" && s.corner ? w.app.back : w.app.close}
-              </button>
-            </div>
-            <div class="sheet-body">{content}</div>
-          </aside>
+            {content}
+          </Sheet>
         </div>
         <div class="map" ref={mapBox}>
           <MapView

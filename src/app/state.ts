@@ -3,6 +3,7 @@ import type {
   Day,
   Here,
   Lang,
+  Moment,
   Need,
   Network,
   Path,
@@ -14,7 +15,7 @@ import type { Sun } from "../light/index.ts";
 export type Page = "map" | "after-dark" | "how";
 
 /** The panel that is open over the map. Corner and toilet follow what was chosen on the map. */
-export type Sheet = "corner" | "toilet" | "find" | "menu" | "filters" | "share";
+export type Sheet = "corner" | "toilet" | "find" | "city" | "menu" | "filters" | "share";
 
 /** A city the site has. */
 export interface CityInfo {
@@ -38,6 +39,8 @@ export const PACE = { normal: 1.2, slow: 0.8 } as const;
 export interface Corner {
   x: number;
   y: number;
+  /** Where the visitor's own position put them. Never written to the address. */
+  located?: boolean;
 }
 
 /** Everything the page shows is in here. Only the store changes it. */
@@ -79,6 +82,8 @@ export interface State {
   reach: Reach | null;
   day: Day | null;
   here: Here | null;
+  /** The moment and need `here` was worked out for, which may be older than the clock. */
+  hereFor: { moment: Moment; need: Need } | null;
   path: Path | null;
 }
 
