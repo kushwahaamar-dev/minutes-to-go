@@ -1,9 +1,9 @@
 import type { CityList, Moment, Toilet } from "../core/types.ts";
 import { addDays, dayNumber, holidayOn, state } from "../hours/index.ts";
 import { weekday } from "../hours/dates.ts";
-import { cityName } from "../words/en/cities.ts";
-import { en } from "../words/en/index.ts";
-import { formatFor } from "../words/format.ts";
+import { withLanguage } from "../words/choose.ts";
+import type { Speech } from "../words/speech.ts";
+import { SHORT_LIST } from "./facts.ts";
 import { esc } from "./html.ts";
 import type { PageContent } from "./page.ts";
 
@@ -25,45 +25,44 @@ const listed = (list: CityList): Toilet[] =>
 const countAt = (list: CityList, moment: Moment, wanted: "open" | "unsure") =>
   listed(list).filter((t) => state(t, moment, list) === wanted).length;
 
-const dayName = (date: string) =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
-
 /**
  * The page of one city, made when the site is built from the city's own list alone: the day by
  * hour, and the toilets listed as open at 23:00 on the next Wednesday, with address and hours.
  */
-export function cityPage(cityId: string, list: CityList, today: string): PageContent {
-  const k = en.know.city;
-  const name = cityName(cityId);
-  const f = formatFor("en", cityId);
+export function cityPage(
+  cityId: string,
+  list: CityList,
+  today: string,
+  { lang, w, f }: Speech,
+): PageContent {
+  const k = w.know.city;
+  const name = w.cities.name(cityId);
   const date = nextWednesday(list.city, today);
-  const day = dayName(date);
+  const day = f.dayLong(date);
+  const night = { date, minute: 23 * 60 };
   const hours = Array.from({ length: 24 }, (_, hour) => {
     const moment = { date, minute: hour * 60 };
     return `<tr><th scope="row">${esc(f.time(hour * 60))}</th><td class="num">${f.number(countAt(list, moment, "open"))}</td><td class="num">${f.number(countAt(list, moment, "unsure"))}</td></tr>`;
   }).join("");
-  const night = { date, minute: 23 * 60 };
   const late = listed(list)
     .filter((t) => state(t, night, list) === "open")
-    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+    .sort((a, b) => a.name.localeCompare(b.name, f.locale));
   const lateRows = late
     .map(
       (t) =>
         `<tr><th scope="row">${esc(t.name)}</th><td>${esc(t.where ?? "")}</td><td class="hours">${esc(t.hours.raw ?? "")}</td></tr>`,
     )
     .join("");
+  const lights = listed(list).filter(
+    (t) => t.working && t.access === "public" && t.hours.read === "read",
+  ).length;
   return {
     title: k.title(name),
     description: k.description(name, f.number(late.length), f.time(23 * 60), day),
     body: `<h1>${esc(k.heading(name))}</h1>
 <p>${esc(k.intro(name, list.list.owner, f.number(listed(list).length), day))}</p>
-<p class="credit">${esc(list.list.credit)}</p>
-<p><a href="/how#list-${esc(cityId)}">${esc(k.howLink)}</a></p>
+${lights < SHORT_LIST ? `<p>${esc(w.how.lists.short(f, lights, late.length, f.time(23 * 60)))}</p>\n` : ""}<p class="credit">${esc(list.list.credit)}</p>
+<p><a href="${esc(withLanguage(lang, "/how"))}#list-${esc(cityId)}">${esc(k.howLink)}</a></p>
 <h2>${esc(k.byHour(day))}</h2>
 <div class="scroll"><table><thead><tr><th scope="col">${esc(k.hour)}</th><th scope="col" class="num">${esc(k.listedAsOpen)}</th><th scope="col" class="num">${esc(k.hoursNotKnown)}</th></tr></thead><tbody>${hours}</tbody></table></div>
 <h2>${esc(k.lateTitle(f.time(23 * 60), day))}</h2>

@@ -46,7 +46,9 @@ export function connectHistory(
       return;
     }
     if (stepping) return;
-    if (path !== location.pathname || hash !== location.hash) {
+    // Only the map writes the hash: on the other pages it is an anchor, and stays.
+    const page = store.get().page;
+    if (path !== location.pathname || (hash !== location.hash && page === "map")) {
       if (replace || path === location.pathname || onSheet())
         history.replaceState(history.state, "", url);
       else history.pushState(null, "", url);
@@ -88,8 +90,13 @@ export function connectHistory(
     if (!known) return;
     e.preventDefault();
     follow(url.pathname, url.hash, "push");
-    if (url.hash && address.page === "how")
-      document.querySelector(url.hash)?.scrollIntoView();
+    if (url.hash && address.page === "how") {
+      // The row of a city opens when a link points at it, and the anchor stays in the address.
+      history.replaceState(history.state, "", url.pathname + url.hash);
+      const target = document.querySelector(url.hash);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target?.scrollIntoView();
+    }
   });
 
   /** "/" and paths that are no city become the city's own address, without a new entry. */

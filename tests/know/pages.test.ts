@@ -9,7 +9,8 @@ import {
 import { weekday, dayNumber } from "../../src/hours/dates.ts";
 import { holidayOn, state } from "../../src/hours/index.ts";
 import { en } from "../../src/words/en/index.ts";
-import { CITIES, factsOf, listOf, numbers } from "./helpers.ts";
+import { esc } from "../../src/know/html.ts";
+import { CITIES, factsOf, listOf, numbers, say } from "./helpers.ts";
 
 const TODAY = "2026-12-30";
 
@@ -31,7 +32,7 @@ describe("the next Wednesday", () => {
 describe("the page of a city", () => {
   for (const id of CITIES) {
     const list = listOf(id);
-    const page = cityPage(id, list, TODAY);
+    const page = cityPage(id, list, TODAY, say);
     const date = nextWednesday(list.city, TODAY);
 
     it(`${id}: a title, a description, 24 hours`, () => {
@@ -64,7 +65,7 @@ describe("the page of a city", () => {
 
   it("never says that a toilet is open", () => {
     for (const id of CITIES) {
-      const page = cityPage(id, listOf(id), TODAY);
+      const page = cityPage(id, listOf(id), TODAY, say);
       expect(
         page.title + page.description + page.body.replace(/<[^>]*>/g, " "),
       ).not.toMatch(/\b(is|are) open\b/i);
@@ -74,7 +75,7 @@ describe("the page of a city", () => {
 
 describe("how we know", () => {
   const facts = factsOf();
-  const page = howPage(facts, numbers);
+  const page = howPage(facts, numbers, say);
   const text = page.body
     .replace(/<[^>]*>/g, " ")
     .replace(/&quot;/g, '"')
@@ -89,7 +90,7 @@ describe("how we know", () => {
   it("gives every list its owner, licence, credit line and dates", () => {
     for (const c of facts) {
       for (const s of [c.info.owner, c.info.licence, c.info.credit])
-        expect(page.body).toContain(s.replace(/&/g, "&amp;"));
+        expect(page.body).toContain(esc(s));
       expect(page.body).toContain(`id="list-${c.id}"`);
     }
   });

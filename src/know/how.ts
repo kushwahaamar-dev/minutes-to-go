@@ -2,11 +2,11 @@ import type { Numbers } from "../app/files.ts";
 import { PACE } from "../app/state.ts";
 import { SAME_METRES, SNAP_METRES } from "../engine/network.ts";
 import { DEAD_DAYS, STALE_DAYS } from "../hours/index.ts";
-import { en } from "../words/en/index.ts";
 import type { Rules } from "../words/en/how.ts";
-import { formatFor, type Format } from "../words/format.ts";
+import type { Format } from "../words/format.ts";
+import type { Speech } from "../words/speech.ts";
 import { drawing } from "./drawing.ts";
-import { MIN_READABLE, type CityFacts } from "./facts.ts";
+import { MIN_READABLE, SHORT_LIST, type CityFacts } from "./facts.ts";
 import { esc, link } from "./html.ts";
 import type { PageContent } from "./page.ts";
 
@@ -56,25 +56,11 @@ const table = (head: string[], rows: string[][], caption?: string) =>
     ),
     ' class="scroll"',
   );
-const section = (id: (typeof SECTIONS)[number], inner: string) =>
-  tag("section", tag("h2", esc(en.how.sections[id])) + inner, ` id="${id}"`);
-
-/** "Wed 23 Dec" style date, English, for the date of a list. */
-const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
-const shortDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const section = (
+  titles: Record<string, string>,
+  id: (typeof SECTIONS)[number],
+  inner: string,
+) => tag("section", tag("h2", esc(titles[id]!)) + inner, ` id="${id}"`);
 
 const verdictRows = (cities: CityFacts[], f: Format) =>
   cities
@@ -87,42 +73,73 @@ const verdictRows = (cities: CityFacts[], f: Format) =>
       f.number(c.checks.nothing),
     ]);
 
-function city(c: CityFacts, f: Format, wednesday: string): string {
-  const h = en.how.lists;
+/** The 23:00 of the sentence about the night. */
+const NIGHT = 23 * 60;
+
+/** One city: a folded row with its name, entries, the count listed as open at 23:00 and the day the list was taken. Open, it has the source, licence, credit line and known faults. */
+function city({ w, f }: Speech, c: CityFacts, wednesday: string, open: boolean): string {
+  const h = w.how.lists;
   const known = h.known[c.id]?.(c, f) ?? [];
   const where = c.info.report
     ? `${esc(h.report)} ${link(c.info.report, c.info.report)}`
     : `${esc(h.noReport)} ${link(c.info.url, c.info.url)}`;
+  const night = f.time(NIGHT);
+  const cell = (cls: string, text: string) => tag("span", esc(text), ` class="${cls}"`);
   return tag(
-    "div",
-    tag("h3", esc(c.name)) +
+    "details",
+    tag(
+      "summary",
+      cell("name", c.name) +
+        cell("entries", h.row.entries(f, c.listed)) +
+        cell("late", h.row.late(f, c.openAt23, night)) +
+        cell("taken", h.row.taken(f.date(c.info.fetched))),
+    ) +
       tag(
-        "p",
-        `${link(c.info.url, c.info.title)}${esc(h.kept(c.info.owner))}${link(c.info.licenceUrl, c.info.licence)}.`,
-      ) +
-      p(h.credit(c.info.credit)) +
-      p(h.taken(longDate(c.info.fetched), c.info.changed && longDate(c.info.changed))) +
-      (c.ageDays > STALE_DAYS ? p(h.old(c.ageDays)) : "") +
-      p(h.counts(f, c, longDate(wednesday))) +
-      (known.length ? tag("h4", esc(h.wrongTitle)) + ul(known) : "") +
-      tag("p", where),
-    ` class="city" id="list-${esc(c.id)}"`,
+        "div",
+        tag(
+          "p",
+          `${link(c.info.url, c.info.title)}${esc(h.kept(c.info.owner))}${link(c.info.licenceUrl, c.info.licence)}.`,
+        ) +
+          p(h.credit(c.info.credit)) +
+          p(h.taken(f.date(c.info.fetched), c.info.changed && f.date(c.info.changed))) +
+          (c.ageDays > STALE_DAYS ? p(h.old(c.ageDays)) : "") +
+          (c.readable < SHORT_LIST ? p(h.short(f, c.readable, c.openAt23, night)) : "") +
+          p(h.counts(f, c, f.dayLong(wednesday), night, f.time(4 * 60))) +
+          (known.length ? tag("h4", esc(h.wrongTitle)) + ul(known) : "") +
+          tag("p", where),
+        ' class="row"',
+      ),
+    ` class="city" id="list-${esc(c.id)}"${open ? " open" : ""}`,
   );
+}
+
+export interface HowOptions {
+  /** Every city's row open. The page the build writes has no script to open them. */
+  open?: boolean;
 }
 
 /**
  * The page "How we know", from the lists alone: every figure is counted from the lists and
  * docs/numbers.json.
  */
-export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
-  const k = en.how;
-  const f = formatFor("en", "paris");
+export function howPage(
+  facts: CityFacts[],
+  numbers: Numbers,
+  say: Speech,
+  options: HowOptions = {},
+): PageContent {
+  const { w, f } = say;
+  const k = w.how;
+  const collator = new Intl.Collator(f.locale);
+  const cities = [...facts].sort((a, b) => collator.compare(a.name, b.name));
   const first = cities[0]!;
   const share = (n: number, of: number) => k.rules.share(n, of, f);
   const days = numbers.days as Record<"wednesday" | "saturday" | "sunday", string>;
+  const section_ = (id: (typeof SECTIONS)[number], inner: string) =>
+    section(k.sections, id, inner);
   const body = [
     tag("h1", esc(k.title)),
-    p(k.intro(longDate(first.info.fetched))),
+    p(k.intro(f.date(first.info.fetched))),
     tag(
       "nav",
       tag("h2", esc(k.contents), ' class="visually-hidden"') +
@@ -134,7 +151,7 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
         ),
       ' aria-label="' + esc(k.contents) + '" class="contents"',
     ),
-    section(
+    section_(
       "rules",
       p(k.rules.lead) +
         tag("ol", k.rules.all.map((t) => tag("li", esc(t))).join("")) +
@@ -152,14 +169,13 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
             c.name,
             f.number(c.listed),
             f.number(c.out),
-            f.number(c.working),
-            share(c.readable, c.working),
-            share(c.unknown, c.working),
+            f.number(c.could),
+            share(c.readable, c.could),
           ]),
         ) +
         p(k.rules.caption(RULES, f)),
     ),
-    section(
+    section_(
       "walk",
       p(k.walk.pace(RULES, f, 10)) +
         p(k.walk.join(RULES)) +
@@ -171,17 +187,25 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
           k.walk.distanceTable.columns,
           cities.map((c) => [
             c.name,
-            shortDate(c.streetsMade),
+            f.date(c.streetsMade),
             k.walk.distanceTable.km(c.streetKm, f),
             f.number(c.unjoined),
           ]),
         ),
     ),
-    section(
+    section_(
       "lists",
-      p(k.lists.intro) + cities.map((c) => city(c, f, days.wednesday)).join(""),
+      p(k.lists.intro) +
+        cities.map((c) => city(say, c, days.wednesday, options.open ?? false)).join("") +
+        (cities.some((c) => c.id === "hongkong")
+          ? ""
+          : tag(
+              "div",
+              tag("h3", esc(k.lists.hongKong.title)) + p(k.lists.hongKong.text),
+              ' class="off" id="list-hongkong"',
+            )),
     ),
-    section(
+    section_(
       "night",
       p(k.night.lead) +
         k.night.method.map(p).join("") +
@@ -192,22 +216,22 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
           k.night.nightColumns,
           cities.map((c) => [c.name, f.number(c.openAt23), f.number(c.openAt4)]),
         ) +
-        p(k.night.nightCaption(longDate(days.wednesday))) +
+        p(k.night.nightCaption(f.dayLong(days.wednesday))) +
         ul(k.night.limits),
     ),
-    section("privacy", p(k.privacy.lead) + ul(k.privacy.items)),
-    section("wrong", p(k.wrong.text)),
-    section(
+    section_("privacy", p(k.privacy.lead) + ul(k.privacy.items)),
+    section_("wrong", p(k.wrong.text)),
+    section_(
       "numbers",
       p(
         k.numbers.text(
-          longDate(days.wednesday),
-          longDate(days.saturday),
-          longDate(days.sunday),
+          f.dayLong(days.wednesday),
+          f.dayLong(days.saturday),
+          f.dayLong(days.sunday),
         ),
       ) + tag("p", tag("a", esc(k.numbers.link), ' href="/numbers.json"')),
     ),
-    section(
+    section_(
       "credits",
       tag(
         "p",
@@ -221,7 +245,7 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
           ' class="made"',
         ),
     ),
-    section(
+    section_(
       "missing",
       p(k.missing.lead) +
         tag(
@@ -241,8 +265,8 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
     ),
   ].join("\n");
   return {
-    title: en.know.how.title,
-    description: en.know.how.description,
+    title: w.know.how.title,
+    description: w.know.how.description,
     body,
   };
 }

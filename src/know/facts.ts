@@ -2,8 +2,11 @@ import type { CityList, ListInfo } from "../core/types.ts";
 import { listAgeDays } from "../hours/index.ts";
 import type { Numbers } from "../app/files.ts";
 
-/** A city is taken only when this share of its working entries has hours we can read. */
+/** A city is taken only when this share of the toilets that could light a street has hours we can read. */
 export const MIN_READABLE = 0.6;
+
+/** A list with fewer toilets that can light a street than this is called short, and says so. */
+export const SHORT_LIST = 50;
 
 /** What /how says about one city, counted from its list and from docs/numbers.json. */
 export interface CityFacts {
@@ -16,11 +19,10 @@ export interface CityFacts {
   urinals: number;
   /** Listed as out of order or closed. */
   out: number;
-  /** Working entries, and how many of them have hours we can read. */
-  working: number;
+  /** Entries that could light a street: working, open to anyone, more than a urinal. The rule of 60 percent is counted on these. */
+  could: number;
+  /** Of those, the ones whose hours we can read: the toilets that can light a street. */
   readable: number;
-  /** Working entries with no hours at all, hours in words we cannot read, or only for customers or on asking. */
-  unknown: number;
   checks: { confirmed: number; contradicted: number; nothing: number };
   /** Entries a second source contradicted, of the kind library. */
   contradictedLibraries: number;
@@ -46,6 +48,7 @@ export function cityFacts(
   const entries = list.toilets.filter((t) => t.from === "list");
   const listed = entries.filter((t) => !t.urinalOnly);
   const working = listed.filter((t) => t.working);
+  const could = working.filter((t) => t.access === "public");
   const checks = { confirmed: 0, contradicted: 0, nothing: 0 };
   let contradictedLibraries = 0;
   for (const t of entries) {
@@ -65,10 +68,8 @@ export function cityFacts(
     listed: listed.length,
     urinals: entries.length - listed.length,
     out: listed.length - working.length,
-    working: working.length,
-    readable: working.filter((t) => t.hours.read === "read").length,
-    unknown: working.filter((t) => t.hours.read !== "read" || t.access !== "public")
-      .length,
+    could: could.length,
+    readable: could.filter((t) => t.hours.read === "read").length,
     checks,
     contradictedLibraries,
     openAt4: at(4),

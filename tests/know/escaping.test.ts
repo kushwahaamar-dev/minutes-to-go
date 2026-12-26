@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CityList, Toilet } from "../../src/core/types.ts";
 import { cityFacts, cityPage, howPage } from "../../src/know/index.ts";
 import { esc, link } from "../../src/know/html.ts";
-import { listOf, numbers } from "./helpers.ts";
+import { listOf, numbers, say } from "./helpers.ts";
 
 const HOSTILE = [
   "<script>alert(1)</script>",
@@ -39,7 +39,7 @@ function poisoned(id: string, text: string): CityList {
 describe("hostile names in a list", () => {
   for (const text of HOSTILE) {
     it(`city page: ${text}`, () => {
-      const page = cityPage("paris", poisoned("paris", text), "2026-12-30");
+      const page = cityPage("paris", poisoned("paris", text), "2026-12-30", say);
       const html = page.title + page.description + page.body;
       expect(html).not.toMatch(/<script|<img|<b>/i);
       expect(page.body.match(/<h1>/g)).toHaveLength(1);
@@ -50,7 +50,7 @@ describe("hostile names in a list", () => {
     it(`how page: ${text}`, () => {
       const list = poisoned("paris", text);
       const facts = cityFacts("paris", "Paris", list, numbers, "2026-12-30");
-      const html = howPage([facts], numbers).body;
+      const html = howPage([facts], numbers, say).body;
       expect(html).not.toMatch(/<script|<img|<b>|href="javascript/i);
       expect(html.match(/<h1>/g)).toHaveLength(1);
     });
