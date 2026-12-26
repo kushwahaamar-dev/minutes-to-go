@@ -14,7 +14,7 @@ export const find = {
     outside: (city: string) =>
       `Tu ubicación está fuera de ${city}, así que no hay ningún punto que mostrar. Busca un lugar.`,
     denied:
-      "El navegador no nos ha dado tu ubicación. Busca un lugar, o permítela para esta página y vuelve a pulsar el botón.",
+      "No hemos podido obtener tu ubicación porque el navegador no la ha compartido. Busca un lugar, o permítela para esta página y vuelve a pulsar el botón.",
     unavailable: "No hemos podido encontrar tu ubicación ahora mismo. Busca un lugar.",
     slow: "Encontrar tu ubicación ha tardado demasiado. Vuelve a pulsar el botón o busca un lugar.",
     rough:

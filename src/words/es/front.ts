@@ -10,5 +10,5 @@ export const front = {
     shut: "figura como cerrado",
     out: "figura como cerrado",
   },
-  hint: "Apunta a una ventana para ver de qué baño se trata. Selecciónala para verlo en el mapa.",
+  hint: "Acerca el cursor a una ventana para ver de qué baño se trata. Púlsala para verlo en el mapa.",
 };

@@ -13,7 +13,7 @@ export const load = {
       case "page":
         return `El servidor ha enviado una página web en lugar del archivo de ${name}.`;
       case "cut":
-        return `El archivo de ${name} dejó de llegar antes de estar completo.`;
+        return `La descarga del archivo de ${name} se interrumpió antes de completarse.`;
       case "damaged":
         return `El archivo de ${name} ha llegado dañado.`;
     }

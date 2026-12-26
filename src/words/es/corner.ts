@@ -1,6 +1,6 @@
 import type { State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
-import { at, hour } from "./time.ts";
+import { At, hour } from "./time.ts";
 
 /** The end of a stretch of hours: the end of the day is midnight, not 24:00. */
 const endText = (f: Format, end: number) => (end === 1440 ? "medianoche" : f.time(end));
@@ -24,12 +24,12 @@ export const corner = {
       ? `Un baño figura como abierto a menos de ${minutes} minutos de aquí, las 24 horas.`
       : `Un baño figura como abierto a menos de ${minutes} minutos de aquí hasta ${untilText(f, until)}.`,
   none: (minutes: number, time: string) =>
-    `Ningún baño figura como abierto a menos de ${minutes} minutos de aquí ${at(time)}.`,
+    `${At(time)}, ningún baño a menos de ${minutes} minutos de aquí figura como abierto.`,
   late: (minutes: number) =>
     `Ningún baño a menos de ${minutes} minutos de aquí sigue figurando como abierto cuando llegues.`,
   leaveBy: (time: string) => `Sal antes de ${time} para llegar a tiempo.`,
   nearest: (walk: number, name: string) =>
-    `El más cercano que figura como abierto está a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie: ${name}.`,
+    `El más cercano que figura como abierto está a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie, en ${name}.`,
   nothingNear:
     "Desde aquí no se llega a tiempo a pie a ningún baño que figure como abierto.",
   noStreet: "No conocemos ninguna calle cerca de este lugar.",
@@ -101,10 +101,10 @@ export const toilet = {
     label: "Cómo llegar",
     says: {
       apple:
-        "Abre Apple Maps con indicaciones a pie hasta este baño. No se envía nada antes de que lo pulses.",
+        "Abre este baño en Apple Maps con indicaciones a pie. No se envía nada antes de que pulses el botón.",
       phone:
-        "Abre la aplicación de mapas de tu teléfono en este baño. No se envía nada antes de que lo pulses.",
-      osm: "Abre OpenStreetMap en este baño. No se envía nada antes de que lo pulses.",
+        "Abre este baño en la aplicación de mapas de tu teléfono. No se envía nada antes de que pulses el botón.",
+      osm: "Abre este baño en OpenStreetMap. No se envía nada antes de que pulses el botón.",
     },
   },
   hours: {
@@ -133,7 +133,8 @@ export const toilet = {
   },
   sourceTitle: "De dónde sale esto",
   urinal: "Solo urinario. No se cuenta.",
-  unjoined: "No hemos podido unir este baño a ninguna calle por la que se pueda caminar.",
+  unjoined:
+    "No hemos podido asociar este baño a ninguna calle por la que se pueda caminar.",
   from: (f: Format, title: string, owner: string, fetched: string) =>
     `De la lista «${title}», que mantiene ${owner}. La tomamos el ${f.date(fetched)}.`,
   touched: (f: Format, date: string) =>
