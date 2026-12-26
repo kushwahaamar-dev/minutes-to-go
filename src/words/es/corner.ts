@@ -1,3 +1,4 @@
+import { toilet as english } from "../en/corner.ts";
 import type { State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
 import { At, hour } from "./time.ts";
@@ -60,6 +61,7 @@ export const corner = {
 
 export const toilet = {
   kinds: {
+    ...english.kinds, // English until translated
     street: "Baño de calle",
     park: "Parque",
     library: "Biblioteca",

@@ -299,6 +299,8 @@ describe("place names give way to what was chosen", () => {
       points: Int32Array.from([a.x, a.y, b.x, b.y]),
       metres: 100,
       steps: false,
+      legs: [],
+      door: { metres: 0, side: "here" as const },
     };
     expect(drawn({ path })).not.toContain("Seefeld");
   });

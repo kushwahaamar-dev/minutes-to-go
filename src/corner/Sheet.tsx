@@ -5,11 +5,13 @@ import "./sheet.css";
 export interface SheetProps {
   /** What is in the sheet, or null when it is closed. Focus moves in when this changes. */
   kind: string | null;
-  title: string;
+  title: ComponentChildren;
   closeLabel: string;
   /** On a phone the sheet covers the clock. With this, a button lowers it to its bar and raises it again. */
   lowering?: { lower: string; raise: string } | undefined;
   onClose(): void;
+  /** Where focus goes when a sheet closes and the thing that opened it is gone or never was one (a tap on the map, an address). */
+  home?: (() => HTMLElement | null | undefined) | undefined;
   /** The element, for whoever needs to know how far it reaches into the map. */
   boxRef: Ref<HTMLElement>;
   children: ComponentChildren;
@@ -18,6 +20,12 @@ export interface SheetProps {
 /** Where the sheet lies over the map: a phone held upright. On a laptop and a phone on its side it fills the column. */
 const OVERLAY =
   "(max-width: 899px) and (not ((orientation: landscape) and (max-height: 480px)))";
+
+/** The sheets that belong to the map and leave it in use. All the others keep the focus inside while they are open. */
+const MODELESS = ["corner", "toilet"];
+
+const FOCUSABLE =
+  "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])";
 
 /** A sheet dragged down more than this, or flicked down faster, closes. */
 const DRAG_PX = 72;
@@ -30,7 +38,11 @@ if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", () => (usedKeyboard = false), true);
 }
 
-/** The sheet over the lower part of the map. It is never modal: the map above it stays in use. */
+/**
+ * The sheet over the lower part of the map. The corner's and the toilet's leave the map in use and
+ * stand in the tab order right after their heading; the others (search, cities, menu, filters,
+ * share) are modal: Tab goes round inside them until they close.
+ */
 export function Sheet(p: SheetProps) {
   const id = useId();
   const box = useRef<HTMLElement | null>(null);
@@ -39,6 +51,7 @@ export function Sheet(p: SheetProps) {
   const close = useRef(p.onClose);
   close.current = p.onClose;
   const open = p.kind !== null;
+  const modal = open && !MODELESS.includes(p.kind!);
   const [low, setLow] = useState(false);
   useEffect(() => setLow(false), [p.kind]);
   // Read while rendering: by the time effects run, a child may already have taken focus.
@@ -53,11 +66,41 @@ export function Sheet(p: SheetProps) {
     if (open) return;
     const back = opener.current;
     opener.current = null;
-    // The closed sheet may still hold the focus for a moment: the browser moves it to the page only at its next frame.
     const active = document.activeElement;
-    const free = !active || active === document.body || !!box.current?.contains(active);
-    if (back instanceof HTMLElement && back.isConnected && free) back.focus();
+    // Focus on the closed sheet's own heading is not yet let go of: the browser lets go after this.
+    const lost = !active || active === document.body || !!box.current?.contains(active);
+    if (!lost) return;
+    const target = back instanceof HTMLElement && back.isConnected ? back : p.home?.();
+    target?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const keep = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const el = box.current;
+      if (!el) return;
+      const inside = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (n) => n.offsetParent !== null,
+      );
+      const first = inside[0];
+      const last = inside[inside.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (!el.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && (active === first || active === heading.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", keep);
+    return () => document.removeEventListener("keydown", keep);
+  }, [modal]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -89,7 +132,7 @@ export function Sheet(p: SheetProps) {
       hidden={!open}
       data-low={low || undefined}
       role="dialog"
-      aria-modal="false"
+      aria-modal={modal}
       aria-labelledby={id}
     >
       <div

@@ -1,4 +1,4 @@
-import type { State, ToiletKind } from "../../core/types.ts";
+import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
 
 /** The end of a stretch of hours: the end of the day is midnight, not "12 am". */
@@ -15,26 +15,33 @@ export const corner = {
   /** "Rue Rambuteau at Boulevard de Sébastopol", or one street. */
   at: (first: string, second: string | null) =>
     second ? `${first} at ${second}` : first,
-  /** The sentence the sheet leads with: until when, or where the nearest is. */
-  open: (f: Format, minutes: number, until: number | null) =>
-    until === null
-      ? `A toilet is listed as open within ${minutes} minutes of here, around the clock.`
-      : `A toilet is listed as open within ${minutes} minutes of here until ${untilText(f, until)}.`,
-  none: (minutes: number, time: string) =>
-    `Nothing is listed as open within ${minutes} minutes of here at ${time}.`,
+  /** The sentence the sheet leads with: how far the nearest one listed as open is, and which. */
+  nearest: (walk: number, name: string) =>
+    `The nearest toilet listed as open is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
+  /** After it, when that is more than the minutes that were set. */
+  beyond: (minutes: number) => `That is further than the ${minutes} minutes you set.`,
   late: (minutes: number) =>
     `Nothing within ${minutes} minutes of here is still listed as open by the time you get there.`,
   leaveBy: (time: string) => `Set out by ${time} to be there in time.`,
-  nearest: (walk: number, name: string) =>
-    `The nearest one listed as open is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
+  /** When a toilet whose hours are not known is much nearer than the nearest one listed as open. */
+  nearerUnsure: (walk: number, name: string) =>
+    `A nearer one, ${walk} ${walk === 1 ? "minute" : "minutes"} away, has hours that are not known: ${name}.`,
   nothingNear: "No toilet listed as open can be reached on foot from here in time.",
+  /** When a filter leaves nothing within reach and the toilet there is without it. `filter` is the filter's own name, as on its button. */
+  withoutFilter: (filter: string, far: number, walk: number, name: string) =>
+    `With "${filter}" on, no toilet is listed as open within ${far} minutes of here. Without it, the nearest is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
+  /** Under the heading, when the walk begins on another street than the one tapped. `distance` is how far that is from the place chosen. */
+  startsAway: (distance: string) =>
+    `The walk begins on the nearest street, ${distance} from the place you chose.`,
+  startsAwaySteps: (distance: string) =>
+    `With step-free on, the streets at the place you chose lead nowhere. The walk begins ${distance} away, on the nearest street that does.`,
+  startsAwayIsland: (distance: string) =>
+    `The street at the place you chose is cut off from the others. The walk begins ${distance} away, on the nearest street that is joined to the rest.`,
   noStreet: "There is no street we know of near this place.",
   working: "Working out this corner.",
+  /** Only when the corner's day is not the same all day. */
   day: (minutes: number, spans: string) =>
     `On this day, a toilet is listed as open within ${minutes} minutes of here ${spans}.`,
-  dayNever: (minutes: number) =>
-    `On this day, nothing is listed as open within ${minutes} minutes of here.`,
-  dayAll: "all day",
   span: (f: Format, from: number, to: number) =>
     from === 0 && to === 1440
       ? "around the clock"
@@ -43,6 +50,65 @@ export const corner = {
   walk,
   way: "The way is drawn on the map.",
   wayWithSteps: "The way is drawn on the map. It has steps.",
+  /** The way in words, folded behind one line. */
+  ways: {
+    title: "The way in words",
+    /** When the way is to another toilet than the one the sheet names first. */
+    titleTo: (name: string) => `The way to ${name} in words`,
+    compass: [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west",
+    ],
+    on: (name: string) => `on ${name}`,
+    onKind: {
+      street: "on a street without a name",
+      main: "on a main road without a name",
+      path: "on a path",
+      steps: "on steps",
+      square: "across a square",
+      bridge: "over a bridge",
+    } satisfies Record<LineKind, string>,
+    into: (name: string) => `into ${name}`,
+    intoKind: {
+      street: "into a street without a name",
+      main: "onto a main road without a name",
+      path: "onto a path",
+      steps: "onto steps",
+      square: "into a square",
+      bridge: "onto a bridge",
+    } satisfies Record<LineKind, string>,
+    start: (direction: string, where: string, distance: string) =>
+      `Go ${direction} ${where} for ${distance}.`,
+    turns: {
+      straight: "Continue",
+      slightLeft: "Bear left",
+      slightRight: "Bear right",
+      left: "Turn left",
+      right: "Turn right",
+      sharpLeft: "Turn sharp left",
+      sharpRight: "Turn sharp right",
+      back: "Turn back",
+    },
+    then: (turn: string, where: string | null, distance: string) =>
+      where ? `${turn} ${where}, ${distance}.` : `${turn}, ${distance}.`,
+    steps: (turn: string | null, name: string | null, distance: string) =>
+      `${turn ? `${turn} and take` : "Take"} the steps${name ? ` on ${name}` : ""}, ${distance}.`,
+    side: { left: "on the left", right: "on the right", ahead: "straight ahead" },
+    arrive: {
+      left: "It is on the left.",
+      right: "It is on the right.",
+      ahead: "It is straight ahead.",
+      here: "You are there.",
+    },
+    door: (distance: string, side: string) => `The door is ${distance} further, ${side}.`,
+    close: (distance: string, side: string) => `It is ${distance} from here, ${side}.`,
+  },
   state: {
     open: (until: string | null) =>
       until ? `Listed as open until ${until}` : "Listed as open around the clock",
@@ -88,8 +154,7 @@ export const toilet = {
   shut: "Listed as shut.",
   out: "Listed as out of order.",
   unsure: "The list gives no hours we can read for this moment.",
-  onlyMapped:
-    "Only on OpenStreetMap, not on the city's list. Nobody has said when it is listed as open.",
+  onlyMapped: "Only on OpenStreetMap, not on the city's list. Its hours are not known.",
   facts: {
     walk: "Walk from the corner",
     price: "Price",

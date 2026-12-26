@@ -53,7 +53,8 @@ export function Sentence(p: SentenceProps) {
           <Menu />
         </button>
       </div>
-      <h1>
+      {/* The page's one heading is the city's own, below the map; this sentence is a line of controls. */}
+      <h1 role="none">
         {pieces(s.template).map((piece, i) =>
           typeof piece === "string" ? (
             piece

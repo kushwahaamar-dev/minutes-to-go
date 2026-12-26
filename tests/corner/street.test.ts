@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LINE_KINDS } from "../../src/core/types.ts";
+import { streetName } from "../../src/core/streetName.ts";
 import { streetsAt } from "../../src/corner/street.ts";
 import { createEngine } from "../../src/engine/engine.ts";
 import { realCity } from "../real.ts";
@@ -47,5 +48,23 @@ describe("the name of a corner", async () => {
         single = a[i]!;
     expect(single).toBeGreaterThanOrEqual(0);
     expect(streetsAt(network, paris.streets.names, -5)).toEqual([]);
+  });
+});
+
+describe("the name of a street", () => {
+  it("is the first of the names OpenStreetMap lists", () => {
+    expect(streetName("164th Drive;MonCrief Court")).toBe("164th Drive");
+    expect(streetName("Rue Violet")).toBe("Rue Violet");
+    expect(streetName(" Hang Ah Alley ; Pagoda Alley")).toBe("Hang Ah Alley");
+  });
+
+  it("is what a corner is called, also where the file has two", async () => {
+    const york = (await realCity("newyork"))!;
+    const net = await createEngine().load(york.streets, york.list);
+    const double = york.streets.names.findIndex((n) => n.includes(";"));
+    expect(double).toBeGreaterThan(0);
+    const line = net.lines.name.findIndex((n) => n === double);
+    const named = streetsAt(net, york.streets.names, net.lines.a[line]!);
+    expect(named.some((n) => n.includes(";"))).toBe(false);
   });
 });

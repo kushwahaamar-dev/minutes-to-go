@@ -171,3 +171,30 @@
 .toilet .report {
   font-size: var(--t-small);
 }
+
+.corner .start {
+  font-size: var(--t-small);
+}
+
+.ways {
+  font-size: var(--t-small);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ways summary {
+  font-family: var(--plain);
+  font-weight: var(--plain-strong);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.ways ol {
+  margin: 0 0 var(--s2);
+  padding-left: 1.6em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}

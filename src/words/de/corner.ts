@@ -1,3 +1,4 @@
+import { toilet as english } from "../en/corner.ts";
 import type { Format } from "../format.ts";
 
 /** Das Ende einer Zeitspanne: der Tag endet um Mitternacht, nicht um "24:00 Uhr". */
@@ -59,6 +60,7 @@ export const corner = {
 
 export const toilet = {
   kinds: {
+    ...english.kinds, // English until translated
     street: "Straßentoilette",
     park: "Park",
     library: "Bibliothek",

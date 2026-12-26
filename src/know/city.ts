@@ -1,6 +1,7 @@
 import type { CityList, Moment, Toilet } from "../core/types.ts";
 import { addDays, CITIES, dayNumber, holidayOn, state } from "../hours/index.ts";
 import { weekday } from "../hours/dates.ts";
+import { tongueOf } from "../corner/tongue.ts";
 import { withLanguage } from "../words/choose.ts";
 import type { Speech } from "../words/speech.ts";
 import { kindLine } from "../corner/kind.ts";
@@ -56,6 +57,9 @@ export function cityPage(
     const moment = { date, minute: hour * 60 };
     return `<tr><th scope="row">${esc(f.time(hour * 60))}</th><td class="num">${f.number(countAt(list, moment, "open"))}</td><td class="num">${f.number(countAt(list, moment, "unsure"))}</td></tr>`;
   }).join("");
+  const tongue = tongueOf(cityId);
+  /** Names of toilets and addresses are in the city's own language, whatever the page is in. */
+  const own = tongue ? ` lang="${tongue}"` : "";
   const late = listed(list)
     .filter((t) => state(t, night, list) === "open")
     .sort((a, b) => a.name.localeCompare(b.name, f.locale));
@@ -73,7 +77,7 @@ export function cityPage(
       const where = twins(i)
         ? `${places[i]}, ${k.position(t.lat.toFixed(4), t.lon.toFixed(4))}`
         : places[i]!;
-      return `<tr><th scope="row">${esc(t.name)}</th><td>${esc(kindLine(w.toilet, t))}</td><td>${esc(where)}</td><td class="hours">${esc(t.hours.raw ?? "")}</td></tr>`;
+      return `<tr><th scope="row"${own}>${esc(t.name || kindLine(w.toilet, t))}</th><td>${esc(kindLine(w.toilet, t))}</td><td>${esc(where)}</td><td class="hours"${own}>${esc(t.hours.raw ?? "")}</td></tr>`;
     })
     .join("");
   const { could, readable } = hoursWeCanRead(list);

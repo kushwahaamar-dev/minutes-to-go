@@ -1,4 +1,6 @@
-import { LINE_KINDS, type Network } from "../core/types.ts";
+import { LINE_KINDS, type Network, type Toilet } from "../core/types.ts";
+import { streetName } from "../core/streetName.ts";
+import type { Words } from "../words/index.ts";
 
 /** Bigger streets name a corner before smaller ones. */
 const IMPORTANCE: Record<(typeof LINE_KINDS)[number], number> = {
@@ -29,15 +31,10 @@ export function streetsAt(
   return [...found.entries()]
     .sort((p, q) => q[1] - p[1])
     .slice(0, 2)
-    .map(([n]) => names[n]!)
+    .map(([n]) => streetName(names[n]!))
     .filter((n, i, all) => all.indexOf(n) === i);
 }
 
-/** The name of a corner: its streets, or a plain "This corner". */
-export function cornerTitle(
-  title: string,
-  at: (first: string, second: string | null) => string,
-  streets: string[],
-): string {
-  return streets.length === 0 ? title : at(streets[0]!, streets[1] ?? null);
-}
+/** What a toilet is called: its name, or its kind when the list gives none. */
+export const toiletTitle = (w: Words, toilet: Toilet): string =>
+  toilet.name || w.toilet.kinds[toilet.kind];

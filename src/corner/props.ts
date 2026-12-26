@@ -11,6 +11,10 @@ export interface CornerProps {
   chosen: number | null;
   way: Path | null;
   onChoose(toilet: number): void;
+  /** The language the names of the city's streets and toilets are in. */
+  tongue?: string | undefined;
+  /** Set when the walk begins on another street than the one the finger was on: how far that is, and why. */
+  moved: { metres: number; because: Here["because"] } | null;
 }
 
 export interface ToiletProps {

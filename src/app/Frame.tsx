@@ -1,8 +1,8 @@
-import type { RefObject } from "preact";
+import type { ComponentChildren, RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
-import { Sheet, cornerTitle, streetsAt } from "../corner/index.ts";
+import { CornerTitle, Sheet, ToiletName, streetsAt, tongueOf } from "../corner/index.ts";
 import {
   ActiveFilters,
   DroppedFilters,
@@ -371,6 +371,7 @@ export function Frame() {
       </SpeechContext.Provider>
     );
 
+  const tongue = tongueOf(s.city);
   const chosen = s.toilet !== null ? s.network?.toilets[s.toilet] : undefined;
   const sheet = s.sheet;
   const near = s.here?.near.find((n) => n.toilet === s.toilet) ?? null;
@@ -466,20 +467,22 @@ export function Frame() {
             chosen={s.toilet}
             way={s.path}
             onChoose={store.chooseToilet}
+            tongue={tongue}
+            moved={s.corner?.moved ?? null}
           />
         )
       );
     return null;
   })();
 
-  const titles: Record<string, string> = {
+  const titles: Record<string, ComponentChildren> = {
     find: w.find.title,
     city: w.sentence.citiesTitle,
     menu: w.app.wordmark,
     filters: w.clock.filters,
     share: w.share.title,
-    corner: cornerTitle(w.corner.title, w.corner.at, cornerStreets),
-    toilet: chosen?.name ?? "",
+    corner: <CornerTitle w={w} streets={cornerStreets} tongue={tongue} />,
+    toilet: chosen ? <ToiletName w={w} toilet={chosen} tongue={tongue} /> : "",
   };
 
   return (
@@ -532,6 +535,7 @@ export function Frame() {
                 : undefined
             }
             onClose={store.closeSheet}
+            home={() => mapBox.current?.querySelector<HTMLElement>("[role=application]")}
             boxRef={sheetBox}
           >
             {content}

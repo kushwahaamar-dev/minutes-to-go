@@ -1,4 +1,5 @@
 /** Which ways people may walk on, and what kind of line each one is. */
+import { streetName } from "../../src/core/streetName.ts";
 import type { Tags } from "./source.ts";
 
 export type Role = "road" | "path" | "steps" | "sidewalk" | "crossing" | "square";
@@ -166,5 +167,5 @@ export function classify(t: Tags, ramp = 0): Walkable | Dropped | null {
   if (role === "path" && hw === "path" && t.footway === "crossing") role = "crossing";
 
   if (layer > 0 && kind !== "steps") kind = "bridge";
-  return { role, kind, layer, name: t.name ?? "" };
+  return { role, kind, layer, name: streetName(t.name ?? "") };
 }

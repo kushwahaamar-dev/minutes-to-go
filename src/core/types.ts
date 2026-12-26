@@ -304,13 +304,54 @@ export interface Near {
   late: boolean;
 }
 
+/** A filter that can leave nothing to reach, and the nearest one listed as open that there is without it. */
+export interface Without {
+  filter: "stepFree" | "free" | "baby";
+  toilet: number;
+  metres: number;
+}
+
 /** One corner of the city and its own day. */
 export interface Here {
+  /** The street joint the walk begins at: the nearest one from which one can get anywhere. -1 when the city has no streets. */
   joint: number;
-  /** Open ones that can be reached in time, nearest first, however far. Then late and unsure ones nearer than the first. */
+  /** How far the place asked about is from that joint, in metres. */
+  off: number;
+  /** Why the walk does not begin at the nearest street, when it does not: steps cut it off the step-free streets, or it is a bit of street that leads nowhere. */
+  because: "steps" | "island" | null;
+  /**
+   * At most five rows, nearest first: the open ones that can be reached in time (none farther than
+   * 45 minutes unless it is the only one), and at most two nearer ones that are late or unsure.
+   */
   near: Near[];
+  /** Set when something listed as open is within the minutes and still open on arrival: the last minute somebody can set out and make it (past 1440 is the next day), null when it never shuts. */
+  within: { last: number | null } | null;
+  /** Set when no open toilet is near under the filters and one is without one of them. */
+  without: Without | null;
   /** Per quarter hour, for somebody who sets out then: 2 an open toilet within the minutes and still open on arrival, 1 only an unsure one, 0 none. */
   day: Uint8Array;
+}
+
+/** One stretch of the way along one street, path or flight of steps. */
+export interface Leg {
+  /** The street's name, or null when it has none. */
+  name: string | null;
+  kind: LineKind;
+  metres: number;
+  /** Degrees clockwise from north that the stretch sets out in. */
+  heading: number;
+  /** Degrees to the right of the way the stretch before arrived (negative: to the left). 0 for the first. */
+  turn: number;
+  /** Where it begins, on the drawn way, in the units of its points. */
+  x: number;
+  y: number;
+}
+
+/** Where the door is, seen from the end of the last street. */
+export interface Door {
+  /** Metres from the street to the door. */
+  metres: number;
+  side: "left" | "right" | "ahead" | "here";
 }
 
 export interface Path {
@@ -318,6 +359,9 @@ export interface Path {
   points: Int32Array;
   metres: number;
   steps: boolean;
+  /** The same way as streets, in order, for the words. */
+  legs: Leg[];
+  door: Door;
 }
 
 export interface Engine {

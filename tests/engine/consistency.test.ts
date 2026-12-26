@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { FAR } from "../../src/core/types.ts";
 import { createEngine } from "../../src/engine/engine.ts";
+import { startable } from "../../src/engine/starts.ts";
 import { rng } from "../rng.ts";
 import { makeTown } from "../town.ts";
 
@@ -68,7 +69,10 @@ test("the clock, a corner and the map tell the same story", async () => {
     const town = makeTown(rng(seed));
     const engine = createEngine();
     const net = await engine.load(town.streets, town.list);
-    const j = seed % town.streets.joints.x.length;
+    // A walk begins on a street from which one can get somewhere, so look from one of those.
+    const starts = startable(net, town.need.stepFree).allowed;
+    let j = seed % town.streets.joints.x.length;
+    while (!starts[j]) j = (j + 1) % starts.length;
     const x = net.joints.x[j]!;
     const y = net.joints.y[j]!;
     const day = await engine.day(town.date, town.need);

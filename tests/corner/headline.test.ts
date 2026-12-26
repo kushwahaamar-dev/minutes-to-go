@@ -22,80 +22,127 @@ const day = (...spans: [number, number][]) => {
   return d;
 };
 
-const here = (nearby: Near[], d: Uint8Array): Here => ({
+/** What the engine says of a corner: the rows, and the last minute to set out for those within the minutes. */
+const here = (
+  nearby: Near[],
+  d: Uint8Array,
+  last: number | null | undefined = undefined,
+): Here => ({
   joint: 1,
+  off: 0,
+  because: null,
   near: nearby,
+  within: last === undefined ? null : { last },
+  without: null,
   day: d,
 });
 
 describe("the corner's answer", () => {
-  it("says until when something is listed as open within the minutes", () => {
-    const a = answer(here([near(300, 960)], day([480, 960])), 10, 1.2, 14 * 60);
-    expect(a.open).toEqual({ until: 960, leaveBy: null });
+  it("names the nearest one listed as open, how far and until when", () => {
+    const a = answer(here([near(300, 960)], day([480, 960]), 960 - 4), 10, 1.2, 14 * 60);
+    expect(a.nearest).toEqual({ toilet: 300, minutes: 5, until: 960 });
+    expect(a.inTime).toBe(true);
+    expect(a.leaveBy).toBeNull();
     expect(a.spans).toEqual([[480, 960]]);
   });
 
-  it("uses the exact closing time when it falls inside the last quarter hour", () => {
-    const a = answer(here([near(300, 1325)], day([480, 1335])), 10, 1.2, 14 * 60);
-    expect(a.open).toEqual({ until: 1325, leaveBy: null });
-  });
-
-  it("names the last minute to set out when it is near", () => {
+  it("gives the last minute to set out only when it is near", () => {
     // 600 m are 9 minutes; shut at 18:15.
-    const soon = answer(here([near(600, 1095)], day([480, 1095])), 10, 1.2, 17 * 60 + 50);
-    expect(soon.open).toEqual({ until: 1095, leaveBy: 1086 });
-    const early = answer(here([near(600, 1095)], day([480, 1095])), 10, 1.2, 14 * 60);
-    expect(early.open?.leaveBy).toBeNull();
-    // A second one that never shuts takes the hurry away.
+    const rows = [near(600, 1095)];
+    const soon = answer(here(rows, day([480, 1095]), 1086), 10, 1.2, 17 * 60 + 50);
+    expect(soon.leaveBy).toBe(1086);
+    const early = answer(here(rows, day([480, 1095]), 1086), 10, 1.2, 14 * 60);
+    expect(early.leaveBy).toBeNull();
+    // Another one that never shuts takes the hurry away.
     const both = answer(
-      here([near(600, 1095), near(700, null)], day([0, 1440])),
+      here([near(600, 1095), near(700, null)], day([0, 1440]), null),
       10,
       1.2,
       17 * 60 + 50,
     );
-    expect(both.open).toEqual({ until: null, leaveBy: null });
+    expect(both.leaveBy).toBeNull();
   });
 
   it("does not count one that shuts before you get there", () => {
     const a = answer(
-      here([near(2000, null), near(600, 1095, "open", true)], day([480, 1080])),
+      here([near(600, 1095, "open", true), near(2000, null)], day([480, 1080])),
       10,
       1.2,
       18 * 60 + 10,
     );
-    expect(a.open).toBeNull();
+    expect(a.inTime).toBe(false);
     expect(a.late).toBe(true);
-    expect(a.nearest).toEqual({ toilet: 2000, minutes: 28 });
+    expect(a.nearest).toEqual({ toilet: 2000, minutes: 28, until: null });
   });
 
   it("goes past midnight when the list does", () => {
-    const a = answer(here([near(300, 1440 + 120)], day([480, 1440])), 10, 1.2, 23 * 60);
-    expect(a.open).toEqual({ until: 1560, leaveBy: null });
+    const a = answer(
+      here([near(300, 1440 + 120)], day([480, 1440]), null),
+      10,
+      1.2,
+      23 * 60,
+    );
+    expect(a.nearest?.until).toBe(1560);
   });
 
-  it("says around the clock when nothing ever shuts it", () => {
-    const a = answer(here([near(300, null)], day([0, 1440])), 10, 1.2, 3 * 60);
-    expect(a.open).toEqual({ until: null, leaveBy: null });
-  });
-
-  it("ignores a toilet that is listed as open but farther than the minutes", () => {
+  it("says the longer walk when the nearest is farther than the minutes", () => {
     // 10 minutes at 1.2 m/s is 720 m.
     const a = answer(here([near(800, 1320)], day()), 10, 1.2, 23 * 60);
-    expect(a.open).toBeNull();
-    expect(a.nearest).toEqual({ toilet: 800, minutes: 12 });
+    expect(a.inTime).toBe(false);
+    expect(a.late).toBe(false);
+    expect(a.nearest).toEqual({ toilet: 800, minutes: 12, until: 1320 });
   });
 
   it("counts the minutes at the slow pace", () => {
     // 720 m is 10 minutes at 1.2 m/s but 15 at 0.8.
-    const a = answer(here([near(700, 1320)], day([480, 1320])), 10, 0.8, 12 * 60);
-    expect(a.open).toBeNull();
+    const a = answer(
+      here([near(700, 1320)], day([480, 1320]), 1320 - 15),
+      10,
+      0.8,
+      12 * 60,
+    );
+    expect(a.inTime).toBe(false);
     expect(a.nearest?.minutes).toBe(15);
+    const b = answer(here([near(700, 1320)], day([480, 1320]), 1305), 15, 0.8, 12 * 60);
+    expect(b.inTime).toBe(true);
   });
 
-  it("has no nearest when only hours-not-known ones are near", () => {
+  it("has no nearest when only hours-not-known ones are near, and offers the nearest of those", () => {
     const a = answer(here([near(100, null, "unsure")], day()), 10, 1.2, 12 * 60);
-    expect(a.open).toBeNull();
     expect(a.nearest).toBeNull();
+    expect(a.unsure).toEqual({ toilet: 100, minutes: 2 });
+  });
+
+  it("mentions a toilet whose hours are not known only when it is much nearer", () => {
+    // The open one is 10 minutes away, the unsure ones 9 and 3.
+    const open = near(720, null);
+    const much = answer(
+      here([near(220, null, "unsure"), open], day([0, 1440]), null),
+      10,
+      1.2,
+      12 * 60,
+    );
+    expect(much.unsure).toEqual({ toilet: 220, minutes: 4 });
+    const little = answer(
+      here([near(650, null, "unsure"), open], day([0, 1440]), null),
+      10,
+      1.2,
+      12 * 60,
+    );
+    expect(little.unsure).toBeNull();
+  });
+
+  it("reads the spans of the corner's own day", () => {
+    const a = answer(
+      here([near(300, 1320)], day([480, 1320], [1380, 1440]), 1300),
+      10,
+      1.2,
+      12 * 60,
+    );
+    expect(a.spans).toEqual([
+      [480, 1320],
+      [1380, 1440],
+    ]);
   });
 
   it("never rounds a walk down below what it is", () => {
