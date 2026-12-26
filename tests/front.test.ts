@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { drawFront } from "../src/front/draw.ts";
 import { arrange, westToEast } from "../src/front/order.ts";
+import { DAY, NIGHT } from "../src/look/tokens.ts";
 import {
   cellOf,
   fitSize,
@@ -83,5 +85,82 @@ describe("where the windows stand", () => {
     expect(few).toBeGreaterThan(many);
     const layout = layoutOf(100, { width: 400 }, sizeOf(few, 1));
     expect(layout.height).toBeLessThanOrEqual(200);
+  });
+});
+
+/** A context that only writes down what is drawn. */
+function recorder() {
+  const calls: { op: string; style: string; at: number[] }[] = [];
+  let fill = "";
+  let stroke = "";
+  const g = {
+    set fillStyle(v: string) {
+      fill = v;
+    },
+    set strokeStyle(v: string) {
+      stroke = v;
+    },
+    lineWidth: 1,
+    fillRect: (...at: number[]) => calls.push({ op: "fill", style: fill, at }),
+    strokeRect: (...at: number[]) => calls.push({ op: "stroke", style: stroke, at }),
+    save() {},
+    restore() {},
+  };
+  return { g: g as unknown as CanvasRenderingContext2D, calls };
+}
+
+describe("a house front too small for a frame", () => {
+  it("is a solid cell below six device pixels, and a framed window from six", () => {
+    for (const h of [3, 4, 5]) {
+      const s = sizeOf(h, 1);
+      expect(s.solid).toBe(true);
+      expect([s.w, s.h]).toEqual([h, h]);
+      expect([s.gx, s.gy]).toEqual([0, 0]);
+    }
+    expect(sizeOf(6, 1).solid).toBe(false);
+    expect(sizeOf(3, 2).solid).toBe(false);
+    expect(sizeOf(3, 1).solid).toBe(true);
+  });
+
+  const front = (states: ("open" | "unsure" | "shut")[], dark = 0) => {
+    const layout = layoutOf(states.length, { width: 40 }, sizeOf(4, 1));
+    const { g, calls } = recorder();
+    drawFront(
+      g,
+      layout,
+      states.map((_, i) => i),
+      states,
+      dark ? NIGHT : DAY,
+    );
+    return { calls, layout };
+  };
+
+  it("draws listed as open as a white cell and listed as shut as an ink cell", () => {
+    const { calls, layout } = front(["open", "shut"]);
+    const cell = (style: string) =>
+      calls.filter(
+        (c) => c.op === "fill" && c.style === style && c.at[2] === layout.size.w,
+      );
+    expect(cell(DAY.window)).toHaveLength(1);
+    expect(cell(DAY.ink)).toHaveLength(1);
+    expect(calls.some((c) => c.op === "stroke" && c.at[2] === layout.size.w - 1)).toBe(
+      false,
+    );
+  });
+
+  it("leaves hours not known as paper with one faint dot", () => {
+    const { calls, layout } = front(["unsure"]);
+    expect(
+      calls.filter((c) => c.at[2] === layout.size.w && c.at[3] === layout.size.h),
+    ).toHaveLength(0);
+    const dots = calls.filter((c) => c.op === "fill" && c.at[2] === 1 && c.at[3] === 1);
+    expect(dots).toHaveLength(1);
+    expect(dots[0]!.style).toBe(DAY.rule);
+  });
+
+  it("outlines the whole front in ink, so that a white front still has an edge", () => {
+    const { calls } = front(Array(30).fill("open"));
+    const outline = calls.filter((c) => c.op === "fill" && c.style === DAY.ink);
+    expect(outline.length).toBeGreaterThan(0);
   });
 });

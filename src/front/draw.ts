@@ -12,7 +12,18 @@ function drawWindow(
   state: State,
   p: Palette,
 ) {
-  const { w, h, line, bars } = layout.size;
+  const { w, h, line, bars, solid } = layout.size;
+  if (solid) {
+    // too small for a frame: a white cell, an ink cell, or the paper with a faint dot
+    if (state === "unsure") {
+      g.fillStyle = p.rule;
+      g.fillRect(x + Math.floor((w - 1) / 2), y + Math.floor((h - 1) / 2), 1, 1);
+      return;
+    }
+    g.fillStyle = state === "open" ? p.window : p.ink;
+    g.fillRect(x, y, w, h);
+    return;
+  }
   if (state === "open") {
     g.fillStyle = p.ink;
     g.fillRect(x, y, w, h);
@@ -41,6 +52,36 @@ function drawWindow(
   }
 }
 
+/** The edge of a solid front in ink, one pixel wide, so that a front of white cells still stands out from the paper. */
+function outline(g: Context, layout: Layout, count: number, p: Palette) {
+  const { w, h } = layout.size;
+  const { top, rows } = layout;
+  const full = Math.floor(count / rows);
+  const short = count - full * rows;
+  const bottom = top + rows * h;
+  const edges: [number, number, number, number][] = [];
+  if (full > 0) {
+    const x = full * w;
+    edges.push([0, top, x, 1], [0, bottom - 1, x, 1], [0, top, 1, bottom - top]);
+    // the right edge, where a shorter column does not cover it
+    const from = top + short * h;
+    edges.push([x - 1, short ? from : top, 1, bottom - (short ? from : top)]);
+  }
+  if (short > 0) {
+    const x = full * w;
+    const end = layout.used * w;
+    const base = top + short * h;
+    edges.push(
+      [x, top, end - x, 1],
+      [x, base - 1, end - x, 1],
+      [end - 1, top, 1, base - top],
+    );
+    if (full === 0) edges.push([0, top, 1, base - top]);
+  }
+  g.fillStyle = p.ink;
+  for (const e of edges) g.fillRect(...e);
+}
+
 /**
  * A house front: one window for every toilet. White with its cross bars when the list gives
  * it as open, an empty frame when hours are not known, ink when listed as shut.
@@ -58,6 +99,7 @@ export function drawFront(
     const { x, y } = cellOf(layout, slot);
     drawWindow(g, x, y, layout, states[toilet]!, palette);
   });
+  if (layout.size.solid) outline(g, layout, placed.length, palette);
   if (focus >= 0 && focus < placed.length) {
     const { x, y } = cellOf(layout, focus);
     const { w, h } = layout.size;
