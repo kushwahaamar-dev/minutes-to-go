@@ -1,7 +1,6 @@
-import "./worker.ts";
-import { Map as MapLibreMap, type CustomLayerInterface } from "maplibre-gl";
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import { WORLD } from "../core/types.ts";
+import { createHost, type Insets } from "./host.ts";
 import { Labels } from "./labels.ts";
 import { Marks } from "./marks.ts";
 import { paintOverlay, type Choice, type Furniture } from "./paint.ts";
@@ -20,6 +19,7 @@ import {
 } from "./view.ts";
 
 export type { MapTheme } from "./theme.ts";
+export type { Insets } from "./host.ts";
 export type { Choice } from "./paint.ts";
 export type { Bounds, View } from "./view.ts";
 export { day, dusk } from "./themes.ts";
@@ -39,14 +39,6 @@ export interface MapStats {
   uploaded: number;
   /** Street pieces drawn. */
   pieces: number;
-}
-
-/** Pixels at each edge of the map that something else covers. */
-export interface Insets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
 }
 
 export interface CityMap {
@@ -72,79 +64,14 @@ export interface CityMap {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-class Layer implements CustomLayerInterface {
-  readonly id = "city";
-  readonly type = "custom" as const;
-  readonly renderingMode = "2d" as const;
-  renderer: Renderer | undefined;
-  uploaded = 0;
-  private gl: WebGL2RenderingContext | undefined;
-  private map: MapLibreMap | undefined;
-
-  private readonly stage: Stage;
-
-  constructor(stage: Stage) {
-    this.stage = stage;
-  }
-
-  onAdd(map: MapLibreMap, gl: WebGL2RenderingContext) {
-    this.map = map;
-    this.gl = gl;
-    this.build();
-  }
-
-  onRemove() {
-    this.drop();
-  }
-
-  /** The context is gone: its buffers went with it. */
-  lose() {
-    this.renderer = undefined;
-  }
-
-  /** Puts the city, and the reach shown, on the card. Also how a lost context comes back. */
-  build() {
-    this.drop();
-    const { gl } = this;
-    const geometry = this.stage.geometry;
-    if (!gl || !geometry) return;
-    this.renderer = new Renderer(gl, geometry);
-    const reach = this.stage.reach;
-    if (reach) this.renderer.setReach(reach.open, reach.unsure, false);
-  }
-
-  private drop() {
-    this.uploaded += this.renderer?.takeUploaded() ?? 0;
-    this.renderer?.dispose();
-    this.renderer = undefined;
-  }
-
-  render(gl: WebGL2RenderingContext) {
-    const { renderer, map } = this;
-    if (!renderer || !map) return;
-    const now = performance.now();
-    const canvas = map.getCanvas();
-    const dpr = gl.drawingBufferWidth / canvas.clientWidth;
-    const middle = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
-    const cam = cameraOf(
-      { lon: middle.lng, lat: middle.lat, zoom: map.getZoom() },
-      canvas.clientWidth,
-      canvas.clientHeight,
-    );
-    renderer.draw(
-      this.stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
-    );
-    if (this.stage.moving(now)) map.triggerRepaint();
-  }
-}
-
 export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const stage = new Stage(theme);
-  const layer = new Layer(stage);
   const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
   const taps = new Set<(tap: Tap) => void>();
-  let toilets: Network["toilets"] = [];
   let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  let card: WebGL2RenderingContext | undefined;
+  let renderer: Renderer | undefined;
+  let uploaded = 0;
 
   /** The view that shows `box` in the part of the map nothing covers. */
   const viewOf = (box: Bounds, pad: number): View =>
@@ -155,51 +82,23 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       pad,
     );
 
-  const map = new MapLibreMap({
-    container: element,
-    style: { version: 8, sources: {}, layers: [] },
-    center: [0, 0],
-    zoom: 1,
-    maxZoom: 20.5,
-    renderWorldCopies: false,
-    attributionControl: false,
-    dragRotate: false,
-    pitchWithRotate: false,
-    maxPitch: 0,
-    fadeDuration: 0,
-    canvasContextAttributes: { antialias: true },
-  });
-  map.touchZoomRotate.disableRotation();
-  map.keyboard.disableRotation();
-  map.once("load", () => map.addLayer(layer));
-  // MapLibre drops custom layers with the context; ours is put back and filled again from what the stage holds.
-  map.on("webglcontextlost", () => layer.lose());
-  const restore = () => {
-    if (map.getLayer(layer.id)) return;
-    if (map.isStyleLoaded()) map.addLayer(layer);
-    else map.once("styledata", restore);
+  /** Puts the city, and the reach shown, on the card. Also how a lost context comes back. */
+  const build = () => {
+    uploaded += renderer?.takeUploaded() ?? 0;
+    renderer?.dispose();
+    renderer = undefined;
+    if (!card || !stage.geometry) return;
+    renderer = new Renderer(card, stage.geometry);
+    if (stage.reach) renderer.setReach(stage.reach.open, stage.reach.unsure, false);
   };
-  map.on("webglcontextrestored", restore);
 
   const overlay = document.createElement("canvas");
   overlay.style.cssText =
     "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
   overlay.setAttribute("aria-hidden", "true");
-  element.appendChild(overlay);
   const ctx = overlay.getContext("2d")!;
 
-  const camera = (): Camera => {
-    const canvas = map.getCanvas();
-    const c = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
-    return cameraOf(
-      { lon: c.lng, lat: c.lat, zoom: map.getZoom() },
-      canvas.clientWidth,
-      canvas.clientHeight,
-    );
-  };
-
-  const paint = () => {
-    const cam = camera();
+  const paint = (cam: Camera, now: number) => {
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(cam.width * dpr);
     const h = Math.round(cam.height * dpr);
@@ -209,21 +108,33 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cam.width, cam.height);
-    paintOverlay(ctx, cam, furniture, stage.theme.at(performance.now()));
+    paintOverlay(ctx, cam, furniture, stage.theme.at(now));
   };
-  map.on("render", paint);
 
-  map.on("click", (e: { point: { x: number; y: number } }) => {
-    const cam = camera();
-    const [x, y] = unproject(cam, e.point.x, e.point.y);
-    const toilet = furniture.marks.hit(
-      stage.theme.at(performance.now()),
-      cam,
-      e.point.x,
-      e.point.y,
-    );
-    for (const handler of taps) handler({ x, y, toilet });
+  const host = createHost(element, {
+    card(gl) {
+      card = gl;
+      build();
+    },
+    lost() {
+      card = undefined;
+      renderer = undefined;
+    },
+    draw(gl, cam, dpr, now) {
+      renderer?.draw(
+        stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
+      );
+      paint(cam, now);
+      return stage.moving(now);
+    },
+    tap(px, py) {
+      const cam = host.camera();
+      const [x, y] = unproject(cam, px, py);
+      const toilet = furniture.marks.hit(stage.theme.at(performance.now()), cam, px, py);
+      for (const handler of taps) handler({ x, y, toilet });
+    },
   });
+  element.appendChild(overlay);
 
   const font = new FontFace(
     "Schibsted Grotesk",
@@ -235,7 +146,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
     .then((face) => {
       document.fonts.add(face);
       furniture.labels.invalidate();
-      map.triggerRepaint();
+      host.redraw();
     })
     .catch(() => undefined);
 
@@ -246,15 +157,13 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
 
     setCity(streets, network) {
       stage.setCity(streets, network);
-      toilets = network.toilets;
-      furniture.marks.setToilets(toilets);
+      furniture.marks.setToilets(network.toilets);
       furniture.labels.setLabels(streets.labels);
       furniture.choice = {};
-      layer.build();
-      const b = bounds()!;
-      const view = viewOf(b, 24);
-      map.setMinZoom(Math.max(0, view.zoom - 1));
-      map.jumpTo({ center: [view.lon, view.lat], zoom: view.zoom });
+      build();
+      const view = viewOf(bounds()!, 24);
+      host.setMinZoom(Math.max(0, view.zoom - 1));
+      host.jump(view);
     },
 
     show(reach, need) {
@@ -265,19 +174,19 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
         reduced() ? 0 : stage.theme.target.crossover.ms,
         stage.theme.target.crossover.ease,
       );
-      layer.renderer?.setReach(reach.open, reach.unsure, !fresh);
+      renderer?.setReach(reach.open, reach.unsure, !fresh);
       furniture.marks.setStates(reach.states);
-      map.triggerRepaint();
+      host.redraw();
     },
 
     setTheme(next, ms) {
       stage.theme.go(next, performance.now(), reduced() ? 0 : ms);
-      map.triggerRepaint();
+      host.redraw();
     },
 
     choose(choice = {}) {
       furniture.choice = choice;
-      map.triggerRepaint();
+      host.redraw();
     },
 
     onTap(handler) {
@@ -286,29 +195,26 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     flyTo(x, y, zoom) {
-      const options = {
-        center: [lonOfX(x / WORLD), latOfY(y / WORLD)] as [number, number],
-        zoom: zoom ?? map.getZoom(),
+      const view = {
+        lon: lonOfX(x / WORLD),
+        lat: latOfY(y / WORLD),
+        zoom: zoom ?? host.camera().zoom,
       };
-      if (reduced()) map.jumpTo(options);
-      else map.flyTo({ ...options, essential: false });
+      if (reduced()) host.jump(view);
+      else host.ease(view, 600);
     },
 
     setInsets(next) {
       insets = next;
-      map.setPadding(next);
+      host.setInsets(next);
     },
 
     fit(box, padding = 24) {
       const b = box ?? bounds();
       if (!b) return;
       const view = viewOf(b, padding);
-      const options = {
-        center: [view.lon, view.lat] as [number, number],
-        zoom: view.zoom,
-      };
-      if (reduced()) map.jumpTo(options);
-      else map.easeTo({ ...options, duration: 600 });
+      if (reduced()) host.jump(view);
+      else host.ease(view, 600);
     },
 
     picture(width, height, view) {
@@ -329,36 +235,36 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
         throw new RangeError(
           `a picture of ${width} x ${height} is more than this card can draw`,
         );
-      const renderer = new Renderer(gl, geometry);
+      const own = new Renderer(gl, geometry);
       const reach = stage.reach;
-      if (reach) renderer.setReach(reach.open, reach.unsure, false);
+      if (reach) own.setReach(reach.open, reach.unsure, false);
       const cam = cameraOf(view, width, height);
-      renderer.draw(stage.frame(cam, 1, Infinity, width, height));
+      own.draw(stage.frame(cam, 1, Infinity, width, height));
       const out = document.createElement("canvas");
       out.width = width;
       out.height = height;
       const c = out.getContext("2d")!;
       c.drawImage(glCanvas, 0, 0);
       paintOverlay(c, cam, furniture, stage.theme.target);
-      renderer.dispose();
+      own.dispose();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return out;
     },
 
     stats() {
-      const renderer = layer.renderer;
-      const uploaded = layer.uploaded + (renderer?.takeUploaded() ?? 0);
-      layer.uploaded = 0;
+      const sent = uploaded + (renderer?.takeUploaded() ?? 0);
+      uploaded = 0;
       return {
         gpuBytes: renderer?.memory ?? 0,
-        uploaded,
+        uploaded: sent,
         pieces: stage.geometry?.count ?? 0,
       };
     },
 
     destroy() {
       taps.clear();
-      map.remove();
+      renderer?.dispose();
+      host.destroy();
       overlay.remove();
     },
   };
