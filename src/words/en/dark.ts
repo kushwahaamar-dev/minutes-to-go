@@ -47,7 +47,7 @@ export const dark = {
   how: {
     title: "How these were counted",
     counted: (day: string) =>
-      `We count a toilet when the city's own list says it is working, anyone may use it, it is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within 10 minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
+      `We count a toilet when the city's own list says it is working, does not say it is for customers only, is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within 10 minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
     sentences:
       "The sentence under a city says only what we checked against a second source. Where we did not check, there is no sentence.",
   },
