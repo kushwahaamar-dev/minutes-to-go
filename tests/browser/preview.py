@@ -10,8 +10,27 @@ ROOT = Path(__file__).resolve().parents[2]
 def preview(port: int):
     if not (ROOT / "dist/index.html").exists():
         sys.exit("run npm run build first")
+    with serve(["preview"], port) as base:
+        yield base
+
+
+@contextmanager
+def hand(port: int):
+    """Builds the bare map page of looks/hand (the real host, nothing drawn) and serves the build."""
+    out = ROOT / "node_modules/.cache/hand"
+    vite = str(ROOT / "node_modules/.bin/vite")
+    subprocess.run(
+        [vite, "build", "looks/hand", "--outDir", str(out), "--emptyOutDir", "--base", "./"],
+        cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
+    )
+    with serve(["preview", "looks/hand", "--outDir", str(out), "--host", "127.0.0.1"], port) as base:
+        yield base
+
+
+@contextmanager
+def serve(command: list[str], port: int):
     server = subprocess.Popen(
-        [str(ROOT / "node_modules/.bin/vite"), "preview", "--port", str(port), "--strictPort"],
+        [str(ROOT / "node_modules/.bin/vite"), *command, "--port", str(port), "--strictPort"],
         cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
