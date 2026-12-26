@@ -7,9 +7,9 @@ export interface Sample {
 }
 
 /** Milliseconds over which a speed decays to a third. */
-export const TAU = 250;
+export const TAU = 300;
 /** Pixels per millisecond below which a glide has run out. */
-export const STOP = 0.008;
+export const STOP = 0.01;
 /** Pixels per millisecond a finger must have when it lets go for the map to go on. */
 export const FLING = 0.05;
 const WINDOW = 100;

@@ -52,9 +52,9 @@ export class Surface {
   /** The canvas with a card behind it, or null when this browser has no WebGL 2. */
   static open(element: HTMLElement, on: SurfaceEvents): Surface | null {
     const canvas = document.createElement("canvas");
+    // transparent until the first picture, so that the sea of the page shows and not black
     const gl = canvas.getContext("webgl2", {
       antialias: true,
-      alpha: false,
       powerPreference: "high-performance",
     });
     return gl ? new Surface(element, canvas, gl, on) : null;

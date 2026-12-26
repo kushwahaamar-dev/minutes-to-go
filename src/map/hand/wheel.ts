@@ -7,7 +7,8 @@ export interface Wheel {
 /** Zoom steps for each pixel of a mouse wheel, of a trackpad scroll and of a trackpad pinch. */
 const NOTCH = 0.0025;
 const SCROLL = 0.005;
-const PINCH = 0.01;
+/** A trackpad pinch reports 100 times the natural logarithm of its scale as pixels. */
+const PINCH = 1 / (100 * Math.LN2);
 
 const LINE_PX = 40;
 const PAGE_PX = 800;
