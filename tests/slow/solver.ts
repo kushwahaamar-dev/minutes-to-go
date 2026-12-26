@@ -72,7 +72,6 @@ export function listedState(
     result = "open";
   else if (!today) result = "shut";
   else if (today.week[wd]!.some(([f, to]) => f <= minute && minute < to)) result = "open";
-  else if (today.week[wd]!.length === 0) result = "shut";
   else result = today.outside === "unsure" ? "unsure" : "shut";
   return result === "open" && (t.urinalOnly || t.check?.verdict === "contradicted")
     ? "unsure"
