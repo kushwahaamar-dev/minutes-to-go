@@ -1,0 +1,35 @@
+import type { ToiletKind } from "../../src/core/types.ts";
+
+export function yesNo(v: unknown, yes: string[], no: string[]): boolean | null {
+  const s = String(v ?? "")
+    .trim()
+    .toLowerCase();
+  return yes.includes(s) ? true : no.includes(s) ? false : null;
+}
+
+/** Throws when a column the adapter relies on is in no row: the owner changed the list. */
+export function expectColumns(rows: Record<string, unknown>[], columns: string[]): void {
+  const seen = new Set<string>();
+  for (const row of rows) for (const k of Object.keys(row)) seen.add(k);
+  const missing = columns.filter((c) => !seen.has(c));
+  if (missing.length > 0) throw new Error(`columns gone: ${missing.join(", ")}`);
+}
+
+export const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
+/** Ids from the source where it has them; otherwise name and place, numbered when they repeat. */
+export function idFor(prefix: string, name: string, lon: number, lat: number, taken: Set<string>): string {
+  const slug = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const base = `${prefix}-${slug}-${lat.toFixed(4)}-${lon.toFixed(4)}`;
+  let id = base;
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  taken.add(id);
+  return id;
+}
+
+export type Kind = ToiletKind;
