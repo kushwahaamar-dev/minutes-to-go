@@ -2,10 +2,12 @@ import { de } from "./typo.ts";
 
 export const know = {
   city: {
-    title: (name: string) => `Toilettes publiques indiquées comme ouvertes tard à ${name}`,
+    title: (name: string) =>
+      `Toilettes publiques indiquées comme ouvertes tard à ${name}`,
     description: (name: string, count: string, time: string, day: string) =>
       `La liste ${de(name)} compte ${count} toilettes publiques indiquées comme ouvertes à ${time} le ${day}. Le décompte pour chaque heure de la journée, et chaque toilette avec son adresse et ses horaires.`,
-    heading: (name: string) => `Toilettes publiques indiquées comme ouvertes tard à ${name}`,
+    heading: (name: string) =>
+      `Toilettes publiques indiquées comme ouvertes tard à ${name}`,
     intro: (name: string, owner: string, listed: string, day: string) =>
       `La liste ${de(name)}, tenue par ${owner}, compte ${listed} toilettes publiques. Les tableaux ci-dessous disent ce qu’elle indique pour le ${day}, le prochain mercredi qui n’est pas un jour férié.`,
     howLink: "Sources et méthode",

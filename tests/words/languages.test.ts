@@ -174,3 +174,20 @@ describe("choosing the language", () => {
     expect(regionFrom(["not a tag"])).toBeUndefined();
   });
 });
+
+describe("French public holidays", () => {
+  it("has a French name for every holiday the rules know", async () => {
+    const { names } = await import("../../src/words/fr/holidays.ts");
+    const { CITIES, holidayOn } = await import("../../src/hours/index.ts");
+    const { dayNumber } = await import("../../src/hours/dates.ts");
+    const first = dayNumber("2026-01-01");
+    const seen = new Set<string>();
+    for (const city of Object.keys(CITIES))
+      for (let d = first; d < first + 3 * 366; d++) {
+        const name = holidayOn(city, d);
+        if (name) seen.add(name);
+      }
+    expect(seen.size).toBeGreaterThan(40);
+    expect([...seen].filter((n) => !(n in names))).toEqual([]);
+  });
+});

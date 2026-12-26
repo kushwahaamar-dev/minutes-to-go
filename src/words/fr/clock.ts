@@ -1,4 +1,5 @@
 import type { Format } from "../format.ts";
+import { holiday as named } from "./holidays.ts";
 
 const few = (n: number) => n < 2;
 
@@ -13,16 +14,16 @@ export const clock = {
       ? "Afficher sur la carte celle qui est indiquée comme ouverte"
       : `Afficher sur la carte les ${f.number(open)} indiquées comme ouvertes`,
   legend: {
-    open: "indiquées comme ouvertes",
+    open: "indiquées ouvertes",
     unsure: "horaires inconnus",
-    rest: "aucune indiquée comme ouverte",
+    rest: "rien d’indiqué ouvert",
   },
   age: (days: number) => `La liste a ${days} jours.`,
   dead: (days: number) => `La liste a ${days} jours : aucune rue n’est éclairée.`,
   slider: "Heure de la journée",
   sliderValue: (f: Format, time: string, open: number, listed: number) =>
     `${time}, ${f.number(open)} sur ${f.number(listed)} toilettes indiquées comme ouvertes`,
-  play: "Lire la journée",
+  play: "Lecture",
   stop: "Arrêter",
   now: "Maintenant",
   nowThere: (city: string, time: string) => `À ${city}, il est ${time}.`,
@@ -37,9 +38,10 @@ export const clock = {
   today: "Aujourd’hui",
   tomorrow: "Demain",
   closeDays: "Fermer",
-  square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
-  holidayOn: (day: string, name: string) => `${day} : ${name}.`,
-  holiday: (name: string) => `Jour férié : ${name}.`,
+  square: (day: string, holiday: string | null) =>
+    holiday ? `${day}, ${named(holiday)}` : day,
+  holidayOn: (day: string, name: string) => `${day} : ${named(name)}.`,
+  holiday: (name: string) => `Jour férié : ${named(name)}.`,
   nothingAtAll: "Rien n’est indiqué comme ouvert ce jour-là.",
   flat: (f: Format, low: number, high: number) =>
     low === high

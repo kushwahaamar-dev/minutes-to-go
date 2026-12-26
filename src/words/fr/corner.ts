@@ -16,8 +16,8 @@ export const corner = {
     second ? `${first}, au croisement avec ${second}` : first,
   open: (f: Format, minutes: number, until: number | null) =>
     until === null
-      ? `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes à pied d’ici, jour et nuit.`
-      : `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes à pied d’ici jusqu’à ${untilText(f, until)}.`,
+      ? `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes d’ici, jour et nuit.`
+      : `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes d’ici, jusqu’à ${untilText(f, until)}.`,
   none: (minutes: number, time: string) =>
     `À ${time}, rien n’est indiqué comme ouvert à moins de ${minutes} minutes à pied d’ici.`,
   late: (minutes: number) =>
@@ -119,7 +119,8 @@ export const toilet = {
       `de ${f.time(from)} à ${to > 1440 ? `${f.time(to)} le lendemain` : endText(f, to)}`,
     season: (f: Format, from: string, to: string) =>
       `du ${f.monthDay(from)} au ${f.monthDay(to)}`,
-    outsideShut: "En dehors de ces horaires, la liste indique ces toilettes comme fermées.",
+    outsideShut:
+      "En dehors de ces horaires, la liste indique ces toilettes comme fermées.",
     outsideUnsure:
       "La liste mentionne des horaires plus tardifs à cette saison sans dire lesquels.",
     holidays: {

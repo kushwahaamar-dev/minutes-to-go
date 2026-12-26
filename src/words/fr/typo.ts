@@ -2,7 +2,8 @@ const NB = "\u00a0";
 const FINE = "\u202f";
 
 /** Units and nouns that stay with the figure before them. */
-const WITH_FIGURE = /(\d) (?=(?:min|m|km|ft|mi|h|%|minutes?|mètres?|jours?|toilettes?|rues?|villes?|entrées?)(?![\p{L}]))/gu;
+const WITH_FIGURE =
+  /(\d) (?=(?:min|m|km|ft|mi|h|%|minutes?|mètres?|jours?|toilettes?|rues?|villes?|entrées?)(?![\p{L}]))/gu;
 
 /** French spacing: a fixed space before : ; ? ! » and after «, and between a figure and its unit. */
 export const typeset = (s: string): string =>

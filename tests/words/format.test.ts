@@ -134,7 +134,9 @@ describe("format", () => {
       expect(formatFor("de", "berlin").dayLong("2026-12-23")).toBe(
         "Mittwoch, 23. Dezember",
       );
-      expect(formatFor("fr", "paris").dayLong("2026-12-23")).toBe("mercredi 23\u00a0décembre");
+      expect(formatFor("fr", "paris").dayLong("2026-12-23")).toBe(
+        "mercredi 23\u00a0décembre",
+      );
       expect(formatFor("es", "paris").weekday(2)).toBe("mié");
     });
   });

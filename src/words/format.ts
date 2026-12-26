@@ -90,7 +90,12 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
     lang === "en" && locale !== "en-US" ? s.replace(",", "") : s;
   // French keeps the day, the month and the year together, and writes the first of the month "1er".
   const french = (s: string) =>
-    lang === "fr" ? s.replace(/(\d) (?=\p{L})/gu, `$1\u00a0`).replace(/ (\d{4})$/, "\u00a0$1").replace(/\b1\u00a0/, "1er\u00a0") : s;
+    lang === "fr"
+      ? s
+          .replace(/(\d) (?=\p{L})/gu, `$1\u00a0`)
+          .replace(/ (\d{4})$/, "\u00a0$1")
+          .replace(/\b1\u00a0/, "1er\u00a0")
+      : s;
 
   return {
     locale,
