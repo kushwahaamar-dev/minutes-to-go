@@ -132,7 +132,7 @@ export const how = {
     /** Shown in place of a row when the city's list is not used. */
     hongKong: {
       title: "Hong Kong",
-      text: "Hong Kong is not on the map. Its open data terms (DATA.GOV.HK, version 1.2) ask every user to indemnify the government and the organisations behind the data against claims, and that is not ours to accept for everybody who uses this site. The Food and Environmental Hygiene Department told the Legislative Council in December 2023 that all its public toilets are in use 24 hours a day (paper CB(2)1125/2023(03)). That is the department's statement, and we have not checked it against the list.",
+      text: "Hong Kong is not on the map. Its open data terms (DATA.GOV.HK, version 1.2) require every user to indemnify the government and the organisations behind the data against claims, and the person who makes this site has not accepted that. The Food and Environmental Hygiene Department told the Legislative Council in December 2023 that all its public toilets are in use 24 hours a day (paper CB(2)1125/2023(03)). That is the department's statement, and we have not checked it against a list.",
     },
     kept: (owner: string) => `, kept by ${owner}. Licence: `,
     credit: (text: string) => `Credit line: ${text}`,
