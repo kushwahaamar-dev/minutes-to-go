@@ -2,19 +2,24 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import type { CityList } from "../src/core/types.ts";
+import type { Numbers } from "../src/app/files.ts";
 import {
   afterDarkPage,
+  cityFacts,
   cityPage,
   homePage,
   howPage,
+  robots,
+  sitemap,
   type PageContent,
 } from "../src/know/index.ts";
 import { cssText } from "../src/look/index.ts";
+import { cityName } from "../src/words/en/cities.ts";
 import { en } from "../src/words/en/index.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-/** An ordinary Wednesday, none a public holiday in any city: the day the pages describe. */
-const WEEKDAY = "2026-12-23";
+const TODAY = new Date().toISOString().slice(0, 10);
+const PROSE = readFileSync(new URL("../src/know/prose.css", import.meta.url), "utf8");
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -47,19 +52,29 @@ function head(page: PageContent, path: string): string {
   ].join("\n    ");
 }
 
-/** Every page the site has: its path, and what it says without a script. */
-export function pages(): { path: string; content: PageContent }[] {
+/** Every page the site has: its path, what it says without a script, and the day its content last changed. */
+export function pages(): { path: string; content: PageContent; changed: string }[] {
   const known = cities();
   const list = (id: string): CityList =>
     JSON.parse(readFileSync(join(ROOT, `lists/${id}.json`), "utf8"));
+  const numbers: Numbers = JSON.parse(
+    readFileSync(join(ROOT, "docs/numbers.json"), "utf8"),
+  );
+  const lists = known.map((c) => ({ ...c, list: list(c.id) }));
+  const latest = lists
+    .map((c) => c.list.list.fetched)
+    .sort()
+    .at(-1)!;
+  const facts = lists.map((c) => cityFacts(c.id, cityName(c.id), c.list, numbers, TODAY));
   return [
-    { path: "", content: homePage(known) },
-    ...known.map((c) => ({
+    { path: "", content: homePage(known), changed: latest },
+    ...lists.map((c) => ({
       path: `/${c.slug}`,
-      content: cityPage(c.id, list(c.id), WEEKDAY),
+      content: cityPage(c.id, c.list, TODAY),
+      changed: c.list.list.fetched,
     })),
-    { path: "/after-dark", content: afterDarkPage() },
-    { path: "/how", content: howPage() },
+    { path: "/after-dark", content: afterDarkPage(), changed: latest },
+    { path: "/how", content: howPage(facts, numbers), changed: latest },
   ];
 }
 
@@ -79,14 +94,17 @@ export function pagesPlugin(): Plugin {
       .replace(
         BODY,
         () =>
-          `<!--@body--><noscript><p>${esc(en.app.noscript)}</p></noscript><main id="plain">${p.content.body}</main><!--/@body-->`,
+          `<!--@body--><noscript><p>${esc(en.app.noscript)}</p></noscript><main id="plain" class="prose">${p.content.body}</main><!--/@body-->`,
       );
   return {
     name: "pages",
     transformIndexHtml: {
       order: "pre",
       handler: (html) =>
-        stamp(html.replace("<!--@tokens-->", `<style>${cssText()}</style>`), all[0]!),
+        stamp(
+          html.replace("<!--@tokens-->", `<style>${cssText()}${PROSE}</style>`),
+          all[0]!,
+        ),
     },
     generateBundle: {
       order: "post",
@@ -100,6 +118,12 @@ export function pagesPlugin(): Plugin {
             fileName: `${p.path.slice(1)}/index.html`,
             source: stamp(template, p),
           });
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: sitemap(all.map((p) => ({ path: p.path || "/", changed: p.changed }))),
+        });
+        this.emitFile({ type: "asset", fileName: "robots.txt", source: robots() });
       },
     },
   };

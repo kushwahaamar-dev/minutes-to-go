@@ -132,12 +132,7 @@ export function Frame() {
     return (
       <SpeechContext.Provider value={t}>
         <Back />
-        <How
-          lists={
-            compare.lists &&
-            compare.lists.map((c) => ({ id: c.id, name: c.name, info: c.list.list }))
-          }
-        />
+        <How cities={compare.lists} numbers={compare.numbers} date={s.today} />
       </SpeechContext.Provider>
     );
 
