@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shelves } from "../src/share/shelves.ts";
+import { shelves } from "../../src/share/shelves.ts";
 
 const counts = [523, 803, 137, 233, 1097, 601, 258];
 const wide = { width: 1104, height: 454 };

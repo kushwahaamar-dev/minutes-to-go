@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Numbers } from "../src/app/files.ts";
-import { csvOf, figuresOf, jsonOf, streetsWithinTen } from "../src/dark/figures.ts";
+import type { Numbers } from "../../src/app/files.ts";
+import { csvOf, figuresOf, jsonOf, streetsWithinTen } from "../../src/dark/figures.ts";
 
 const hours = (open: number) =>
   Array.from({ length: 24 }, (_, hour) => ({

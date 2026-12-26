@@ -17,10 +17,9 @@ import { Load, Offline } from "../load/index.ts";
 import { useLazy } from "../load/lazy.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
-import { around } from "../map/framing.ts";
 import { heartOf } from "../map/hearts.ts";
 import type { CityMap, Insets } from "../map/index.ts";
-import { fitView, mercatorX, mercatorY } from "../map/view.ts";
+import { mercatorX, mercatorY } from "../map/view.ts";
 import { Cities, Sentence } from "../sentence/index.ts";
 import type { Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
@@ -177,7 +176,18 @@ export function Frame() {
         mapHandle.picture(
           width,
           height,
-          fitView(around(heart.lon, heart.lat, 6000), width, height, 24),
+          sharePart.shareView(
+            {
+              network: s.network!,
+              reach: s.reach!,
+              minutes: s.minutes,
+              pace: s.pace,
+              stepFree: s.stepFree,
+              heart,
+            },
+            width,
+            height,
+          ),
         ),
     };
     return {
@@ -193,6 +203,8 @@ export function Frame() {
     s.date,
     s.minute,
     s.minutes,
+    s.pace,
+    s.stepFree,
     s.dark,
     t,
     sharePart,
