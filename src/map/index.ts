@@ -48,6 +48,8 @@ export interface CityMap {
   ready: Promise<void>;
   /** The rough city, drawn at once from the first part of the file and looking at `box`. The whole city replaces it without moving the camera. */
   setCoarse(coarse: Coarse, box: Bounds, padding?: number): void;
+  /** False when this browser has no WebGL 2: nothing is drawn and nothing moves. */
+  readonly supported: boolean;
   setCity(streets: Streets, network: Network): void;
   show(reach: Reach, need: Need): void;
   /** Moves to another theme over `ms` milliseconds. */
@@ -78,6 +80,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   let uploaded = 0;
   /** True while the camera was placed for the rough city and the whole city has not yet taken over. */
   let rough = false;
+  let supported = true;
 
   /** The view that shows `box` in the part of the map nothing covers. */
   const viewOf = (box: Bounds, pad: number): View =>
@@ -126,6 +129,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       card = undefined;
       renderer = undefined;
     },
+    unsupported() {
+      supported = false;
+    },
     draw(gl, cam, dpr, now) {
       renderer?.draw(
         stage.frame(cam, dpr, now, gl.drawingBufferWidth, gl.drawingBufferHeight),
@@ -160,6 +166,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
 
   const api: CityMap = {
     ready,
+    get supported() {
+      return supported;
+    },
 
     setCoarse(coarse, box, padding = 24) {
       stage.setCity(coarse.ground, coarseNetwork(coarse));
@@ -168,6 +177,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewOf(bounds()!, 24).zoom - 1));
+      host.setBounds(bounds()!);
       host.jump(viewOf(box, padding));
       rough = true;
     },
@@ -180,6 +190,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       build();
       const view = viewOf(bounds()!, 24);
       host.setMinZoom(Math.max(0, view.zoom - 1));
+      host.setBounds(bounds()!);
       if (!rough) host.jump(view);
       rough = false;
     },
