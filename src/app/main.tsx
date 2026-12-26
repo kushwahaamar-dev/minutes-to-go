@@ -10,10 +10,11 @@ import { createStore, initialState, type Deps } from "./store.ts";
 import { StoreContext } from "./useStore.ts";
 import "../look/base.css";
 
+const engine = createClient();
 const deps: Deps = {
-  engine: createClient(),
+  engine,
   cities,
-  load: loadCity,
+  load: (city, signal, onCoarse) => loadCity(city, signal, onCoarse, engine),
   moment: (city) => now(city),
 };
 

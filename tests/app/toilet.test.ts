@@ -22,6 +22,7 @@ const network = {
 function setup(hash: string) {
   const engine = {
     load: async () => network,
+    open: async () => ({ streets: {} as Streets, network }),
     reach: () => new Promise(() => undefined),
     day: () => new Promise(() => undefined),
     here: () => new Promise(() => undefined),
@@ -32,6 +33,7 @@ function setup(hash: string) {
     cities,
     load: async () => ({
       streets: {} as Streets,
+      network,
       list: { city: "paris" } as unknown as CityList,
       savedOn: null,
     }),

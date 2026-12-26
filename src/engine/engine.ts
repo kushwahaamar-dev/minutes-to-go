@@ -14,6 +14,7 @@ import {
   type Streets,
   type Toilet,
 } from "../core/types.ts";
+import { readStreets } from "../city/index.ts";
 import { holidayName, nextChange, state } from "../hours/index.ts";
 import { project } from "./geo.ts";
 import { Graph, STEPS, Walker } from "./graph.ts";
@@ -122,27 +123,34 @@ export function createEngine(): Engine {
     afterMessages(slice);
   };
 
+  async function load(streets: Streets, list: CityList): Promise<Network> {
+    generation++;
+    // The old city's tables are given back before the new one is built, not after.
+    L = null;
+    const net = buildNetwork(streets, list);
+    const graph = new Graph(net);
+    let length = 0;
+    for (const m of net.lines.metres) length += m;
+    L = {
+      net,
+      list,
+      graph,
+      walker: new Walker(graph),
+      places: new Places(net),
+      tables: [null, null],
+      background: [null, null],
+      length,
+      states: null,
+    };
+    return net;
+  }
+
   return {
-    async load(streets: Streets, list: CityList): Promise<Network> {
-      generation++;
-      // The old city's tables are given back before the new one is built, not after.
-      L = null;
-      const net = buildNetwork(streets, list);
-      const graph = new Graph(net);
-      let length = 0;
-      for (const m of net.lines.metres) length += m;
-      L = {
-        net,
-        list,
-        graph,
-        walker: new Walker(graph),
-        places: new Places(net),
-        tables: [null, null],
-        background: [null, null],
-        length,
-        states: null,
-      };
-      return net;
+    load,
+
+    async open(bytes: Uint8Array, list: CityList) {
+      const streets = await readStreets(bytes);
+      return { streets, network: await load(streets, list) };
     },
 
     async reach(moment: Moment, need: Need): Promise<Reach> {

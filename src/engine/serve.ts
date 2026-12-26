@@ -1,3 +1,4 @@
+import { CityFileError } from "../city/index.ts";
 import type { Engine } from "../core/types.ts";
 
 export type Method = keyof Engine;
@@ -9,7 +10,14 @@ export interface Request {
 }
 
 export type Reply =
-  { id: number; ok: true; value: unknown } | { id: number; ok: false; message: string };
+  | { id: number; ok: true; value: unknown }
+  | {
+      id: number;
+      ok: false;
+      message: string;
+      /** Set when the error is a city file that could not be read: which way. */
+      problem?: string | undefined;
+    };
 
 /** Anything with the two ends of a message channel: a worker scope, a port, a worker. */
 export interface Port {
@@ -43,7 +51,8 @@ export function serve(port: Port, engine: Engine): void {
       },
       (error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
-        port.postMessage({ id, ok: false, message } satisfies Reply);
+        const problem = error instanceof CityFileError ? error.problem : undefined;
+        port.postMessage({ id, ok: false, message, problem } satisfies Reply);
       },
     );
   });

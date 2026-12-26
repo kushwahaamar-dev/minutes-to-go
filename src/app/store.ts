@@ -23,8 +23,9 @@ export interface Deps {
   engine: Engine;
   cities: CityInfo[];
   /**
-   * Fetches and reads a city's two files, the only requests the page makes after it has loaded.
-   * Gives the rough city to `onCoarse` as soon as the first part of the street file is in.
+   * Fetches a city's two files, the only requests the page makes after it has loaded, and has the
+   * engine make the city of them. Gives the rough city to `onCoarse` as soon as the first part of the
+   * street file is in.
    */
   load(
     city: CityInfo,
@@ -209,16 +210,13 @@ export function createStore(deps: Deps, first: State): Store {
     const run = ++cityRun;
     const mine = (fetching = new AbortController());
     try {
-      const { streets, list, savedOn } = await deps.load(
+      const { streets, network, list, savedOn } = await deps.load(
         cityOf(id),
         mine.signal,
         (coarse) => {
           if (run === cityRun && !state.network) update({ coarse });
         },
       );
-      if (run !== cityRun) return;
-      const network = await deps.engine.load(streets, list);
-      performance.mark("city:network");
       if (run !== cityRun) return;
       loading = null;
       update({

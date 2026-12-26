@@ -47,6 +47,9 @@ function setup(today = "2026-12-23", minute = 840, load?: Load) {
   const loads: string[] = [];
   const engine: Engine = {
     load: async (_s, list) => ({ id: list.city }) as unknown as Network,
+    open: async () => {
+      throw new Error("the store asks Deps.load for the city, not the engine");
+    },
     reach: () => reach.ask(),
     day: () => day.ask(),
     here: () => here.ask(),
@@ -61,6 +64,7 @@ function setup(today = "2026-12-23", minute = 840, load?: Load) {
         loads.push(c.id);
         return {
           streets: { city: c.id } as unknown as Streets,
+          network: { id: c.id } as unknown as Network,
           list: { city: c.id } as unknown as CityList,
           savedOn: null,
         };
@@ -247,6 +251,7 @@ describe("what a corner's answer is for", () => {
 describe("a city that is slow, wrong or left", () => {
   const files = (id: string) => ({
     streets: { city: id } as unknown as Streets,
+    network: { id } as unknown as Network,
     list: { city: id } as unknown as CityList,
     savedOn: null,
   });
