@@ -3,19 +3,18 @@
     npm run build
     python3 tests/browser/address.py [PORT]
 """
-import datetime, subprocess, sys, time
-from pathlib import Path
+import datetime, sys
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[2]
+from preview import preview
+
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44302
-BASE = f"http://127.0.0.1:{PORT}"
 
 
 def ready(page):
     for _ in range(100):
         page.wait_for_timeout(100)
-        if page.locator(".load").count() == 0 and page.locator(".clock .figure").count():
+        if page.locator(".load").count() == 0 and page.locator(".count .figure").count():
             break
     page.wait_for_timeout(500)
 
@@ -25,14 +24,7 @@ def city_of(page):
 
 
 def main():
-    if not (ROOT / "dist/index.html").exists():
-        sys.exit("run npm run build first")
-    server = subprocess.Popen(
-        [str(ROOT / "node_modules/.bin/vite"), "preview", "--port", str(PORT), "--strictPort"],
-        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
-    try:
-        time.sleep(2)
+    with preview(PORT) as base:
         with sync_playwright() as p:
             browser = p.chromium.launch(args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
             page = browser.new_page(viewport={"width": 1200, "height": 800}, timezone_id="Europe/Berlin")
@@ -40,19 +32,19 @@ def main():
             problems = []
             page.on("pageerror", lambda e: problems.append(str(e)))
 
-            page.goto(BASE + "/")
+            page.goto(base + "/")
             ready(page)
             assert page.url.endswith("/paris"), f"/ should become the city nearest the visitor's clock: {page.url}"
 
-            page.goto(BASE + "/atlantis#junk&m=99&d=1999-01-01&t=99:99&at=x,y")
+            page.goto(base + "/atlantis#junk&m=99&d=1999-01-01&t=99:99&at=x,y")
             ready(page)
             assert "/atlantis" not in page.url and city_of(page) == "Paris", (page.url, city_of(page))
 
-            page.goto(BASE + "/new-york#m=5&d=2026-12-24&t=21:30&stepfree=1")
+            page.goto(base + "/new-york#m=5&d=2026-12-24&t=21:30&stepfree=1")
             ready(page)
             assert city_of(page) == "New York"
             assert "5 minutes" in page.inner_text(".sentence h1")
-            assert "9:30 pm" in page.inner_text(".clock .count"), page.inner_text(".clock .count")
+            assert "9:30 pm" in page.inner_text(".count"), page.inner_text(".count")
             assert page.locator(".filters input").first.is_checked()
 
             page.select_option('select[aria-label="City"]', "paris")
@@ -77,17 +69,14 @@ def main():
             page.wait_for_timeout(2000)
             assert page.url == before and page.locator(".sheet .corner").count() == 1, "the corner did not come back"
 
-            page.goto(BASE + "/how")
+            page.goto(base + "/how")
             page.wait_for_selector(".how")
             assert page.locator("text=What listed as open means").count() == 1
-            page.goto(BASE + "/after-dark")
+            page.goto(base + "/after-dark")
             page.wait_for_selector(".dark")
             browser.close()
         assert not problems, problems
         print("ok")
-    finally:
-        server.terminate()
-        server.wait(10)
 
 
 main()
