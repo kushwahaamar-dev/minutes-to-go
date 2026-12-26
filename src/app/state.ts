@@ -30,6 +30,8 @@ export interface CityInfo {
   list: string;
   lat: number;
   lon: number;
+  /** A first picture worth opening on: a long list and a good share of the streets lit by day. */
+  first?: boolean;
 }
 
 export const MINUTES = [2, 3, 5, 10, 15] as const;
@@ -64,6 +66,8 @@ export interface State {
   corner: Corner | null;
   /** An index into `network.toilets`. */
   toilet: number | null;
+  /** The id of the toilet an address asked for, until the city has loaded and it is found. */
+  want: string | null;
   sheet: Sheet | null;
   lang: Lang;
 

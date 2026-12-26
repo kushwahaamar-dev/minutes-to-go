@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Adapter } from "../data/lists/adapter.ts";
-import { ADAPTERS } from "../data/lists/cities/index.ts";
+import { published } from "../data/lists/cities/index.ts";
 import { get as live } from "../data/lists/http.ts";
 import { refreshCity, type Outcome } from "../data/lists/refresh.ts";
 
@@ -12,7 +12,9 @@ import { refreshCity, type Outcome } from "../data/lists/refresh.ts";
  * The nightly job: refresh every city's list, make docs/numbers.json again, build the site (which
  * writes the plain pages of every city from the lists) and run the tests. Only when all of that
  * holds does it commit, and only when something changed, and never twice in one night.
- * One city that fails is named at the end and does not stop the others.
+ * One city that fails is named at the end and does not stop the others. A list that cannot be fetched
+ * by a script (`byHand` on its adapter) is left alone and named in the report. Cities switched off in
+ * `data/streets/cities.json` are not refreshed at all.
  *
  *   node scripts/nightly.ts                       the real night
  *   node scripts/nightly.ts --record DIR          the same, and keep every answer in DIR
@@ -122,13 +124,15 @@ function main(args: string[]) {
     }).trim();
   return night({
     root: ROOT,
-    adapters: Object.values(ADAPTERS),
+    adapters: published(),
     today: new Date().toISOString().slice(0, 10),
     get,
     run,
     say: console.log,
   }).then((r) => {
     console.log(r.committed ? "committed" : `not committed: ${r.reason}`);
+    for (const h of r.outcomes.filter((o) => o.status === "by hand"))
+      console.log(`BY HAND ${h.city}: ${h.message}`);
     const failed = r.outcomes.filter((o) => o.status === "failed");
     for (const f of failed) console.log(`FAILED ${f.city}: ${f.message}`);
     process.exit(failed.length > 0 ? 1 : 0);

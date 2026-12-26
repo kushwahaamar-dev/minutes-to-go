@@ -122,9 +122,9 @@ export function Frame() {
   }, [paper]);
 
   useEffect(() => {
-    // Ready before anybody opens the search.
-    if (s.streets) warmIndex(s.streets);
-  }, [s.streets]);
+    // Ready before anybody opens the search, but not before the first picture.
+    if (s.streets && s.reach) warmIndex(s.streets);
+  }, [s.streets, s.reach !== null]);
 
   const centre = useMemo(
     () => ({

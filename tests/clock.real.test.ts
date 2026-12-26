@@ -8,7 +8,7 @@ import { addDays, dayNumber, holidayOn } from "../src/hours/index.ts";
 import { formatFor, wordsFor } from "../src/words/index.ts";
 import { realCity } from "./real.ts";
 
-const CITIES = ["newyork", "paris", "berlin", "vienna", "munich", "lyon", "hongkong"];
+const CITIES = ["newyork", "paris", "berlin", "vienna", "munich", "lyon"];
 /** A Wednesday, a Saturday, a Sunday, Christmas Day, New Year's Day and the nights the clocks change. */
 const DATES = [
   "2026-12-23",

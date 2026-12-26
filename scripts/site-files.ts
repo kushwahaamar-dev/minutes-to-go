@@ -1,16 +1,46 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { publishedCities } from "../data/streets/switch.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const LISTS = join(ROOT, "lists");
 const NUMBERS = join(ROOT, "docs/numbers.json");
 
-/** The cities the site has: those with both a street file and a list. Name, address, street file with its hash, list address and the middle of the city. */
+/** A city is a good first picture when its list is long and by day the lit streets are a good part of the city. */
+const FIRST_LISTED = 100;
+const FIRST_SHARE = 0.25;
+
+/** Ids of the cities worth opening on, from the figures of Wednesday 14:00 at ten minutes. */
+function firstPictures(): Set<string> {
+  const numbers = JSON.parse(readFileSync(NUMBERS, "utf8")) as {
+    cities: Record<
+      string,
+      {
+        listed: number;
+        days: Record<
+          string,
+          { hour: number; all: { within: Record<string, { open: number }> } }[]
+        >;
+      }
+    >;
+  };
+  return new Set(
+    Object.entries(numbers.cities)
+      .filter(([, c]) => {
+        const noon = c.days.wednesday?.find((r) => r.hour === 14);
+        return (
+          c.listed >= FIRST_LISTED && (noon?.all.within["10"]?.open ?? 0) >= FIRST_SHARE
+        );
+      })
+      .map(([id]) => id),
+  );
+}
+
+/** The cities the site has: those that are switched on and have both a street file and a list. Name, address, street file with its hash, list address and the middle of the city. */
 export function cities() {
-  const names: Record<string, { name: string; slug: string; bbox: number[] }> =
-    JSON.parse(readFileSync(join(ROOT, "data/streets/cities.json"), "utf8"));
-  return Object.entries(names)
+  const first = firstPictures();
+  return Object.entries(publishedCities())
     .map(([id, { name, slug, bbox }]) => {
       const file = readdirSync(join(ROOT, "public/streets")).find(
         (f) => f.startsWith(`${id}.`) && f.endsWith(".bin"),
@@ -22,6 +52,7 @@ export function cities() {
             slug,
             streets: `streets/${file}`,
             list: `lists/${id}.json`,
+            first: first.has(id),
             lon: (bbox[0]! + bbox[2]!) / 2,
             lat: (bbox[1]! + bbox[3]!) / 2,
           }

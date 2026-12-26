@@ -1,14 +1,17 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { CityFileError, readStreets } from "../../src/city/index.ts";
 import { MessageChannel } from "node:worker_threads";
 import { createClient, Superseded, type Link } from "../../src/engine/client.ts";
 import { createEngine } from "../../src/engine/engine.ts";
+import { withOpen } from "../../src/engine/open.ts";
 import { serve, type Port } from "../../src/engine/serve.ts";
 import { rng } from "../rng.ts";
 import { makeTown } from "../town.ts";
 
 function connected() {
   const { port1, port2 } = new MessageChannel();
-  serve(port2 as unknown as Port, createEngine());
+  serve(port2 as unknown as Port, withOpen(createEngine()));
   port1.start();
   port2.start();
   return {
@@ -63,5 +66,35 @@ test("a failure in the engine comes back as an error", async () => {
       { minutes: 5, pace: 1.2, stepFree: false, free: false, baby: false },
     ),
   ).rejects.toThrow(/no city/);
+  close();
+});
+
+test("a worker reads a city file itself, and says which way a bad one is bad", async () => {
+  const folder = new URL("../../public/streets/", import.meta.url);
+  const file = readdirSync(folder).find(
+    (f) => f.startsWith("lyon.") && f.endsWith(".bin"),
+  )!;
+  const bytes = () => new Uint8Array(readFileSync(new URL(file, folder)));
+  const list = JSON.parse(
+    readFileSync(new URL("../../lists/lyon.json", import.meta.url), "utf8"),
+  );
+  const direct = createEngine();
+  const read = await readStreets(bytes());
+  const expected = await direct.load(read, list);
+  const need = { minutes: 10, pace: 1.2, stepFree: false, free: false, baby: false };
+  const { client, close } = connected();
+  const { streets, network } = await client.open(bytes(), list);
+  expect(network.toilets.length).toBe(expected.toilets.length);
+  expect(streets.city).toBe("lyon");
+  expect(streets.lines.a.length).toBe(read.lines.a.length);
+  expect(network.lines.a.length).toBe(expected.lines.a.length);
+  // it can be asked about at once, without a second load
+  const reach = await client.reach({ date: "2026-12-23", minute: 840 }, need);
+  expect(reach.count.open).toBeGreaterThan(0);
+
+  const cut = bytes().subarray(0, 100);
+  const error = await client.open(cut, list).catch((e) => e);
+  expect(error).toBeInstanceOf(CityFileError);
+  expect(error.problem).toBe("cut short");
   close();
 });

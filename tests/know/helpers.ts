@@ -6,15 +6,7 @@ import { cityName } from "../../src/words/en/cities.ts";
 
 const root = new URL("../../", import.meta.url);
 
-export const CITIES = [
-  "newyork",
-  "paris",
-  "berlin",
-  "munich",
-  "vienna",
-  "lyon",
-  "hongkong",
-];
+export const CITIES = ["newyork", "paris", "berlin", "munich", "vienna", "lyon"];
 
 export const numbers: Numbers = JSON.parse(
   readFileSync(new URL("docs/numbers.json", root), "utf8"),

@@ -90,3 +90,56 @@ test("a walk that ends within a few units of a road counts as reaching across it
   );
   expect(lake.crosses(-50, 50, -2, 50)).toBe(false);
 });
+
+test("the grid gives the answer of looking at every chunk, for short walks and long ones", () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+  const between = (a: number, b: number) => Math.round(a + random() * (b - a));
+  const roads = { first: [0], x: [] as number[], y: [] as number[] };
+  for (let l = 0; l < 40; l++) {
+    let x = between(-50_000, 50_000);
+    let y = between(-50_000, 50_000);
+    for (let p = 0; p < 90; p++) {
+      roads.x.push(x);
+      roads.y.push(y);
+      x += between(-900, 900);
+      y += between(-900, 900);
+    }
+    roads.first.push(roads.x.length);
+  }
+  const rings = Array.from({ length: 6 }, () => {
+    const ring = circle(120, between(1_000, 9_000));
+    const dx = between(-40_000, 40_000);
+    const dy = between(-40_000, 40_000);
+    for (let i = 0; i < ring.length; i += 2) {
+      ring[i] += dx;
+      ring[i + 1] += dy;
+    }
+    return ring;
+  });
+  const barriers = new Barriers(
+    [{ kind: "water", rings }],
+    {
+      first: Uint32Array.from(roads.first),
+      x: Int32Array.from(roads.x),
+      y: Int32Array.from(roads.y),
+    },
+    60,
+  );
+  let crossing = 0;
+  for (let i = 0; i < 4000; i++) {
+    const ax = between(-60_000, 60_000);
+    const ay = between(-60_000, 60_000);
+    const reach = i % 4 === 0 ? 40_000 : 300;
+    const bx = ax + between(-reach, reach);
+    const by = ay + between(-reach, reach);
+    const grid = barriers.crosses(ax, ay, bx, by);
+    expect(grid, `${ax},${ay} to ${bx},${by}`).toBe(
+      barriers.crossesEverywhere(ax, ay, bx, by),
+    );
+    if (grid) crossing++;
+  }
+  // the test is no good if nothing ever crosses, or everything does
+  expect(crossing).toBeGreaterThan(100);
+  expect(crossing).toBeLessThan(3000);
+});

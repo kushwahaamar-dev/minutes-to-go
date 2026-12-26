@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createIndex, indexFor } from "../../src/find/search.ts";
 import { words } from "../../src/find/words.ts";
 import type { Spot } from "../../src/core/types.ts";
+import { busyFactor } from "../busy.ts";
 import { realCity } from "../real.ts";
 
 const spot = (
@@ -158,10 +159,12 @@ describe("search on real cities", () => {
       "park",
     ];
     for (const q of typed) index.search(q);
-    // The best of five, so that a busy machine does not decide.
+    // The best of fifteen, and a limit that grows with how busy the machine is, so that a busy
+    // machine does not decide but a search ten times slower still fails.
+    const busy = busyFactor();
     const best = typed.map((q) =>
       Math.min(
-        ...Array.from({ length: 5 }, () => {
+        ...Array.from({ length: 15 }, () => {
           const from = performance.now();
           index.search(q);
           return performance.now() - from;
@@ -169,6 +172,6 @@ describe("search on real cities", () => {
       ),
     );
     // A phone is several times slower than this machine; 50 ms there is about 8 ms here.
-    expect(Math.max(...best)).toBeLessThan(8);
+    expect(Math.max(...best)).toBeLessThan(8 * Math.max(busy, busyFactor()));
   });
 });

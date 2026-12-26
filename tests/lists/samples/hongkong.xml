@@ -2,9 +2,9 @@
   <generation_date>2026-12-18</generation_date>
   <map_type_CODE><CODE ID="toilet">Public Toilets</CODE></map_type_CODE>
   <fehd_service_locations>
-    <map><mapID>1</mapID><districtID>CW</districtID><map_type>toilet</map_type><name_e>Wa Hing Lane Public Toilet &amp; Bathhouse</name_e><address_e>Wa Hing Lane, Sheung Wan</address_e><openHr_e>24 hours</openHr_e><map_coordinate>22.283733,114.151492</map_coordinate><updateDate>2026-12-10 12:47:24</updateDate><remarks_e>Suspension Period: 6 March 2024 - 14 January 2027</remarks_e></map>
-    <map><mapID>7</mapID><districtID>E</districtID><map_type>toilet</map_type><name_e>Sheung On Street Public Toilet</name_e><address_e>Sheung On Street</address_e><openHr_e>24 hours</openHr_e><map_coordinate>22.27200,114.24358</map_coordinate><updateDate>2026-01-27 10:44:22</updateDate><remarks_e>N/A</remarks_e></map>
-    <map><mapID>1443</mapID><districtID>TM</districtID><map_type>toilet</map_type><name_e>Siu Sau Tsuen Public Toilet</name_e><address_e>Siu Sau Tsuen, Tuen Mun</address_e><openHr_e>N/A</openHr_e><map_coordinate>22.36831,113.99818</map_coordinate><updateDate>2025-12-23 17:30:26</updateDate><remarks_e>N/A</remarks_e></map>
+    <map><mapID>1</mapID><districtID>CW</districtID><map_type>toilet</map_type><name_e>Harbour Lane Public Toilet &amp; Bathhouse</name_e><address_e>Harbour Lane, Example District</address_e><openHr_e>24 hours</openHr_e><map_coordinate>22.283700,114.151500</map_coordinate><updateDate>2026-12-10 12:47:24</updateDate><remarks_e>Suspension Period: 6 March 2024 - 14 January 2027</remarks_e></map>
+    <map><mapID>7</mapID><districtID>E</districtID><map_type>toilet</map_type><name_e>Example Street Public Toilet</name_e><address_e>Example Street</address_e><openHr_e>24 hours</openHr_e><map_coordinate>22.27200,114.24300</map_coordinate><updateDate>2026-01-27 10:44:22</updateDate><remarks_e>N/A</remarks_e></map>
+    <map><mapID>1443</mapID><districtID>TM</districtID><map_type>toilet</map_type><name_e>Sample Village Public Toilet</name_e><address_e>Sample Village</address_e><openHr_e>N/A</openHr_e><map_coordinate>22.36800,113.99800</map_coordinate><updateDate>2025-12-23 17:30:26</updateDate><remarks_e>N/A</remarks_e></map>
     <map><mapID>9</mapID><districtID>E</districtID><map_type>refuse</map_type><name_e>A refuse point</name_e><address_e>x</address_e><openHr_e>24 hours</openHr_e><map_coordinate>22.3,114.2</map_coordinate><updateDate>2026-01-27 10:44:22</updateDate><remarks_e>N/A</remarks_e></map>
   </fehd_service_locations>
 </DATA>

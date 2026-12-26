@@ -97,7 +97,6 @@ A city gets in when its own list covers the whole city, has readable opening hou
 | Brisbane | 584 | 108 | 497 | 497 | 460 | 143 | 115 |
 | Cologne | 178 | 69 | 85 | 81 | 78 | 71 | 69 |
 | Freiburg | 15 | 0 | 14 | 14 | 14 | 11 | 0 |
-| Hong Kong | 803 | 773 | 773 | 773 | 773 | 773 | 773 |
 | Lyon | 137 | 0 | 109 | 109 | 108 | 105 | 34 |
 | Munich | 233 | 12 | 154 | 154 | 142 | 136 | 109 |
 | New York | 1,097 | 7 | 746 | 241 | 145 | 65 | 15 |

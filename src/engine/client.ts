@@ -1,4 +1,5 @@
-import type { Engine } from "../core/types.ts";
+import { CityFileError, type CityFileProblem } from "../city/index.ts";
+import type { CityEngine } from "../core/types.ts";
 import type { Method, Reply, Request } from "./serve.ts";
 
 /** A reach or here that a newer one of the same kind replaced. The caller can ignore it. */
@@ -17,7 +18,7 @@ interface Job {
 
 /** The ends of a worker, or of any port something else serves. */
 export interface Link {
-  postMessage(message: unknown): void;
+  postMessage(message: unknown, transfer?: Transferable[]): void;
   addEventListener(type: "message", listener: (event: MessageEvent) => void): void;
 }
 
@@ -31,7 +32,7 @@ const REPLACEABLE: Method[] = ["reach", "here"];
  */
 export function createClient(
   link: Link = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
-): Engine {
+): CityEngine {
   const waiting: Job[] = [];
   let running: Job | undefined;
   const newest = new Map<Method, number>();
@@ -40,7 +41,11 @@ export function createClient(
   const pump = () => {
     if (running || waiting.length === 0) return;
     running = waiting.shift()!;
-    link.postMessage(running.request);
+    // The bytes of a city file go to the engine and are not the page's any more.
+    const { method, args } = running.request;
+    const moved =
+      method === "open" && args[0] instanceof Uint8Array ? [args[0].buffer] : [];
+    link.postMessage(running.request, moved as Transferable[]);
   };
 
   link.addEventListener("message", (event) => {
@@ -54,7 +59,11 @@ export function createClient(
     ) {
       job.reject(new Superseded());
     } else if (reply.ok) job.resolve(reply.value as never);
-    else job.reject(new Error(reply.message));
+    else if (reply.problem) {
+      const error = new CityFileError(reply.problem as CityFileProblem, "");
+      error.message = reply.message;
+      job.reject(error);
+    } else job.reject(new Error(reply.message));
     pump();
   });
 
@@ -73,8 +82,8 @@ export function createClient(
       pump();
     });
 
-  const methods: Method[] = ["load", "reach", "day", "here", "path"];
+  const methods: Method[] = ["load", "open", "reach", "day", "here", "path"];
   return Object.fromEntries(
     methods.map((m) => [m, (...args: unknown[]) => call(m, args)]),
-  ) as unknown as Engine;
+  ) as unknown as CityEngine;
 }

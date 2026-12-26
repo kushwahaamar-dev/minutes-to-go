@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { state, holidayName } from "../../../src/hours/index.ts";
 const W = new URL("../../../lists/", import.meta.url).pathname;
-const cities = ["newyork", "paris", "berlin", "vienna", "munich", "lyon", "hongkong"];
+const cities = ["newyork", "paris", "berlin", "vienna", "munich", "lyon"];
 const dates = process.argv[2].split(",");
 const fresh = process.argv[3] === "fresh";
 const out: any = {};

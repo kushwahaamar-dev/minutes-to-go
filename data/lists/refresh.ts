@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CityList } from "../../src/core/types.ts";
 import type { Adapter } from "./adapter.ts";
-import { ADAPTERS } from "./cities/index.ts";
+import { ADAPTERS, published } from "./cities/index.ts";
 import { readChecks, withChecks } from "./checks.ts";
 import { mergeTwins, serialise } from "./common.ts";
 import { get } from "./http.ts";
@@ -51,7 +51,7 @@ export function problem(
 
 export interface Outcome {
   city: string;
-  status: "written" | "unchanged" | "failed";
+  status: "written" | "unchanged" | "failed" | "by hand";
   message: string;
 }
 
@@ -66,6 +66,8 @@ export async function refreshCity(
     force?: boolean;
   },
 ): Promise<Outcome> {
+  if (adapter.byHand)
+    return { city: adapter.city, status: "by hand", message: adapter.byHand };
   const file = join(options.dir, `${adapter.city}.json`);
   try {
     const parsed = adapter.parse(await adapter.fetch(options.get));
@@ -124,7 +126,7 @@ export async function refreshCity(
 async function main(args: string[]) {
   const force = args.includes("--force");
   const names = args.filter((a) => a !== "--force");
-  const chosen = names.length > 0 ? names : Object.keys(ADAPTERS);
+  const chosen = names.length > 0 ? names : published().map((a) => a.city);
   const unknown = chosen.filter((c) => !ADAPTERS[c]);
   if (unknown.length > 0) {
     console.error(`no adapter for ${unknown.join(", ")}`);

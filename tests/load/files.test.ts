@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCity, loadList } from "../../src/app/files.ts";
 import type { CityInfo } from "../../src/app/state.ts";
+import { createEngine } from "../../src/engine/engine.ts";
+import { withOpen } from "../../src/engine/open.ts";
 import { LoadProblem } from "../../src/load/fetch.ts";
 
 const city: CityInfo = {
@@ -82,7 +84,9 @@ describe("a city's street file", () => {
           })
         : json({ city: "lyon", toilets: [], list: {} }),
     );
-    expect(await problem(loadCity(city, never, quiet))).toBe("page");
+    expect(await problem(loadCity(city, never, quiet, withOpen(createEngine())))).toBe(
+      "page",
+    );
   });
 
   it("says cut for a file that stops after its header", async () => {
@@ -91,6 +95,8 @@ describe("a city's street file", () => {
         ? new Response(new Uint8Array([0x4d, 0x54, 0x47, 0x43, 4, 2]))
         : json({ city: "lyon", toilets: [], list: {} }),
     );
-    expect(await problem(loadCity(city, never, quiet))).toBe("cut");
+    expect(await problem(loadCity(city, never, quiet, withOpen(createEngine())))).toBe(
+      "cut",
+    );
   });
 });

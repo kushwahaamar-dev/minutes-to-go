@@ -6,26 +6,6 @@ import { CITIES, listOf, stateAt } from "./helpers.ts";
  * used, and the engine says "open" anyway. The quote is in the test name or beside it.
  */
 
-describe("Hong Kong: the note says suspended or closed", () => {
-  const hk = listOf("hongkong");
-  test("hk-873 'Suspension Period: Until Further Notice'", () => {
-    expect(stateAt(hk, "hk-873", "2026-12-23", "12:00")).not.toBe("open");
-  });
-  test("hk-1039 'Suspended on 5 March 2025 until further notice'", () => {
-    expect(stateAt(hk, "hk-1039", "2026-12-23", "12:00")).not.toBe("open");
-  });
-  test("hk-1096 'Suspension Period: From 30 December 2026' on New Year's Eve", () => {
-    expect(stateAt(hk, "hk-1096", "2026-12-31", "12:00")).not.toBe("open");
-  });
-  test("hk-719 'permanently closed with effect from 31.12.2026' on 1 January", () => {
-    expect(stateAt(hk, "hk-719", "2027-01-01", "12:00")).not.toBe("open");
-  });
-  test("hk-352 and hk-427 are named 'Urinal Toilet'", () => {
-    expect(stateAt(hk, "hk-352", "2026-12-23", "12:00")).not.toBe("open");
-    expect(stateAt(hk, "hk-427", "2026-12-23", "12:00")).not.toBe("open");
-  });
-});
-
 describe("New York: key or staff needed, said in other words than 'a key is needed to enter'", () => {
   const ny = listOf("newyork");
   const cases: [string, string][] = [

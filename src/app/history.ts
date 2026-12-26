@@ -6,8 +6,9 @@ import type { Store } from "./store.ts";
 /**
  * Keeps the address and the store the same thing. A change of city or page is a new entry
  * in the history, so the back button works; every other change replaces the entry.
- * A sheet that opens is one entry too (marked with `sheet` in the history state), so that the
- * back button closes it and nothing else. A link to one of our own pages is followed without
+ * A sheet that the visitor opens is one entry too (marked with `sheet` in the history state), so that the
+ * back button closes it and nothing else. A sheet that an address opens (a link, back, forward, a reload)
+ * lives in that entry and adds none: adding one would cut off the entries ahead of it. A link to one of our own pages is followed without
  * loading the page again.
  */
 export function connectHistory(
@@ -19,6 +20,8 @@ export function connectHistory(
   /** True while we ourselves go back over the entry of a sheet that was closed. */
   let stepping = false;
   const onSheet = () => history.state?.sheet === true;
+  /** True while the sheet that is open came with the address of the entry we are on. */
+  let linked = false;
 
   const read = (path: string, hash: string) => {
     const address = readAddress(path, hash, cities, today);
@@ -39,6 +42,7 @@ export function connectHistory(
     const { path, hash } = writeAddress(store.get(), cities);
     const url = path + hash;
     const open = store.get().sheet !== null;
+    if (!open) linked = false;
     if (onSheet() && !open) {
       // The sheet closed, and its entry goes with it. When the page changed too, the entry is the new page's.
       if (path !== location.pathname) history.replaceState(null, "", url);
@@ -51,12 +55,14 @@ export function connectHistory(
         history.replaceState(history.state, "", url);
       else history.pushState(null, "", url);
     }
-    if (open && !onSheet()) history.pushState({ sheet: true }, "", url);
+    if (open && !onSheet() && !linked) history.pushState({ sheet: true }, "", url);
   };
 
   const follow = (path: string, hash: string, as: "replace" | "push") => {
     replace = as === "replace";
-    store.restore(read(path, hash));
+    const address = read(path, hash);
+    linked = address.corner !== undefined || address.toilet !== undefined;
+    store.restore(address);
     sync();
     replace = false;
   };
@@ -67,7 +73,7 @@ export function connectHistory(
     if (stepping) {
       stepping = false;
       sync();
-    } else if (open && !onSheet()) {
+    } else if (open && !onSheet() && !linked) {
       // Back from the entry of a sheet: close it, and keep the entry if another sheet is under it.
       store.closeSheet();
       sync();
@@ -93,6 +99,7 @@ export function connectHistory(
   });
 
   /** "/" and paths that are no city become the city's own address, without a new entry. */
+  linked = store.get().sheet !== null;
   sync();
   replace = false;
 }

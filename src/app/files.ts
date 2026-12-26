@@ -1,9 +1,13 @@
 import type { CityList } from "../core/types.ts";
-import { coarseEnd, readCoarse, readStreets, type Coarse } from "../city/index.ts";
+import { coarseEnd, readCoarse, type Coarse } from "../city/index.ts";
+import type { CityEngine, Network, Streets } from "../core/types.ts";
 import { getBytes, LoadProblem, problemOf } from "../load/fetch.ts";
 import type { CityInfo } from "./state.ts";
 
 const base = import.meta.env.BASE_URL;
+
+/** A moment on the way to the first picture, read by tests/browser/first.py. */
+const mark = (name: string) => performance.mark(name);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function readList(city: CityInfo, bytes: Uint8Array): CityList {
@@ -42,20 +46,23 @@ export async function loadList(city: CityInfo, signal = new AbortController().si
 }
 
 export interface Loaded {
-  streets: Awaited<ReturnType<typeof readStreets>>;
+  streets: Streets;
+  network: Network;
   list: CityList;
   /** When the list is a copy saved on this device because the network did not answer. */
   savedOn: Date | null;
 }
 
 /**
- * A city's street file and its list, the only requests the map page makes. `onCoarse` gets the
- * rough city as soon as the first part of the file is in, long before the rest.
+ * A city's street file and its list, the only requests the map page makes, and the city made of them
+ * by the engine (which reads the file in its own thread). `onCoarse` gets the rough city as soon as
+ * the first part of the file is in, long before the rest.
  */
 export async function loadCity(
   city: CityInfo,
   signal: AbortSignal,
   onCoarse: (coarse: Coarse) => void,
+  engine: Pick<CityEngine, "open">,
 ): Promise<Loaded> {
   let end = 0;
   let sent = false;
@@ -76,12 +83,11 @@ export async function loadCity(
   const [file, list] = await Promise.all([streets, loadList(city, signal)]).catch((e) => {
     throw problemOf(e) ?? e;
   });
+  mark("city:bytes");
   try {
-    return {
-      streets: await readStreets(file.bytes),
-      list: list.list,
-      savedOn: list.savedOn,
-    };
+    const { streets, network } = await engine.open(file.bytes, list.list);
+    mark("city:opened");
+    return { streets, network, list: list.list, savedOn: list.savedOn };
   } catch (e) {
     throw problemOf(e) ?? e;
   }

@@ -1,6 +1,7 @@
-import type { Engine } from "../core/types.ts";
+import { CityFileError } from "../city/index.ts";
+import type { CityEngine } from "../core/types.ts";
 
-export type Method = keyof Engine;
+export type Method = keyof CityEngine;
 
 export interface Request {
   id: number;
@@ -9,7 +10,14 @@ export interface Request {
 }
 
 export type Reply =
-  { id: number; ok: true; value: unknown } | { id: number; ok: false; message: string };
+  | { id: number; ok: true; value: unknown }
+  | {
+      id: number;
+      ok: false;
+      message: string;
+      /** Set when the error is a city file that could not be read: which way. */
+      problem?: string | undefined;
+    };
 
 /** Anything with the two ends of a message channel: a worker scope, a port, a worker. */
 export interface Port {
@@ -29,7 +37,7 @@ function buffersOf(value: unknown): ArrayBuffer[] {
 }
 
 /** Answers requests on the port with the engine's own answers. */
-export function serve(port: Port, engine: Engine): void {
+export function serve(port: Port, engine: CityEngine): void {
   port.addEventListener("message", (event) => {
     const { id, method, args } = event.data as Request;
     const fn = engine[method] as (...a: unknown[]) => Promise<unknown>;
@@ -43,7 +51,8 @@ export function serve(port: Port, engine: Engine): void {
       },
       (error: unknown) => {
         const message = error instanceof Error ? error.message : String(error);
-        port.postMessage({ id, ok: false, message } satisfies Reply);
+        const problem = error instanceof CityFileError ? error.problem : undefined;
+        port.postMessage({ id, ok: false, message, problem } satisfies Reply);
       },
     );
   });

@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
 
-from preview import preview
+from preview import city_count, preview
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44303
 ARGS = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
@@ -229,7 +229,7 @@ def main():
         page.wait_for_selector(".cities")
         names = page.locator(".cities .name").all_inner_texts()
         countries = page.locator(".cities .mute").all_inner_texts()
-        check(len(names) == 7 and len(countries) == 7, f"cities: {names} {countries}")
+        check(len(names) == city_count() and len(countries) == city_count(), f"cities: {names} {countries}")
         check(page.locator(".cities .missing").inner_text() == "Your city is not here", "no way out for a missing city")
         check(page.evaluate("document.querySelector('.cities').lastElementChild.className") == "missing", "the missing city is not last")
         page.locator(".cities .missing").click()

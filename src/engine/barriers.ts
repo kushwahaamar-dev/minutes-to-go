@@ -14,6 +14,10 @@ export class Barriers {
   /** Per line, per chunk of edges: minx, miny, maxx, maxy. */
   private readonly boxes: Int32Array[] = [];
   private readonly touch: number;
+  /** A grid over all the chunks, so that a short segment looks at the few chunks near it. */
+  private grid: Grid | null = null;
+  private seen = new Int32Array(0);
+  private stamp = 0;
 
   /** `touch`, in map units: a street that ends this close to a road is taken to be on it. */
   constructor(ground: Ground[], roads: Polylines, touch: number) {
@@ -63,6 +67,7 @@ export class Barriers {
     this.ys.push(y);
     this.closed.push(closed);
     this.boxes.push(box);
+    this.grid = null;
   }
 
   get empty(): boolean {
@@ -71,36 +76,136 @@ export class Barriers {
 
   /** Whether the straight walk from one point to another crosses any of them, or ends on a road. */
   crosses(ax: number, ay: number, bx: number, by: number): boolean {
-    for (let r = 0; r < this.xs.length; r++) {
-      // a walk that ends on a road, such as a path mapped as starting on a ramp, is across it
-      const slack = this.closed[r]! ? 0 : this.touch;
-      const minx = Math.min(ax, bx) - slack;
-      const maxx = Math.max(ax, bx) + slack;
-      const miny = Math.min(ay, by) - slack;
-      const maxy = Math.max(ay, by) + slack;
-      const box = this.boxes[r]!;
-      const x = this.xs[r]!;
-      const y = this.ys[r]!;
-      const n = x.length;
-      const edges = this.closed[r]! ? n : n - 1;
-      for (let c = 0; c < box.length; c += 4) {
-        if (
-          box[c]! > maxx ||
-          box[c + 2]! < minx ||
-          box[c + 1]! > maxy ||
-          box[c + 3]! < miny
-        )
-          continue;
-        const from = (c / 4) * CHUNK;
-        for (let i = from; i < Math.min(edges, from + CHUNK); i++) {
-          const j = i + 1 === n ? 0 : i + 1;
-          if (intersect(ax, ay, bx, by, x[i]!, y[i]!, x[j]!, y[j]!)) return true;
-          if (slack > 0 && near(bx, by, x[i]!, y[i]!, x[j]!, y[j]!, slack)) return true;
+    const grid = (this.grid ??= this.index());
+    if (this.seen.length < grid.count) this.seen = new Int32Array(grid.count);
+    const stamp = ++this.stamp;
+    // a walk that ends on a road, such as a path mapped as starting on a ramp, is across it
+    const slack = this.touch;
+    const minx = Math.min(ax, bx) - slack;
+    const maxx = Math.max(ax, bx) + slack;
+    const miny = Math.min(ay, by) - slack;
+    const maxy = Math.max(ay, by) + slack;
+    const cx0 = grid.cell(minx - grid.x0);
+    const cx1 = grid.cell(maxx - grid.x0);
+    const cy0 = grid.cell(miny - grid.y0);
+    const cy1 = grid.cell(maxy - grid.y0);
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        const at = cy * GRID + cx;
+        for (let k = grid.start[at]!; k < grid.start[at + 1]!; k++) {
+          const id = grid.ids[k]!;
+          if (this.seen[id] === stamp) continue;
+          this.seen[id] = stamp;
+          if (this.chunkCrosses(grid.line[id]!, grid.chunk[id]!, ax, ay, bx, by))
+            return true;
         }
       }
     }
     return false;
   }
+
+  /** The same answer by looking at every chunk. The tests hold the grid to it. */
+  crossesEverywhere(ax: number, ay: number, bx: number, by: number): boolean {
+    for (let r = 0; r < this.boxes.length; r++)
+      for (let c = 0; c < this.boxes[r]!.length / 4; c++)
+        if (this.chunkCrosses(r, c, ax, ay, bx, by)) return true;
+    return false;
+  }
+
+  private chunkCrosses(
+    r: number,
+    c: number,
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+  ): boolean {
+    const slack = this.closed[r]! ? 0 : this.touch;
+    const box = this.boxes[r]!;
+    if (
+      box[4 * c]! > Math.max(ax, bx) + slack ||
+      box[4 * c + 2]! < Math.min(ax, bx) - slack ||
+      box[4 * c + 1]! > Math.max(ay, by) + slack ||
+      box[4 * c + 3]! < Math.min(ay, by) - slack
+    )
+      return false;
+    const x = this.xs[r]!;
+    const y = this.ys[r]!;
+    const n = x.length;
+    const edges = this.closed[r]! ? n : n - 1;
+    const from = c * CHUNK;
+    for (let i = from; i < Math.min(edges, from + CHUNK); i++) {
+      const j = i + 1 === n ? 0 : i + 1;
+      if (intersect(ax, ay, bx, by, x[i]!, y[i]!, x[j]!, y[j]!)) return true;
+      if (slack > 0 && near(bx, by, x[i]!, y[i]!, x[j]!, y[j]!, slack)) return true;
+    }
+    return false;
+  }
+
+  /** Every chunk in the cells its box (widened by the slack of its line) touches. */
+  private index(): Grid {
+    let count = 0;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (let r = 0; r < this.boxes.length; r++) {
+      const box = this.boxes[r]!;
+      for (let c = 0; c < box.length; c += 4) {
+        count++;
+        x0 = Math.min(x0, box[c]!);
+        y0 = Math.min(y0, box[c + 1]!);
+        x1 = Math.max(x1, box[c + 2]!);
+        y1 = Math.max(y1, box[c + 3]!);
+      }
+    }
+    const slack = this.touch;
+    x0 -= slack;
+    y0 -= slack;
+    const size = Math.max(1, Math.ceil((Math.max(x1 - x0, y1 - y0) + slack + 1) / GRID));
+    const cell = (v: number) => Math.min(GRID - 1, Math.max(0, Math.floor(v / size)));
+    const line = new Int32Array(count);
+    const chunk = new Int32Array(count);
+    const cells: number[][] = Array.from({ length: GRID * GRID }, () => []);
+    let id = 0;
+    for (let r = 0; r < this.boxes.length; r++) {
+      const box = this.boxes[r]!;
+      for (let c = 0; c < box.length / 4; c++, id++) {
+        line[id] = r;
+        chunk[id] = c;
+        for (
+          let cy = cell(box[4 * c + 1]! - slack - y0);
+          cy <= cell(box[4 * c + 3]! + slack - y0);
+          cy++
+        )
+          for (
+            let cx = cell(box[4 * c]! - slack - x0);
+            cx <= cell(box[4 * c + 2]! + slack - x0);
+            cx++
+          )
+            cells[cy * GRID + cx]!.push(id);
+      }
+    }
+    const start = new Int32Array(GRID * GRID + 1);
+    for (let k = 0; k < GRID * GRID; k++) start[k + 1] = start[k]! + cells[k]!.length;
+    const ids = new Int32Array(start[GRID * GRID]!);
+    for (let k = 0; k < GRID * GRID; k++) ids.set(cells[k]!, start[k]!);
+    return { x0, y0, cell, start, ids, line, chunk, count };
+  }
+}
+
+const GRID = 64;
+
+interface Grid {
+  x0: number;
+  y0: number;
+  /** The column or row of a distance from the grid's corner, kept inside the grid. */
+  cell(v: number): number;
+  start: Int32Array;
+  ids: Int32Array;
+  line: Int32Array;
+  chunk: Int32Array;
+  count: number;
 }
 
 /** Whether the point is within `d` of the segment c to d. */
