@@ -88,3 +88,37 @@ test("a mark that is not drawn cannot be tapped", () => {
   const far = cameraOf({ ...view, zoom: 13 }, 400, 400);
   expect(marks.hit(day, far, 200, 200)).toBe(null);
 });
+
+test("with few windows listed as open each is drawn larger, so that they can be counted", () => {
+  const few = setup([at(0, "open"), at(200, "shut")]);
+  const many = setup(
+    Array.from({ length: 150 }, (_, i) => at(-190 + (i % 15) * 26, "open")),
+  );
+  const size = (marks: Marks) =>
+    marks.place(day, cam).find((p) => p.state === "open")!.size;
+  expect(size(few)).toBeGreaterThan(size(many));
+});
+
+test("far out no two marks overlap, however many there are, and open ones are kept first", () => {
+  const spec = Array.from({ length: 400 }, (_, i) =>
+    at(-190 + (i % 20) * 19, i % 5 === 0 ? "open" : "unsure"),
+  );
+  const marks = setup(spec);
+  const far = cameraOf({ ...view, zoom: 13 }, 400, 400);
+  const placed = marks.place(day, far);
+  for (const a of placed)
+    for (const b of placed)
+      if (a !== b) expect(Math.hypot(a.px - b.px, a.py - b.py)).toBeGreaterThan(a.size);
+  expect(placed.filter((p) => p.state === "open").length).toBeGreaterThan(0);
+  expect(placed.length).toBeLessThan(spec.length);
+});
+
+test("urinals are drawn smaller than toilets", () => {
+  const marks = new Marks();
+  const [x, y] = unproject(cam, 200, 200);
+  const [x2, y2] = unproject(cam, 300, 200);
+  marks.setToilets([toilet(0, x, y), { ...toilet(1, x2, y2), urinalOnly: true }]);
+  marks.setStates(["open", "open"]);
+  const [a, b] = marks.place(day, cam);
+  expect(b!.size).toBeLessThan(a!.size);
+});

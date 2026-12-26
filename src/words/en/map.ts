@@ -8,4 +8,6 @@ export const map = {
   creditLicence: "Licence",
   osm: "OpenStreetMap contributors, Open Database Licence",
   region: "Map of the city",
+  still:
+    "This browser cannot draw the moving map, so the picture stays still and follows the hour.",
 };

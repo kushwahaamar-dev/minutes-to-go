@@ -8,6 +8,7 @@ import { Marks } from "./marks.ts";
 import { paintOverlay, type Choice, type Furniture } from "./paint.ts";
 import { Renderer } from "./renderer.ts";
 import { Stage } from "./stage.ts";
+import { createStill, hasWebGL2 } from "./still.ts";
 import type { MapTheme } from "./theme.ts";
 import {
   cameraOf,
@@ -43,6 +44,8 @@ export interface MapStats {
 }
 
 export interface CityMap {
+  /** False when this browser has no WebGL 2 and the map is a still picture that is drawn again when something changes. */
+  live: boolean;
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
   /** Opens on `open` (world units) when given, on the whole city otherwise. */
@@ -68,7 +71,12 @@ export interface CityMap {
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** The moving map, or a still picture of the city where WebGL 2 is not there. */
 export function create(element: HTMLElement, theme: MapTheme): CityMap {
+  return hasWebGL2() ? createLive(element, theme) : createStill(element, theme);
+}
+
+function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   const stage = new Stage(theme);
   const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
   const taps = new Set<(tap: Tap) => void>();
@@ -148,6 +156,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const bounds = (): Bounds | undefined => stage.geometry?.bounds;
 
   const api: CityMap = {
+    live: true,
     ready,
 
     setCity(streets, network, open) {

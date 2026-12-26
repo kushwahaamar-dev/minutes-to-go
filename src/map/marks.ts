@@ -25,6 +25,9 @@ export interface Placed extends Mark {
 
 const FADE_ZOOMS = 0.6;
 
+/** Cells are numbered, not named, so that thinning builds no string for each toilet on every change of hour. */
+const cellKey = (cx: number, cy: number) => cx * 33554432 + cy;
+
 /** Which toilets are drawn at which zoom, and which of them a tap on the screen means. */
 export class Marks {
   private marks: Mark[] = [];
@@ -45,17 +48,25 @@ export class Marks {
     this.version++;
   }
 
+  /** Takes the state of every toilet. Nothing is worked out again when none has changed. */
   setStates(states: readonly State[]) {
-    this.marks.forEach((m, i) => (m.state = states[i] ?? "out"));
-    this.open = this.marks.filter((m) => m.state === "open" && !m.small).length;
-    this.order = this.marks
-      .map((_, i) => i)
-      .sort(
-        (a, b) =>
-          RANK[this.marks[a].state] - RANK[this.marks[b].state] ||
-          Number(this.marks[a].small) - Number(this.marks[b].small) ||
-          a - b,
-      );
+    let changed = this.order.length === 0;
+    this.marks.forEach((m, i) => {
+      const next = states[i] ?? "out";
+      if (next !== m.state) {
+        m.state = next;
+        changed = true;
+      }
+    });
+    if (!changed) return;
+    // Most useful first: by state, whole toilets before urinals, then as listed.
+    const groups: number[][] = Array.from({ length: 8 }, () => []);
+    this.open = 0;
+    this.marks.forEach((m, i) => {
+      groups[RANK[m.state] * 2 + Number(m.small)]!.push(i);
+      if (m.state === "open" && !m.small) this.open++;
+    });
+    this.order = groups.flat();
     this.version++;
   }
 
@@ -82,7 +93,7 @@ export class Marks {
     // A few windows need only room not to touch.
     const apart = this.open <= theme.marks.few[0]![0] ? Math.min(ratio, 1.4) : ratio;
     const gap = (size * apart * WORLD) / pxPerUnit(bucket);
-    const cells = new Map<string, Mark[]>();
+    const cells = new Map<number, Mark[]>();
     this.shown = [];
     for (const i of this.order) {
       const m = this.marks[i];
@@ -92,13 +103,13 @@ export class Marks {
       let clear = true;
       for (let dx = -1; dx <= 1 && clear; dx++)
         for (let dy = -1; dy <= 1 && clear; dy++)
-          for (const o of cells.get(`${cx + dx},${cy + dy}`) ?? [])
+          for (const o of cells.get(cellKey(cx + dx, cy + dy)) ?? [])
             if (Math.hypot(o.x - m.x, o.y - m.y) < gap) {
               clear = false;
               break;
             }
       if (!clear) continue;
-      const k = `${cx},${cy}`;
+      const k = cellKey(cx, cy);
       if (!cells.has(k)) cells.set(k, []);
       cells.get(k)!.push(m);
       this.shown.push(m);
