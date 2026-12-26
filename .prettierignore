@@ -1,0 +1,5 @@
+dist
+package-lock.json
+public/streets
+lists/*.json
+data/raw

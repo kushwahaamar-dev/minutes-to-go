@@ -1,0 +1,269 @@
+/**
+ * The contract between the parts of Minutes to Go.
+ *
+ *   data/lists    city lists           -> lists/<city>.json      CityList
+ *   data/streets  OpenStreetMap        -> public/streets/<city>  Streets (binary, see src/city)
+ *   src/engine    both, in a worker    -> Network, Reach, Day, Here
+ *   src/map       Network and Reach    -> the picture
+ */
+
+export type Lang = "en" | "fr" | "de" | "es";
+
+// ---- hours ----
+
+/** Minutes after midnight. `to` is always after `from`; past 1440 it runs into the next day. */
+export type Interval = [from: number, to: number];
+
+/** Monday to Sunday. An empty day is a day it stays shut. */
+export type Week = [
+  Interval[],
+  Interval[],
+  Interval[],
+  Interval[],
+  Interval[],
+  Interval[],
+  Interval[],
+];
+
+export interface Season {
+  /** "MM-DD", both days included, may run over New Year. Left out: the whole year. */
+  from?: string;
+  to?: string;
+  week: Week;
+  /**
+   * What the source lets us say about the time outside these hours.
+   * "unsure" is for lists that promise more without saying when ("open later seasonally").
+   */
+  outside: "shut" | "unsure";
+}
+
+export interface Hours {
+  /** The source's own words, for the card. */
+  raw: string | null;
+  /** read: the seasons below say it all. unread: there are words we cannot read. none: no words. */
+  read: "read" | "unread" | "none";
+  /** Days of the year in no season are days it stays shut. */
+  seasons: Season[];
+  /** What the source says about public holidays. null: nothing. */
+  holidays: "same" | "shut" | null;
+}
+
+// ---- toilets ----
+
+export type ToiletKind =
+  | "street"
+  | "park"
+  | "library"
+  | "station"
+  | "market"
+  | "cemetery"
+  | "building"
+  | "other";
+
+export interface Toilet {
+  /** Stable from one day to the next, taken from the source where it has one. */
+  id: string;
+  /** list: the city's own list. osm: only on OpenStreetMap, and never lit on its word alone. */
+  from: "list" | "osm";
+  name: string;
+  /** Street address or a short description of where it is. */
+  where: string | null;
+  lon: number;
+  lat: number;
+  kind: ToiletKind;
+  /** false when the source itself says it is closed or out of order. */
+  working: boolean;
+  /** Why it is not working, in the source's words. */
+  note: string | null;
+  hours: Hours;
+  /** ask: a partner café or a front desk. customers: only if you buy something. */
+  access: "public" | "ask" | "customers";
+  urinalOnly: boolean;
+  free: boolean | null;
+  price: string | null;
+  stepFree: boolean | null;
+  baby: boolean | null;
+  /** When the source last edited this entry, "YYYY-MM-DD". */
+  touched: string | null;
+  /** The source's own page about it. */
+  link: string | null;
+}
+
+export interface ListInfo {
+  /** The name the owner gives the list. */
+  title: string;
+  owner: string;
+  url: string;
+  licence: string;
+  licenceUrl: string;
+  /** The credit line the licence asks for. */
+  credit: string;
+  /** When we took it, and when the owner last changed it. */
+  fetched: string;
+  changed: string | null;
+  /** Where to tell the owner that an entry is wrong. */
+  report: string | null;
+}
+
+export interface CityList {
+  city: string;
+  list: ListInfo;
+  toilets: Toilet[];
+}
+
+/** A moment on the city's own clock. */
+export interface Moment {
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** Minutes after midnight, 0 to 1439. */
+  minute: number;
+}
+
+/**
+ * open: the city's list says so for this moment, and it is a toilet anyone may use.
+ * unsure: there is a toilet, and nobody we trust says whether it is open.
+ * shut: listed hours say it is closed now.
+ * out: listed as closed or out of order.
+ */
+export type State = "open" | "unsure" | "shut" | "out";
+
+// ---- streets ----
+
+/** Positions are whole numbers: 2^30 is the width of the web mercator world, so 1 is about 4 cm. */
+export const WORLD = 2 ** 30;
+
+export type LineKind = "street" | "main" | "path" | "steps" | "square" | "bridge";
+
+export interface Lines {
+  /** The joints at both ends. */
+  a: Uint32Array;
+  b: Uint32Array;
+  /** Walking length. */
+  metres: Float32Array;
+  kind: Uint8Array;
+  /** Into `names`. 0 is no name. */
+  name: Uint16Array;
+  /** Line i is drawn through points first[i] .. first[i + 1] - 1, both joints included. */
+  first: Uint32Array;
+  x: Int32Array;
+  y: Int32Array;
+}
+
+export interface Ground {
+  kind: "land" | "water" | "green";
+  /** Rings of x, y pairs. The first is the outside, the others are holes. */
+  rings: Int32Array[];
+}
+
+export interface Label {
+  text: string;
+  x: number;
+  y: number;
+  kind: "district" | "quarter" | "park" | "water" | "station";
+  /** 0 is the most important. */
+  rank: number;
+}
+
+/** Something a person may type: a station, a square, a park, a museum, a street. */
+export interface Spot {
+  text: string;
+  /** "Paris 11e", "Brooklyn": tells two of the same name apart. */
+  area: string | null;
+  kind: "station" | "square" | "park" | "sight" | "street" | "quarter";
+  x: number;
+  y: number;
+}
+
+/** What is known about a city before any list is read. Changes rarely. */
+export interface Streets {
+  city: string;
+  /** The date of the OpenStreetMap extract. */
+  made: string;
+  joints: { x: Int32Array; y: Int32Array };
+  lines: Lines;
+  names: string[];
+  ground: Ground[];
+  labels: Label[];
+  spots: Spot[];
+  /** Toilets on OpenStreetMap inside the city. */
+  mapped: Toilet[];
+}
+
+// ---- what the engine makes of both ----
+
+/** Streets with a joint wherever a toilet meets a street. This is what gets drawn. */
+export interface Network {
+  joints: { x: Int32Array; y: Int32Array };
+  lines: Lines;
+  /** The city's list first, then OpenStreetMap toilets that are not on it. */
+  toilets: Toilet[];
+  /** Per toilet: its joint, or -1 when no street is near enough, and the metres from door to street. */
+  joint: Int32Array;
+  spur: Float32Array;
+}
+
+export interface Need {
+  minutes: number;
+  /** 1.2 for most people, 0.8 for a slow walk. */
+  pace: number;
+  stepFree: boolean;
+  free: boolean;
+  baby: boolean;
+}
+
+/** No toilet within the largest distance the engine looks at. */
+export const FAR = 65535;
+
+export interface Reach {
+  moment: Moment;
+  /** Per joint: decimetres to the nearest open toilet, and to the nearest unsure one. FAR when none. */
+  open: Uint16Array;
+  unsure: Uint16Array;
+  /** Per toilet, in the order of Network.toilets. */
+  states: State[];
+  count: { open: number; unsure: number; shut: number; out: number };
+  /** Street length within the minutes asked for: of an open one, of an unsure one only, and in all. */
+  metres: { open: number; unsure: number; all: number };
+}
+
+/** The city's day in quarter hours: what the clock is drawn from. */
+export interface Day {
+  date: string;
+  /** 96 values each. */
+  open: Uint16Array;
+  unsure: Uint16Array;
+  /** The name of the public holiday, if it is one. */
+  holiday: string | null;
+}
+
+export interface Near {
+  toilet: number;
+  metres: number;
+  state: State;
+  /** Minutes after midnight when it shuts or opens next; null when it never does or nobody says. */
+  until: number | null;
+}
+
+/** One corner of the city and its own day. */
+export interface Here {
+  joint: number;
+  /** The nearest open ones first, however far, then unsure ones that are nearer than the first. */
+  near: Near[];
+  /** Per quarter hour: 2 an open toilet within the minutes, 1 only an unsure one, 0 none. */
+  day: Uint8Array;
+}
+
+export interface Path {
+  /** x, y pairs from the corner to the door. */
+  points: Int32Array;
+  metres: number;
+  steps: boolean;
+}
+
+export interface Engine {
+  load(streets: Streets, list: CityList): Promise<Network>;
+  reach(moment: Moment, need: Need): Promise<Reach>;
+  day(date: string, need: Need): Promise<Day>;
+  here(x: number, y: number, moment: Moment, need: Need): Promise<Here>;
+  path(x: number, y: number, toilet: number, need: Need): Promise<Path | null>;
+}
