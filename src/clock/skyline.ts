@@ -1,9 +1,7 @@
 import type { Day } from "../core/types.ts";
-import type { Sun } from "../light/index.ts";
-import type { Palette } from "../look/index.ts";
+import { darkness, type Sun } from "../light/index.ts";
+import { paletteAt, type Palette } from "../look/index.ts";
 
-export const COLUMNS = 48;
-export const ROWS = 14;
 /** The flag on the time line says the time. */
 export interface Flag {
   text: string;
@@ -17,16 +15,70 @@ export interface Drawing {
   cornerDay: Uint8Array | null;
   palette: Palette;
   flag: Flag;
-  /** Height in device pixels of the strip for the corner's day. */
-  strip: number;
+}
+
+const QUARTERS = 96;
+const SQUARE = { least: 3.4, best: 5, most: 8 };
+const UNITS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100];
+
+/** Where the day lies on the canvas, in device pixels. */
+export interface Grid {
+  /** Columns for one quarter hour. */
+  columns: number;
+  /** From one square to the next. */
+  pitch: number;
+  gap: number;
+  /** Midnight and midnight. */
+  left: number;
+  right: number;
 }
 
 /**
- * The day of the city as a row of buildings: one column for each half hour, a stack of
- * windows for the toilets listed as open and empty frames above them for the ones nobody
- * says anything about. Everything is on whole device pixels so that the windows stay sharp.
+ * Every quarter hour gets the same whole number of columns and every column the same whole
+ * number of pixels, so that the squares are squares at every width and the hours stand
+ * exactly where they belong. What is left over lies before and after midnight.
  */
-export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing) {
+export function dayGrid(width: number, dpr: number): Grid {
+  let best = {
+    columns: 1,
+    pitch: Math.max(1, Math.floor(width / QUARTERS)),
+    cost: Infinity,
+  };
+  for (let columns = 1; columns <= 8; columns++) {
+    const pitch = Math.floor(width / (QUARTERS * columns));
+    if (pitch < 2) break;
+    const size = pitch / dpr;
+    const lost = 1 - (pitch * QUARTERS * columns) / width;
+    const off =
+      size < SQUARE.least || size > SQUARE.most ? 1 : Math.abs(size - SQUARE.best) / 20;
+    const cost = lost + off;
+    if (cost < best.cost) best = { columns, pitch, cost };
+  }
+  const day = best.pitch * QUARTERS * best.columns;
+  const left = Math.max(0, Math.floor((width - day) / 2));
+  return {
+    columns: best.columns,
+    pitch: best.pitch,
+    gap: Math.max(1, Math.round(best.pitch / 6)),
+    left,
+    right: left + day,
+  };
+}
+
+/** How many toilets one square stands for, so that the fullest quarter hour fits. */
+export function unitFor(most: number, rows: number) {
+  const need = most / Math.max(1, rows);
+  return UNITS.find((u) => u >= need) ?? Math.ceil(need / 50) * 50;
+}
+
+export const xOf = (grid: Grid, minute: number) =>
+  grid.left + (minute / 1440) * (grid.right - grid.left);
+
+/**
+ * The day of the city: squares of ink for the toilets listed as open in each quarter hour,
+ * empty ones above them for those whose hours are not known, on the paper of that hour.
+ */
+export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing): Grid {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -36,79 +88,83 @@ export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing) {
   }
   const g = canvas.getContext("2d")!;
   const p = d.palette;
-  const strip = d.cornerDay ? d.strip : 0;
-  const base = h - strip - (strip ? Math.round(3 * dpr) : 0);
+  const grid = dayGrid(w, dpr);
+  const { pitch, gap, columns } = grid;
+  const square = pitch - gap;
+  const flagH = Math.round(17 * dpr);
+  const strip = d.cornerDay ? Math.round(6 * dpr) : 0;
+  const base = h - (strip ? strip + Math.round(3 * dpr) : 0);
 
-  g.fillStyle = p.skyDark;
-  g.fillRect(0, 0, w, base);
-  const x0 = Math.round((d.sun.rise / 1440) * w);
-  const x1 = Math.round((d.sun.set / 1440) * w);
-  g.fillStyle = p.skyLight;
-  g.fillRect(x0, 0, Math.max(0, x1 - x0), base);
+  // the paper of each quarter hour, sunset and sunrise included
+  for (let q = 0; q < QUARTERS; q++) {
+    g.fillStyle = paletteAt(darkness(q * 15 + 7.5, d.sun)).ground;
+    const from = q === 0 ? 0 : grid.left + q * pitch * columns;
+    const to = q === QUARTERS - 1 ? w : grid.left + (q + 1) * pitch * columns;
+    g.fillRect(from, 0, to - from, base);
+  }
 
   if (d.day) {
-    const top = Math.max(1, ...d.day.open) * 1.08;
-    const gap = Math.max(1, Math.round(dpr * 0.9));
-    const rowH = base / ROWS;
-    for (let i = 0; i < COLUMNS; i++) {
-      const left = Math.round((i * w) / COLUMNS);
-      const right = Math.round(((i + 1) * w) / COLUMNS) - gap;
-      const open = d.day.open[i * 2]!;
-      const unsure = d.day.unsure[i * 2]!;
-      const lit = Math.round((open / top) * ROWS);
-      const some = open > 0 && lit === 0;
-      for (let r = 0; r < Math.max(lit, some ? 1 : 0); r++) {
-        const yBottom = Math.round(base - r * rowH);
-        const yTop = Math.round(base - (r + 1) * rowH) + gap;
-        g.fillStyle = p.lit;
-        if (some)
-          g.fillRect(
-            left,
-            yBottom - Math.round(rowH * 0.45),
-            right - left,
-            Math.round(rowH * 0.45) - 1,
-          );
-        else g.fillRect(left, yTop, right - left, yBottom - yTop - 0);
-      }
-      const frames = Math.min(ROWS - lit, Math.round((unsure / top) * ROWS));
+    const { open, unsure } = d.day;
+    let most = 1;
+    for (let q = 0; q < QUARTERS; q++) most = Math.max(most, open[q]! + unsure[q]!);
+    const unit = unitFor(most, Math.floor((base - flagH) / pitch));
+    const line = Math.max(1, Math.floor(dpr / 1.5));
+    for (let c = 0; c < QUARTERS * columns; c++) {
+      const q = Math.floor(c / columns);
+      const x = grid.left + c * pitch;
+      const lit = open[q]! / unit;
+      const whole = Math.floor(lit);
+      g.fillStyle = p.lit;
+      for (let r = 0; r < whole; r++)
+        g.fillRect(x, base - (r + 1) * pitch + gap, square, square);
+      const part = lit > whole ? Math.max(1, Math.round((lit - whole) * square)) : 0;
+      if (part) g.fillRect(x, base - whole * pitch - part, square, part);
       g.strokeStyle = p.unsure;
-      g.lineWidth = 1;
-      for (let r = lit; r < lit + frames; r++) {
-        const yBottom = Math.round(base - r * rowH);
-        const yTop = Math.round(base - (r + 1) * rowH) + gap;
-        g.strokeRect(left + 0.5, yTop + 0.5, right - left - 1, yBottom - yTop - 1);
-      }
+      g.lineWidth = line;
+      const top = Math.round(lit + unsure[q]! / unit);
+      for (let r = Math.ceil(lit); r < top; r++)
+        g.strokeRect(
+          x + line / 2,
+          base - (r + 1) * pitch + gap + line / 2,
+          square - line,
+          square - line,
+        );
     }
   }
+
   g.fillStyle = p.ink;
   g.fillRect(0, base, w, Math.max(1, Math.round(dpr)));
 
   if (d.cornerDay) {
     const top = h - strip;
-    for (let q = 0; q < 96; q++) {
+    for (let q = 0; q < QUARTERS; q++) {
       const v = d.cornerDay[q]!;
       if (!v) continue;
-      const a = Math.round((q * w) / 96);
-      const b = Math.round(((q + 1) * w) / 96);
+      const a = grid.left + q * pitch * columns;
+      const wide = pitch * columns;
       g.fillStyle = p.ink;
-      if (v === 2) g.fillRect(a, top, b - a, strip);
-      else
-        g.fillRect(a, top + Math.round(strip / 2), b - a, Math.max(1, Math.round(dpr)));
+      if (v === 2) g.fillRect(a, top, wide, strip);
+      else if (q % 2 === 0)
+        g.fillRect(
+          a,
+          top + Math.round(strip / 3),
+          wide,
+          Math.max(1, Math.round(strip / 3)),
+        );
     }
   }
 
   const line = Math.max(2, Math.round(2 * dpr));
-  const x = Math.min(w - line, Math.max(0, Math.round((d.minute / 1440) * w) - line / 2));
+  const x = Math.round(xOf(grid, d.minute) - line / 2);
   g.fillStyle = p.accent;
-  g.fillRect(x, 0, line, base + Math.round(2 * dpr));
+  g.fillRect(x, 0, line, base);
   g.font = d.flag.font;
   g.textBaseline = "middle";
-  const pad = Math.round(4 * dpr);
+  const pad = Math.round(5 * dpr);
   const flagW = Math.ceil(g.measureText(d.flag.text).width) + pad * 2;
-  const flagH = Math.round(16 * dpr);
-  const flagX = x + flagW + line > w ? x + line - flagW : x;
-  g.fillStyle = p.accent;
+  const flagX = x + flagW > w ? x + line - flagW : x;
   g.fillRect(flagX, 0, flagW, flagH);
   g.fillStyle = p.onAccent;
   g.fillText(d.flag.text, flagX + pad, flagH / 2 + dpr * 0.5);
+  return grid;
 }

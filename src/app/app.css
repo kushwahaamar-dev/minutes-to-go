@@ -181,7 +181,8 @@ html:not([data-page="map"]) #plain {
   }
 
   .bottom {
-    --sky-height: 84px;
+    --sky-height: 92px;
+    --bleed: var(--s5);
     padding: var(--s3) var(--s5);
     border-top: 1px solid var(--rule);
   }

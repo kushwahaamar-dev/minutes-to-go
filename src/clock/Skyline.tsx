@@ -2,7 +2,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { TYPE, paletteAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import type { ClockProps } from "./props.ts";
-import { drawSkyline } from "./skyline.ts";
+import { drawSkyline, xOf, type Grid } from "./skyline.ts";
 
 type SkyProps = Pick<
   ClockProps,
@@ -20,12 +20,14 @@ const tick = (time: string, hour: number) => (/m$/.test(time) ? time : String(ho
 export function Skyline(p: SkyProps) {
   const { w, f } = useSpeech();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const ticks = useRef<HTMLDivElement>(null);
+  const grid = useRef<Grid | null>(null);
   const dragging = useRef(false);
 
   useEffect(() => {
     const el = canvas.current!;
-    const paint = () =>
-      drawSkyline(el, {
+    const paint = () => {
+      const drawn = drawSkyline(el, {
         day: p.day,
         sun: p.sun,
         minute: p.minute,
@@ -35,8 +37,12 @@ export function Skyline(p: SkyProps) {
           text: f.time(p.minute),
           font: `${TYPE.plain.strong} ${Math.round(12 * (window.devicePixelRatio || 1))}px "${TYPE.plain.family}", ${TYPE.plain.fallback}`,
         },
-        strip: Math.round(6 * (window.devicePixelRatio || 1)),
       });
+      grid.current = drawn;
+      const dpr = window.devicePixelRatio || 1;
+      for (const [i, el] of [...ticks.current!.children].entries())
+        (el as HTMLElement).style.left = `${xOf(drawn, i * 360) / dpr}px`;
+    };
     paint();
     const observer = new ResizeObserver(paint);
     observer.observe(el);
@@ -45,7 +51,9 @@ export function Skyline(p: SkyProps) {
 
   const at = (e: PointerEvent) => {
     const box = canvas.current!.getBoundingClientRect();
-    p.onMinute(snap(((e.clientX - box.left) / box.width) * 1440));
+    const dpr = window.devicePixelRatio || 1;
+    const { left, right } = grid.current!;
+    p.onMinute(snap((((e.clientX - box.left) * dpr - left) / (right - left)) * 1440));
   };
 
   const keys: Record<string, (m: number) => number> = {
@@ -89,7 +97,7 @@ export function Skyline(p: SkyProps) {
         onPointerUp={() => (dragging.current = false)}
         onPointerCancel={() => (dragging.current = false)}
       />
-      <div class="ticks" aria-hidden="true">
+      <div class="ticks" ref={ticks} aria-hidden="true">
         {[0, 6, 12, 18, 24].map((h) => (
           <span key={h}>{tick(f.time(h * 60), h)}</span>
         ))}

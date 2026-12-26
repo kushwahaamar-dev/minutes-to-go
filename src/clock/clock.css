@@ -23,25 +23,45 @@
   font-size: var(--t-small);
 }
 
+/* The day runs from edge to edge. */
 .clock .skyline {
   display: flex;
   flex-direction: column;
   gap: var(--s1);
+  margin-inline: calc(-1 * var(--bleed, var(--s4)));
 }
 
 .clock .skyline canvas {
   display: block;
   width: 100%;
-  height: var(--sky-height, 56px);
+  height: var(--sky-height, 72px);
   touch-action: none;
   cursor: ew-resize;
 }
 
 .clock .ticks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 1.25em;
+  font-family: var(--plain);
   font-size: 0.75rem;
   color: var(--mute);
+}
+
+.clock .ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Midnight stands at the edge of the page: its two labels stay inside the margin. */
+.clock .ticks span:first-child {
+  transform: none;
+  margin-left: max(0px, var(--s4) - 6px);
+}
+
+.clock .ticks span:last-child {
+  transform: translateX(-100%);
+  margin-left: calc(-1 * max(0px, var(--s4) - 6px));
 }
 
 .clock .summary {
@@ -99,12 +119,6 @@
 
 .legend .rest {
   border-top: 1px solid var(--quiet);
-}
-
-@media (max-width: 380px) {
-  .clock .skyline canvas {
-    height: 48px;
-  }
 }
 
 @media (min-width: 900px) {
