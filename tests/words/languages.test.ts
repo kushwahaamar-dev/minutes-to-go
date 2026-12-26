@@ -123,8 +123,8 @@ describe("the sentence is one template with two slots", () => {
     expect(fr.sentence.template.endsWith("{city}")).toBe(true);
     expect(de.cities.in("munich")).toBe("München");
     const f = formatFor("fr", "paris");
-    expect(fr.sentence.minutes(f, 1)).toBe("1 minute");
-    expect(fr.sentence.minutes(f, 10)).toBe("10 minutes");
+    expect(fr.sentence.minutes(f, 1)).toBe("1\u00a0minute");
+    expect(fr.sentence.minutes(f, 10)).toBe("10\u00a0minutes");
     expect(de.sentence.minutes(formatFor("de", "berlin"), 1)).toBe("1 Minute");
   });
 });

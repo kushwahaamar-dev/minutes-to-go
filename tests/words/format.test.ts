@@ -76,7 +76,7 @@ describe("format", () => {
       expect(formatFor("en", "newyork", "GB").distance(720)).toBe("0.7 km");
       expect(formatFor("en", "newyork", "US").distance(720)).toBe("0.4 mi");
       expect(formatFor("en", "newyork", undefined).distance(720)).toBe("0.4 mi");
-      expect(formatFor("fr", "newyork", "FR").distance(720)).toBe("0,7 km");
+      expect(formatFor("fr", "newyork", "FR").distance(720)).toBe("0,7\u00a0km");
       expect(formatFor("en", "brisbane", undefined).distance(720)).toBe("0.7 km");
     });
   });
@@ -134,7 +134,7 @@ describe("format", () => {
       expect(formatFor("de", "berlin").dayLong("2026-12-23")).toBe(
         "Mittwoch, 23. Dezember",
       );
-      expect(formatFor("fr", "paris").dayLong("2026-12-23")).toBe("mercredi 23 décembre");
+      expect(formatFor("fr", "paris").dayLong("2026-12-23")).toBe("mercredi 23\u00a0décembre");
       expect(formatFor("es", "paris").weekday(2)).toBe("mié");
     });
   });

@@ -22,7 +22,7 @@ describe("the cities the site is built from", () => {
   });
 
   it("each have a page and a line in the sitemap, and nothing else has one", async () => {
-    const all = await pages();
+    const all = await pages(["en"]);
     const paths = all.map((p) => p.path);
     for (const c of on) expect(paths).toContain(`/${c.slug}`);
     expect(paths).not.toContain("/hong-kong");
