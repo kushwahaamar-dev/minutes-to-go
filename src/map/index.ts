@@ -11,7 +11,7 @@ import { knownNames } from "./known.ts";
 import { coveredBy, furnish, paintOverlay, type Choice } from "./paint.ts";
 import { Renderer } from "./renderer.ts";
 import { Stage } from "./stage.ts";
-import { createStill, hasWebGL2 } from "./still.ts";
+import { createStill, drawCity, hasWebGL2 } from "./still.ts";
 import type { MapTheme } from "./theme.ts";
 import {
   cameraOf,
@@ -65,6 +65,8 @@ export interface CityMap {
   onTap(handler: (tap: Tap) => void): () => void;
   /** Called with what there is to say when nothing in view is within reach of a toilet listed as open, and with null when something is. */
   onEmpty(handler: (nothing: Nothing | null) => void): () => void;
+  /** Called with true when the card was lost and did not come back, so the city is drawn flat, and with false if it comes back. */
+  onStill(handler: (still: boolean) => void): () => void;
   /** Shows this toilet together with the view there is now, so that the way back is in sight. */
   showWithView(toilet: number): void;
   /** Shows every toilet listed as open in the city. */
@@ -92,10 +94,14 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The moving map, or a still picture of the city where WebGL 2 is not there. */
 export function create(element: HTMLElement, theme: MapTheme): CityMap {
-  return hasWebGL2() ? createLive(element, theme) : createStill(element, theme);
+  return (hasWebGL2() && createLive(element, theme)) || createStill(element, theme);
 }
 
-function createLive(element: HTMLElement, theme: MapTheme): CityMap {
+/** How long a lost card may stay lost before the city is drawn flat instead. */
+const GIVE_UP_MS = 3000;
+
+/** The moving map, or null when the browser said yes to WebGL 2 and then would not open a card. */
+function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
   const stage = new Stage(theme);
   const furniture = furnish();
   let chrome: Box[] = [];
@@ -108,6 +114,18 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   let uploaded = 0;
   /** True while the camera was placed for the rough city and the whole city has not yet taken over. */
   let rough = false;
+  /** What the flat drawing needs, for a card that was lost and did not come back. */
+  let flat: { streets?: Streets; network?: Network } = {};
+  let flatTimer = 0;
+  let flatNow = false;
+  const stills = new Set<(still: boolean) => void>();
+  const goFlat = (now: boolean) => {
+    clearTimeout(flatTimer);
+    if (now === flatNow) return;
+    flatNow = now;
+    for (const handler of stills) handler(now);
+    host.redraw();
+  };
 
   const frame = (): Frame => ({
     width: element.clientWidth,
@@ -142,21 +160,29 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     ctx.setTransform(w / cam.width, 0, 0, h / cam.height, 0, 0);
     ctx.clearRect(0, 0, cam.width, cam.height);
     furniture.clear = [...chrome, ...coveredBy(cam.width, cam.height, insets)];
-    paintOverlay(ctx, cam, furniture, stage.theme.at(now));
+    const look = stage.theme.at(now);
+    if (flatNow && flat.streets && flat.network && wanted)
+      drawCity(ctx, cam, look, flat.streets, flat.network, stage.reach, wanted);
+    paintOverlay(ctx, cam, furniture, look);
     watch.look(furniture.marks, cam, wanted, insets);
   };
 
+  let refused = false;
   const host = createHost(element, {
     card(gl) {
       card = gl;
       build();
+      goFlat(false);
     },
     lost() {
       card = undefined;
       renderer = undefined;
+      clearTimeout(flatTimer);
+      flatTimer = window.setTimeout(() => goFlat(true), GIVE_UP_MS);
     },
-    // hasWebGL2 was true a moment ago, so this is a context that failed to open; the page stays blank
-    unsupported() {},
+    unsupported() {
+      refused = true;
+    },
     draw(gl, cam, dpr, now) {
       if (renderer) {
         renderer.draw(
@@ -165,6 +191,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
         element.dataset.drawn = "";
       }
       paint(cam, now);
+      if (flatNow) element.dataset.drawn = "";
       return stage.moving(now);
     },
     tap(px, py) {
@@ -179,6 +206,10 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       for (const handler of taps) handler({ x, y, toilet: null });
     },
   });
+  if (refused) {
+    host.destroy();
+    return null;
+  }
   element.appendChild(overlay);
 
   /**
@@ -218,6 +249,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     setCity(streets, network, open) {
+      flat = { streets, network };
       stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
       const labels = [
@@ -265,6 +297,11 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     onEmpty: watch.on,
+
+    onStill(handler) {
+      stills.add(handler);
+      return () => stills.delete(handler);
+    },
 
     flyTo(x, y, zoom) {
       const view = {
@@ -353,8 +390,10 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     destroy() {
+      clearTimeout(flatTimer);
       furniture.streets.clear();
       taps.clear();
+      stills.clear();
       renderer?.dispose();
       host.destroy();
       overlay.remove();

@@ -47,6 +47,7 @@ export function MapView(p: MapViewProps) {
     setLive(m.live);
     m.onTap((tap) => handlers.current.onTap(tap));
     m.onEmpty(setEmpty);
+    m.onStill((still) => setLive(!still));
     handlers.current.onMap(m);
     return () => {
       handlers.current.onMap(null);

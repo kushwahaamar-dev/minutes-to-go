@@ -252,6 +252,43 @@ def names(browser, base):
         page.context.close()
 
 
+def streets_seen(page, label):
+    """The map is not flat sea: streets and ground are on the screen, and the page says why it does not move."""
+    shot = picture(page, page.locator(".mapview").bounding_box())
+    ink = ((shot[:, :, 0] < 60) & (shot[:, :, 1] < 70) & (shot[:, :, 2] < 80)).mean()
+    check(ink > 0.03, f"{label}: only {ink:.1%} of the map is street")
+
+
+def still(p, base):
+    """Without WebGL 2, and with a card that was lost and does not come back, the city is drawn flat, with its sentence."""
+    browser = p.chromium.launch(args=["--disable-3d-apis", "--disable-gpu"])
+    page = open_page(browser, base, "/new-york#t=14:00", 390, 844, 1)
+    streets_seen(page, "without WebGL 2")
+    check("still" in page.inner_text(".still-note"), "no sentence about the picture that stays still")
+    page.context.close()
+    browser.close()
+
+    browser = p.chromium.launch(args=CHROMIUM)
+    page = open_page(browser, base, "/new-york#t=14:00", 390, 844, 1)
+    check(page.locator(".still-note").count() == 0, "the sentence about a still picture is there with a working card")
+    page.evaluate("window.__lose = document.querySelector('.mapview canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext()")
+    page.wait_for_timeout(1000)
+    page.evaluate("window.__lose.restoreContext()")
+    page.wait_for_timeout(2500)
+    check(page.locator(".still-note").count() == 0, "a card that came back within 3 s was given up")
+    streets_seen(page, "a card lost for a second")
+    page.evaluate("window.__lose.loseContext()")
+    page.wait_for_timeout(4000)
+    check("still" in page.inner_text(".still-note"), "a card lost for good has no sentence")
+    streets_seen(page, "a card lost for good")
+    page.evaluate("window.__lose.restoreContext()")
+    page.wait_for_timeout(1500)
+    check(page.locator(".still-note").count() == 0, "the sentence stays after the card came back")
+    streets_seen(page, "a card that came back late")
+    page.context.close()
+    browser.close()
+
+
 def main():
     with preview(PORT) as base, sync_playwright() as p:
         browser = p.chromium.launch(args=CHROMIUM)
@@ -261,6 +298,7 @@ def main():
         credit(browser, base)
         names(browser, base)
         browser.close()
+        still(p, base)
     if failures:
         print(f"{len(failures)} failed")
         sys.exit(1)
