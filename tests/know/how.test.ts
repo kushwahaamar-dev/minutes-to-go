@@ -18,7 +18,7 @@ describe("each city is one folded row", () => {
   const page = howPage(all, numbers, say);
 
   it("has one row for every city, sixteen or fourteen or seven", () => {
-    expect(all.length).toBeGreaterThanOrEqual(15);
+    expect(all.length).toBeGreaterThanOrEqual(14);
     expect(rows(page.body)).toHaveLength(all.length);
     for (const n of [7, 14, 16]) {
       const some = [...all, ...all]
@@ -157,13 +157,10 @@ describe("Hong Kong", () => {
   });
 
   it("has a sentence instead, with its source, while the city is switched off", () => {
-    const without = howPage(
-      all.filter((c) => c.id !== "hongkong"),
-      numbers,
-      say,
-    );
+    const rest = all.filter((c) => c.id !== "hongkong");
+    const without = howPage(rest, numbers, say);
     const text = plain(without.body);
-    expect(rows(without.body)).toHaveLength(all.length - 1);
+    expect(rows(without.body)).toHaveLength(rest.length);
     expect(text).toContain("Hong Kong is not on the map");
     expect(text).toContain("indemnify the government");
     expect(text).toContain("December 2023");

@@ -59,7 +59,6 @@ The cities that are in, with the list that lights each:
 | Brisbane | Public Toilets in Brisbane, Brisbane City Council (from the National Public Toilet Map, Australian Government Department of Health, Disability and Ageing) |
 | Cologne | Öffentliche Toiletten Köln, AWB Abfallwirtschaftsbetriebe Köln |
 | Freiburg | Öffentliche Toiletten in Freiburg i. Br., Stadt Freiburg im Breisgau, Immobilienmanagement Freiburg (IMF) |
-| Hong Kong | FEHD facility and service locations (map type: Public Toilets), Food and Environmental Hygiene Department, Hong Kong |
 | Lyon | Toilettes publiques de la commune de Lyon, Ville de Lyon |
 | Munich | WC-Standorte der Landeshauptstadt München, Landeshauptstadt München |
 | New York | Public Restrooms, City of New York, NYC Open Data |
