@@ -75,6 +75,35 @@ export class Places {
     return best;
   }
 
+  /** The joints within `radius` map units of a point, nearest first. */
+  within(x: number, y: number, radius: number): number[] {
+    const g = (this.grid ??= this.index());
+    if (!g) return [];
+    const { x: jx, y: jy } = this.net.joints;
+    const found: [number, number][] = [];
+    const from = (v: number, min: number, cells: number) =>
+      Math.min(cells - 1, Math.max(0, Math.floor((v - min) / g.size)));
+    for (
+      let gy = from(y - radius, g.minY, g.h);
+      gy <= from(y + radius, g.minY, g.h);
+      gy++
+    ) {
+      for (
+        let gx = from(x - radius, g.minX, g.w);
+        gx <= from(x + radius, g.minX, g.w);
+        gx++
+      ) {
+        const c = gy * g.w + gx;
+        for (let k = g.start[c]!; k < g.start[c + 1]!; k++) {
+          const j = g.items[k]!;
+          const d = Math.hypot(jx[j]! - x, jy[j]! - y);
+          if (d <= radius) found.push([d, j]);
+        }
+      }
+    }
+    return found.sort((p, q) => p[0] - q[0]).map(([, j]) => j);
+  }
+
   private index() {
     const { x, y } = this.net.joints;
     const n = x.length;

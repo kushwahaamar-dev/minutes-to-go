@@ -1,11 +1,15 @@
 import { LINE_KINDS, type Door, type Leg, type Network } from "../core/types.ts";
 import { metresPerUnit } from "./geo.ts";
-import { STEPS } from "./graph.ts";
 
 /** How far along a street its heading is read, in metres: far enough to ignore a kink at the junction. */
 const READ_METRES = 20;
 /** A bend of the same street that turns less than this is the same stretch. */
 const BEND = 45;
+/** A connector with no name shorter than this is not worth a sentence of its own, and neither is a longer one that goes straight through. */
+const TINY_METRES = 25;
+const STRAIGHT_METRES = 80;
+/** Within this many degrees at both ends, a stretch goes straight through. */
+const STRAIGHT = 25;
 /** A door closer to the street than this is "there". */
 const AT_THE_DOOR = 3;
 /** Within this many degrees of straight on, a door is ahead. */
@@ -18,31 +22,31 @@ const bearing = (x0: number, y0: number, x1: number, y1: number) =>
 /** An angle brought into -180 to 180. */
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
+/** One line of the way, as the stretch of the drawn points it covers. */
 interface Stretch {
+  /** An index into the street names, 0 for none. */
   name: number;
   kind: number;
   metres: number;
-  /** The heading it sets out in, and the one it arrives with. */
-  out: number;
-  into: number;
+  /** The first and last of its points. */
+  from: number;
+  to: number;
 }
 
-/** The heading at the start of a run of points, read over the first READ_METRES of it. */
-function headingOf(xs: number[], ys: number[]): number {
-  const scale = metresPerUnit(ys[0]!);
-  let reach = 1;
-  while (
-    reach < xs.length - 1 &&
-    Math.hypot(xs[reach]! - xs[0]!, ys[reach]! - ys[0]!) * scale < READ_METRES
-  )
-    reach++;
-  return bearing(xs[0]!, ys[0]!, xs[reach]!, ys[reach]!);
+/** A leg and what is needed to join the next stretch to it. */
+interface Joined extends Leg {
+  /** What makes two stretches one: the name, or the kind when there is none. */
+  id: number;
+  /** The first and last of its points. */
+  from: number;
+  to: number;
 }
 
 /**
  * The way as the streets it follows, in order, with the turn into each: from the lines the
  * walk went along, first to last, and the joint it began at. Streets that go on under one name
- * (or are of one kind when they have none), without a sharp bend, are one leg.
+ * (or are of one kind when they have none), without a sharp bend, are one leg. Headings are
+ * read from the points of the line that is drawn.
  */
 export function legsOf(
   net: Pick<Network, "lines" | "joints">,
@@ -52,87 +56,129 @@ export function legsOf(
   door: { x: number; y: number },
 ): { legs: Leg[]; door: Door } {
   const { a, b, first, x, y, kind, name, metres } = net.lines;
+  const xs = [net.joints.x[start]!];
+  const ys = [net.joints.y[start]!];
   const stretches: Stretch[] = [];
   let at = start;
-  let lastX = net.joints.x[start]!;
-  let lastY = net.joints.y[start]!;
   for (const line of route) {
     const forward = a[line] === at;
-    const from = first[line]!;
-    const to = first[line + 1]!;
-    const xs: number[] = [];
-    const ys: number[] = [];
+    const from = xs.length - 1;
+    const lo = first[line]!;
+    const hi = first[line + 1]! - 1;
     for (
-      let p = forward ? from : to - 1;
-      forward ? p < to : p >= from;
+      let p = forward ? lo + 1 : hi - 1;
+      forward ? p <= hi : p >= lo;
       p += forward ? 1 : -1
     ) {
       xs.push(x[p]!);
       ys.push(y[p]!);
     }
-    const out = headingOf(xs, ys);
-    const into = headingIn(xs, ys);
     stretches.push({
       name: name[line]!,
       kind: kind[line]!,
       metres: metres[line]!,
-      out,
-      into,
+      from,
+      to: xs.length - 1,
     });
-    lastX = xs[xs.length - 1]!;
-    lastY = ys[ys.length - 1]!;
     at = forward ? b[line]! : a[line]!;
   }
 
-  const legs: (Leg & { into: number; id: number })[] = [];
-  for (const s of stretches) {
-    const prev = legs[legs.length - 1];
-    const turn = prev ? wrap(s.out - prev.into) : 0;
-    const steps = s.kind === STEPS;
-    const same =
-      prev &&
-      (prev.kind === "steps") === steps &&
-      prev.id === (s.name !== 0 ? s.name : -1 - s.kind) &&
-      (steps || Math.abs(turn) < BEND);
-    if (same) {
-      prev.metres += s.metres;
-      prev.into = s.into;
-      continue;
+  /** The point `READ_METRES` along the drawn line from point `i`, or the point `limit` if that comes first; `step` says which way. */
+  const readTo = (i: number, limit: number, step: 1 | -1): [number, number] => {
+    let left = READ_METRES;
+    for (let k = i; k !== limit; k += step) {
+      const x0 = xs[k]!;
+      const y0 = ys[k]!;
+      const x1 = xs[k + step]!;
+      const y1 = ys[k + step]!;
+      const length = Math.hypot(x1 - x0, y1 - y0) * metresPerUnit(y0);
+      if (length >= left)
+        return [x0 + ((x1 - x0) * left) / length, y0 + ((y1 - y0) * left) / length];
+      left -= length;
     }
-    legs.push({
-      name: s.name !== 0 ? (names[s.name] ?? null) : null,
-      kind: LINE_KINDS[s.kind]!,
-      metres: s.metres,
-      heading: s.out,
-      turn,
-      into: s.into,
-      id: s.name !== 0 ? s.name : -1 - s.kind,
-    });
+    return [xs[limit]!, ys[limit]!];
+  };
+  const out = (s: { from: number; to: number }) => {
+    const [px, py] = readTo(s.from, s.to, 1);
+    return bearing(xs[s.from]!, ys[s.from]!, px, py);
+  };
+  const into = (s: { from: number; to: number }) => {
+    const [px, py] = readTo(s.to, s.from, -1);
+    return bearing(px, py, xs[s.to]!, ys[s.to]!);
+  };
+
+  const legs: Joined[] = stretches.map((s) => ({
+    name: s.name !== 0 ? (names[s.name] ?? null) : null,
+    kind: LINE_KINDS[s.kind]!,
+    metres: s.metres,
+    heading: 0,
+    turn: 0,
+    x: 0,
+    y: 0,
+    id: s.name !== 0 ? s.name : -1 - s.kind,
+    from: s.from,
+    to: s.to,
+  }));
+  /** Leg `i` goes on in the way the one before it came and the one after it goes on in the way it leaves. */
+  const straight = (i: number) => {
+    const [before, leg, after] = [legs[i - 1], legs[i]!, legs[i + 1]];
+    return (
+      before !== undefined &&
+      after !== undefined &&
+      Math.abs(wrap(out(leg) - into(before))) < STRAIGHT &&
+      Math.abs(wrap(out(after) - into(leg))) < STRAIGHT
+    );
+  };
+  // Stretches of one street are one leg, and a connector with no name that is only a few metres
+  // long (the corner of a crossing) belongs to the leg it leads into.
+  for (let again = true; again;) {
+    again = false;
+    for (let i = 0; i < legs.length && !again; i++) {
+      const leg = legs[i]!;
+      const prev = legs[i - 1];
+      if (
+        prev &&
+        prev.id === leg.id &&
+        (leg.kind === "steps" || Math.abs(wrap(out(leg) - into(prev))) < BEND)
+      ) {
+        prev.metres += leg.metres;
+        prev.to = leg.to;
+        legs.splice(i, 1);
+        again = true;
+      } else if (
+        legs.length > 1 &&
+        leg.name === null &&
+        leg.kind !== "steps" &&
+        (leg.metres < TINY_METRES || (leg.metres < STRAIGHT_METRES && straight(i)))
+      ) {
+        const receiver = legs[i + 1] ?? prev!;
+        receiver.metres += leg.metres;
+        if (legs[i + 1]) receiver.from = leg.from;
+        else receiver.to = leg.to;
+        legs.splice(i, 1);
+        again = true;
+      }
+    }
   }
+  legs.forEach((leg, i) => {
+    leg.x = xs[leg.from]!;
+    leg.y = ys[leg.from]!;
+    leg.heading = out(leg);
+    leg.turn = i === 0 ? 0 : wrap(leg.heading - into(legs[i - 1]!));
+  });
 
   const last = legs[legs.length - 1];
-  const spur = Math.hypot(door.x - lastX, door.y - lastY) * metresPerUnit(lastY);
+  const endX = xs[xs.length - 1]!;
+  const endY = ys[ys.length - 1]!;
+  const spur = Math.hypot(door.x - endX, door.y - endY) * metresPerUnit(endY);
   let side: Door["side"] = "here";
   if (spur >= AT_THE_DOOR) {
-    const facing = last ? last.into : bearing(lastX, lastY, door.x, door.y);
-    const off = wrap(bearing(lastX, lastY, door.x, door.y) - facing);
+    const facing = last ? into(last) : bearing(endX, endY, door.x, door.y);
+    const off = wrap(bearing(endX, endY, door.x, door.y) - facing);
     side = Math.abs(off) < AHEAD ? "ahead" : off > 0 ? "right" : "left";
   }
   return {
-    legs: legs.map(({ into: _into, id: _id, ...leg }) => leg),
+    legs: legs.map(({ id: _id, from: _from, to: _to, ...leg }) => leg),
     door: { metres: spur, side },
   };
-}
-
-/** The heading at the end of a run of points, read back over the last READ_METRES of it. */
-function headingIn(xs: number[], ys: number[]): number {
-  const n = xs.length;
-  const scale = metresPerUnit(ys[n - 1]!);
-  let reach = n - 2;
-  while (
-    reach > 0 &&
-    Math.hypot(xs[n - 1]! - xs[reach]!, ys[n - 1]! - ys[reach]!) * scale < READ_METRES
-  )
-    reach--;
-  return bearing(xs[reach]!, ys[reach]!, xs[n - 1]!, ys[n - 1]!);
 }

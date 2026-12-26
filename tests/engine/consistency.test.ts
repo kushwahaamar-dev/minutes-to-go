@@ -70,7 +70,7 @@ test("the clock, a corner and the map tell the same story", async () => {
     const engine = createEngine();
     const net = await engine.load(town.streets, town.list);
     // A walk begins on a street from which one can get somewhere, so look from one of those.
-    const starts = startable(net, town.need.stepFree);
+    const starts = startable(net, town.need.stepFree).allowed;
     let j = seed % town.streets.joints.x.length;
     while (!starts[j]) j = (j + 1) % starts.length;
     const x = net.joints.x[j]!;

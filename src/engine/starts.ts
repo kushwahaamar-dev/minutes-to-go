@@ -4,6 +4,13 @@ import { STEPS } from "./graph.ts";
 /** A piece of the streets shorter than this, all of it, is an island: nobody gets anywhere from it. */
 export const ISLAND_METRES = 3000;
 
+export interface Starts {
+  /** Per joint: 1 where a walk may begin. */
+  allowed: Uint8Array;
+  /** Per joint: a number shared by the joints that one can walk between. */
+  piece: Int32Array;
+}
+
 /**
  * Which joints a walk may begin at: those on streets that are joined to at least a few kilometres
  * of others, or to the most there are. A corner on a street that leads nowhere (a step-free
@@ -13,7 +20,7 @@ export const ISLAND_METRES = 3000;
 export function startable(
   net: Pick<Network, "joints" | "lines">,
   avoidSteps: boolean,
-): Uint8Array {
+): Starts {
   const n = net.joints.x.length;
   const { a, b, kind, metres } = net.lines;
   const parent = new Int32Array(n);
@@ -36,10 +43,12 @@ export function startable(
   }
   let longest = 0;
   for (let j = 0; j < n; j++) if (length[j]! > length[longest]!) longest = j;
-  const out = new Uint8Array(n);
+  const allowed = new Uint8Array(n);
+  const piece = new Int32Array(n);
   for (let j = 0; j < n; j++) {
     const root = find(j);
-    if (length[root]! >= ISLAND_METRES || root === find(longest)) out[j] = 1;
+    piece[j] = root;
+    if (length[root]! >= ISLAND_METRES || root === find(longest)) allowed[j] = 1;
   }
-  return out;
+  return { allowed, piece };
 }

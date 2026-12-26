@@ -21,7 +21,7 @@ import { metresPerUnit, project } from "./geo.ts";
 import { Graph, STEPS, Walker } from "./graph.ts";
 import { buildNetwork } from "./network.ts";
 import { Places } from "./places.ts";
-import { startable } from "./starts.ts";
+import { startable, type Starts } from "./starts.ts";
 import { MAX_DM, TableBuilder, type Table } from "./tables.ts";
 import { legsOf } from "./ways.ts";
 
@@ -52,7 +52,7 @@ interface Loaded {
   /** Index 0: any street. Index 1: no steps. */
   tables: [Table | null, Table | null];
   /** Per kind of walk, the joints a walk may begin at. Made when a corner first asks. */
-  starts: [Uint8Array | null, Uint8Array | null];
+  starts: [Starts | null, Starts | null];
   background: [TableBuilder | null, TableBuilder | null];
   /** Total street length in metres. */
   length: number;
@@ -125,12 +125,38 @@ interface Found {
   late: boolean;
 }
 
+/** How far from the place asked about another street may be and still be tried, in metres. */
+const ALSO_METRES = 60;
+/** How many streets that are cut off from each other are tried, at most. */
+const ALSO_TRIED = 4;
+
+const startsFor = (l: Loaded, steps: boolean): Starts =>
+  (l.starts[steps ? 1 : 0] ??= startable(l.net, steps));
+
 /** The joint a walk from this place begins at: the nearest one from which one can get anywhere. */
 function startAt(l: Loaded, x: number, y: number, steps: boolean): number {
-  const v = steps ? 1 : 0;
-  const allowed = (l.starts[v] ??= startable(l.net, steps));
-  const joint = l.places.nearest(x, y, allowed);
+  const joint = l.places.nearest(x, y, startsFor(l, steps).allowed);
   return joint >= 0 ? joint : l.places.nearest(x, y);
+}
+
+/**
+ * Where a walk from this place may begin, the best guess first, and then, for the case that
+ * the first reaches nothing, the nearest joint of each other piece of street that lies within
+ * a few metres of the place: a street across a fence may reach what this one does not.
+ */
+function startsAt(l: Loaded, x: number, y: number, steps: boolean): number[] {
+  const first = startAt(l, x, y, steps);
+  if (first < 0) return [];
+  const { piece } = startsFor(l, steps);
+  const seen = new Set([piece[first]!]);
+  const found = [first];
+  for (const j of l.places.within(x, y, ALSO_METRES / metresPerUnit(y))) {
+    if (found.length > ALSO_TRIED) break;
+    if (seen.has(piece[j]!)) continue;
+    seen.add(piece[j]!);
+    found.push(j);
+  }
+  return found;
 }
 
 /**
@@ -338,7 +364,8 @@ export function createEngine(): Engine {
     async here(x: number, y: number, moment: Moment, need: Need): Promise<Here> {
       const l = loaded();
       const { net, walker, places } = l;
-      const joint = startAt(l, x, y, need.stepFree);
+      const starts = startsAt(l, x, y, need.stepFree);
+      let joint = starts[0] ?? -1;
       if (joint < 0) {
         return {
           joint,
@@ -352,7 +379,17 @@ export function createEngine(): Engine {
       }
       const states = statesAt(l, moment);
       const reachDm = walked(need.minutes, need);
-      const { opens, others } = scan(l, joint, moment, need, states, NEAR_ROWS, reachDm);
+      let { opens, others } = scan(l, joint, moment, need, states, NEAR_ROWS, reachDm);
+      for (const other of opens.length === 0 ? starts.slice(1) : []) {
+        const found = scan(l, other, moment, need, states, NEAR_ROWS, reachDm);
+        if (
+          found.opens.length > 0 &&
+          (opens.length === 0 || found.opens[0]!.dm < opens[0]!.dm)
+        ) {
+          joint = other;
+          ({ opens, others } = found);
+        }
+      }
 
       const far = (f: Found) => walkMinutes(f.dm / 10, need.pace) > TOO_FAR;
       const first = opens[0]?.dm ?? Infinity;
@@ -413,10 +450,16 @@ export function createEngine(): Engine {
       const l = loaded();
       const { net, walker } = l;
       const target = net.joint[toilet];
-      const start = startAt(l, x, y, need.stepFree);
-      if (target === undefined || target < 0 || start < 0) return null;
-      walker.go(start, 0, 2 ** 30, need.stepFree, (j) => j === target);
-      if (walker.order[walker.reached - 1] !== target) return null;
+      if (target === undefined || target < 0) return null;
+      let start = -1;
+      for (const from of startsAt(l, x, y, need.stepFree)) {
+        walker.go(from, 0, 2 ** 30, need.stepFree, (j) => j === target);
+        if (walker.order[walker.reached - 1] === target) {
+          start = from;
+          break;
+        }
+      }
+      if (start < 0) return null;
 
       const route: number[] = [];
       let steps = false;

@@ -330,6 +330,9 @@ export interface Leg {
   heading: number;
   /** Degrees to the right of the way the stretch before arrived (negative: to the left). 0 for the first. */
   turn: number;
+  /** Where it begins, on the drawn way, in the units of its points. */
+  x: number;
+  y: number;
 }
 
 /** Where the door is, seen from the end of the last street. */
