@@ -135,7 +135,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       overlay.width = w;
       overlay.height = h;
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(w / cam.width, 0, 0, h / cam.height, 0, 0);
     ctx.clearRect(0, 0, cam.width, cam.height);
     furniture.clear = [...chrome, ...coveredBy(cam.width, cam.height, insets)];
     paintOverlay(ctx, cam, furniture, stage.theme.at(now));

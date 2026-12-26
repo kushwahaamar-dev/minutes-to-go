@@ -4,6 +4,7 @@ import { Marks, type Placed } from "./marks.ts";
 import type { Insets } from "./host.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
 import { project, type Camera } from "./view.ts";
+import { blockAt, windowAt } from "./window.ts";
 
 /** What sits on top of the streets: the way to a door, the chosen corner, the selected toilet. */
 export interface Choice {
@@ -35,39 +36,21 @@ function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
 }
 
 /**
- * A toilet is a small window with an ink frame: white when listed as open and crossed by a
- * mullion, the frame alone when the hours are not known, filled with ink when listed as shut.
+ * A toilet is a small window with an ink frame: white and crossed by a mullion when listed as
+ * open, the frame alone when the hours are not known, a block of ink when listed as shut.
  */
-function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook) {
-  const h = p.size;
-  const w = h * 0.8;
-  const x = p.px - w / 2;
-  const y = p.py - h / 2;
+function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook, ratio: number) {
   ctx.globalAlpha = p.alpha;
-  ctx.fillStyle = look.fill;
-  ctx.strokeStyle = look.edge;
-  ctx.lineWidth =
-    p.state === "open"
-      ? Math.max(1.5, h * 0.12)
-      : p.state === "unsure"
-        ? Math.max(1.25, h * 0.08)
-        : 1;
-  ctx.lineJoin = "miter";
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
-  ctx.fill();
-  ctx.stroke();
-  if (p.state === "open" && h >= 10) {
-    ctx.strokeStyle = look.ink;
-    ctx.lineWidth = Math.max(1.3, h * 0.1);
-    ctx.beginPath();
-    ctx.moveTo(p.px, y);
-    ctx.lineTo(p.px, y + h);
-    if (h >= 13) {
-      ctx.moveTo(x, p.py);
-      ctx.lineTo(x + w, p.py);
-    }
-    ctx.stroke();
+  if (p.state === "open" || p.state === "unsure") {
+    const { outer, panes } = windowAt(p.px, p.py, p.size, ratio, p.state === "open");
+    ctx.fillStyle = look.edge;
+    ctx.fillRect(outer.x, outer.y, outer.w, outer.h);
+    ctx.fillStyle = look.fill;
+    for (const pane of panes) ctx.fillRect(pane.x, pane.y, pane.w, pane.h);
+  } else {
+    const block = blockAt(p.px, p.py, p.size, ratio);
+    ctx.fillStyle = look.fill;
+    ctx.fillRect(block.x, block.y, block.w, block.h);
   }
   ctx.globalAlpha = 1;
 }
@@ -130,6 +113,7 @@ export function paintOverlay(
   theme: MapTheme,
 ) {
   const { choice, marks } = furniture;
+  const ratio = ctx.getTransform().a;
   const placed = marks.place(theme, cam);
   const box = (p: Placed): Box => [
     p.px - p.size / 2,
@@ -166,7 +150,7 @@ export function paintOverlay(
       disc(ctx, p.px, p.py, p.size / 2 + 5);
       ctx.stroke();
     }
-    mark(ctx, p, theme.marks[p.state]);
+    mark(ctx, p, theme.marks[p.state], ratio);
   }
   if (choice.corner) {
     const [x, y] = project(cam, choice.corner.x, choice.corner.y);
