@@ -494,7 +494,7 @@ export const CASES: Case[] = [
     "Jan-Apr,Oct-Nov Mo-Sa 10:00-20:00; Jan-Apr,Oct-Nov Su 10:00-17:00; May-Sep,Dec Mo-Sa 10:00-21:00; May-Sep,Dec Su 10:00-20:00",
   ],
   ["de", "Mo-So, Ft: 9-17 Uhr", `${ALL} 09:00-17:00 |ph=same`],
-  ["de", "Apr-Okt: Sa, So, Ft, Fenstertag: 14-20 Uhr", "Apr-Oct Sa-Su 14:00-20:00"],
+  ["de", "Apr-Okt: Sa, So, Ft, Fenstertag: 14-20 Uhr", "Apr-Oct Sa-Su 14:00-20:00 |rest"],
   ["de", "Mo-So, Ft: 10-20 Uhr", `${ALL} 10:00-20:00 |ph=same`],
 
   // ---- Munich (de) ----
@@ -537,7 +537,7 @@ export const CASES: Case[] = [
   ["de", "ganzjährig, ganztägig", `${ALL} 00:00-24:00`],
   ["de", "Mai – Oktober", "unread"],
   ["de", "Mai bis Oktober", "unread"],
-  ["de", "ganztägig, Mai bis Oktober", "May-Oct Mo-Su 00:00-24:00"],
+  ["de", "ganztägig, Mai bis Oktober", "May-Oct Mo-Su 00:00-24:00 |rest"],
   ["de", "8 bis 20 Uhr", `${ALL} 08:00-20:00`],
   ["de", "Täglich 06:00 Uhr bis 2:00 Uhr", `${ALL} 06:00-26:00`],
   ["de", "ganzjährig täglich 06:00 -02:00 Uhr", `${ALL} 06:00-26:00`],
@@ -560,4 +560,10 @@ export const CASES: Case[] = [
   ["de", "Täglich, 08.00-20.00 Uhr", `${ALL} 08:00-20:00`],
   ["de", "ganzjährig täglich 06:00 - 22:00 Uhr", `${ALL} 06:00-22:00`],
   ["de", "06:00 - 22:00 Uhr", `${ALL} 06:00-22:00`],
+  // ---- hours the list itself calls unreliable (Edmonton, and the same words in the other languages) ----
+  ["en", "Mon-Sun 06:00 AM. to 10.00 PM. Hours may vary.", "unread"],
+  ["en", "Daily 10:00 - 17:00. Hours may vary on holidays", "unread"],
+  ["en", "9am-5pm, subject to change", "unread"],
+  ["de", "Mo-Fr 10-18 Uhr, Änderungen vorbehalten", "unread"],
+  ["fr", "7h-20h, horaires sous réserve", "unread"],
 ];

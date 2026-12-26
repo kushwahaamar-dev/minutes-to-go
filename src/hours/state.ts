@@ -1,6 +1,17 @@
-import type { CityList, Hours, Moment, Season, State, Toilet } from "../core/types.ts";
+import {
+  SUNRISE,
+  SUNSET,
+  type CityList,
+  type Hours,
+  type Interval,
+  type Moment,
+  type Season,
+  type State,
+  type Toilet,
+} from "../core/types.ts";
 import { addDays, dayNumber, weekday } from "./dates.ts";
-import { holidayOn } from "./holidays.ts";
+import { cityRules, holidayOn } from "./holidays.ts";
+import { sunTimes, type Sun } from "./sun.ts";
 
 /** Beyond this the page says the list is old; beyond a year nothing is lit. */
 export const STALE_DAYS = 45;
@@ -8,6 +19,9 @@ export const DEAD_DAYS = 365;
 
 /** How far ahead nextChange looks, in days. */
 const LOOKAHEAD = 15;
+
+/** Minutes either side of sunrise or sunset in which nobody can say whether it is light enough to be open. */
+export const SUN_MARGIN = 30;
 
 /** What a list says about one calendar day, worked out once for all its toilets. */
 interface DayFacts {
@@ -20,6 +34,9 @@ interface DayFacts {
   holiday: string | null;
   /** The list is too old to light anything. */
   dead: boolean;
+  /** Sunrise and sunset on this day and the day before; null where the city has no position or the sun does not rise. */
+  sun: Sun | null;
+  sunYesterday: Sun | null;
 }
 
 export function listAgeDays(list: CityList, date: string): number {
@@ -34,6 +51,9 @@ function factsFor(list: CityList, date: string): DayFacts {
   if (f) return f;
   const day = dayNumber(date);
   const yesterday = addDays(date, -1);
+  const rules = cityRules(list.city);
+  const sunOn = (d: string) =>
+    rules.at ? sunTimes(rules.at[0], rules.at[1], d, rules.zone) : null;
   f = {
     date,
     md: date.slice(5),
@@ -42,6 +62,8 @@ function factsFor(list: CityList, date: string): DayFacts {
     yesterdayWd: weekday(day - 1),
     holiday: holidayOn(list.city, day),
     dead: listAgeDays(list, date) > DEAD_DAYS,
+    sun: sunOn(date),
+    sunYesterday: sunOn(yesterday),
   };
   if (factsCache.size > 4000) factsCache.clear();
   factsCache.set(key, f);
@@ -69,7 +91,8 @@ function isAroundTheClock(s: Season): boolean {
       ([, to]): [number, number] => [0, to - 1440],
     );
     let reach = 0;
-    for (const [from, to] of [...intervals, ...spill].sort((a, b) => a[0] - b[0])) {
+    const fixed = intervals.filter(([from, to]) => from >= 0 && to >= 0);
+    for (const [from, to] of [...fixed, ...spill].sort((a, b) => a[0] - b[0])) {
       if (from > reach) return false;
       reach = Math.max(reach, to);
     }
@@ -79,18 +102,65 @@ function isAroundTheClock(s: Season): boolean {
   return all;
 }
 
+const isSun = (n: number) => n === SUNRISE || n === SUNSET;
+const edgeOf = (n: number, sun: Sun) => (n === SUNRISE ? sun.rise : sun.set);
+
+/**
+ * One interval at one minute: open, unsure (close to a sunrise or sunset the list names) or
+ * null. A sun edge that begins the hours opens half an hour late, one that ends them closes
+ * half an hour early, and the hour around each is unsure.
+ */
+function intervalState(
+  [a, b]: Interval,
+  sun: Sun | null,
+  minute: number,
+): "open" | "unsure" | null {
+  if (!isSun(a) && !isSun(b)) return minute >= a && minute < b ? "open" : null;
+  if (!sun) return "unsure";
+  const from = isSun(a) ? edgeOf(a, sun) : a;
+  let to = isSun(b) ? edgeOf(b, sun) : b;
+  if (to <= from) to += 1440;
+  const lo = isSun(a) ? from + SUN_MARGIN : from;
+  const hi = isSun(b) ? to - SUN_MARGIN : to;
+  if (minute >= lo && minute < hi) return "open";
+  const near = (edge: number) =>
+    minute >= edge - SUN_MARGIN && minute < edge + SUN_MARGIN;
+  return (isSun(a) && near(from)) || (isSun(b) && near(to)) ? "unsure" : null;
+}
+
+/** The best any interval of the list says: open, else unsure, else nothing. */
+function bestOf(
+  intervals: Interval[],
+  sun: Sun | null,
+  minute: number,
+  spill: boolean,
+): "open" | "unsure" | null {
+  let best: "open" | "unsure" | null = null;
+  for (const iv of intervals) {
+    // Yesterday's intervals matter only where they run on past midnight.
+    const r = spill
+      ? iv[1] > 1440 || isSun(iv[1])
+        ? intervalState(iv, sun, minute + 1440)
+        : null
+      : intervalState(iv, sun, minute);
+    if (r === "open") return "open";
+    if (r) best = r;
+  }
+  return best;
+}
+
 /** What the weekly hours say, without holidays, for a toilet whose hours we can read. */
 function weekState(hours: Hours, f: DayFacts, minute: number): State {
   const before = seasonOn(hours, f.yesterdayMd);
-  if (before) {
-    for (const [from, to] of before.week[f.yesterdayWd]!) {
-      if (to > 1440 && minute + 1440 >= from && minute + 1440 < to) return "open";
-    }
-  }
+  const early = before
+    ? bestOf(before.week[f.yesterdayWd]!, f.sunYesterday, minute, true)
+    : null;
+  if (early === "open") return "open";
   const season = seasonOn(hours, f.md);
-  if (!season) return "shut";
-  const today = season.week[f.wd]!;
-  for (const [from, to] of today) if (minute >= from && minute < to) return "open";
+  if (!season) return early ?? "shut";
+  const now = bestOf(season.week[f.wd]!, f.sun, minute, false);
+  if (now === "open") return "open";
+  if (now || early) return "unsure";
   return season.outside === "shut" ? "shut" : "unsure";
 }
 
@@ -129,17 +199,26 @@ export function holidayName(list: CityList, date: string): string | null {
   return factsFor(list, date).holiday;
 }
 
-function endpoints(hours: Hours): number[] {
+function endpoints(hours: Hours): { marks: number[]; sun: boolean } {
   const set = new Set<number>([0]);
+  let sun = false;
   for (const s of hours.seasons) {
     for (const day of s.week) {
       for (const [from, to] of day) {
-        set.add(from % 1440);
-        set.add(to % 1440);
+        for (const end of [from, to]) {
+          if (isSun(end)) sun = true;
+          else set.add(end % 1440);
+        }
       }
     }
   }
-  return [...set].sort((a, b) => a - b);
+  return { marks: [...set].sort((a, b) => a - b), sun };
+}
+
+/** The minutes around sunrise and sunset at which a sun-bound toilet may change. */
+function sunMarks(f: DayFacts): number[] {
+  if (!f.sun) return [];
+  return [f.sun.rise, f.sun.set].flatMap((e) => [e - SUN_MARGIN, e, e + SUN_MARGIN]);
 }
 
 /**
@@ -152,11 +231,12 @@ export function nextChange(
   list: CityList,
 ): number | null {
   const now = state(toilet, moment, list);
-  const marks = endpoints(toilet.hours);
+  const { marks, sun } = endpoints(toilet.hours);
   for (let k = 0; k < LOOKAHEAD; k++) {
     const date = addDays(moment.date, k);
     const f = factsFor(list, date);
-    for (const mark of marks) {
+    const all = sun ? [...marks, ...sunMarks(f)].sort((a, b) => a - b) : marks;
+    for (const mark of all) {
       const at = 1440 * k + mark;
       if (at <= moment.minute) continue;
       if (stateOn(toilet, f, mark) !== now) return at;

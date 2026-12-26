@@ -46,7 +46,7 @@ const SMALL = [
 ];
 
 /** Cities where English is American English. */
-const AMERICAN = new Set(["newyork"]);
+const AMERICAN = new Set(["newyork", "sanfrancisco"]);
 
 const LOCALE: Record<Lang, string> = { en: "en", fr: "fr", de: "de", es: "es" };
 

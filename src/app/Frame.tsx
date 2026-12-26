@@ -423,7 +423,7 @@ export function Frame() {
             toilet={s.toilet}
             path={s.path}
             insets={insets}
-            centre={{ lat: info.lat, lon: info.lon }}
+            centre={heart}
             credit={s.list?.list ?? null}
             onTap={(tap) =>
               tap.toilet !== null

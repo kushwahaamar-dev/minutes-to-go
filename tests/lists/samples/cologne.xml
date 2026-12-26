@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addresses>
+<address>
+  <uid>1004118</uid>
+  <type><![CDATA[City-Toilette]]></type>
+  <name><![CDATA[Richartzstraße SHS-Toilette]]></name>
+  <street><![CDATA[Richartzstraße]]></street>
+  <area>Innenstadt</area>
+  <zipcode>50667</zipcode>
+  <city>Köln</city>
+  <coordinates>50.939855,6.955390</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Richartzstraße SHS-Toilette]]></cardname>
+  <cardnamegb><![CDATA[Richartzstraße SHS-Toilette]]></cardnamegb>
+  <district>Altstadt-Nord</district>
+  <description><![CDATA[]]></description>
+  <descriptiongb><![CDATA[]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[rund um die Uhr]]></opening>
+  <openinggb><![CDATA[around the clock]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>2,5,11</infrastructure>
+ </address>
+<address>
+  <uid>1004315</uid>
+  <type><![CDATA[Toilette in Grünanlagen]]></type>
+  <name><![CDATA[Holy Shit (Mobile Toilette)]]></name>
+  <street><![CDATA[Bruno-Kisch-Weg]]></street>
+  <area>Lindenthal</area>
+  <zipcode>50937</zipcode>
+  <city>Köln</city>
+  <coordinates>50.927030,6.930861</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Holy Shit Handicap // Uniwiese]]></cardname>
+  <cardnamegb><![CDATA[Holy Shit Handicap // Uniwiese]]></cardnamegb>
+  <district>Lindenthal</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos, kein Winterdienst.;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge, no winter service.;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo - So: durchgehend geöffnet]]></opening>
+  <openinggb><![CDATA[Mon - Sun: 24 hours
+]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>1,2,4,8,11</infrastructure>
+ </address>
+<address>
+  <uid>1003966</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[WeinKontor Lindenthal]]></name>
+  <street><![CDATA[Geibelstraße 33]]></street>
+  <area>Lindenthal</area>
+  <zipcode>50931</zipcode>
+  <city>Köln</city>
+  <coordinates>50.930662,6.916872</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[WeinKontor Lindenthal]]></cardname>
+  <cardnamegb><![CDATA[WeinKontor Lindenthal]]></cardnamegb>
+  <district>Lindenthal</district>
+  <description><![CDATA[Weitere Informationen finden Sie auf der Webseite des Happy Toilet Partners.;]]></description>
+  <descriptiongb><![CDATA[For more information visit partner website.;]]></descriptiongb>
+  <www><![CDATA[https://www.weinkontor-lindenthal.de/]]></www>
+  <opening><![CDATA[]]></opening>
+  <openinggb><![CDATA[]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>7</infrastructure>
+ </address>
+<address>
+  <uid>1003031</uid>
+  <type><![CDATA[City-Toilette]]></type>
+  <name><![CDATA[Urinal Trimbornstraße]]></name>
+  <street><![CDATA[Dillenburger Straße]]></street>
+  <area>Kalk</area>
+  <zipcode>51105</zipcode>
+  <city>Köln</city>
+  <coordinates>50.935435,6.998186</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Urinal Trimbornstraße]]></cardname>
+  <cardnamegb><![CDATA[Urinal Trimbornstraße]]></cardnamegb>
+  <district>Kalk</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos.;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge.;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Durchgehend geöffnet.]]></opening>
+  <openinggb><![CDATA[Mon - Sun: 24 hours.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image>https://www.awbkoeln.de//medien/_processed_/f/9/csm_2019_Urinal_Trimbornstra%C3%9Fe_cd209e0bbc.jpg</image>
+  <infrastructure>2,4,5,11</infrastructure>
+ </address>
+<address>
+  <uid>1002743</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[Biergarten Rathenauplatz]]></name>
+  <street><![CDATA[Rathenauplatz 30]]></street>
+  <area>Innenstadt</area>
+  <zipcode>50674</zipcode>
+  <city>Köln</city>
+  <coordinates>50.931350,6.936919</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Biergarten Rathenauplatz]]></cardname>
+  <cardnamegb><![CDATA[Biergarten Rathenauplatz]]></cardnamegb>
+  <district>Neustadt-Süd</district>
+  <description><![CDATA[]]></description>
+  <descriptiongb><![CDATA[]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[01.06. – 30.09.: Bei schönem Wetter 15:00 bis 23:00 Uhr Außengastronomie.
+Ab 2024: 01.04. bis 30.09.
+Montags geschlossen.]]></opening>
+  <openinggb><![CDATA[1st June to 30th of September: Outdoor dining opened from 3 to 11 p.m.
+From 2024: 1st of April to 30th of September.
+Mondays closed.]]></openinggb>
+  <start>2023-04-01</start>
+  <stop>2023-09-30</stop>
+  <image></image>
+  <infrastructure>7</infrastructure>
+ </address>
+<address>
+  <uid>1002735</uid>
+  <type><![CDATA[City-Toilette]]></type>
+  <name><![CDATA[City-Toilette Brüsseler Platz (außer Betrieb)]]></name>
+  <street><![CDATA[Brüsseler Platz]]></street>
+  <area>Innenstadt</area>
+  <zipcode>50674</zipcode>
+  <city>Köln</city>
+  <coordinates>50.938306,6.934572000000003</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[City-Toilette Brüsseler Platz ]]></cardname>
+  <cardnamegb><![CDATA[City toilet Brüsseler Platz]]></cardnamegb>
+  <district>Altstadt-Nord</district>
+  <description><![CDATA[Nutzungsgebühr: 0,50 €;Das Urinal ist kostenlos nutzbar.;Den nächsten Mülleimer finden Sie ca. 2 m entfernt direkt auf der Platzfläche.
+;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: €0.50;Urinal is free of charge.;The next trash bin is approx. 2 m from here at the square.
+;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo - Do: durchgehend geöffnet<br>
+Fr: geöffnet bis 22:00 Uhr<br>
+Sa: 6:00 bis 22 Uhr<br>
+So: geöffnet ab 6:00 Uhr]]></opening>
+  <openinggb><![CDATA[Mon - Thu: 24 hours<br>
+Fri: open till 10 p.m.<br>
+Sat: 6.00 a.m. to 10 p.m.<br>
+Sun: opens 6 a.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image>https://www.awbkoeln.de//medien/_processed_/d/4/csm_Br%C3%BCsseler_Platz_43afd2d589.jpg</image>
+  <infrastructure>1,2,3,4,5,9,10</infrastructure>
+ </address>
+<address>
+  <uid>1002708</uid>
+  <type><![CDATA[Toilette in Grünanlagen]]></type>
+  <name><![CDATA[Fühlinger See / Parkplatz P1]]></name>
+  <street><![CDATA[Oranjehofstr. 105]]></street>
+  <area>Chorweiler</area>
+  <zipcode>50769</zipcode>
+  <city>Köln</city>
+  <coordinates>51.021740,6.892948</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[Fühlinger See / Parkplatz P1]]></cardname>
+  <cardnamegb><![CDATA[Fühlinger See / Parking area P1]]></cardnamegb>
+  <district>Fühlingen</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos;Das WC-Gebäude befindet sich auf dem Parkplatz P1.;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge;The toilet facilies are situated at parking area P1.;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo - So: 8.00 - 20.00 Uhr<br>Nur geöffnet vom 01. Mai bis 15. September.]]></opening>
+  <openinggb><![CDATA[Mon - Sun: 8 a.m. to 8 p.m.<br>Toilets only available from 1st of May to 15th of September]]></openinggb>
+  <start>2016-05-01</start>
+  <stop>2016-09-15</stop>
+  <image></image>
+  <infrastructure>1,8,11</infrastructure>
+ </address>
+<address>
+  <uid>1002680</uid>
+  <type><![CDATA[City-Toilette]]></type>
+  <name><![CDATA[City-Toilette]]></name>
+  <street><![CDATA[Krebsgasse]]></street>
+  <area>Innenstadt</area>
+  <zipcode>50667</zipcode>
+  <city>Köln</city>
+  <coordinates>50.936708,6.949954</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[City-Toilette Krebsgasse]]></cardname>
+  <cardnamegb><![CDATA[City toilet Krebsgasse]]></cardnamegb>
+  <district>Innenstadt</district>
+  <description><![CDATA[Nutzungsgebühr: 0,50 €.;Den nächsten Mülleimer finden Sie ca. 10 m entfernt an der Laterne.
+;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: €0.50.;The next trash bin is approx. 10 m from here at the street lamp. 
+;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo - Sa: 9:00 bis 21:00 Uhr
+So und Feiertag: 9:00 bis 18:00 Uhr]]></opening>
+  <openinggb><![CDATA[Mon - Sat: 9 a.m. to 9 p.m.
+Sun and public holidays: 9 a.m. to 6 p.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>1,2,4,5,9,10</infrastructure>
+ </address>
+<address>
+  <uid>1002653</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[Gloria]]></name>
+  <street><![CDATA[Apostelnstr. 11]]></street>
+  <area>Innenstadt</area>
+  <zipcode>50667</zipcode>
+  <city>Köln</city>
+  <coordinates>50.937579,6.944943</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[Gloria]]></cardname>
+  <cardnamegb><![CDATA[Gloria]]></cardnamegb>
+  <district>Altstadt-Nord</district>
+  <description><![CDATA[Nutzungsgebühr: 0,50 €;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: € 0.50;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo - Sa: 10.00 - 19:00 Uhr]]></opening>
+  <openinggb><![CDATA[Mon - Sat: 10.00 a.m. to 7.00 p.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>4,7,9</infrastructure>
+ </address>
+<address>
+  <uid>1002724</uid>
+  <type><![CDATA[Friedhofstoilette]]></type>
+  <name><![CDATA[Friedhof Dellbrück]]></name>
+  <street><![CDATA[Thurner Straße  6]]></street>
+  <area>Mülheim</area>
+  <zipcode>51069</zipcode>
+  <city>Köln</city>
+  <coordinates>50.974648,7.077360</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[Friedhof Dellbrück]]></cardname>
+  <cardnamegb><![CDATA[Cemetery Dellbrück]]></cardnamegb>
+  <district>Dellbrück</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge;]]></descriptiongb>
+  <www><![CDATA[https://www.stadt-koeln.de/leben-in-koeln/freizeit-natur-sport/friedhoefe/friedhoefe-oeffnungszeiten-ansprechpersonen]]></www>
+  <opening><![CDATA[Während der Öffnungszeiten des Friedhofs.<br>Ausführliche Informationen zu den Öffnungszeiten finden Sie bei weitere Informationen.]]></opening>
+  <openinggb><![CDATA[During opening times of the cemetery.<br>For detailed information please click more information (site only available in German).
+]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image>http://www.stadt-koeln.de/mediaasset/bilder/freizeit/toiletten/100.jpeg</image>
+  <infrastructure>8,11</infrastructure>
+ </address>
+<address>
+  <uid>1002711</uid>
+  <type><![CDATA[Toilette in öffentlichen Einrichtungen]]></type>
+  <name><![CDATA[Bezirksrathaus Porz]]></name>
+  <street><![CDATA[Friedrich-Ebert-Ufer 70]]></street>
+  <area>Porz</area>
+  <zipcode>51143</zipcode>
+  <city>Köln</city>
+  <coordinates>50.885365,7.054183</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[Bezirksrathaus Porz]]></cardname>
+  <cardnamegb><![CDATA[District Town Hall Porz]]></cardnamegb>
+  <district>Porz</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo, Mi, Fr: 7.30 - 12.00 Uhr, Di: 9.30 - 18.00 Uhr, Do: 7.30 - 16.00 Uhr]]></opening>
+  <openinggb><![CDATA[Mon, Wed, Fri: 7.30 a.m. to 12 p.m., Tue: 9.30 a.m. to 6 p.m., Thu: 7.30 a.m. to 4 p.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image>http://www.stadt-koeln.de/mediaasset/bilder/freizeit/toiletten/74-1.jpeg</image>
+  <infrastructure>1,6,11</infrastructure>
+ </address>
+<address>
+  <uid>1004313</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[Trink-Genossin]]></name>
+  <street><![CDATA[Subbelrather Straße 254]]></street>
+  <area>Ehrenfeld</area>
+  <zipcode>50825</zipcode>
+  <city>Köln</city>
+  <coordinates>50.95460,6.91919</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Trink-Genossin]]></cardname>
+  <cardnamegb><![CDATA[Trink-Genossin]]></cardnamegb>
+  <district>Neuehrenfeld</district>
+  <description><![CDATA[]]></description>
+  <descriptiongb><![CDATA[]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Di, Mi, Do: 19:00 - 00:00 Uhr
+Fr und Sa: 17:00 - 23:00 Uhr
+]]></opening>
+  <openinggb><![CDATA[Tue, Wed & Thu: 7.00 p.m. - 12.00 a.m.
+Fri and Sat: 5.00 - 11.00 p.m.
+
+]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>7,9</infrastructure>
+ </address>
+<address>
+  <uid>1004080</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[Asmali Konak Deluxe]]></name>
+  <street><![CDATA[Keupstr. 44-46]]></street>
+  <area>Mülheim</area>
+  <zipcode>51063</zipcode>
+  <city>51063</city>
+  <coordinates>50.96564251379607,7.009200929908732</coordinates>
+  <phone></phone>
+  <cardname><![CDATA[Asmali Konak Deluxe]]></cardname>
+  <cardnamegb><![CDATA[Asmali Konak Deluxe]]></cardnamegb>
+  <district>Mülheim</district>
+  <description><![CDATA[]]></description>
+  <descriptiongb><![CDATA[]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo bis Fr: 9:00 bis 01.00 Uhr
+Sa: 09:00 - 03:00 Uhr]]></opening>
+  <openinggb><![CDATA[Mon thru Fri: 9.00 a.m. to 1.00 a.m.
+Sat: 9.00 a.m. to 3.00 a.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>3,7</infrastructure>
+ </address>
+<address>
+  <uid>1002738</uid>
+  <type><![CDATA[HappyToilet Köln]]></type>
+  <name><![CDATA[CrossFit Cologne GmbH]]></name>
+  <street><![CDATA[Maarweg 132]]></street>
+  <area>Ehrenfeld</area>
+  <zipcode>50825</zipcode>
+  <city>Köln</city>
+  <coordinates>50.943814,6.898611</coordinates>
+  <phone>Startdaten</phone>
+  <cardname><![CDATA[CrossFit Cologne]]></cardname>
+  <cardnamegb><![CDATA[CrossFit Cologne]]></cardnamegb>
+  <district>Ehrenfeld</district>
+  <description><![CDATA[Nutzungsgebühr: Kostenlos;]]></description>
+  <descriptiongb><![CDATA[Usage Fee: free of charge;]]></descriptiongb>
+  <www><![CDATA[]]></www>
+  <opening><![CDATA[Mo +  Mi: 6.30 - 22.30 Uhr, Di + Do: 8.30 - 22.30 Uhr, Fr: 6.30 - 21.30<br>Sa: 9.30 - 17.30 Uhr, So: 9.30 - 15.30 Uhr]]></opening>
+  <openinggb><![CDATA[Mon + Wed: 6.30 a.m. to 10.30 p.m., Tue + Thu: 8.30 a.m. to 22.30 p.m., Fri: 6.30 a.m. to 9.30 p.m.<br>Sat: 9.30 a.m. to 5.30 p.m., Sun: 9.30 a.m. to 12.00 a.m.]]></openinggb>
+  <start></start>
+  <stop></stop>
+  <image></image>
+  <infrastructure>1,3,7,11</infrastructure>
+ </address>
+</addresses>

@@ -1,0 +1,247 @@
+{
+  "type": "FeatureCollection",
+  "numberMatched": 15,
+  "name": "oeff_toiletten",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 1,
+        "ort": "Turmstraße",
+        "lage": "Turmstraße 26",
+        "oeffnet": "10:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.847576547973948, 47.996764494500752]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 11,
+        "ort": "Tiengen",
+        "lage": "Reutematten",
+        "oeffnet": "10:00",
+        "schliesst": "21:00",
+        "bemerkung": "15.05. - 15.10.",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.728163654803813, 47.981015091271061]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 2,
+        "ort": "Bertoldstraße",
+        "lage": "Bertoldstraße 17",
+        "oeffnet": "10:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.848905434731029, 47.995298919296069]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 9,
+        "ort": "Am Bürgerhaus Seepark ",
+        "lage": "Gerhart-Hauptmann-Straße 1",
+        "oeffnet": "09:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.813991105894939, 48.012652691549825]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 8,
+        "ort": "Seepark Ostseite",
+        "lage": "Falkenbergerstraße",
+        "oeffnet": "09:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.821256565461816, 48.011845986500234]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 10,
+        "ort": "Landwasser Moosweiher",
+        "lage": "Auwaldstraße",
+        "oeffnet": "10:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.805255846565785, 48.028631350379861]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 15,
+        "ort": "Seepark",
+        "lage": "Nähe \"Stusiewiese\"",
+        "oeffnet": "09:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.820389053342224, 48.007689034496643]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 16,
+        "ort": "Eschholzpark",
+        "lage": "Eschholzpark",
+        "oeffnet": "09:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.830802476740314, 47.999497874751391]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 7,
+        "ort": "Stühlinger Kirchplatz",
+        "lage": "Stühlinger Kirchplatz",
+        "oeffnet": "08:00",
+        "schliesst": "20:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.837975382893139, 47.997191080934051]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 14,
+        "ort": "Schauinslandstraße VAG",
+        "lage": "Endhaltestelle Günterstal",
+        "oeffnet": "09:00",
+        "schliesst": "20:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.857825305959286, 47.964619729436997]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 3,
+        "ort": "Münsterplatz",
+        "lage": "Münsterplatz 17",
+        "oeffnet": "06:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.853602078155428, 47.995951023197065]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 5,
+        "ort": "Karlsplatz",
+        "lage": "Karlsplatz",
+        "oeffnet": "07:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.854402256782414, 47.997094532303237]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 6,
+        "ort": "Stadtgarten",
+        "lage": "Jacob-Burckhardt-Straße 2",
+        "oeffnet": "09:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.856428249631901, 47.997620887176751]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 4,
+        "ort": "Augustinerplatz",
+        "lage": "Augustinerplatz 1",
+        "oeffnet": "10:00",
+        "schliesst": "23:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.851624478004082, 47.993607843989786]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "gid": 12,
+        "ort": "Joseph-Brandl-Anlage",
+        "lage": "Uffhauser/Feldbergstraße",
+        "oeffnet": "09:00",
+        "schliesst": "20:00",
+        "bemerkung": "ganzjährig",
+        "behindertengerecht": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [7.815261201758011, 47.984971096181063]
+      }
+    }
+  ]
+}

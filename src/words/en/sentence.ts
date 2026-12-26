@@ -19,11 +19,10 @@ export const sentence = {
   otherCities: "Other cities",
   countries: {
     us: "United States",
-    ca: "Canada",
     fr: "France",
     de: "Germany",
     at: "Austria",
-    gb: "United Kingdom",
+    it: "Italy",
     cn: "China",
     au: "Australia",
     nz: "New Zealand",

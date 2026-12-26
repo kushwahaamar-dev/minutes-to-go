@@ -6,6 +6,14 @@ export const cities: Record<string, string> = {
   munich: "Munich",
   vienna: "Vienna",
   lyon: "Lyon",
+  strasbourg: "Strasbourg",
+  cologne: "Cologne",
+  freiburg: "Freiburg",
+  rostock: "Rostock",
+  bologna: "Bologna",
+  sanfrancisco: "San Francisco",
+  brisbane: "Brisbane",
+  wellington: "Wellington",
   hongkong: "Hong Kong",
 };
 

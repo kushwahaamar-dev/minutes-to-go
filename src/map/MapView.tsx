@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { around, holding } from "./framing.ts";
-import { heartOf } from "./hearts.ts";
 import { create, type CityMap } from "./index.ts";
 import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
@@ -60,21 +59,18 @@ export function MapView(p: MapViewProps) {
     map.current?.setInsets(p.insets);
   }, [p.insets.top, p.insets.right, p.insets.bottom, p.insets.left]);
 
-  const heartBox = () => {
-    const c = heartOf(p.streets?.city ?? "", p.centre);
-    return around(c.lon, c.lat, HEART);
-  };
+  const opening = () => around(p.centre.lon, p.centre.lat, HEART);
 
   useEffect(() => {
     if (!p.coarse || p.network || !map.current) return;
-    map.current.setCoarse(p.coarse, around(p.centre.lon, p.centre.lat, HEART), 0);
+    map.current.setCoarse(p.coarse, opening(), 0);
     drawn("city:rough");
     setWhole(false);
   }, [p.coarse]);
 
   useEffect(() => {
     if (!p.streets || !p.network || !map.current) return;
-    map.current.setCity(p.streets, p.network, heartBox());
+    map.current.setCity(p.streets, p.network, opening());
     setWhole(false);
   }, [p.network]);
 
@@ -117,7 +113,7 @@ export function MapView(p: MapViewProps) {
   const toggleWhole = () => {
     const m = map.current;
     if (!m) return;
-    if (whole) m.fit(heartBox(), 0);
+    if (whole) m.fit(opening(), 0);
     else m.fit();
     setWhole(!whole);
   };

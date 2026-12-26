@@ -1,0 +1,574 @@
+{
+  "features": [
+    {
+      "attributes": {
+        "OBJECTID": 4,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Kilbirnie",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "7am-10pm",
+        "type": "Sports Changing Room +  Public Toilet",
+        "XCoord": 174.79318292,
+        "YCoord": -41.31449308,
+        "GlobalID": "{F805EBCC-61F8-47AA-9C74-362CFEAEA535}",
+        "Address": "Kilbirnie Crescent",
+        "location": "Toitū Pōneke",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.79318291692044, "y": -41.31449307959714 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 6,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-11pm",
+        "type": null,
+        "XCoord": 174.78552699,
+        "YCoord": -41.28861942,
+        "GlobalID": "{35ADA572-6402-4E0D-8CA6-8E64C75A8AD6}",
+        "Address": "Clyde Quay Wharf",
+        "location": "Clyde Quay Wharf Apartments",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.78552698529967, "y": -41.288619418152436 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 7,
+        "gender": "Male and female",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-7pm",
+        "type": null,
+        "XCoord": 174.78521347,
+        "YCoord": -41.29097437,
+        "GlobalID": "{50B8A4D4-8B1E-4F2F-8D40-654131D54AC3}",
+        "Address": "Waitangi Park, Herd Street",
+        "location": "Waitangi Park",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.78521347424956, "y": -41.290974371355915 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 8,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Berhampore ",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-9pm",
+        "type": "Sports Changing Room +  Public Toilet",
+        "XCoord": 174.77440266,
+        "YCoord": -41.32660155,
+        "GlobalID": "{767735A5-D5AF-4AE2-8034-711A3E682554}",
+        "Address": "572 Adelaide Road",
+        "location": "Wakefield Park Pavilion",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.77440265603238, "y": -41.32660154692486 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 9,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Karori ",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "6am-9pm",
+        "type": "Sports Changing Room +  Public Toilet",
+        "XCoord": 174.74077179,
+        "YCoord": -41.28861936,
+        "GlobalID": "{A5A4FA4B-343B-400B-A1B5-5688C4E7B9EF}",
+        "Address": "50 Campbell Street",
+        "location": "Ben Burn Park and Play Area Pavilion",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.74077179340608, "y": -41.28861936298269 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 16,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wellington Central",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "6am-Midnight",
+        "type": null,
+        "XCoord": 174.77965455,
+        "YCoord": -41.27849001,
+        "GlobalID": "{4B004033-10E9-487C-B1E7-6D80CC15C966}",
+        "Address": "1 Lambton Quay",
+        "location": "Lambton Transport Interchange",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.77965455047803, "y": -41.278490011659116 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 20,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wadestown",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "10am-5:30pm",
+        "type": null,
+        "XCoord": 174.77654802,
+        "YCoord": -41.26265622,
+        "GlobalID": "{340EF120-621D-456D-896D-298C8B697528}",
+        "Address": "37 Moorhouse Street",
+        "location": "Wadestown Library Public Toilet",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7765480165153, "y": -41.26265622295743 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 21,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Newtown",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "6am-7pm (winter)<br>6am-9pm (summer)<br>Changing rooms open with bookings",
+        "type": "Sports Changing Rooms + Lease Space + Public Toilet",
+        "XCoord": 174.78237476,
+        "YCoord": -41.31976644,
+        "GlobalID": "{9C42FF0F-8FC5-4871-A46E-BC6C50FF00A3}",
+        "Address": "323 Mansfield Street",
+        "location": "Newtown Park Pavilion",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.78237476473453, "y": -41.3197664393578 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 22,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Makara",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "24 hours",
+        "type": null,
+        "XCoord": 174.70290327,
+        "YCoord": -41.27455852,
+        "GlobalID": "{5C863640-F3A1-4BF0-A551-FF248CD8FC91}",
+        "Address": "329 Makara Road",
+        "location": "Makara Cemetery",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7029032731553, "y": -41.27455852414286 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 26,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Seatoun",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "7am-9pm<br>Changing rooms closed 1 June-31 August",
+        "type": "Coastal Public Toilet",
+        "XCoord": 174.82808826,
+        "YCoord": -41.31353097,
+        "GlobalID": "{A1402627-664D-43F4-B443-E9433952ACB7}",
+        "Address": "202 Marina Parade",
+        "location": "Worser Bay Beach Pavilion",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.8280882632781, "y": -41.313530973037146 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 30,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wellington Central",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "Closed until June 2027 due to Civic Square refurbishment works. The nearest public toilet is across the road at Whairepo Lagoon, 29 Jervois Street.",
+        "type": "Public Toilet",
+        "XCoord": 174.77775893,
+        "YCoord": -41.28860662,
+        "GlobalID": "{FA06F71C-DCA5-445F-B497-54FD7230138F}",
+        "Address": "101 Wakefield Street",
+        "location": "Te Ngākau Civic Square",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7777589281423, "y": -41.288606623928196 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 31,
+        "gender": "Male and female",
+        "mobility_access": "No",
+        "suburb": "Island Bay",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "7am-9pm summer during daylight-saving time<br>Closed winter",
+        "type": "Coastal Changing Rooms + Lease Space",
+        "XCoord": 174.77357727,
+        "YCoord": -41.34315754,
+        "GlobalID": "{0562BFE7-2C9D-453C-B66C-E689475B4F38}",
+        "Address": "245 The Esplanade",
+        "location": "Island Bay Surf Club",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.7735772741681, "y": -41.34315753930302 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 38,
+        "gender": "Male and female",
+        "mobility_access": "Yes",
+        "suburb": "Houghton Bay",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "7am-7pm (winter)<br>7am-9pm (summer)",
+        "type": "Coastal Public Toilet + Change",
+        "XCoord": 174.78878851,
+        "YCoord": -41.34508726,
+        "GlobalID": "{8C317C3E-4180-4EEF-B33A-0016AB896F66}",
+        "Address": "381 Queens Drive",
+        "location": "Princess Bay",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.78878850731692, "y": -41.345087258210356 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 42,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wellington Central",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "Monday-Thursday: 7:30am-6pm<br>Friday: 7:30am-7pm<br>Saturday: 8am-4pm<br>Sunday: 10am-4pm<br>One 24 hour cubicle",
+        "type": "Public Toilet",
+        "XCoord": 174.77599404,
+        "YCoord": -41.28470243,
+        "GlobalID": "{A2755E1D-285F-4A68-A978-404AAB15DC3B}",
+        "Address": "21 Grey Street",
+        "location": "Grey Street",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.77599403994796, "y": -41.28470242640522 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 43,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Oriental Bay",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-9pm (winter)<br>6am-10pm (summer)",
+        "type": "Public Toilet",
+        "XCoord": 174.79283692,
+        "YCoord": -41.29150501,
+        "GlobalID": "{50F830A9-E81F-458C-BE43-4CA5CEF21B6E}",
+        "Address": "Oriental Parade",
+        "location": "Wishing Well Gardens, Oriental Parade",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.79283691774359, "y": -41.29150501026964 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 44,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Karori",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "Public toilets 24 hours<br>Changing rooms open with bookings",
+        "type": "Sports Changing Room +  Public Toilet",
+        "XCoord": 174.72490581,
+        "YCoord": -41.28693518,
+        "GlobalID": "{CF913D4A-9E90-4578-9E72-FD6D33E5878A}",
+        "Address": "386 Karori Road",
+        "location": "Karori Park",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.72490581211287, "y": -41.286935184515535 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 50,
+        "gender": "Male and female",
+        "mobility_access": "Yes",
+        "suburb": "Kelburn",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "Monday-Friday: 9am-4pm<br>Weekends: 10am-3pm<br>Weekends, 30 April-1 September: closed",
+        "type": null,
+        "XCoord": 174.76614866,
+        "YCoord": -41.28217217,
+        "GlobalID": "{0039003B-EAD8-4DCA-9265-B61B43336AAD}",
+        "Address": "Glenmore Street",
+        "location": "Wellington Botanic Garden, The Treehouse",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.76614866161992, "y": -41.282172168413226 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 51,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Oriental Bay",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "6am-7pm (winter)<br>7am-9pm (summer)",
+        "type": "Coastal Public Toilet + Change",
+        "XCoord": 174.79006784,
+        "YCoord": -41.29058694,
+        "GlobalID": "{2B655377-01FD-488F-BE08-FF33D77D71D1}",
+        "Address": "Oriental Parade",
+        "location": "Freyberg Beach",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7900678389358, "y": -41.29058693585238 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 62,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Makara Beach",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "7am-6pm (winter)<br>7am-9pm (summer)",
+        "type": "Coastal Public Toilet",
+        "XCoord": 174.71335124,
+        "YCoord": -41.22013142,
+        "GlobalID": "{CD978104-725E-462D-A931-B418EC2C6B92}",
+        "Address": "1086 Makara Road",
+        "location": "Makara Beach",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.71335123834632, "y": -41.22013142428064 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 64,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Kelburn",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "6am-10pm",
+        "type": "Public Toilet",
+        "XCoord": 174.76753646,
+        "YCoord": -41.28564358,
+        "GlobalID": "{B8E50ACF-8D7F-4B88-80AB-3B9C09328468}",
+        "Address": "1 Upland Road",
+        "location": "Wellington Botanic Garden, top of the Cable Car",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7675364574425, "y": -41.28564357977557 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 70,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Island Bay",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "One cubicle 24 hours<br>One cubicle 7am-9pm",
+        "type": "Public Toilet",
+        "XCoord": 174.77083243,
+        "YCoord": -41.34321674,
+        "GlobalID": "{ECEAD023-1196-4C1A-B03D-8642855AD35B}",
+        "Address": "17 Reef Street",
+        "location": "Shorland Park",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7708324348272, "y": -41.343216741026254 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 73,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Seatoun",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "Monday-Wednesday: 24 hours<br>Thursday-Sunday: 7am-9pm",
+        "type": "Public Toilet",
+        "XCoord": 174.83400091,
+        "YCoord": -41.32203079,
+        "GlobalID": "{BBEEF9F6-2FED-4E42-A8B7-F21F577E3DC6}",
+        "Address": "Forres Street",
+        "location": "Churchill Park Play Area",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.83400091105176, "y": -41.3220307935284 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 79,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "Three cubicles open 24 hours<br>Three cubicles open 7am-9pm<br>Urinal room open 24 hours",
+        "type": "Public Toilet",
+        "XCoord": 174.78290027,
+        "YCoord": -41.29399543,
+        "GlobalID": "{F515EDEB-897D-41E0-AB0F-C8F9E643C44D}",
+        "Address": "Courtenay Place",
+        "location": "Courtenay Place",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.7829002682672, "y": -41.29399542853158 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 532,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": null,
+        "web": "Yes",
+        "open_hours": "Three cubicles 7am-11pm<br>Two cubicles 24 hours",
+        "type": "Public Toilet",
+        "XCoord": 174.77854029,
+        "YCoord": -41.29260516,
+        "GlobalID": "{ECCA0D18-6B76-45AD-94F0-1A38E1A13233}",
+        "Address": "Inglewood Place",
+        "location": "Cnr Taranaki and Dixon Streets",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.77854028566193, "y": -41.29260516130506 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 78,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Hataitai",
+        "change_rm": "Yes",
+        "web": "Yes",
+        "open_hours": "6am-9pm",
+        "type": "Sports Changing Room",
+        "XCoord": 174.79921036,
+        "YCoord": -41.3059778,
+        "GlobalID": "{7F04719D-B61D-4E56-B4C8-23B9B108650B}",
+        "Address": "405 Evans Bay Parade",
+        "location": "Hataitai Beach",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.79921036348426, "y": -41.30597780405737 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 10,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Churton Park",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-9pm",
+        "type": "Public Toilet",
+        "XCoord": 174.80823485,
+        "YCoord": -41.20237306,
+        "GlobalID": "{334E9AAC-E2E5-4AE4-A240-02229DFE9E26}",
+        "Address": "99A Westchester Drive",
+        "location": "Churton Park Community Centre",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.8082348511769, "y": -41.20237306052505 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 12,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": " ",
+        "web": "Yes",
+        "open_hours": "7am-11pm",
+        "type": null,
+        "XCoord": 174.78046919,
+        "YCoord": -41.28978612,
+        "GlobalID": "{CAA5AB40-D838-48C7-BC2E-946EE1FD583C}",
+        "Address": "Taranaki Street",
+        "location": "Link Span Building, Taranaki Wharf",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.78046918850208, "y": -41.28978612375202 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 13,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wellington Central",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-11pm",
+        "type": null,
+        "XCoord": 174.77903463,
+        "YCoord": -41.28605996,
+        "GlobalID": "{27CDD6DB-8A59-4D33-97C3-A781B0621022}",
+        "Address": "29 Jervois Quay",
+        "location": "Frank Kitts Park and Play Area",
+        "baby_change_table_YN": "No"
+      },
+      "geometry": { "x": 174.77903462759747, "y": -41.286059964209805 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 14,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Te Aro",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-9pm",
+        "type": "Public Toilet",
+        "XCoord": 174.77679774,
+        "YCoord": -41.29838346,
+        "GlobalID": "{ED55EDB0-2A7C-476C-BC8C-67CF7D866DAF}",
+        "Address": "21 Buckle Street",
+        "location": "Pukeahu National War Memorial Park",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.77679773704565, "y": -41.29838345748089 }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 15,
+        "gender": "All-gender",
+        "mobility_access": "Yes",
+        "suburb": "Wellington Central",
+        "change_rm": "No",
+        "web": "Yes",
+        "open_hours": "7am-11pm",
+        "type": null,
+        "XCoord": 174.77893542,
+        "YCoord": -41.2878945,
+        "GlobalID": "{C7C4E762-34ED-4428-8AF5-F05A985AF317}",
+        "Address": "29 Jervois Street",
+        "location": "Whairepo Lagoon",
+        "baby_change_table_YN": "Yes"
+      },
+      "geometry": { "x": 174.77893541874215, "y": -41.28789449843494 }
+    }
+  ]
+}

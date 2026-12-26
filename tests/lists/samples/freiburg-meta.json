@@ -1,0 +1,351 @@
+{
+  "help": "https://ckan.govdata.de/api/3/action/help_show?name=package_show",
+  "success": true,
+  "result": {
+    "author": null,
+    "author_email": null,
+    "creator_user_id": "f512f73d-bed2-439d-8f6f-3fbc6048b24e",
+    "id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+    "isopen": false,
+    "license_id": "",
+    "license_title": "",
+    "maintainer": null,
+    "maintainer_email": null,
+    "metadata_created": "2026-09-19T07:21:09.519550",
+    "metadata_modified": "2026-09-23T07:08:11.849752",
+    "name": "offentliche-toiletten-in-freiburg-i-bra2f69",
+    "notes": "Der Geodatensatz enth\u00e4lt die Standorte der \u00f6ffentlichen Toiletten, die vom Immobilienmanagement Freiburg (IMF) betreut werden. Zus\u00e4tzlich sind Informationen zu den \u00d6ffnungszeiten und zur behindertengerechten Ausstattung hinterlegt.",
+    "num_resources": 5,
+    "num_tags": 9,
+    "organization": {
+      "id": "969c87e5-7ea0-4829-bad2-ea1ad94e0c93",
+      "name": "open-data-baden-wurttemberg",
+      "title": "Open Data Baden-W\u00fcrttemberg",
+      "type": "organization",
+      "description": "",
+      "image_url": "",
+      "created": "2023-08-07T16:13:41.131036",
+      "is_organization": true,
+      "approval_status": "approved",
+      "state": "active"
+    },
+    "owner_org": "969c87e5-7ea0-4829-bad2-ea1ad94e0c93",
+    "private": false,
+    "state": "active",
+    "title": "\u00d6ffentliche Toiletten in Freiburg i. Br.",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+      {
+        "key": "access_rights",
+        "value": "http://inspire.ec.europa.eu/metadata-codelist/LimitationsOnPublicAccess/noLimitations"
+      },
+      {
+        "key": "alternate_identifier",
+        "value": "[\"a5d838ea-48c6-4b7b-b6ca-efaade244c1d\"]"
+      },
+      {
+        "key": "conforms_to",
+        "value": "[\"http://www.opengis.net/def/crs/EPSG/0/25832\"]"
+      },
+      { "key": "contact_city", "value": "Freiburg" },
+      { "key": "contact_country", "value": "Deutschland" },
+      { "key": "contact_email", "value": "gmf@freiburg.de" },
+      { "key": "contact_name", "value": "Stadt Freiburg i. Br. - Immobilienmanagement" },
+      { "key": "contact_street", "value": "Fehrenbachallee 12" },
+      {
+        "key": "contact_url",
+        "value": "https://www.freiburg.de/pb/-/205348/immobilienmanagement-freiburg/oe6013099"
+      },
+      { "key": "contact_zip", "value": "79106" },
+      {
+        "key": "contributorID",
+        "value": "[\"http://dcat-ap.de/def/contributors/datenBW\"]"
+      },
+      {
+        "key": "dcat_type",
+        "value": "http://inspire.ec.europa.eu/metadata-codelist/ResourceType/dataset"
+      },
+      {
+        "key": "documentation",
+        "value": "[\"https://geoportal.freiburg.de/freigis/?layerIDs=group_base%2Ctoilet&center=412944.3328002129%2C5316378.654084269&zoomlevel=3\", \"https://www.freiburg.de/pb/1727008.html\", \"https://geoportal.freiburg.de/wms/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WMS&VERSION=1.3.0\", \"https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WFS&VERSION=2.0.0\"]"
+      },
+      {
+        "key": "frequency",
+        "value": "http://publications.europa.eu/resource/authority/frequency/IRREG"
+      },
+      {
+        "key": "guid",
+        "value": "https://registry.gdi-de.org/id/de.bw/a5d838ea-48c6-4b7b-b6ca-efaade244c1d"
+      },
+      { "key": "identifier", "value": "a5d838ea-48c6-4b7b-b6ca-efaade244c1d" },
+      { "key": "issued", "value": "2026-07-02T14:18:07.520000+00:00" },
+      {
+        "key": "language",
+        "value": "[\"http://publications.europa.eu/resource/authority/language/DEU\"]"
+      },
+      { "key": "metadata_harvested_portal", "value": "https://www.daten-bw.de/" },
+      { "key": "modified", "value": "2026-07-02T14:18:07.520000+00:00" },
+      { "key": "publisher_email", "value": "gmf@freiburg.de" },
+      {
+        "key": "publisher_name",
+        "value": "Stadt Freiburg i. Br. - Immobilienmanagement"
+      },
+      {
+        "key": "publisher_url",
+        "value": "https://www.freiburg.de/pb/-/205348/immobilienmanagement-freiburg/oe6013099"
+      },
+      {
+        "key": "spatial",
+        "value": "{\"type\": \"Polygon\", \"coordinates\": [[[7.661, 48.072], [7.932, 48.072], [7.932, 47.903], [7.661, 47.903], [7.661, 48.072]]]}"
+      },
+      {
+        "key": "theme",
+        "value": "[\"http://publications.europa.eu/resource/authority/data-theme/ENVI\", \"http://publications.europa.eu/resource/authority/data-theme/ENER\", \"http://publications.europa.eu/resource/authority/data-theme/GOVE\"]"
+      },
+      {
+        "key": "uri",
+        "value": "https://registry.gdi-de.org/id/de.bw/a5d838ea-48c6-4b7b-b6ca-efaade244c1d"
+      }
+    ],
+    "groups": [
+      {
+        "description": "",
+        "display_name": "Energie",
+        "id": "ener",
+        "image_display_url": "",
+        "name": "ener",
+        "title": "Energie"
+      },
+      {
+        "description": "",
+        "display_name": "Regierung und \u00f6ffentlicher Sektor",
+        "id": "gove",
+        "image_display_url": "",
+        "name": "gove",
+        "title": "Regierung und \u00f6ffentlicher Sektor"
+      },
+      {
+        "description": "",
+        "display_name": "Umwelt",
+        "id": "envi",
+        "image_display_url": "",
+        "name": "envi",
+        "title": "Umwelt"
+      }
+    ],
+    "resources": [
+      {
+        "access_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=shapezip",
+        "cache_last_updated": null,
+        "cache_url": null,
+        "created": "2026-09-19T07:21:09.520770",
+        "description": "Download als Shapefile (.zip)",
+        "distribution_ref": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=shapezip",
+        "download_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=shapezip",
+        "format": "",
+        "hash": "",
+        "id": "e0c31897-386a-4d93-86c3-ca5e79e4a853",
+        "issued": "2026-09-18T14:54:56.778820",
+        "last_modified": null,
+        "license": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+        "licenseAttributionByText": "Datengrundlage: Stadt Freiburg, www.freiburg.de",
+        "metadata_modified": "2026-09-19T07:21:09.507334",
+        "mimetype": null,
+        "mimetype_inner": null,
+        "modified": "2026-09-18T14:54:56.766121",
+        "name": "\"oeff_toiletten\" als Shapefile (.zip)",
+        "package_id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+        "position": 0,
+        "resource_type": null,
+        "size": null,
+        "state": "active",
+        "uri": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=shapezip",
+        "url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=shapezip",
+        "url_type": null
+      },
+      {
+        "access_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geopackage",
+        "cache_last_updated": null,
+        "cache_url": null,
+        "created": "2026-09-19T07:21:09.520773",
+        "description": "Download als GeoPackage",
+        "distribution_ref": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geopackage",
+        "download_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geopackage",
+        "format": "",
+        "hash": "",
+        "id": "a0a0280f-1ef0-4554-9da4-f5294ea8863b",
+        "issued": "2026-09-18T14:54:56.778822",
+        "last_modified": null,
+        "license": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+        "licenseAttributionByText": "Datengrundlage: Stadt Freiburg, www.freiburg.de",
+        "metadata_modified": "2026-09-19T07:21:09.507417",
+        "mimetype": null,
+        "mimetype_inner": null,
+        "modified": "2026-09-18T14:54:56.766203",
+        "name": "\"oeff_toiletten\" als GeoPackage",
+        "package_id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+        "position": 1,
+        "resource_type": null,
+        "size": null,
+        "state": "active",
+        "uri": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geopackage",
+        "url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geopackage",
+        "url_type": null
+      },
+      {
+        "access_url": "https://geoportal.freiburg.de/wms/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WMS",
+        "cache_last_updated": null,
+        "cache_url": null,
+        "created": "2026-09-19T07:21:09.520775",
+        "description": "Darstellungsdienst (OGC:WMS) f\u00fcr die \u00f6ffentlichen Toiletten des Immobilienmanagements Freiburg (IMF) sowie die Caf\u00e9s und Gastst\u00e4tten, die am Programm \"Nette Toilette\" in Freiburg i. Br. teilnehmen.",
+        "distribution_ref": "https://geoportal.freiburg.de/wms/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WMS",
+        "format": "http://publications.europa.eu/resource/authority/file-type/WMS_SRVC",
+        "hash": "",
+        "id": "8468fb8e-d4b7-47a4-8fc6-8a51fe5d0064",
+        "issued": "2026-09-18T14:54:56.778823",
+        "last_modified": null,
+        "license": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+        "licenseAttributionByText": "Datengrundlage: Stadt Freiburg, www.freiburg.de",
+        "metadata_modified": "2026-09-19T07:21:09.507494",
+        "mimetype": null,
+        "mimetype_inner": null,
+        "modified": "2026-09-18T14:54:56.766267",
+        "name": "\u00d6ffentliche und \"Nette\" Toiletten in Freiburg i. Br. - WMS",
+        "package_id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+        "position": 2,
+        "resource_type": null,
+        "size": null,
+        "state": "active",
+        "uri": "https://geoportal.freiburg.de/wms/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WMS",
+        "url": "https://geoportal.freiburg.de/wms/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WMS",
+        "url_type": null
+      },
+      {
+        "access_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geojson",
+        "cache_last_updated": null,
+        "cache_url": null,
+        "created": "2026-09-19T07:21:09.520776",
+        "description": "Download als GeoJSON",
+        "distribution_ref": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geojson",
+        "download_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geojson",
+        "format": "",
+        "hash": "",
+        "id": "c6fe6fe3-9f8f-4239-b9de-93072b102e34",
+        "issued": "2026-09-18T14:54:56.778824",
+        "last_modified": null,
+        "license": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+        "licenseAttributionByText": "Datengrundlage: Stadt Freiburg, www.freiburg.de",
+        "metadata_modified": "2026-09-19T07:21:09.507596",
+        "mimetype": null,
+        "mimetype_inner": null,
+        "modified": "2026-09-18T14:54:56.766327",
+        "name": "\"oeff_toiletten\" als GeoJSON",
+        "package_id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+        "position": 3,
+        "resource_type": null,
+        "size": null,
+        "state": "active",
+        "uri": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geojson",
+        "url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetFeature&SRSNAME=EPSG:25832&SERVICE=WFS&VERSION=2.0.0&TYPENAMES=oeff_toiletten&OUTPUTFORMAT=geojson",
+        "url_type": null
+      },
+      {
+        "access_url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WFS",
+        "cache_last_updated": null,
+        "cache_url": null,
+        "created": "2026-09-19T07:21:09.520777",
+        "description": "Der Download-Dienst (OGC:WFS) bietet eine Zugriffsm\u00f6glichkeit auf die Positionen und Informationen zu den \u00f6ffentlichen Toiletten des Immobilienmanagements Freiburg (IMF) sowie den Caf\u00e9s und Gastst\u00e4tten, die am Programm \"Nette Toilette\" in Freiburg i. Br. teilnehmen.",
+        "distribution_ref": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WFS",
+        "format": "http://publications.europa.eu/resource/authority/file-type/WFS_SRVC",
+        "hash": "",
+        "id": "8c1aa6ab-9422-446d-8f04-a6075ac8389a",
+        "issued": "2026-09-18T14:54:56.778824",
+        "last_modified": null,
+        "license": "http://dcat-ap.de/def/licenses/dl-by-de/2.0",
+        "licenseAttributionByText": "Datengrundlage: Stadt Freiburg, www.freiburg.de",
+        "metadata_modified": "2026-09-19T07:21:09.507678",
+        "mimetype": null,
+        "mimetype_inner": null,
+        "modified": "2026-09-18T14:54:56.766386",
+        "name": "\u00d6ffentliche und \"Nette\" Toiletten in Freiburg i. Br. - WFS",
+        "package_id": "aa5c262c-28f1-4854-8b8e-2501fac4e491",
+        "position": 4,
+        "resource_type": null,
+        "size": null,
+        "state": "active",
+        "uri": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WFS",
+        "url": "https://geoportal.freiburg.de/wfs/gmf_toiletten/gmf_toiletten?REQUEST=GetCapabilities&SERVICE=WFS",
+        "url_type": null
+      }
+    ],
+    "tags": [
+      {
+        "display_name": "freiburg-im-breisgau",
+        "id": "dc944af5-fb38-41a5-be0a-84e7a1f3f7c4",
+        "name": "freiburg-im-breisgau",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "freizeit",
+        "id": "73a5f345-5ae0-444b-865a-8db1dbb3510f",
+        "name": "freizeit",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "infrastruktur",
+        "id": "2a63d87b-ab77-4605-9024-4c2f0c9bf983",
+        "name": "infrastruktur",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "opendata",
+        "id": "2436ac6e-28f1-4ede-94b9-2ff93db4b729",
+        "name": "opendata",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "toilette",
+        "id": "ea26dbca-ac5b-4469-bf13-876a105b1b9c",
+        "name": "toilette",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "tourismus-und-freizeit",
+        "id": "254a189e-a5bb-45a7-949d-fbbde9a08e29",
+        "name": "tourismus-und-freizeit",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "wc",
+        "id": "18b32a4a-9b44-4737-92ad-027fae899329",
+        "name": "wc",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "\u00f6ffentlich",
+        "id": "8cd377c3-e788-4068-a9b6-ad36adad511f",
+        "name": "\u00f6ffentlich",
+        "state": "active",
+        "vocabulary_id": null
+      },
+      {
+        "display_name": "\u00f6kotoilette",
+        "id": "a184fd11-5f18-463c-b363-cb3bc2aca0fa",
+        "name": "\u00f6kotoilette",
+        "state": "active",
+        "vocabulary_id": null
+      }
+    ],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+  }
+}

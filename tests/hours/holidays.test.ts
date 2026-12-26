@@ -14,6 +14,14 @@ const sources: Record<string, string> = {
   france: "paris",
   vienna: "vienna",
   munich: "munich",
+  nrw: "cologne",
+  "alsace-moselle": "strasbourg",
+  italy: "bologna",
+  "san-francisco": "sanfrancisco",
+  "new-zealand-wellington": "wellington",
+  queensland: "brisbane",
+  "mecklenburg-vorpommern": "rostock",
+  "baden-wuerttemberg": "freiburg",
 };
 
 function rule(city: string, year: number): string[] {
@@ -40,7 +48,13 @@ describe("against the official calendars", () => {
         // Kept out because the official list has none of them: the federal calendar has no
         // Election Day and gives a weekend holiday only as its weekday, and the city of Vienna
         // does not list the two Sundays, which are holidays by Austrian law.
-        const extra = new Set(["Election Day", "Easter Sunday", "Whit Sunday"]);
+        const extra = new Set(
+          key === "vienna"
+            ? ["Easter Sunday", "Whit Sunday"]
+            : key === "us-federal"
+              ? ["Election Day"]
+              : [],
+        );
         ours = ours.filter((d) => {
           const day = dayNumber(d);
           if (extra.has(holidayOn(city, day)!)) return false;
@@ -48,6 +62,32 @@ describe("against the official calendars", () => {
         });
         expect(ours).toEqual(official.sort());
         expect(official.length).toBeGreaterThan(0);
+      });
+    }
+  }
+});
+
+/**
+ * The later years of the newer cities. Each date was worked out by hand from the rule the
+ * official page states (Easter from the church's table, "third Monday", the weekend rule of
+ * the holiday act), because the official calendars stop earlier: see each fixture's `years`.
+ */
+describe("by hand, the years after the official calendars", () => {
+  const older = ["us-federal", "france", "vienna", "munich"];
+  for (const [key, city] of Object.entries(sources).filter(([k]) => !older.includes(k))) {
+    const src = (
+      fixtures as unknown as Record<
+        string,
+        { years: [number, number]; dates: Record<string, string> }
+      >
+    )[key]!;
+    for (let year = src.years[1] + 1; year <= 2030; year++) {
+      test(`${city} ${year}`, () => {
+        const dates = Object.keys(src.dates)
+          .filter((d) => d.startsWith(String(year)))
+          .sort();
+        expect(dates.length).toBeGreaterThan(0);
+        expect(rule(city, year)).toEqual(dates);
       });
     }
   }

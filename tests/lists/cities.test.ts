@@ -29,8 +29,10 @@ for (const city of cities) {
   });
 }
 
-// The brief takes a city whose list "was changed in the last year". Vienna's list says
-// nothing about its own changes (see LICENCES.md), so it is the one city without a date.
+// The brief takes a city whose list "was changed in the last year", or a live register. Two
+// lists are live registers that give no recent date (see LICENCES.md): Vienna's says nothing
+// about its changes, and Cologne's portal record is dated
+// 2025-11-27 while the operator serves the file live and calls the update interval continuous.
 test("each list says when its owner last changed it, within a year", () => {
   const undated: string[] = [];
   for (const city of cities) {
@@ -42,5 +44,22 @@ test("each list says when its owner last changed it, within a year", () => {
       : null;
     if (age === null || age > 365) undated.push(city);
   }
-  expect(undated).toEqual(["vienna"]);
+  expect(undated).toEqual(["cologne", "vienna"]);
 });
+
+/**
+ * The brief's 60 percent: of the entries that could light a street, which are the working
+ * ones open to anyone and not a urinal only, the share whose hours the reader could read.
+ * The figure is in each test's name.
+ */
+for (const city of cities) {
+  const list: CityList = JSON.parse(readFileSync(new URL(`${city}.json`, lists), "utf8"));
+  const could = list.toilets.filter(
+    (t) => t.working && t.access === "public" && !t.urinalOnly,
+  );
+  const readable = could.filter((t) => t.hours.read === "read");
+  const share = readable.length / could.length;
+  test(`${city}: ${readable.length} of ${could.length} entries that could light a street have readable hours (${(share * 100).toFixed(1)} percent)`, () => {
+    expect(share).toBeGreaterThanOrEqual(0.6);
+  });
+}

@@ -23,7 +23,7 @@
     "bbox": [13.07, 52.3, 13.8, 52.7]
   },
   "munich": {
-    "name": "M\u00fcnchen",
+    "name": "München",
     "slug": "munich",
     "pbf": "oberbayern",
     "boundary": [62428],
@@ -50,5 +50,66 @@
     "boundary": [10264792, 10268797, 10268964],
     "bbox": [113.8, 22.13, 114.45, 22.57],
     "sea": [114.44, 22.15]
+  },
+  "cologne": {
+    "name": "Köln",
+    "slug": "cologne",
+    "pbf": "koeln-regbez",
+    "boundary": [62578],
+    "bbox": [6.77, 50.83, 7.17, 51.09]
+  },
+  "strasbourg": {
+    "name": "Strasbourg",
+    "slug": "strasbourg",
+    "pbf": "alsace",
+    "boundary": [71033],
+    "bbox": [7.68, 48.49, 7.84, 48.65]
+  },
+  "bologna": {
+    "name": "Bologna",
+    "slug": "bologna",
+    "pbf": "nord-est",
+    "boundary": [43172],
+    "bbox": [11.22, 44.42, 11.44, 44.56],
+    "sea": [12.5, 44.3]
+  },
+  "sanfrancisco": {
+    "name": "San Francisco",
+    "slug": "san-francisco",
+    "pbf": "norcal",
+    "boundary": [111968],
+    "bbox": [-122.53, 37.69, -122.33, 37.84],
+    "sea": [-122.62, 37.75]
+  },
+  "wellington": {
+    "name": "Wellington",
+    "slug": "wellington",
+    "pbf": "new-zealand",
+    "boundary": [4266321],
+    "bbox": [174.61, -41.37, 174.9, -41.14],
+    "sea": [174.84, -41.28]
+  },
+  "brisbane": {
+    "name": "Brisbane",
+    "slug": "brisbane",
+    "pbf": "australia",
+    "boundary": [11677792],
+    "bbox": [152.68, -27.66, 153.22, -27.02],
+    "sea": [153.2, -27.3]
+  },
+  "rostock": {
+    "name": "Rostock",
+    "slug": "rostock",
+    "pbf": "mecklenburg-vorpommern",
+    "boundary": [62405],
+    "bbox": [11.99, 54.05, 12.3, 54.25],
+    "sea": [12.1, 54.22]
+  },
+  "freiburg": {
+    "name": "Freiburg",
+    "slug": "freiburg",
+    "pbf": "freiburg-regbez",
+    "boundary": [62768],
+    "bbox": [7.65, 47.89, 7.94, 48.08]
   }
 }

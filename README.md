@@ -93,12 +93,20 @@ A city gets in when its own list covers the whole city, has readable opening hou
 | City | On the list | 04:00 | 14:00 | 16:00 | 18:00 | 21:00 | 23:00 |
 |---|--:|--:|--:|--:|--:|--:|--:|
 | Berlin | 523 | 307 | 367 | 364 | 351 | 314 | 307 |
+| Bologna | 21 | 6 | 12 | 11 | 10 | 6 | 6 |
+| Brisbane | 584 | 108 | 497 | 497 | 460 | 143 | 115 |
+| Cologne | 178 | 69 | 85 | 81 | 78 | 71 | 69 |
+| Freiburg | 15 | 0 | 14 | 14 | 14 | 11 | 0 |
 | Hong Kong | 803 | 773 | 773 | 773 | 773 | 773 | 773 |
 | Lyon | 137 | 0 | 109 | 109 | 108 | 105 | 34 |
 | Munich | 233 | 12 | 154 | 154 | 142 | 136 | 109 |
 | New York | 1,097 | 7 | 746 | 241 | 145 | 65 | 15 |
 | Paris | 601 | 151 | 409 | 409 | 398 | 393 | 165 |
+| Rostock | 62 | 12 | 32 | 31 | 25 | 13 | 12 |
+| San Francisco | 205 | 3 | 180 | 179 | 178 | 7 | 3 |
+| Strasbourg | 45 | 11 | 23 | 23 | 21 | 14 | 11 |
 | Vienna | 258 | 143 | 165 | 165 | 151 | 146 | 143 |
+| Wellington | 87 | 20 | 72 | 72 | 71 | 34 | 21 |
 
 Toilets that each city's own list gives as open, on Wednesday 23 December 2026. Urinal-only entries are left out.
 <!--/figures-->
