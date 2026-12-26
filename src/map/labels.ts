@@ -1,6 +1,7 @@
 import type { Label } from "../core/types.ts";
 import type { MapTheme } from "./theme.ts";
-import { project, type Camera } from "./view.ts";
+import { pxPerUnit, project, type Camera } from "./view.ts";
+import { WORLD } from "../core/types.ts";
 
 type Kind = Label["kind"];
 
@@ -8,36 +9,61 @@ type Kind = Label["kind"];
 const MOST_ON_PHONE = 12;
 const MOST_ON_LAPTOP = 18;
 
+/**
+ * Each square of this many pixels, at the zoom in steps of a half, shows its most important
+ * name and no other. The squares lie on the ground, so moving the map does not change which
+ * names are chosen, only which of them are in view.
+ */
+const CELL_PHONE = 170;
+const CELL_LAPTOP = 170;
+
+/** The two buttons at the top right of the map: names keep out of their corner. */
+const CONTROLS = { width: 64, height: 120 };
+
+/** Room kept free round a name and between names, in pixels. */
+const MARGIN = 5;
+
 /** Left, top, right, bottom in CSS pixels. */
 export type Box = [number, number, number, number];
 
 const ORDER: Kind[] = ["district", "water", "park", "quarter", "station"];
 
+/** Names as people write them: "3e arrondissement", and a Latin name where the list gives two scripts. */
+export function plainName(text: string): string {
+  return text
+    .replace(/^[^A-Za-z0-9\u00c0-\u024f]+\s+(?=[A-Za-z\u00c0-\u024f])/, "")
+    .replace(/^(\d+(?:e|er|ème))\s+Arrondissement$/i, "$1 arrondissement");
+}
+
 interface Item {
   label: Label;
-  x: number;
-  y: number;
+  name: string;
   width: number;
 }
 
-/** Names from the city file, placed so that none overlaps another, the important ones first. */
+const overlaps = (a: Box, b: Box) =>
+  a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+/** Names from the city file, none touching another or a mark, the important ones first. */
 export class Labels {
   private items: Item[] = [];
   private measured = "";
+  private chosen: { key: string; items: Item[] } = { key: "", items: [] };
 
   setLabels(labels: Label[]) {
     this.items = labels
-      .map((label) => ({ label, x: label.x, y: label.y, width: 0 }))
+      .map((label) => ({ label, name: plainName(label.text), width: 0 }))
       .sort(
         (a, b) =>
           a.label.rank - b.label.rank ||
           ORDER.indexOf(a.label.kind) - ORDER.indexOf(b.label.kind),
       );
     this.measured = "";
+    this.chosen = { key: "", items: [] };
   }
 
   private font(theme: MapTheme, kind: Kind): string {
-    const weight = kind === "district" ? 600 : 500;
+    const weight = kind === "district" ? 650 : 500;
     const style = kind === "water" ? "italic " : "";
     return `${style}${weight} ${theme.labels.sizes[kind]}px ${theme.labels.font}`;
   }
@@ -48,14 +74,36 @@ export class Labels {
     this.measured = key;
     for (const item of this.items) {
       ctx.font = this.font(theme, item.label.kind);
-      ctx.letterSpacing = "0.01em";
-      item.width = ctx.measureText(item.label.text).width;
+      item.width = ctx.measureText(item.name).width;
     }
   }
 
   /** Forget measured widths, for when the font has arrived. */
   invalidate() {
     this.measured = "";
+  }
+
+  /** The names that win their square at this zoom, most important first. */
+  private winners(theme: MapTheme, cam: Camera): Item[] {
+    const t = theme.labels;
+    const phone = cam.width < 600;
+    const bucket = Math.round(cam.zoom * 2) / 2;
+    const key = `${bucket}/${phone}/${this.items.length}`;
+    if (key === this.chosen.key) return this.chosen.items;
+    const cell = ((phone ? CELL_PHONE : CELL_LAPTOP) * WORLD) / pxPerUnit(bucket);
+    const taken = new Set<string>();
+    const items: Item[] = [];
+    for (const item of this.items) {
+      const { label } = item;
+      if (bucket < t.from[label.kind] + label.rank * t.rankStep) continue;
+      if (label.kind === "district" && bucket > t.districtUntil) continue;
+      const square = `${Math.floor(label.x / cell)},${Math.floor(label.y / cell)}`;
+      if (taken.has(square)) continue;
+      taken.add(square);
+      items.push(item);
+    }
+    this.chosen = { key, items };
+    return items;
   }
 
   paint(
@@ -69,36 +117,39 @@ export class Labels {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    const placed: Box[] = [...avoid];
-    const most = avoid.length + (cam.width < 600 ? MOST_ON_PHONE : MOST_ON_LAPTOP);
-    for (const item of this.items) {
-      if (placed.length >= most) break;
+    const room = avoid.map((b): Box => [
+      b[0] - MARGIN,
+      b[1] - MARGIN,
+      b[2] + MARGIN,
+      b[3] + MARGIN,
+    ]);
+    room.push([cam.width - CONTROLS.width, 0, cam.width, CONTROLS.height]);
+    const most = cam.width < 600 ? MOST_ON_PHONE : MOST_ON_LAPTOP;
+    let shown = 0;
+    for (const item of this.winners(theme, cam)) {
+      if (shown >= most) break;
       const { label } = item;
-      const from = t.from[label.kind] + label.rank * t.rankStep;
-      if (cam.zoom < from) continue;
-      if (label.kind === "district" && cam.zoom > t.districtUntil) continue;
       const [px, py] = project(cam, label.x, label.y);
       const h = t.sizes[label.kind];
-      const w = item.width + 8;
-      if (px < w / 2 || py < h || px > cam.width - w / 2 || py > cam.height - h) continue;
-      const box: Box = [px - w / 2, py - h * 0.8, px + w / 2, py + h * 0.8];
-      if (
-        placed.some(
-          (o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1],
-        )
-      )
+      const w = item.width;
+      if (w > cam.width * 0.55) continue;
+      if (px < w / 2 + 4 || py < h || px > cam.width - w / 2 - 4 || py > cam.height - h)
         continue;
-      placed.push(box);
+      const box: Box = [
+        px - w / 2 - MARGIN,
+        py - h * 0.7 - MARGIN,
+        px + w / 2 + MARGIN,
+        py + h * 0.7 + MARGIN,
+      ];
+      if (room.some((o) => overlaps(box, o))) continue;
+      room.push(box);
+      shown++;
       ctx.font = this.font(theme, label.kind);
-      ctx.letterSpacing = "0.01em";
-      const text = label.text;
       ctx.lineWidth = t.haloPx;
       ctx.strokeStyle = t.halo;
-      ctx.strokeText(text, px, py);
-      ctx.fillStyle =
-        label.kind === "water" ? t.water : label.kind === "park" ? t.green : t.color;
-      ctx.fillText(text, px, py);
+      ctx.strokeText(item.name, px, py);
+      ctx.fillStyle = t.color;
+      ctx.fillText(item.name, px, py);
     }
-    ctx.letterSpacing = "0px";
   }
 }

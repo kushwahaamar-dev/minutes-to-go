@@ -18,6 +18,8 @@ export interface MapTheme {
   ground: { sea: string; land: string; water: string; green: string };
   /** How wide a street of each kind is, by zoom. */
   widths: Record<LineKind, Stops>;
+  /** The zoom from which each kind of line is drawn at all, fully 1.5 zooms later. Footpaths come last, so that the city is not a mesh from far away. */
+  reveal: Record<LineKind, number>;
   /** Streets that nothing lights. Thinner than `floorPx` they keep that width and lose brightness. */
   quiet: {
     color: string;
@@ -26,46 +28,46 @@ export interface MapTheme {
     thinFade: number;
     boost: number;
   };
-  /**
-   * Streets where only an unsure toilet is within the walk: a dashed line when narrow,
-   * a dashed outline with hatching inside when wide.
-   */
+  /** Streets where only an unsure toilet is within the walk: a broken line. */
   unsure: {
     color: string;
     scale: number;
+    /** Never wider than this, so that the pattern stays a line even on a wide street. */
+    maxPx: number;
     floorPx: number;
     thinFade: number;
     boost: number;
     dashPx: number;
     gapPx: number;
-    outlinePx: number;
-    hatchPx: number;
-    hatchWidthPx: number;
-    /** The street width at which the dashed line turns into an outline, from and to. */
-    outlineFromPx: number;
-    outlineToPx: number;
   };
   /**
-   * Thinner than floorPx a street keeps that width and its brightness follows its width:
-   * thinFade 0 keeps full brightness, 1 follows it, and boost lifts it so that a dense
-   * grid of hairlines still reads as a lit area.
+   * Thinner than floorPx a street keeps that width and its ink follows its width:
+   * thinFade 0 keeps full ink, 1 follows it, and boost lifts it so that a dense
+   * grid of hairlines still reads as a net.
    */
   lit: {
     color: string;
-    casing: string;
-    casingPx: number;
     scale: number;
     floorPx: number;
     thinFade: number;
     boost: number;
   };
-  glow: { color: string; alpha: number; radiusPx: number };
+  /**
+   * One flat tone with a hard edge under the lit streets, so that streets close together read
+   * as an area when the city is small on the screen. It is `px` wider than a street on each side
+   * and fades out between the two zooms, where streets are wide enough to be an area themselves.
+   */
+  tone: { color: string; alpha: number; px: number; fromZoom: number; toZoom: number };
   marks: {
     size: Stops;
-    /** Least distance between two marks on screen, by zoom. */
+    /** By zoom: no two marks are nearer than this many mark sizes, so that far out the city is not a heap of windows. */
     gap: Stops;
+    /** Fewer open toilets than these in the city get larger windows: [count, factor]. */
+    few: [number, number][];
     /** The zoom from which each kind of mark appears. */
     appear: Record<State, number>;
+    /** What a mark of each kind is of the open one's size. */
+    scale: Record<State, number>;
     open: MarkLook;
     unsure: MarkLook;
     shut: MarkLook;
@@ -79,8 +81,6 @@ export interface MapTheme {
     color: string;
     halo: string;
     haloPx: number;
-    water: string;
-    green: string;
     /** Sizes in pixels. */
     sizes: Record<"district" | "quarter" | "park" | "water" | "station", number>;
     /** Where a label of rank 0 starts to show, and how much later each rank follows. */

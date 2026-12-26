@@ -3,9 +3,9 @@ export const JOINT_ROW = 2048;
 
 /**
  * Streets are drawn into a field of four channels, each kept with MAX blending so that
- * pieces that meet never darken one another. Red: quiet street coverage. Green: second tier
- * coverage. Blue: how far inside (above 0) or outside (below 0) the lit street a point is,
- * in pixels. Alpha: the brightness of the lit street. The composite turns the field into colour.
+ * pieces that meet never darken one another. Red: quiet streets. Green: streets where only
+ * an unsure toilet is within the walk. Blue: the tone under the lit streets. Alpha: the lit
+ * streets. The composite turns the field into colour.
  */
 export const STREET_VERT = `#version 300 es
 precision highp float;
@@ -29,11 +29,14 @@ uniform vec3 u_scale;
 uniform vec3 u_floor;
 uniform vec3 u_fade;
 uniform vec3 u_boost;
-uniform float u_range;
+uniform float u_cap;
+uniform vec2 u_tone;
+uniform float u_reveal[6];
 out vec2 v_local;
 flat out vec4 v_geo;
 flat out vec4 v_sc;
 flat out float v_second;
+flat out float v_toned;
 flat out vec3 v_s;
 flat out vec4 v_open;
 flat out vec4 v_unsure;
@@ -56,16 +59,18 @@ void main() {
   vec2 dir = len > 1e-5 ? d / len : vec2(1.0, 0.0);
   vec2 normal = vec2(-dir.y, dir.x);
 
-  float W = u_widths[int(a_line.y + 0.5)];
+  int kind = int(a_line.y + 0.5);
+  float W = u_widths[kind];
+  float k = u_reveal[kind];
   float wq = W * u_scale.x;
   float wu = W * u_scale.y;
   float wl = W * u_scale.z;
   float hq = 0.5 * max(wq, u_floor.x);
-  float hu = 0.5 * max(wu, u_floor.y);
+  float hu = 0.5 * max(min(wu, u_cap), u_floor.y);
   float hl = 0.5 * max(wl, u_floor.z);
-  float sq = mix(1.0, min(1.0, wq / u_floor.x * u_boost.x), u_fade.x);
-  float su = mix(1.0, min(1.0, wu / u_floor.y * u_boost.y), u_fade.y);
-  float sl = mix(1.0, min(1.0, wl / u_floor.z * u_boost.z), u_fade.z);
+  float sq = mix(1.0, min(1.0, wq / u_floor.x * u_boost.x), u_fade.x) * k;
+  float su = mix(1.0, min(1.0, min(wu, u_cap) / u_floor.y * u_boost.y), u_fade.y) * k;
+  float sl = mix(1.0, min(1.0, wl / u_floor.z * u_boost.z), u_fade.z) * k;
 
   vec2 o = vec2(at(u_open0, a_joint.x), at(u_open0, a_joint.y));
   vec2 n = vec2(at(u_open1, a_joint.x), at(u_open1, a_joint.y));
@@ -75,9 +80,17 @@ void main() {
   bool lit = nearest(o, L, a_s) <= u_reach.x || nearest(n, L, a_s) <= u_reach.y;
   bool second = nearest(uo, L, a_s) <= u_reach.x || nearest(un, L, a_s) <= u_reach.y;
 
+  // Footpaths and steps are no part of the tone: it follows roads.
+  bool road = kind != 2 && kind != 3;
+  bool toned = lit && road && u_tone.x > 0.0;
+  if (k < 0.004 && !toned) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+
   float pad = hq + 1.5;
   if (second) pad = max(pad, hu + 2.0);
-  if (lit) pad = max(pad, hl + u_range + 1.0);
+  if (lit) pad = max(pad, hl + (toned ? u_tone.x : 0.0) + 1.5);
 
   float along = mix(-pad, len + pad, a_corner.x);
   float across = a_corner.y * pad;
@@ -86,6 +99,7 @@ void main() {
   v_local = vec2(along, across);
   v_geo = vec4(len, hq, hu, hl);
   v_sc = vec4(sq, sl, lit ? 1.0 : 0.0, second ? 1.0 : 0.0);
+  v_toned = toned ? 1.0 : 0.0;
   v_second = su;
   v_s = vec3(a_s, L);
   v_open = vec4(o, n);
@@ -98,16 +112,17 @@ in vec2 v_local;
 flat in vec4 v_geo;
 flat in vec4 v_sc;
 flat in float v_second;
+flat in float v_toned;
 flat in vec3 v_s;
 flat in vec4 v_open;
 flat in vec4 v_unsure;
 uniform float u_ppm;
 uniform vec4 u_radii;
-uniform float u_range;
-uniform vec4 u_dash;
-uniform vec3 u_outline;
+uniform vec2 u_dash;
+uniform vec2 u_tone;
 out vec4 outColor;
 
+// Pixels inside the reach (above 0) or outside it, along the street, from the walk at both ends.
 float cut(vec4 dd, float sm, float over) {
   float L = v_s.z;
   float extra = abs(over) / u_ppm;
@@ -120,44 +135,37 @@ float cut(vec4 dd, float sm, float over) {
   return max(max(min(eOld, eNew), eOut), eIn);
 }
 
+float edge(float e) { return clamp(e + 0.5, 0.0, 1.0); }
+
 void main() {
   float len = v_geo.x;
   float along = v_local.x;
-  float v = v_local.y;
   float clamped = clamp(along, 0.0, len);
   float over = along - clamped;
-  float r = length(vec2(over, v));
+  float r = length(vec2(over, v_local.y));
   float sm = mix(v_s.x, v_s.y, len > 1e-4 ? clamped / len : 0.0);
 
-  float quiet = clamp(max(v_geo.y, 0.5) - r + 0.5, 0.0, 1.0) * v_sc.x;
+  float quiet = edge(max(v_geo.y, 0.5) - r) * v_sc.x;
 
-  float second = 0.0;
-  float eLit = -u_range;
-  float bright = 0.0;
+  float lit = 0.0;
+  float tone = 0.0;
   float cutLit = -1e9;
   if (v_sc.z > 0.5) {
     cutLit = cut(v_open, sm, over);
-    eLit = min(max(v_geo.w, 0.5) - r, cutLit);
-    bright = eLit > -u_range ? v_sc.y : 0.0;
+    float h = max(v_geo.w, 0.5);
+    lit = edge(min(h - r, cutLit)) * v_sc.y;
+    if (v_toned > 0.5) tone = edge(min(h + u_tone.x - r, cutLit + u_tone.x));
   }
+
+  float second = 0.0;
   if (v_sc.w > 0.5) {
     float cutSecond = min(cut(v_unsure, sm, over), -cutLit);
-    float u = sm * u_ppm;
-    float h = max(v_geo.z, 0.5);
-    float period = u_dash.x + u_dash.y;
-    float p = mod(u, period);
-    float dash = clamp(min(p, u_dash.x - p) + 0.5, 0.0, 1.0);
-    float line = dash * clamp(h - r + 0.5, 0.0, 1.0);
-    float ring = clamp(min(h - r, r - (h - u_dash.z)) + 0.5, 0.0, 1.0) * dash;
-    float q = mod(u + v, u_dash.w);
-    float stripe = clamp(min(q, u_outline.x - q) + 0.5, 0.0, 1.0) * clamp(1.0 - abs(over), 0.0, 1.0);
-    float inner = clamp(h - u_dash.z - r + 0.5, 0.0, 1.0);
-    float wide = smoothstep(u_outline.y, u_outline.z, 2.0 * v_geo.z);
-    second = mix(line, max(ring, stripe * inner), wide) * clamp(cutSecond + 0.5, 0.0, 1.0) * v_second;
+    float p = mod(sm, u_dash.y);
+    float dash = edge(min(p, u_dash.x - p) * u_ppm);
+    second = dash * edge(max(v_geo.z, 0.5) - r) * edge(cutSecond) * v_second;
   }
-  float field = clamp((eLit + u_range) / (u_range + 2.0), 0.0, 1.0);
-  if (max(quiet, max(second, bright)) < 0.002) discard;
-  outColor = vec4(quiet, second, field, bright);
+  if (max(max(quiet, second), max(tone, lit)) < 0.002) discard;
+  outColor = vec4(quiet, second, tone, lit);
 }`;
 
 export const COMPOSITE_VERT = `#version 300 es
@@ -166,71 +174,31 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
+/** Stage 0 lays the tone down, before the water goes over it. Stage 1 draws the streets. */
 export const COMPOSITE_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_field;
-uniform sampler2D u_glowMap;
 uniform vec3 u_quiet;
 uniform vec3 u_unsure;
 uniform vec3 u_lit;
-uniform vec3 u_casing;
-uniform vec3 u_glow;
-uniform vec2 u_look;
-uniform vec2 u_size;
-uniform float u_range;
+uniform vec3 u_tone;
+uniform float u_toneAlpha;
+uniform int u_stage;
 out vec4 outColor;
 
 vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 
 void main() {
   vec4 f = texelFetch(u_field, ivec2(gl_FragCoord.xy), 0);
-  float e = f.b * (u_range + 2.0) - u_range;
-  float a = clamp(texture(u_glowMap, gl_FragCoord.xy / u_size).r * 4.0, 0.0, 1.0) * u_look.x;
+  if (u_stage == 0) {
+    float a = f.b * u_toneAlpha;
+    outColor = vec4(u_tone * a, a);
+    return;
+  }
   vec4 c = vec4(u_quiet * f.r, f.r);
   c = over(vec4(u_unsure * f.g, f.g), c);
-  c = over(vec4(u_glow * a, a), c);
-  float casing = clamp(e + u_look.y + 0.5, 0.0, 1.0) * smoothstep(0.7, 1.0, f.a);
-  c = over(vec4(u_casing * casing, casing), c);
-  float fill = clamp(e + 0.5, 0.0, 1.0) * f.a;
-  c = over(vec4(u_lit * fill, fill), c);
+  c = over(vec4(u_lit * f.a, f.a), c);
   outColor = c;
-}`;
-
-/** Lit coverage of the field, averaged over 4 x 4 pixels. */
-export const LOW_FRAG = `#version 300 es
-precision highp float;
-uniform sampler2D u_field;
-uniform float u_range;
-out vec4 outColor;
-void main() {
-  ivec2 p = ivec2(gl_FragCoord.xy) * 4;
-  float sum = 0.0;
-  for (int y = 0; y < 4; y++)
-    for (int x = 0; x < 4; x++) {
-      vec4 f = texelFetch(u_field, p + ivec2(x, y), 0);
-      float e = f.b * (u_range + 2.0) - u_range;
-      sum += clamp(e + 0.5, 0.0, 1.0) * f.a;
-    }
-  outColor = vec4(sum / 16.0);
-}`;
-
-/** One direction of a Gaussian blur, nine taps. */
-export const BLUR_FRAG = `#version 300 es
-precision highp float;
-uniform sampler2D u_source;
-uniform vec2 u_step;
-uniform vec2 u_size;
-out vec4 outColor;
-void main() {
-  vec2 uv = gl_FragCoord.xy / u_size;
-  float sum = 0.0;
-  float total = 0.0;
-  for (int k = -4; k <= 4; k++) {
-    float w = exp(-float(k * k) / 8.0);
-    sum += w * texture(u_source, uv + u_step * float(k)).r;
-    total += w;
-  }
-  outColor = vec4(sum / total);
 }`;
 
 export const GROUND_VERT = `#version 300 es

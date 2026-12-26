@@ -1,5 +1,5 @@
 import type { Path } from "../core/types.ts";
-import type { Labels } from "./labels.ts";
+import type { Box, Labels } from "./labels.ts";
 import type { Marks, Placed } from "./marks.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
 import { project, type Camera } from "./view.ts";
@@ -24,42 +24,34 @@ function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.arc(x, y, r, 0, TAU);
 }
 
-/** A toilet is a window: lit and crossed by a mullion when listed as open, curtained when nobody says, dark when shut. */
+/**
+ * A toilet is a small window with an ink frame: white when listed as open and crossed by a
+ * mullion, the frame alone when the hours are not known, filled with ink when listed as shut.
+ */
 function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook) {
   const h = p.size;
-  const w = h * 0.78;
+  const w = h * 0.8;
   const x = p.px - w / 2;
   const y = p.py - h / 2;
   ctx.globalAlpha = p.alpha;
-  ctx.lineWidth = Math.max(1.5, h * 0.09);
-  ctx.strokeStyle = look.edge;
   ctx.fillStyle = look.fill;
-  if (p.state === "open") {
-    ctx.shadowColor = look.fill;
-    ctx.shadowBlur = h * 0.7;
-  }
+  ctx.strokeStyle = look.edge;
+  ctx.lineWidth = p.state === "shut" || p.state === "out" ? 1 : Math.max(1.5, h * 0.12);
+  ctx.lineJoin = "miter";
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.fill();
-  ctx.shadowBlur = 0;
   ctx.stroke();
-  ctx.strokeStyle = look.ink;
-  ctx.fillStyle = look.ink;
-  ctx.lineWidth = Math.max(1.2, h * 0.07);
-  if (p.state === "open") {
+  if (p.state === "open" && h >= 10) {
+    ctx.strokeStyle = look.ink;
+    ctx.lineWidth = Math.max(1.3, h * 0.1);
     ctx.beginPath();
     ctx.moveTo(p.px, y);
     ctx.lineTo(p.px, y + h);
-    ctx.moveTo(x, p.py - h * 0.1);
-    ctx.lineTo(x + w, p.py - h * 0.1);
-    ctx.stroke();
-  } else if (p.state === "unsure") {
-    ctx.globalAlpha = p.alpha * 0.5;
-    ctx.fillRect(x + 1, p.py, w - 2, h / 2 - 1);
-  } else if (p.state === "out") {
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.15, y + h * 0.85);
-    ctx.lineTo(x + w * 0.85, y + h * 0.15);
+    if (h >= 13) {
+      ctx.moveTo(x, p.py);
+      ctx.lineTo(x + w, p.py);
+    }
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -91,8 +83,10 @@ function way(ctx: CanvasRenderingContext2D, cam: Camera, path: Path, theme: MapT
   ctx.setLineDash([]);
 }
 
+const CORNER = 9;
+
 function corner(ctx: CanvasRenderingContext2D, x: number, y: number, look: MarkLook) {
-  const r = 9;
+  const r = CORNER;
   ctx.beginPath();
   ctx.moveTo(x, y - r);
   ctx.lineTo(x + r, y);
@@ -119,17 +113,17 @@ export function paintOverlay(
 ) {
   const { choice, marks } = furniture;
   const placed = marks.place(theme, cam);
-  furniture.labels.paint(
-    ctx,
-    cam,
-    theme,
-    placed.map((p) => [
-      p.px - p.size / 2,
-      p.py - p.size / 2,
-      p.px + p.size / 2,
-      p.py + p.size / 2,
-    ]),
-  );
+  const taken: Box[] = placed.map((p) => [
+    p.px - p.size / 2,
+    p.py - p.size / 2,
+    p.px + p.size / 2,
+    p.py + p.size / 2,
+  ]);
+  if (choice.corner) {
+    const [x, y] = project(cam, choice.corner.x, choice.corner.y);
+    taken.push([x - CORNER, y - CORNER, x + CORNER, y + CORNER]);
+  }
+  furniture.labels.paint(ctx, cam, theme, taken);
   if (choice.path) way(ctx, cam, choice.path, theme);
   // Small ones first, and open ones last, so the marks that matter most are never covered.
   placed.reverse().sort((a, b) => Number(b.small) - Number(a.small));

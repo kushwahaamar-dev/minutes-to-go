@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { around, holding } from "./framing.ts";
+import { heartOf } from "./hearts.ts";
 import { create, type CityMap } from "./index.ts";
 import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
@@ -32,10 +33,12 @@ export function MapView(p: MapViewProps) {
   const handlers = useRef(p);
   handlers.current = p;
   const [whole, setWhole] = useState(false);
+  const [live, setLive] = useState(true);
 
   useEffect(() => {
     const m = create(element.current!, themeAt(handlers.current.dark));
     map.current = m;
+    setLive(m.live);
     m.onTap((tap) => handlers.current.onTap(tap));
     handlers.current.onMap(m);
     return () => {
@@ -49,10 +52,14 @@ export function MapView(p: MapViewProps) {
     map.current?.setInsets(p.insets);
   }, [p.insets.top, p.insets.right, p.insets.bottom, p.insets.left]);
 
+  const heartBox = () => {
+    const c = heartOf(p.streets?.city ?? "", p.centre);
+    return around(c.lon, c.lat, HEART);
+  };
+
   useEffect(() => {
     if (!p.streets || !p.network || !map.current) return;
-    map.current.setCity(p.streets, p.network);
-    map.current.fit(around(p.centre.lon, p.centre.lat, HEART), 0);
+    map.current.setCity(p.streets, p.network, heartBox());
     setWhole(false);
   }, [p.network]);
 
@@ -74,6 +81,12 @@ export function MapView(p: MapViewProps) {
       ...(p.toilet !== null ? { toilet: p.toilet } : {}),
     };
     m.choose(choice);
+  }, [p.corner, p.toilet, p.path, p.network]);
+
+  // The corner, the toilet and the way between them stay in the part of the map the sheet leaves free.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !p.network) return;
     const points: { x: number; y: number }[] = [];
     if (p.corner) points.push(p.corner);
     const t = p.toilet !== null ? p.network.toilets[p.toilet] : undefined;
@@ -81,13 +94,13 @@ export function MapView(p: MapViewProps) {
     if (p.path)
       for (let i = 0; i < p.path.points.length; i += 2)
         points.push({ x: p.path.points[i]!, y: p.path.points[i + 1]! });
-    if (points.length) m.fit(holding(points, 500), 56);
-  }, [p.corner, p.toilet, p.path, p.network]);
+    if (points.length) m.reveal(points, holding(points, 500), 56);
+  }, [p.corner, p.toilet, p.path, p.network, p.insets.top, p.insets.bottom]);
 
   const toggleWhole = () => {
     const m = map.current;
     if (!m) return;
-    if (whole) m.fit(around(p.centre.lon, p.centre.lat, HEART), 0);
+    if (whole) m.fit(heartBox(), 0);
     else m.fit();
     setWhole(!whole);
   };
@@ -95,6 +108,7 @@ export function MapView(p: MapViewProps) {
   return (
     <div class="mapview" role="region" aria-label={w.map.region}>
       <div class="canvas" ref={element} aria-label={w.map.canvas} />
+      {!live && <p class="still-note">{w.map.still}</p>}
       <div class="buttons">
         <button
           class="btn square"

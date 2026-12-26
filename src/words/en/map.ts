@@ -9,4 +9,6 @@ export const map = {
   osm: "OpenStreetMap contributors, Open Database Licence",
   region: "Map of the city",
   canvas: "The map. Arrow keys move it, plus and minus zoom.",
+  still:
+    "This browser cannot draw the moving map, so the picture stays still and follows the hour.",
 };

@@ -25,6 +25,9 @@ export interface Placed extends Mark {
 
 const FADE_ZOOMS = 0.6;
 
+/** Cells are numbered, not named, so that thinning builds no string for each toilet on every change of hour. */
+const cellKey = (cx: number, cy: number) => cx * 33554432 + cy;
+
 /** Which toilets are drawn at which zoom, and which of them a tap on the screen means. */
 export class Marks {
   private marks: Mark[] = [];
@@ -32,6 +35,7 @@ export class Marks {
   private shown: Mark[] = [];
   private key = "";
   private version = 0;
+  private open = 0;
 
   setToilets(toilets: Toilet[]) {
     this.marks = toilets.map((t, index) => ({
@@ -44,16 +48,25 @@ export class Marks {
     this.version++;
   }
 
+  /** Takes the state of every toilet. Nothing is worked out again when none has changed. */
   setStates(states: readonly State[]) {
-    this.marks.forEach((m, i) => (m.state = states[i] ?? "out"));
-    this.order = this.marks
-      .map((_, i) => i)
-      .sort(
-        (a, b) =>
-          RANK[this.marks[a].state] - RANK[this.marks[b].state] ||
-          Number(this.marks[a].small) - Number(this.marks[b].small) ||
-          a - b,
-      );
+    let changed = this.order.length === 0;
+    this.marks.forEach((m, i) => {
+      const next = states[i] ?? "out";
+      if (next !== m.state) {
+        m.state = next;
+        changed = true;
+      }
+    });
+    if (!changed) return;
+    // Most useful first: by state, whole toilets before urinals, then as listed.
+    const groups: number[][] = Array.from({ length: 8 }, () => []);
+    this.open = 0;
+    this.marks.forEach((m, i) => {
+      groups[RANK[m.state] * 2 + Number(m.small)]!.push(i);
+      if (m.state === "open" && !m.small) this.open++;
+    });
+    this.order = groups.flat();
     this.version++;
   }
 
@@ -62,14 +75,25 @@ export class Marks {
     return this.marks[index];
   }
 
+  /** How much larger the windows are drawn when few are listed as open, so that each can be counted. */
+  private boost(theme: MapTheme): number {
+    for (const [count, factor] of theme.marks.few) if (this.open <= count) return factor;
+    return 1;
+  }
+
   /** Marks of this zoom, no two closer than the theme's gap, the open ones first. */
   private thin(theme: MapTheme, zoom: number) {
     const bucket = Math.round(zoom * 2) / 2;
-    const key = `${bucket}/${this.version}/${theme.marks.appear.open}/${theme.marks.appear.unsure}/${theme.marks.appear.shut}/${theme.marks.appear.out}`;
+    const { appear } = theme.marks;
+    const key = `${bucket}/${this.version}/${this.open}/${appear.open}/${appear.unsure}/${appear.shut}/${appear.out}`;
     if (key === this.key) return;
     this.key = key;
-    const gap = (widthAt(theme.marks.gap, bucket) * WORLD) / pxPerUnit(bucket);
-    const cells = new Map<string, Mark[]>();
+    const size = widthAt(theme.marks.size, bucket) * this.boost(theme);
+    const ratio = widthAt(theme.marks.gap, bucket);
+    // A few windows need only room not to touch.
+    const apart = this.open <= theme.marks.few[0]![0] ? Math.min(ratio, 1.4) : ratio;
+    const gap = (size * apart * WORLD) / pxPerUnit(bucket);
+    const cells = new Map<number, Mark[]>();
     this.shown = [];
     for (const i of this.order) {
       const m = this.marks[i];
@@ -79,13 +103,13 @@ export class Marks {
       let clear = true;
       for (let dx = -1; dx <= 1 && clear; dx++)
         for (let dy = -1; dy <= 1 && clear; dy++)
-          for (const o of cells.get(`${cx + dx},${cy + dy}`) ?? [])
+          for (const o of cells.get(cellKey(cx + dx, cy + dy)) ?? [])
             if (Math.hypot(o.x - m.x, o.y - m.y) < gap) {
               clear = false;
               break;
             }
       if (!clear) continue;
-      const k = `${cx},${cy}`;
+      const k = cellKey(cx, cy);
       if (!cells.has(k)) cells.set(k, []);
       cells.get(k)!.push(m);
       this.shown.push(m);
@@ -95,7 +119,7 @@ export class Marks {
   /** The marks to draw, with their places on the picture. Fully faded ones are left out. */
   place(theme: MapTheme, cam: Camera): Placed[] {
     this.thin(theme, cam.zoom);
-    const size = widthAt(theme.marks.size, cam.zoom);
+    const size = widthAt(theme.marks.size, cam.zoom) * this.boost(theme);
     const out: Placed[] = [];
     for (const m of this.shown) {
       const alpha = Math.min(1, (cam.zoom - theme.marks.appear[m.state]) / FADE_ZOOMS);
@@ -103,7 +127,13 @@ export class Marks {
       const [px, py] = project(cam, m.x, m.y);
       if (px < -size || py < -size || px > cam.width + size || py > cam.height + size)
         continue;
-      out.push({ ...m, px, py, size: size * (m.small ? 0.6 : 1), alpha });
+      out.push({
+        ...m,
+        px,
+        py,
+        size: size * theme.marks.scale[m.state] * (m.small ? 0.6 : 1),
+        alpha,
+      });
     }
     return out;
   }

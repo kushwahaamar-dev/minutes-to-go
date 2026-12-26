@@ -12,6 +12,7 @@ import { Load } from "../load/index.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { around } from "../map/framing.ts";
+import { heartOf } from "../map/hearts.ts";
 import type { CityMap, Insets } from "../map/index.ts";
 import { fitView } from "../map/view.ts";
 import { Sentence } from "../sentence/index.ts";
@@ -85,6 +86,7 @@ export function Frame() {
   const sheetBox = useRef<HTMLElement>(null);
   const t = useMemo(() => speech(s.lang, s.city), [s.lang, s.city]);
   const info = cities.find((c) => c.id === s.city) as CityInfo;
+  const heart = heartOf(info.id, info);
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
   const compare = useLists(s.page !== "map");
@@ -191,7 +193,7 @@ export function Frame() {
                     mapHandle.picture(
                       width,
                       height,
-                      fitView(around(info.lon, info.lat, 6000), width, height, 24),
+                      fitView(around(heart.lon, heart.lat, 6000), width, height, 24),
                     ),
                   city: cityName(s.city),
                   time: f.time(s.minute),
