@@ -38,6 +38,10 @@ const STEPS: Step[] = [
     command: ["python3", "tests/browser/broken.py", "44354"],
   },
   {
+    name: "an update of the app",
+    command: ["python3", "tests/browser/update.py", "44357"],
+  },
+  {
     name: "first picture, ten runs",
     command: ["python3", "tests/browser/first.py", "10", "44355"],
     slow: true,

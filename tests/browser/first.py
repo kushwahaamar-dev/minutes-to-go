@@ -5,7 +5,7 @@
 
 Each run is a cold start in a fresh browser context. Prints, per city, the median and the slowest of
 the time to the rough city and to the lit streets (milliseconds from the start of the navigation) and
-what the first load weighs without the street file and how much had arrived at each of the two pictures.
+what the first load weighs, up to the lit streets, without the street file and the list, and how much had arrived at each of the two pictures.
 The last line is the same as JSON, for `npm run check`. Exits 1 when a budget is broken.
 """
 import json, statistics, sys
@@ -31,14 +31,13 @@ def once(browser, url):
         "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 9_000_000 / 8,
     })
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-    urls, sizes, chunks, start = {}, {}, [], []
+    urls, chunks, start = {}, [], []
     def sent(e):
         urls[e["requestId"]] = e["request"]["url"]
         if not start:
             start.append(e["timestamp"])
     cdp.on("Network.requestWillBeSent", sent)
-    cdp.on("Network.loadingFinished", lambda e: sizes.__setitem__(e["requestId"], e["encodedDataLength"]))
-    cdp.on("Network.dataReceived", lambda e: chunks.append(((e["timestamp"] - start[0]) * 1000, e["encodedDataLength"])))
+    cdp.on("Network.dataReceived", lambda e: chunks.append(((e["timestamp"] - start[0]) * 1000, e["encodedDataLength"], urls.get(e["requestId"], ""))))
     page.goto(url, wait_until="commit")
     marks = {}
     for _ in range(300):
@@ -46,10 +45,10 @@ def once(browser, url):
         marks = dict(page.evaluate(MARKS))
         if "city:lit" in marks:
             break
-    first_load = sum(n for r, n in sizes.items() if "/streets/" not in urls.get(r, "") and "/lists/" not in urls.get(r, ""))
-    streets = sum(n for r, n in sizes.items() if "/streets/" in urls.get(r, ""))
     context.close()
-    arrived = lambda at: sum(n for t, n in chunks if at is not None and t <= at)
+    arrived = lambda at: sum(n for t, n, _ in chunks if at is not None and t <= at)
+    own = lambda at: sum(n for t, n, u in chunks if at is not None and t <= at and "/streets/" not in u and "/lists/" not in u)
+    first_load = own(marks.get("city:lit"))
     return marks.get("city:rough"), marks.get("city:lit"), first_load, arrived(marks.get("city:rough")), arrived(marks.get("city:lit"))
 
 

@@ -23,7 +23,11 @@ const store = createStore(deps, initialState(deps, address, city));
 connectHistory(store, cities, today);
 setInterval(store.tick, 30_000);
 
-const settled = () => store.get().page !== "map" || store.get().status !== "loading";
+/** The first picture is up: the streets are lit, or there will be none. */
+const settled = () => {
+  const s = store.get();
+  return s.page !== "map" || s.status === "failed" || s.reach !== null;
+};
 if (settled()) afterFirstPicture();
 else {
   const stop = store.subscribe(() => {
