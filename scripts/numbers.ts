@@ -78,6 +78,10 @@ async function city(id: string) {
       changed: list.list.changed,
     },
     listed: network.toilets.filter((t) => t.from === "list" && !t.urinalOnly).length,
+    unjoined: network.toilets.filter(
+      (t, i) => t.from === "list" && !t.urinalOnly && network.joint[i]! < 0,
+    ).length,
+    streetsMade: streets.made,
     streetKm: Math.round(network.lines.metres.reduce((a, b) => a + b, 0) / 1000),
     days,
   };

@@ -36,6 +36,11 @@ export interface Numbers {
     string,
     {
       listed: number;
+      /** Listed toilets that no street within reach joins. */
+      unjoined: number;
+      streetKm: number;
+      /** The date of the OpenStreetMap extract. */
+      streetsMade: string;
       days: Record<
         string,
         {
