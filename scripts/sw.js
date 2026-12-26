@@ -33,10 +33,13 @@ async function saved(name, request) {
 
 /** The network first, the saved copy when there is no network or it is too slow. */
 async function fresh(event, name, request, page, fallback) {
-  const later = fetch(event.request).then((response) => {
-    event.waitUntil(save(name, request, response.clone(), page));
-    return response;
-  });
+  // A list is asked of the server every time; the browser's own copy may be minutes old.
+  const later = fetch(event.request, page ? undefined : { cache: "no-cache" }).then(
+    (response) => {
+      event.waitUntil(save(name, request, response.clone(), page));
+      return response;
+    },
+  );
   later.catch(() => {});
   const slow = new Promise((resolve) => setTimeout(resolve, WAIT_MS, null));
   try {

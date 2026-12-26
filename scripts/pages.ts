@@ -106,6 +106,12 @@ export function pagesPlugin(): Plugin {
         const index = bundle["index.html"];
         if (index?.type !== "asset") throw new Error("no index.html in the bundle");
         const template = String(index.source);
+        // An address that is none of ours still opens the page, which then moves to a real one.
+        this.emitFile({
+          type: "asset",
+          fileName: "404.html",
+          source: stamp(template, all[0]!),
+        });
         for (const p of all.slice(1))
           this.emitFile({
             type: "asset",

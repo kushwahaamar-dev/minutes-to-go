@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
@@ -7,6 +7,7 @@ import { brotliCompressSync, constants } from "node:zlib";
  * Serves dist/ the way vercel.json says Vercel does: clean addresses, no trailing slash,
  * its headers (later rules win), brotli for text. The browser tests run against this.
  *   node scripts/serve.ts PORT
+ * With SERVE_LOG set to a file name, every request's path is added to it, one a line.
  */
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIST = join(ROOT, "dist");
@@ -46,6 +47,7 @@ const packed = new Map<string, Buffer>();
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   const path = decodeURIComponent(url.pathname);
+  if (process.env.SERVE_LOG) appendFileSync(process.env.SERVE_LOG, `${path}\n`);
   const redirect = (to: string) => {
     res.writeHead(308, { location: to + url.search });
     res.end();
@@ -61,8 +63,8 @@ createServer((req, res) => {
     if (new RegExp(`^${rule.source}$`).test(path))
       for (const h of rule.headers) headers[h.key.toLowerCase()] = h.value;
   if (!file) {
-    res.writeHead(404, { ...headers, "content-type": "text/plain; charset=utf-8" });
-    res.end("Not found");
+    res.writeHead(404, { ...headers, "content-type": TYPES[".html"]! });
+    res.end(readFileSync(join(DIST, "404.html")));
     return;
   }
   const ext = extname(file);

@@ -41,6 +41,8 @@ export class Marks {
       state: "out",
       small: t.urinalOnly,
     }));
+    // The order belongs to the toilets that were here before; the states of these come next.
+    this.order = [];
     this.version++;
   }
 
