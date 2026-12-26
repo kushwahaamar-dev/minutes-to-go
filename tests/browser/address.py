@@ -60,8 +60,12 @@ def main():
             assert city_of(page) == "Paris"
 
             box = page.locator(".mapview .canvas").bounding_box()
-            page.mouse.click(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5)
-            page.wait_for_timeout(2500)
+            # a tap on a toilet's mark opens the toilet, so try places until one is a street corner
+            for fx, fy in [(0.3, 0.3), (0.6, 0.35), (0.35, 0.65), (0.7, 0.7)]:
+                page.mouse.click(box["x"] + box["width"] * fx, box["y"] + box["height"] * fy)
+                page.wait_for_timeout(2000)
+                if "at=" in page.url:
+                    break
             assert "at=" in page.url, page.url
             assert page.locator(".sheet .corner").count() == 1
             before = page.url

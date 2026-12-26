@@ -152,7 +152,8 @@ def run(engine, base):
         assert city_of(page) == "Paris" and "/paris" in page.url, page.url
         page.go_forward()
         ready(page)
-        assert city_of(page) == "Berlin"
+        page.wait_for_timeout(1000)
+        assert city_of(page) == "Berlin", page.url
 
         # a second visit: the street files come from the saved copies, not from the server
         page.evaluate("navigator.serviceWorker.ready.then(() => true)")
