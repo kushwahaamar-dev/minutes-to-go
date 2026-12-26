@@ -16,6 +16,9 @@ const ROOT = new URL("..", import.meta.url).pathname;
 /** An ordinary Wednesday, none a public holiday in any city: the day the pages describe. */
 const WEEKDAY = "2026-12-23";
 
+/** Link previews need absolute addresses. The working address until the real one is chosen. */
+const SITE = "https://minutes-to-go.vercel.app";
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -35,7 +38,7 @@ function cities(): City[] {
 
 function head(page: PageContent, path: string): string {
   const picture = existsSync(join(ROOT, `public/share${path || "/home"}.png`))
-    ? `<meta property="og:image" content="/share${path || "/home"}.png" /><meta name="twitter:card" content="summary_large_image" />`
+    ? `<meta property="og:image" content="${SITE}/share${path || "/home"}.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="${esc(page.title)}" /><meta name="twitter:card" content="summary_large_image" />`
     : "";
   return [
     `<title>${esc(page.title)}</title>`,

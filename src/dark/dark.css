@@ -32,13 +32,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1) var(--s2);
-  font-size: var(--t-small);
+  gap: var(--s1) 6px;
+  font-size: 0.8125rem;
   color: var(--mute);
 }
 
 .dark .key span + .glyph {
-  margin-left: var(--s3);
+  margin-left: var(--s2);
 }
 
 .dark .key .lead {

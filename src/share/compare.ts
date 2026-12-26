@@ -23,15 +23,58 @@ export interface Compare {
   cities: readonly CompareCity[];
 }
 
-/** How many columns of cities give the biggest windows. Fewer columns win a tie. */
-function columns(count: number, most: number, box: Size, label: number) {
-  let best = { cols: 1, css: 0 };
-  for (let cols = 1; cols <= count; cols++) {
-    const rows = Math.ceil(count / cols);
-    const css = fitSize(most, box.width / cols - 24, box.height / rows - label - 20, 1);
-    if (css > best.css) best = { cols, css };
+interface Cell {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+const GAP = 24;
+/** Room for a city's name, whatever its list is like. */
+const LEAST = 110;
+
+/**
+ * Cities in shelves, as many to a shelf as give the biggest windows. On a shelf each city is
+ * as wide as its list is long, so that every window has the same size in every city.
+ */
+function shelves(counts: number[], box: Size, label: number) {
+  let best = { css: 0, cells: [] as Cell[] };
+  for (let perShelf = 1; perShelf <= counts.length; perShelf++) {
+    const shelfCount = Math.ceil(counts.length / perShelf);
+    const height = box.height / shelfCount;
+    const cells: Cell[] = [];
+    let css = Infinity;
+    for (let from = 0; from < counts.length; from += perShelf) {
+      const row = counts.slice(from, from + perShelf);
+      const room = Math.max(0, box.width - GAP * (row.length - 1) - LEAST * row.length);
+      const total = row.reduce((a, b) => a + b, 0);
+      let x = 0;
+      for (const n of row) {
+        const width = LEAST + (room * n) / total;
+        cells.push({ x, y: (from / perShelf) * height, width, height });
+        css = Math.min(css, fitSize(n, width, height - label - 20, 1));
+        x += width + GAP;
+      }
+    }
+    if (css > best.css) best = { css, cells };
   }
   return best;
+}
+
+/** The largest size up to `most` at which the text is no wider than `width`. */
+function fitFont(
+  g: CanvasRenderingContext2D,
+  text: string,
+  width: number,
+  most: number,
+  font: (px: number) => string,
+): number {
+  for (let px = most; px > 10; px--) {
+    g.font = font(px);
+    if (g.measureText(text).width <= width) return px;
+  }
+  return 10;
 }
 
 export function drawCompare(
@@ -66,27 +109,47 @@ export function drawCompare(
   g.textAlign = "left";
 
   const area = { width: width - pad * 2, height: height - head - pad };
-  const most = Math.max(...c.cities.map((city) => city.toilets.length));
   const label = wide ? 54 : 62;
-  const { cols, css } = columns(c.cities.length, most, area, label);
-  const rows = Math.ceil(c.cities.length / cols);
-  const cellW = area.width / cols;
-  const cellH = area.height / rows;
+  const { css, cells } = shelves(
+    c.cities.map((city) => city.toilets.length),
+    area,
+    label,
+  );
   c.cities.forEach((city, i) => {
-    const x = pad + (i % cols) * cellW;
-    const y = head + Math.floor(i / cols) * cellH;
+    const cell = cells[i]!;
+    const x = pad + cell.x;
+    const y = head + cell.y;
     g.fillStyle = p.ink;
-    g.font = fonts.text(TYPE.text.strong, Math.min(30, Math.max(15, cellW / 7)));
+    g.font = fonts.text(
+      TYPE.text.strong,
+      fitFont(
+        g,
+        city.name,
+        cell.width,
+        wide ? 26 : 30,
+        fonts.text.bind(null, TYPE.text.strong),
+      ),
+    );
     g.fillText(city.name, x, y + 22);
     g.fillStyle = p.mute;
-    g.font = fonts.plain(TYPE.plain.plain, Math.min(22, Math.max(12, cellW / 11)));
-    g.fillText(capital(w.dark.of(f, city.open, city.toilets.length)), x, y + label - 12);
+    const figure = capital(w.dark.of(f, city.open, city.toilets.length));
+    g.font = fonts.plain(
+      TYPE.plain.plain,
+      fitFont(
+        g,
+        figure,
+        cell.width,
+        wide ? 18 : 22,
+        fonts.plain.bind(null, TYPE.plain.plain),
+      ),
+    );
+    g.fillText(figure, x, y + label - 14);
     paintFront(
       g,
       city.toilets,
       city.states,
       p,
-      { x, y: y + label, width: cellW - 24, height: cellH - label - 20 },
+      { x, y: y + label, width: cell.width, height: cell.height - label - 20 },
       css,
     );
   });

@@ -42,7 +42,6 @@ export interface Layout {
   rows: number;
   /** Columns that hold a window: the last may be shorter. */
   used: number;
-  left: number;
   top: number;
   /** The space the windows take up. */
   width: number;
@@ -65,7 +64,6 @@ export function layoutOf(
     cols,
     rows,
     used,
-    left: Math.max(0, Math.floor((box.width - width) / 2)),
     top: Math.max(0, Math.floor(((box.height ?? height) - height) / 2)),
     width,
     height,
@@ -97,7 +95,7 @@ export const cellOf = (layout: Layout, slot: number) => {
   const col = Math.floor(slot / layout.rows);
   const row = slot % layout.rows;
   return {
-    x: layout.left + col * (layout.size.w + layout.size.gx),
+    x: col * (layout.size.w + layout.size.gx),
     y: layout.top + row * (layout.size.h + layout.size.gy),
   };
 };
@@ -105,7 +103,7 @@ export const cellOf = (layout: Layout, slot: number) => {
 /** The place whose window (and the gap after it) holds the point, or -1. */
 export function slotAt(layout: Layout, count: number, x: number, y: number): number {
   const { size } = layout;
-  const col = Math.floor((x - layout.left) / (size.w + size.gx));
+  const col = Math.floor(x / (size.w + size.gx));
   const row = Math.floor((y - layout.top) / (size.h + size.gy));
   if (col < 0 || row < 0 || col >= layout.used || row >= layout.rows) return -1;
   const slot = col * layout.rows + row;
