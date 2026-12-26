@@ -4,7 +4,7 @@
  */
 import { crossAt, lengthMetres, mercator, SegmentGrid } from "./geo.ts";
 import type { Graph } from "./graph.ts";
-import { classify, isDropped, isSquare, type Walkable } from "./rules.ts";
+import { classify, isDropped, isSquare, LEVEL_ONLY, type Walkable } from "./rules.ts";
 import type { OsmPoint, OsmSquare, OsmWay } from "./source.ts";
 
 export interface Source {
@@ -183,13 +183,7 @@ export function prepare(src: Source, mpu: number): Prepared {
 
   // 1. keep what people walk on, cut at the border and at closed gates
   const pieces: Piece[] = [];
-  for (const w of src.ways) {
-    const way = classify(w.tags);
-    if (way === null) continue;
-    if (isDropped(way)) {
-      dropped.set(way.drop, (dropped.get(way.drop) ?? 0) + 1);
-      continue;
-    }
+  const kept = (w: OsmWay, way: Walkable) => {
     const x: number[] = [];
     const y: number[] = [];
     for (const [lon, lat] of w.xy) {
@@ -197,11 +191,36 @@ export function prepare(src: Source, mpu: number): Prepared {
       x.push(px);
       y.push(py);
     }
-    if (x.length !== w.nodes.length) continue;
+    if (x.length !== w.nodes.length) return;
     for (const c of clip(border, w.nodes, x, y))
       for (const part of splitAtGates(c, blocked))
         pieces.push({ id: w.id, ...part, way });
+  };
+  const levelOnly: OsmWay[] = [];
+  const layered = new Map<number, number>();
+  for (const w of src.ways) {
+    const way = classify(w.tags);
+    if (way === null) continue;
+    if (isDropped(way)) {
+      if (way.drop === LEVEL_ONLY) levelOnly.push(w);
+      else dropped.set(way.drop, (dropped.get(way.drop) ?? 0) + 1);
+      continue;
+    }
+    if (way.layer !== 0) {
+      layered.set(w.nodes[0]!, way.layer);
+      layered.set(w.nodes.at(-1)!, way.layer);
+    }
+    kept(w, way);
   }
+  // A way with only a level is indoors, except the ramp that meets the end of an underpass or a bridge.
+  let indoors = 0;
+  for (const w of levelOnly) {
+    const ramp = layered.get(w.nodes[0]!) ?? layered.get(w.nodes.at(-1)!);
+    const way = ramp === undefined ? null : classify(w.tags, ramp);
+    if (way !== null && !isDropped(way)) kept(w, way);
+    else indoors++;
+  }
+  if (indoors) dropped.set(LEVEL_ONLY, indoors);
 
   // 2. which nodes are joints
   const ends = new Map<number, number>();

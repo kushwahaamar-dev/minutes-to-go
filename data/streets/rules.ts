@@ -12,6 +12,11 @@ export interface Walkable {
   name: string;
 }
 
+/** Why a way is dropped when it is a road nobody may walk along. */
+export const CARS_ONLY = "cars only";
+/** Why a way is dropped when its only sign of being indoors is a level other than 0. */
+export const LEVEL_ONLY = "level only";
+
 export type Dropped = { drop: string };
 
 const PATHS = new Set(["footway", "path", "track", "bridleway", "cycleway"]);
@@ -33,6 +38,7 @@ const MAINS = new Set([
   "trunk",
   "trunk_link",
 ]);
+const MOTORWAYS = new Set(["motorway", "motorway_link"]);
 const FOOT_YES = new Set(["yes", "designated", "permissive"]);
 const NO_FOOT = new Set([
   "no",
@@ -85,8 +91,11 @@ const hasPavement = (t: Tags): boolean =>
     (k) => t[k] !== undefined && SIDEWALK_TAG.has(t[k]!),
   );
 
-/** null: not a way for people at all. */
-export function classify(t: Tags): Walkable | Dropped | null {
+/**
+ * null: not a way for people at all. A way that only has a `level` is taken to be indoors, unless
+ * `ramp` says it continues an underpass or a bridge, and which layer that one is on.
+ */
+export function classify(t: Tags, ramp = 0): Walkable | Dropped | null {
   const hw = t.highway;
   if (hw === undefined) return null;
   let kind: Kind;
@@ -94,7 +103,7 @@ export function classify(t: Tags): Walkable | Dropped | null {
   if (hw === "steps") [kind, role] = ["steps", "steps"];
   else if (PATHS.has(hw)) [kind, role] = ["path", "path"];
   else if (STREETS.has(hw)) [kind, role] = ["street", "road"];
-  else if (MAINS.has(hw)) [kind, role] = ["main", "road"];
+  else if (MAINS.has(hw) || MOTORWAYS.has(hw)) [kind, role] = ["main", "road"];
   else if (hw === "corridor") return { drop: "indoor" };
   else return null;
 
@@ -113,13 +122,15 @@ export function classify(t: Tags): Walkable | Dropped | null {
     return { drop: "access" };
   if (t.indoor === "yes" || t.indoor === "room" || t.indoor === "area")
     return { drop: "indoor" };
-  const layer = layerOf(t);
+  let layer = layerOf(t);
   if (
     words(t.level).some((w) => Number(w) !== 0) &&
     layer === 0 &&
     t.tunnel === undefined
-  )
-    return { drop: "indoor" };
+  ) {
+    if (ramp === 0) return { drop: LEVEL_ONLY };
+    layer = ramp;
+  }
   if (
     hw === "service" &&
     (t.service === "driveway" ||
@@ -128,7 +139,8 @@ export function classify(t: Tags): Walkable | Dropped | null {
   )
     return { drop: "driveway" };
   if (road && !footOk) {
-    if (t.motorroad === "yes" || t.expressway === "yes") return { drop: "cars only" };
+    if (MOTORWAYS.has(hw) || t.motorroad === "yes" || t.expressway === "yes")
+      return { drop: CARS_ONLY };
     const none = (k: string) => t[k] === "no" || t[k] === "none";
     if (
       kind === "main" &&

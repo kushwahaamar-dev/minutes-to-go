@@ -7,6 +7,7 @@
 import { renameSync, writeFileSync } from "node:fs";
 import { writeStreets } from "../../src/city/write.ts";
 import type { Streets } from "../../src/core/types.ts";
+import { barriersOf } from "./barriers.ts";
 import { groundOf } from "./ground.ts";
 import { mercator, metresPerUnit } from "./geo.ts";
 import { loadExtract } from "./load.ts";
@@ -36,12 +37,34 @@ export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
     lines,
     names,
     ground: groundOf(extract.ground, mpu),
-    barriers: { first: new Uint32Array(1), x: new Int32Array(0), y: new Int32Array(0) },
+    barriers: barriersOf(extract.ways, mpu, boundsOf(border)),
     labels,
     spots: spotsOf(extract, lines, names, labels, mpu, maxStreets),
     mapped: mappedToilets(extract),
   };
   return { streets, net, extract, mpu };
+}
+
+/** The box of the border in map units, or null when there is none. */
+function boundsOf(
+  border: [number, number][][][] | null,
+): [number, number, number, number] | null {
+  if (!border) return null;
+  const box: [number, number, number, number] = [
+    Infinity,
+    Infinity,
+    -Infinity,
+    -Infinity,
+  ];
+  for (const poly of border)
+    for (const [lon, lat] of poly[0]!) {
+      const [x, y] = mercator(lon, lat);
+      box[0] = Math.min(box[0], x);
+      box[1] = Math.min(box[1], y);
+      box[2] = Math.max(box[2], x);
+      box[3] = Math.max(box[3], y);
+    }
+  return box;
 }
 
 async function main() {

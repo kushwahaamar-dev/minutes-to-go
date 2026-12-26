@@ -24,7 +24,8 @@ from shapely.prepared import prep
 HIGHWAYS = {
     "footway", "path", "track", "bridleway", "cycleway", "pedestrian", "steps", "residential",
     "living_street", "service", "unclassified", "road", "tertiary", "tertiary_link", "secondary",
-    "secondary_link", "primary", "primary_link", "trunk", "trunk_link", "corridor",
+    "secondary_link", "primary", "primary_link", "trunk", "trunk_link", "corridor", "motorway",
+    "motorway_link",
 }
 WAY_TAGS = {
     "highway", "name", "area", "access", "foot", "indoor", "level", "layer", "bridge", "tunnel",
@@ -57,6 +58,17 @@ WATER_LANDUSE = {"reservoir", "basin"}
 
 def gone(t):
     return any(k.split(":")[0] in GONE for k in t)
+
+
+def covered(t):
+    """Water you cannot see from the street: a culvert, a canal under a boulevard."""
+    layer = t.get("layer", "0")
+    return (
+        t.get("tunnel", "no") != "no"
+        or t.get("covered", "no") != "no"
+        or t.get("location") in ("underground", "underwater")
+        or layer.lstrip("-").isdigit() and int(layer) < 0
+    )
 
 
 class Frame:
@@ -147,6 +159,8 @@ def main():
                 continue
             keep = None
             if t.get("natural") == "water" or t.get("waterway") == "riverbank" or t.get("landuse") in WATER_LANDUSE:
+                if covered(t):
+                    continue
                 keep = "water"
             elif (
                 t.get("leisure") in GREEN_LEISURE

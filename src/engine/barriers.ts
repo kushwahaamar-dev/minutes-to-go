@@ -1,15 +1,20 @@
-import type { Ground } from "../core/types.ts";
+import type { Ground, Polylines } from "../core/types.ts";
 
 const CHUNK = 32;
 
-/** The edges of all water, grouped so that a short segment can skip nearly all of them. */
-export class Water {
+/**
+ * Edges nobody walks across: the shores of water, and roads cars only. They are grouped so that
+ * a short segment can skip nearly all of them.
+ */
+export class Barriers {
   private readonly xs: Int32Array[] = [];
   private readonly ys: Int32Array[] = [];
-  /** Per ring, per chunk of edges: minx, miny, maxx, maxy. */
+  /** Per line, true when its last point joins back to its first. */
+  private readonly closed: boolean[] = [];
+  /** Per line, per chunk of edges: minx, miny, maxx, maxy. */
   private readonly boxes: Int32Array[] = [];
 
-  constructor(ground: Ground[]) {
+  constructor(ground: Ground[], roads: Polylines) {
     for (const g of ground) {
       if (g.kind !== "water") continue;
       for (const ring of g.rings) {
@@ -21,35 +26,47 @@ export class Water {
           x[i] = ring[2 * i]!;
           y[i] = ring[2 * i + 1]!;
         }
-        const chunks = Math.ceil(n / CHUNK);
-        const box = new Int32Array(chunks * 4);
-        for (let c = 0; c < chunks; c++) {
-          let x0 = Infinity;
-          let y0 = Infinity;
-          let x1 = -Infinity;
-          let y1 = -Infinity;
-          // An edge runs from point i to the next one, so a chunk's box includes one more point.
-          for (let i = c * CHUNK; i <= Math.min(n, (c + 1) * CHUNK); i++) {
-            const p = i % n;
-            x0 = Math.min(x0, x[p]!);
-            x1 = Math.max(x1, x[p]!);
-            y0 = Math.min(y0, y[p]!);
-            y1 = Math.max(y1, y[p]!);
-          }
-          box.set([x0, y0, x1, y1], c * 4);
-        }
-        this.xs.push(x);
-        this.ys.push(y);
-        this.boxes.push(box);
+        this.add(x, y, true);
       }
     }
+    for (let l = 0; l < roads.first.length - 1; l++) {
+      const lo = roads.first[l]!;
+      const hi = roads.first[l + 1]!;
+      if (hi - lo >= 2) this.add(roads.x.slice(lo, hi), roads.y.slice(lo, hi), false);
+    }
+  }
+
+  private add(x: Int32Array, y: Int32Array, closed: boolean): void {
+    const n = x.length;
+    const edges = closed ? n : n - 1;
+    const chunks = Math.ceil(edges / CHUNK);
+    const box = new Int32Array(chunks * 4);
+    for (let c = 0; c < chunks; c++) {
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      // An edge runs from point i to the next one, so a chunk's box includes one more point.
+      for (let i = c * CHUNK; i <= Math.min(edges, (c + 1) * CHUNK); i++) {
+        const p = i % n;
+        x0 = Math.min(x0, x[p]!);
+        x1 = Math.max(x1, x[p]!);
+        y0 = Math.min(y0, y[p]!);
+        y1 = Math.max(y1, y[p]!);
+      }
+      box.set([x0, y0, x1, y1], c * 4);
+    }
+    this.xs.push(x);
+    this.ys.push(y);
+    this.closed.push(closed);
+    this.boxes.push(box);
   }
 
   get empty(): boolean {
     return this.xs.length === 0;
   }
 
-  /** Whether the straight walk from one point to another crosses the edge of any water. */
+  /** Whether the straight walk from one point to another crosses any of them. */
   crosses(ax: number, ay: number, bx: number, by: number): boolean {
     const minx = Math.min(ax, bx);
     const maxx = Math.max(ax, bx);
@@ -60,6 +77,7 @@ export class Water {
       const x = this.xs[r]!;
       const y = this.ys[r]!;
       const n = x.length;
+      const edges = this.closed[r]! ? n : n - 1;
       for (let c = 0; c < box.length; c += 4) {
         if (
           box[c]! > maxx ||
@@ -69,7 +87,7 @@ export class Water {
         )
           continue;
         const from = (c / 4) * CHUNK;
-        for (let i = from; i < Math.min(n, from + CHUNK); i++) {
+        for (let i = from; i < Math.min(edges, from + CHUNK); i++) {
           const j = i + 1 === n ? 0 : i + 1;
           if (intersect(ax, ay, bx, by, x[i]!, y[i]!, x[j]!, y[j]!)) return true;
         }

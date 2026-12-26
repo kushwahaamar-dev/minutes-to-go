@@ -1,6 +1,6 @@
 import type { CityList, Lines, Network, Streets, Toilet } from "../core/types.ts";
 import { metresPerUnit, project } from "./geo.ts";
-import { Water } from "./water.ts";
+import { Barriers } from "./barriers.ts";
 
 /** A toilet is joined to a street at most this far away. */
 export const SNAP_METRES = 60;
@@ -125,8 +125,8 @@ interface Cut {
 }
 
 /**
- * Joins every toilet to the nearest street within 60 m, never across water, and cuts the
- * street there. Joints that already exist keep their numbers; new ones follow them.
+ * Joins every toilet to the nearest street within 60 m, never across water or a road cars
+ * only, and cuts the street there. Joints that already exist keep their numbers; new ones follow them.
  */
 export function buildNetwork(streets: Streets, list: CityList): Network {
   const { lines } = streets;
@@ -142,12 +142,14 @@ export function buildNetwork(streets: Streets, list: CityList): Network {
   });
 
   const reach = SNAP_METRES / scale;
-  const water = new Water(streets.ground);
+  const barriers = new Barriers(streets.ground, streets.barriers);
   const hits = candidates(lines, tx, ty, reach);
   const chosen = new Array<Hit | undefined>(n);
   for (const [t, list] of hits) {
     list.sort((p, q) => p.d2 - q.d2);
-    chosen[t] = list.find((h) => water.empty || !water.crosses(tx[t]!, ty[t]!, h.x, h.y));
+    chosen[t] = list.find(
+      (h) => barriers.empty || !barriers.crosses(tx[t]!, ty[t]!, h.x, h.y),
+    );
   }
 
   const jointCount = streets.joints.x.length;
