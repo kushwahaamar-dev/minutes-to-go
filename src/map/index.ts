@@ -148,19 +148,20 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   });
   element.appendChild(overlay);
 
-  const font = new FontFace(
-    "Schibsted Grotesk",
-    `url(${import.meta.env.BASE_URL}fonts/schibsted.woff2)`,
-    { weight: "400 700" },
-  );
-  const ready = font
-    .load()
-    .then((face) => {
-      document.fonts.add(face);
-      furniture.labels.invalidate();
-      host.redraw();
-    })
-    .catch(() => undefined);
+  /**
+   * The page declares the typeface in two files, by the letters each holds. Asking for the letters
+   * of the names about to be drawn loads the second one only when some name needs it.
+   */
+  const loadNames = (text = "") =>
+    document.fonts
+      .load('500 12px "Schibsted Grotesk"', text)
+      .then(() => {
+        furniture.labels.invalidate();
+        host.redraw();
+      })
+      .catch(() => undefined);
+  const ready = loadNames();
+  const namesOf = (labels: { text: string }[]) => labels.map((l) => l.text).join("");
 
   const bounds = (): Bounds | undefined => stage.geometry?.bounds;
 
@@ -174,6 +175,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       stage.setCity(coarse.ground, coarseNetwork(coarse));
       furniture.marks.setToilets([]);
       furniture.labels.setLabels(coarse.labels);
+      void loadNames(namesOf(coarse.labels));
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewOf(bounds()!, 24).zoom - 1));
@@ -186,6 +188,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
       furniture.labels.setLabels(streets.labels);
+      void loadNames(namesOf(streets.labels));
       furniture.choice = {};
       build();
       const view = viewOf(bounds()!, 24);

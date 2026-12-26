@@ -81,7 +81,7 @@ def headers_are_vercels(base):
     config = json.loads((ROOT / "vercel.json").read_text())
     got = urllib.request.urlopen(base + "/paris").headers
     for rule in config["headers"]:
-        if rule["source"] == "/(.*)":
+        if rule["source"].startswith("/((?!"):
             for h in rule["headers"]:
                 assert got[h["key"]] == h["value"], (h["key"], got[h["key"]])
     for path, needle in (("/assets/" + next((ROOT / "dist/assets").glob("*.css")).name, "immutable"), ("/lists/paris.json", "max-age=300")):

@@ -7,7 +7,7 @@
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!fonts/|streets/|lists/|numbers\\.json).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -17,7 +17,7 @@
         { "key": "Referrer-Policy", "value": "no-referrer" },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+          "value": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }

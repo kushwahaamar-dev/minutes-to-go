@@ -13,7 +13,8 @@ const config = JSON.parse(readFileSync("vercel.json", "utf8")) as {
 const rule = (source: string) => config.headers.find((r) => r.source === source)!;
 const header = (source: string, key: string) =>
   rule(source).headers.find((h) => h.key === key)?.value;
-const everything = "/(.*)";
+/** Pages, code and the service worker: everything that runs. Typefaces and data carry no policy. */
+const everything = "/((?!fonts/|streets/|lists/|numbers\\.json).*)";
 
 describe("vercel.json", () => {
   it("serves clean addresses and nothing but static files", () => {

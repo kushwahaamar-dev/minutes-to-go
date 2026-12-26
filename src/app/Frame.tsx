@@ -3,19 +3,17 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
 import { Corner, ToiletCard } from "../corner/index.ts";
-import { Dark } from "../dark/index.ts";
 import { Filters } from "../filters/index.ts";
 import { Find, locate } from "../find/index.ts";
 import { STALE_DAYS, DEAD_DAYS, listAgeDays } from "../hours/index.ts";
-import { How } from "../how/index.ts";
 import { Load, Offline } from "../load/index.ts";
+import { useLazy } from "../load/lazy.ts";
 import { paperAt } from "../look/index.ts";
 import { MapView } from "../map/MapView.tsx";
 import { around } from "../map/framing.ts";
 import type { CityMap, Insets } from "../map/index.ts";
 import { fitView } from "../map/view.ts";
 import { Sentence } from "../sentence/index.ts";
-import { Share } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
 import { cityName } from "../words/index.ts";
 import { cityBounds, listedIndexes } from "./derive.ts";
@@ -88,6 +86,9 @@ export function Frame() {
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
   const compare = useLists(s.page !== "map");
+  const darkPage = useLazy(() => import("../dark/index.ts"), s.page === "after-dark");
+  const howPage = useLazy(() => import("../how/index.ts"), s.page === "how");
+  const sharePart = useLazy(() => import("../share/index.ts"), s.sheet === "share");
 
   useEffect(() => {
     document.documentElement.dataset.page = s.page;
@@ -120,24 +121,28 @@ export function Frame() {
     return (
       <SpeechContext.Provider value={t}>
         <Back />
-        <Dark
-          cities={compare.lists}
-          numbers={compare.numbers}
-          date={s.today}
-          onNight={setDarkPageNight}
-        />
+        {darkPage && (
+          <darkPage.Dark
+            cities={compare.lists}
+            numbers={compare.numbers}
+            date={s.today}
+            onNight={setDarkPageNight}
+          />
+        )}
       </SpeechContext.Provider>
     );
   if (s.page === "how")
     return (
       <SpeechContext.Provider value={t}>
         <Back />
-        <How
-          lists={
-            compare.lists &&
-            compare.lists.map((c) => ({ id: c.id, name: c.name, info: c.list.list }))
-          }
-        />
+        {howPage && (
+          <howPage.How
+            lists={
+              compare.lists &&
+              compare.lists.map((c) => ({ id: c.id, name: c.name, info: c.list.list }))
+            }
+          />
+        )}
       </SpeechContext.Provider>
     );
 
@@ -181,27 +186,29 @@ export function Frame() {
     if (sheet === "filters") return filtersBlock;
     if (sheet === "share")
       return (
-        <Share
-          cityName={cityName(s.city)}
-          link={location.href}
-          picture={
-            mapHandle && s.reach
-              ? {
-                  map: (width, height) =>
-                    mapHandle.picture(
-                      width,
-                      height,
-                      fitView(around(info.lon, info.lat, 6000), width, height, 24),
-                    ),
-                  city: cityName(s.city),
-                  time: f.time(s.minute),
-                  open: f.number(reachOpen),
-                  listed: f.number(listed.length),
-                  dark: s.dark,
-                }
-              : null
-          }
-        />
+        sharePart && (
+          <sharePart.Share
+            cityName={cityName(s.city)}
+            link={location.href}
+            picture={
+              mapHandle && s.reach
+                ? {
+                    map: (width, height) =>
+                      mapHandle.picture(
+                        width,
+                        height,
+                        fitView(around(info.lon, info.lat, 6000), width, height, 24),
+                      ),
+                    city: cityName(s.city),
+                    time: f.time(s.minute),
+                    open: f.number(reachOpen),
+                    listed: f.number(listed.length),
+                    dark: s.dark,
+                  }
+                : null
+            }
+          />
+        )
       );
     if (sheet === "toilet" && chosen && s.list)
       return (
