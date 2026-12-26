@@ -7,12 +7,14 @@ import {
   mercatorX,
   mercatorY,
   project,
+  unproject,
   type Bounds,
+  type Camera,
   type View,
 } from "./view.ts";
 
 /** World units in one metre at this latitude. */
-const unitsPerMetre = (lat: number) =>
+export const unitsPerMetre = (lat: number) =>
   WORLD / (40075016.686 * Math.cos((lat * Math.PI) / 180));
 
 /** A square of `metres` across, round a point. */
@@ -94,4 +96,21 @@ export function allInSight(
     const [px, py] = onScreen(view, frame, p.x, p.y);
     return px >= x0 + pad && px <= x1 - pad && py >= y0 + pad && py <= y1 - pad;
   });
+}
+
+/** The box of what the camera shows in the part nothing covers, widened to hold a point. */
+export function withView(
+  cam: Camera,
+  frame: Frame,
+  point: { x: number; y: number },
+): Bounds {
+  const [x0, y0, x1, y1] = free(frame);
+  const [ax, ay] = unproject(cam, x0, y0);
+  const [bx, by] = unproject(cam, x1, y1);
+  return {
+    x0: Math.min(ax, point.x),
+    y0: Math.min(ay, point.y),
+    x1: Math.max(bx, point.x),
+    y1: Math.max(by, point.y),
+  };
 }

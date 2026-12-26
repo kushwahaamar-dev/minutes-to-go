@@ -1,12 +1,12 @@
 import { emptiness } from "./empty.ts";
 import { LINE_KINDS, WORLD } from "../core/types.ts";
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
-import { allInSight, viewFor, type Frame } from "./framing.ts";
+import { allInSight, holding, viewFor, withView, type Frame } from "./framing.ts";
 import type { Insets } from "./host.ts";
 import type { CityMap, MapStats, Tap } from "./index.ts";
-import { Labels } from "./labels.ts";
-import { Marks } from "./marks.ts";
-import { paintOverlay, type Choice, type Furniture } from "./paint.ts";
+import type { Box } from "./labels.ts";
+import { knownNames } from "./known.ts";
+import { coveredBy, furnish, paintOverlay, type Choice } from "./paint.ts";
 import { widthAt, type MapTheme } from "./theme.ts";
 import { walkMetres } from "./stage.ts";
 import {
@@ -92,7 +92,6 @@ function drawCity(
     if (!p) paths.set(key, (p = new Path2D()));
     return p;
   };
-  const tone = new Path2D();
   const margin = 20;
   for (let i = 0; i < lines.a.length; i++) {
     const kind = lines.kind[i]!;
@@ -129,10 +128,6 @@ function drawCity(
         const p = path(tier, kind);
         p.moveTo(px, py);
         p.lineTo(qx, qy);
-        if (tier === "lit" && kind !== 2 && kind !== 3) {
-          tone.moveTo(px, py);
-          tone.lineTo(qx, qy);
-        }
       }
       along += step;
       px = qx;
@@ -142,25 +137,6 @@ function drawCity(
 
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const strength = Math.max(
-    0,
-    Math.min(
-      1,
-      (theme.tone.toZoom - cam.zoom) / (theme.tone.toZoom - theme.tone.fromZoom),
-    ),
-  );
-  if (strength > 0) {
-    ctx.globalAlpha = theme.tone.alpha * strength;
-    ctx.strokeStyle = theme.tone.color;
-    ctx.lineWidth =
-      Math.max(
-        theme.lit.floorPx,
-        widthAt(theme.widths.street, cam.zoom) * theme.lit.scale,
-      ) +
-      2 * theme.tone.px;
-    ctx.stroke(tone);
-    ctx.globalAlpha = 1;
-  }
   fill("water");
   for (const tier of ["quiet", "unsure", "lit"] as const) {
     const t = theme[tier];
@@ -171,7 +147,11 @@ function drawCity(
       if (name !== tier) continue;
       const w = widthAt(theme.widths[LINE_KINDS[Number(kind)]!], cam.zoom) * t.scale;
       const clamped = tier === "unsure" ? Math.min(w, theme.unsure.maxPx) : w;
-      ctx.lineWidth = Math.max(clamped, t.floorPx);
+      ctx.lineWidth = Math.max(
+        clamped,
+        t.floorPx,
+        t.floorDevicePx / (window.devicePixelRatio || 1),
+      );
       ctx.globalAlpha = ink(theme, tier, clamped);
       ctx.stroke(p);
     }
@@ -191,7 +171,8 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
   canvas.setAttribute("aria-hidden", "true");
   element.appendChild(canvas);
   const ctx = canvas.getContext("2d")!;
-  const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
+  const furniture = furnish();
+  let chrome: Box[] = [];
   const taps = new Set<(tap: Tap) => void>();
   const watch = emptiness();
   let streets: Streets | undefined;
@@ -210,11 +191,17 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     insets,
   });
 
-  const paint = (target: CanvasRenderingContext2D, cam: Camera, choice: Choice) => {
+  const paint = (
+    target: CanvasRenderingContext2D,
+    cam: Camera,
+    choice: Choice,
+    screen = false,
+  ) => {
     if (!streets || !network || !need) return;
     drawCity(target, cam, look, streets, network, reach, need);
-    paintOverlay(target, cam, { ...furniture, choice }, look);
-    watch.look(furniture.marks, cam, need);
+    const clear = screen ? [...chrome, ...coveredBy(cam.width, cam.height, insets)] : [];
+    paintOverlay(target, cam, { ...furniture, choice, clear }, look);
+    watch.look(furniture.marks, cam, need, insets);
   };
 
   const draw = () => {
@@ -225,7 +212,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paint(ctx, cameraOf(view, width, height), furniture.choice);
+    paint(ctx, cameraOf(view, width, height), furniture.choice, true);
   };
   const later = () => {
     if (!queued) queued = requestAnimationFrame(draw);
@@ -267,7 +254,10 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       reach = undefined;
       bounds = boundsOf(net.joints.x, net.joints.y);
       furniture.marks.setToilets(net.toilets);
-      furniture.labels.setLabels(next.labels);
+      furniture.labels.setLabels([
+        ...knownNames(next.city, next.labels, next.spots),
+        ...next.labels,
+      ]);
       furniture.choice = {};
       go(viewFor(open ?? bounds, frame(), open ? 0 : 24));
     },
@@ -297,9 +287,28 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       insets = next;
       later();
     },
+    keepClear(boxes) {
+      chrome = boxes;
+      later();
+    },
     fit(box, padding = 24) {
       const b = box ?? bounds;
       if (b) go(viewFor(b, frame(), padding));
+    },
+    showWithView(toilet) {
+      const at = furniture.marks.at(toilet);
+      if (at)
+        go(
+          viewFor(
+            withView(cameraOf(view, frame().width, frame().height), frame(), at),
+            frame(),
+            24,
+          ),
+        );
+    },
+    showOpen() {
+      const ones = furniture.marks.openOnes();
+      if (ones.length) go(viewFor(holding(ones, 300), frame(), 56));
     },
     reveal(points, box, padding = 56) {
       if (!allInSight(view, frame(), points, padding / 2))

@@ -6,8 +6,12 @@ import { WORLD } from "../core/types.ts";
 type Kind = Label["kind"];
 
 /** Names on the map at once: few enough that none gets lost among the streets. */
-const MOST_ON_PHONE = 12;
-const MOST_ON_LAPTOP = 18;
+const MOST_ON_PHONE = 6;
+const MOST_ON_LAPTOP = 10;
+
+/** The water and the places a visitor knows (`known.ts`) are named from this zoom to that one. */
+const KNOWN_FROM = 9;
+const KNOWN_UNTIL = 19;
 
 /**
  * Each square of this many pixels, at the zoom in steps of a half, shows its most important
@@ -17,11 +21,11 @@ const MOST_ON_LAPTOP = 18;
 const CELL_PHONE = 170;
 const CELL_LAPTOP = 170;
 
-/** The two buttons at the top right of the map: names keep out of their corner. */
-const CONTROLS = { width: 64, height: 120 };
-
 /** Room kept free round a name and between names, in pixels. */
 const MARGIN = 5;
+
+/** A name is drawn whole or not at all: its halo stays this far from the edge of the map. */
+const EDGE = 6;
 
 /** Left, top, right, bottom in CSS pixels. */
 export type Box = [number, number, number, number];
@@ -39,10 +43,32 @@ interface Item {
   label: Label;
   name: string;
   width: number;
+  known: boolean;
 }
 
-const overlaps = (a: Box, b: Box) =>
+const isKnown = (label: Label) => "known" in label;
+
+export const overlaps = (a: Box, b: Box) =>
   a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+/** Places beside a point where a name may stand, nearest first. */
+const around = (w: number, h: number): (readonly [number, number])[] => {
+  const up = h * 1.5 + 4;
+  const side = w / 2 + 12;
+  return [
+    [0, 0],
+    [0, -up],
+    [0, up],
+    [side, 0],
+    [-side, 0],
+    [side * 0.7, -up],
+    [-side * 0.7, -up],
+    [side * 0.7, up],
+    [-side * 0.7, up],
+    [0, -2 * up],
+    [0, 2 * up],
+  ];
+};
 
 /** Names from the city file, none touching another or a mark, the important ones first. */
 export class Labels {
@@ -52,7 +78,12 @@ export class Labels {
 
   setLabels(labels: Label[]) {
     this.items = labels
-      .map((label) => ({ label, name: plainName(label.text), width: 0 }))
+      .map((label) => ({
+        label,
+        name: isKnown(label) ? label.text : plainName(label.text),
+        width: 0,
+        known: isKnown(label),
+      }))
       .sort(
         (a, b) =>
           a.label.rank - b.label.rank ||
@@ -62,8 +93,8 @@ export class Labels {
     this.chosen = { key: "", items: [] };
   }
 
-  private font(theme: MapTheme, kind: Kind): string {
-    const weight = kind === "district" ? 650 : 500;
+  private font(theme: MapTheme, kind: Kind, known = false): string {
+    const weight = kind === "district" || known ? 650 : 500;
     const style = kind === "water" ? "italic " : "";
     return `${style}${weight} ${theme.labels.sizes[kind]}px ${theme.labels.font}`;
   }
@@ -73,7 +104,7 @@ export class Labels {
     if (key === this.measured) return;
     this.measured = key;
     for (const item of this.items) {
-      ctx.font = this.font(theme, item.label.kind);
+      ctx.font = this.font(theme, item.label.kind, item.known);
       item.width = ctx.measureText(item.name).width;
     }
   }
@@ -95,6 +126,10 @@ export class Labels {
     const items: Item[] = [];
     for (const item of this.items) {
       const { label } = item;
+      if (item.known) {
+        if (bucket >= KNOWN_FROM && bucket <= KNOWN_UNTIL) items.push(item);
+        continue;
+      }
       if (bucket < t.from[label.kind] + label.rank * t.rankStep) continue;
       if (label.kind === "district" && bucket > t.districtUntil) continue;
       const square = `${Math.floor(label.x / cell)},${Math.floor(label.y / cell)}`;
@@ -106,12 +141,17 @@ export class Labels {
     return items;
   }
 
+  /**
+   * Draws the names that fit and returns the room each took. A name is drawn whole or not at all:
+   * it keeps clear of every box in `avoid` (marks, the corner, the credit, the buttons, the sheet),
+   * of the other names and of the edges of the map.
+   */
   paint(
     ctx: CanvasRenderingContext2D,
     cam: Camera,
     theme: MapTheme,
     avoid: readonly Box[] = [],
-  ) {
+  ): Box[] {
     const t = theme.labels;
     this.measure(ctx, theme);
     ctx.textAlign = "center";
@@ -123,33 +163,52 @@ export class Labels {
       b[2] + MARGIN,
       b[3] + MARGIN,
     ]);
-    room.push([cam.width - CONTROLS.width, 0, cam.width, CONTROLS.height]);
+    const drawn: Box[] = [];
+    const written = new Set<string>();
     const most = cam.width < 600 ? MOST_ON_PHONE : MOST_ON_LAPTOP;
-    let shown = 0;
     for (const item of this.winners(theme, cam)) {
-      if (shown >= most) break;
+      if (drawn.length >= most) break;
       const { label } = item;
-      const [px, py] = project(cam, label.x, label.y);
+      if (written.has(item.name)) continue;
+      const [x0, y0] = project(cam, label.x, label.y);
       const h = t.sizes[label.kind];
       const w = item.width;
       if (w > cam.width * 0.55) continue;
-      if (px < w / 2 + 4 || py < h || px > cam.width - w / 2 - 4 || py > cam.height - h)
-        continue;
-      const box: Box = [
-        px - w / 2 - MARGIN,
-        py - h * 0.7 - MARGIN,
-        px + w / 2 + MARGIN,
-        py + h * 0.7 + MARGIN,
-      ];
-      if (room.some((o) => overlaps(box, o))) continue;
+      if (item.known && (x0 < 0 || y0 < 0 || x0 > cam.width || y0 > cam.height)) continue;
+      // A name people know may stand beside its place when the place itself is crowded.
+      const nudges = item.known ? around(w, h) : [[0, 0] as const];
+      let at: { px: number; py: number; box: Box } | undefined;
+      for (const [dx, dy] of nudges) {
+        const px = x0 + dx;
+        const py = y0 + dy;
+        const box: Box = [
+          px - w / 2 - MARGIN,
+          py - h * 0.7 - MARGIN,
+          px + w / 2 + MARGIN,
+          py + h * 0.7 + MARGIN,
+        ];
+        const whole =
+          box[0] >= EDGE &&
+          box[1] >= EDGE &&
+          box[2] <= cam.width - EDGE &&
+          box[3] <= cam.height - EDGE;
+        if (whole && !room.some((o) => overlaps(box, o))) {
+          at = { px, py, box };
+          break;
+        }
+      }
+      if (!at) continue;
+      const { px, py, box } = at;
       room.push(box);
-      shown++;
-      ctx.font = this.font(theme, label.kind);
+      drawn.push(box);
+      written.add(item.name);
+      ctx.font = this.font(theme, label.kind, item.known);
       ctx.lineWidth = t.haloPx;
       ctx.strokeStyle = t.halo;
       ctx.strokeText(item.name, px, py);
       ctx.fillStyle = t.color;
       ctx.fillText(item.name, px, py);
     }
+    return drawn;
   }
 }

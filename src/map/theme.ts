@@ -25,6 +25,7 @@ export interface MapTheme {
     color: string;
     scale: number;
     floorPx: number;
+    floorDevicePx: number;
     thinFade: number;
     boost: number;
   };
@@ -35,6 +36,8 @@ export interface MapTheme {
     /** Never wider than this, so that the pattern stays a line even on a wide street. */
     maxPx: number;
     floorPx: number;
+    /** Never thinner than this many device pixels, whatever the screen. */
+    floorDevicePx: number;
     thinFade: number;
     boost: number;
     dashPx: number;
@@ -49,15 +52,11 @@ export interface MapTheme {
     color: string;
     scale: number;
     floorPx: number;
+    /** Never thinner than this many device pixels, so that far out a lit street keeps a pixel of full ink. */
+    floorDevicePx: number;
     thinFade: number;
     boost: number;
   };
-  /**
-   * One flat tone with a hard edge under the lit streets, so that streets close together read
-   * as an area when the city is small on the screen. It is `px` wider than a street on each side
-   * and fades out between the two zooms, where streets are wide enough to be an area themselves.
-   */
-  tone: { color: string; alpha: number; px: number; fromZoom: number; toZoom: number };
   marks: {
     size: Stops;
     /** By zoom: no two marks are nearer than this many mark sizes, so that far out the city is not a heap of windows. */

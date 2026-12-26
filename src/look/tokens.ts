@@ -19,10 +19,10 @@ export interface Palette {
   sea: string;
   /** The streets within reach. */
   lit: string;
-  /** The light wash under them that makes them one area when the whole city is in view. */
-  glow: string;
-  /** Hours nobody wrote down: the broken line. */
+  /** Hours nobody wrote down: outlines and the sign for them. */
   unsure: string;
+  /** The broken line of the map, and of its legend: about 3.2 to 1 on the paper, so that the streets within reach are plainly heavier. */
+  broken: string;
   /** A toilet listed as open is a white window at every hour. */
   window: string;
   /** The paper behind the hours of the clock: white between sunrise and sunset, blue outside. */
@@ -47,10 +47,10 @@ export const DAY: Palette = {
   quiet: "#c1c9cd",
   water: "#dae3e8",
   green: "#e3eadf",
-  sea: "#e3e9eb",
+  sea: "#dae3e8",
   lit: INK,
-  glow: INK,
   unsure: "#46525c",
+  broken: "#868a8d",
   window: "#ffffff",
   skyLight: WHITE_PAPER,
   skyDark: BLUE_PAPER,
@@ -66,8 +66,9 @@ export const NIGHT: Palette = {
   quiet: "#8297a7",
   water: "#95aaba",
   green: "#9fb6bc",
-  sea: "#9aaebd",
+  sea: "#95aaba",
   unsure: "#35414b",
+  broken: "#535f6b",
 };
 
 /** Two families, sizes in pixels. */

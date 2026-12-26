@@ -10,9 +10,8 @@ const print = (name: string, k: Palette): MapTheme => ({
   name,
   ground: { sea: k.sea, land: k.ground, water: k.water, green: k.green },
   quiet: { ...day.quiet, color: k.quiet },
-  unsure: { ...day.unsure, color: k.unsure },
+  unsure: { ...day.unsure, color: k.broken },
   lit: { ...day.lit, color: k.lit },
-  tone: { ...day.tone, color: k.glow },
   marks: {
     ...day.marks,
     open: { fill: k.window, edge: k.ink, ink: k.ink },

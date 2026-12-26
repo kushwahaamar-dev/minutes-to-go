@@ -1,6 +1,7 @@
 import type { Path } from "../core/types.ts";
-import type { Box, Labels } from "./labels.ts";
-import type { Marks, Placed } from "./marks.ts";
+import { Labels, overlaps, type Box } from "./labels.ts";
+import { Marks, type Placed } from "./marks.ts";
+import type { Insets } from "./host.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
 import { project, type Camera } from "./view.ts";
 
@@ -15,7 +16,16 @@ export interface Furniture {
   labels: Labels;
   marks: Marks;
   choice: Choice;
+  /** What covers the map and names keep clear of: the credit, the buttons, the sheet. CSS pixels. */
+  clear: Box[];
 }
+
+export const furnish = (): Furniture => ({
+  labels: new Labels(),
+  marks: new Marks(),
+  choice: {},
+  clear: [],
+});
 
 const TAU = Math.PI * 2;
 
@@ -85,6 +95,9 @@ function way(ctx: CanvasRenderingContext2D, cam: Camera, path: Path, theme: MapT
 
 const CORNER = 9;
 
+/** Below this zoom the windows drawn are a thinned sample of the city's, and names may take their room. */
+const SAMPLE_UNTIL = 12;
+
 function corner(ctx: CanvasRenderingContext2D, x: number, y: number, look: MarkLook) {
   const r = CORNER;
   ctx.beginPath();
@@ -113,21 +126,34 @@ export function paintOverlay(
 ) {
   const { choice, marks } = furniture;
   const placed = marks.place(theme, cam);
-  const taken: Box[] = placed.map((p) => [
+  const box = (p: Placed): Box => [
     p.px - p.size / 2,
     p.py - p.size / 2,
     p.px + p.size / 2,
     p.py + p.size / 2,
-  ]);
+  ];
+  // Names push the small marks aside. A toilet listed as open stays, unless the city is so small
+  // on the screen that its windows are a sample and a name is worth more than one of them.
+  const firm = (p: Placed) => p.state === "open" && !p.small && cam.zoom >= SAMPLE_UNTIL;
+  const taken: Box[] = [...furniture.clear, ...placed.filter(firm).map(box)];
   if (choice.corner) {
     const [x, y] = project(cam, choice.corner.x, choice.corner.y);
     taken.push([x - CORNER, y - CORNER, x + CORNER, y + CORNER]);
   }
-  furniture.labels.paint(ctx, cam, theme, taken);
+  const names = furniture.labels.paint(ctx, cam, theme, taken);
+  marks.hide(
+    placed
+      .filter(
+        (p) =>
+          !firm(p) && p.index !== choice.toilet && names.some((n) => overlaps(box(p), n)),
+      )
+      .map((p) => p.index),
+  );
+  const visible = placed.filter((p) => !marks.hidden.has(p.index));
   if (choice.path) way(ctx, cam, choice.path, theme);
   // Small ones first, and open ones last, so the marks that matter most are never covered.
-  placed.reverse().sort((a, b) => Number(b.small) - Number(a.small));
-  for (const p of placed) {
+  visible.reverse().sort((a, b) => Number(b.small) - Number(a.small));
+  for (const p of visible) {
     if (p.index === choice.toilet) {
       ctx.strokeStyle = theme.marks.way.color;
       ctx.lineWidth = 2.5;
@@ -140,4 +166,14 @@ export function paintOverlay(
     const [x, y] = project(cam, choice.corner.x, choice.corner.y);
     corner(ctx, x, y, theme.marks.corner);
   }
+}
+
+/** The boxes of the map's edges that something covers. */
+export function coveredBy(width: number, height: number, i: Insets): Box[] {
+  const out: Box[] = [];
+  if (i.top > 0) out.push([0, 0, width, i.top]);
+  if (i.bottom > 0) out.push([0, height - i.bottom, width, height]);
+  if (i.left > 0) out.push([0, 0, i.left, height]);
+  if (i.right > 0) out.push([width - i.right, 0, width, height]);
+  return out;
 }

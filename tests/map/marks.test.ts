@@ -132,3 +132,24 @@ test("a view is empty when no toilet listed as open stands in it or near enough 
   expect(setup([at(0, "unsure"), at(10, "shut")]).openReaches(cam, 1000)).toBe(false);
   expect(setup([at(0, "open")]).openReaches(cam, 0)).toBe(true);
 });
+
+test("the nearest toilet listed as open is found among the open ones only", () => {
+  const marks = setup([
+    at(-100, "shut"),
+    at(300, "open"),
+    at(-400, "open"),
+    at(50, "unsure"),
+  ]);
+  expect(marks.nearestOpen(cx, cy)?.index).toBe(1);
+  expect(marks.openOnes().map((m) => m.index)).toEqual([1, 2]);
+  expect(setup([at(0, "shut")]).nearestOpen(cx, cy)).toBeUndefined();
+});
+
+test("a mark a name was drawn over is not hit by a tap", () => {
+  const marks = setup([at(0, "unsure")]);
+  expect(marks.hit(day, cam, 200, 200)).toBe(0);
+  marks.hide([0]);
+  expect(marks.hit(day, cam, 200, 200)).toBe(null);
+  marks.hide([]);
+  expect(marks.hit(day, cam, 200, 200)).toBe(0);
+});
