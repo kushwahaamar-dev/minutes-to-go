@@ -23,6 +23,10 @@ def ready(page, name=None):
         page.wait_for_timeout(100)
         if page.locator(".load").count() == 0 and page.locator(".count .figure").count():
             break
+    for _ in range(600):
+        if page.evaluate("performance.getEntriesByName('city:lit').length"):
+            break
+        page.wait_for_timeout(100)
     page.wait_for_timeout(600)
     return name
 

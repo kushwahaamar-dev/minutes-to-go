@@ -28,6 +28,10 @@ def open_page(browser, base, path, size=(390, 844), zone="America/New_York", hou
     page.goto(base + path)
     page.wait_for_selector(".mapview")
     page.wait_for_selector(".load", state="detached", timeout=60000)
+    for _ in range(100):
+        if page.evaluate("performance.getEntriesByName('city:lit').length"):
+            break
+        page.wait_for_timeout(100)
     page.wait_for_timeout(800)
     return page
 
