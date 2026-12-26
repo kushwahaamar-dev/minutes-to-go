@@ -186,6 +186,57 @@ describe("the store and the engine", () => {
   });
 });
 
+describe("what a corner's answer is for", () => {
+  it("is kept with the answer, so the sheet never mixes an old answer with a new clock", async () => {
+    const t = setup("2026-12-23", 840);
+    await settle();
+    t.store.chooseCorner({ x: 1, y: 2 });
+    await settle();
+    t.here.waiting[0]!.resolve({ near: [] } as unknown as Here);
+    await settle();
+    expect(t.store.get().hereFor).toMatchObject({
+      moment: { date: "2026-12-23", minute: 840 },
+      need: { minutes: 10 },
+    });
+    t.store.setMinute(1380);
+    t.store.setMinutes(5);
+    await settle();
+    // Until the new answer comes, the old one says what it was for.
+    expect(t.store.get().here).not.toBeNull();
+    expect(t.store.get().hereFor).toMatchObject({
+      moment: { minute: 840 },
+      need: { minutes: 10 },
+    });
+    // Two questions were asked; only the newest answer is kept.
+    t.here.waiting[1]!.resolve({ near: [] } as unknown as Here);
+    t.here.waiting[2]!.resolve({ near: [] } as unknown as Here);
+    await settle();
+    expect(t.store.get().hereFor).toMatchObject({
+      moment: { minute: 1380 },
+      need: { minutes: 5 },
+    });
+  });
+
+  it("is forgotten with the corner", async () => {
+    const t = setup();
+    await settle();
+    t.store.chooseCorner({ x: 1, y: 2 });
+    await settle();
+    t.here.waiting[0]!.resolve({ near: [] } as unknown as Here);
+    await settle();
+    t.store.closeSheet();
+    expect(t.store.get()).toMatchObject({ here: null, hereFor: null });
+  });
+
+  it("opens the city sheet and closes it back to nothing", () => {
+    const t = setup();
+    t.store.openSheet("city");
+    expect(t.store.get().sheet).toBe("city");
+    t.store.closeSheet();
+    expect(t.store.get().sheet).toBeNull();
+  });
+});
+
 describe("the clock and the two weeks", () => {
   it("follows the present until the visitor moves the clock", () => {
     const t = setup();

@@ -48,7 +48,7 @@ export interface Store {
   tick(): void;
   chooseCorner(corner: Corner): void;
   chooseToilet(toilet: number): void;
-  openSheet(sheet: "find" | "menu" | "filters" | "share"): void;
+  openSheet(sheet: "find" | "city" | "menu" | "filters" | "share"): void;
   /** Closes the sheet. Closing a corner forgets the corner. */
   closeSheet(): void;
 }
@@ -93,6 +93,7 @@ export function initialState(deps: Deps, address: Address, city: string): State 
     reach: null,
     day: null,
     here: null,
+    hereFor: null,
     path: null,
   };
 }
@@ -211,19 +212,15 @@ export function createStore(deps: Deps, first: State): Store {
 
   function askHere() {
     const corner = state.corner!;
+    const moment = { date: state.date, minute: state.minute };
+    const need = needOf(state);
     return ask(
       "here",
-      () =>
-        deps.engine.here(
-          corner.x,
-          corner.y,
-          { date: state.date, minute: state.minute },
-          needOf(state),
-        ),
+      () => deps.engine.here(corner.x, corner.y, moment, need),
       (here) => {
         if (state.corner !== corner) return {};
         const chosen = pinned ? state.toilet : (here.near[0]?.toilet ?? null);
-        return { here, toilet: chosen };
+        return { here, hereFor: { moment, need }, toilet: chosen };
       },
     );
   }
@@ -259,7 +256,7 @@ export function createStore(deps: Deps, first: State): Store {
     return { date, minute };
   }
 
-  const ownSheets: (Sheet | null)[] = ["find", "menu", "filters", "share"];
+  const ownSheets: (Sheet | null)[] = ["find", "city", "menu", "filters", "share"];
 
   const store: Store = {
     get: () => state,
@@ -282,7 +279,7 @@ export function createStore(deps: Deps, first: State): Store {
       }
       update({
         ...choices(deps, address, city),
-        ...(moved ? gone() : { here: null, path: null }),
+        ...(moved ? gone() : { here: null, hereFor: null, path: null }),
       });
     },
 
@@ -346,7 +343,14 @@ export function createStore(deps: Deps, first: State): Store {
 
     chooseCorner(corner) {
       pinned = false;
-      update({ corner, toilet: null, here: null, path: null, sheet: "corner" });
+      update({
+        corner,
+        toilet: null,
+        here: null,
+        hereFor: null,
+        path: null,
+        sheet: "corner",
+      });
     },
     chooseToilet(toilet) {
       pinned = true;
@@ -357,7 +361,14 @@ export function createStore(deps: Deps, first: State): Store {
       const s = state;
       if (s.sheet === "corner") {
         pinned = false;
-        update({ sheet: null, corner: null, toilet: null, here: null, path: null });
+        update({
+          sheet: null,
+          corner: null,
+          toilet: null,
+          here: null,
+          hereFor: null,
+          path: null,
+        });
       } else if (s.sheet === "toilet") {
         if (s.corner) update({ sheet: "corner" });
         else update({ sheet: null, toilet: null, path: null });
@@ -380,5 +391,6 @@ const gone = (): Partial<State> => ({
   reach: null,
   day: null,
   here: null,
+  hereFor: null,
   path: null,
 });

@@ -1,12 +1,12 @@
 export interface SentenceProps {
-  /** Cities in the order of the menu, named in the page's language. */
-  cities: { id: string; name: string }[];
   city: string;
+  /** The city's name, in the page's language. */
+  cityName: string;
   minutes: number;
   minuteChoices: readonly number[];
   /** Metres walked in one minute. */
   metresPerMinute: number;
-  onCity(id: string): void;
+  onCity(): void;
   onMinutes(minutes: number): void;
   onFind(): void;
   onMenu(): void;

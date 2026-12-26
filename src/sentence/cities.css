@@ -1,0 +1,63 @@
+.cities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.cities h3 {
+  font-family: var(--plain);
+  font-size: var(--t-small);
+  font-weight: var(--plain-strong);
+  color: var(--mute);
+  margin-bottom: var(--s1);
+}
+
+.cities ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cities li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.cities button {
+  appearance: none;
+  background: none;
+  border: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s2) 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cities .name {
+  font-weight: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.cities .mute {
+  font-family: var(--plain);
+  font-size: var(--t-small);
+  text-align: right;
+}
+
+.cities button[aria-current="true"] .name {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--s2);
+  margin-left: calc(-1 * var(--s2) - 3px);
+}
+
+.cities .missing {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: var(--text-strong);
+  border-top: 2px solid var(--ink);
+}

@@ -72,6 +72,8 @@ The city is the path. Everything else is after the `#`, which browsers do not se
 
 The page makes no request after it has loaded, except a city's two files when the city changes and the lists for `/how` and `/after-dark`. The content security policy is `connect-src 'self'`.
 
+Sheets (`src/corner/Sheet.tsx`) add a history entry when they open (`{sheet: true}` in `history.ts`), so the back button closes them and goes no further; closing with the button, Escape or a drag steps that entry back. A corner found by position has `located: true` and is never written to the address, so a position cannot reach the history or a shared link. `hereFor` in the store keeps the moment and minutes a corner's answer was asked for, so the sheet's sentence says what it was asked and is asked again when the clock moves. Search (`src/find`) builds its index in small steps while the page is idle (`warmIndex`); every named street in the city file becomes a place (`streets.ts`).
+
 ## The layout
 
 Phone: sentence, map (at least 54 percent of 740 px, 59 percent of 844 px), count and clock (at most 250 px), in a grid. Laptop (900 px and wider): map left, a 380 px column right, the house front 72 px along the bottom. The sheet is an overlay on a phone (at most half the height) and fills the rest of the column on a laptop. `Frame.tsx` measures how far the sheet reaches into the map and calls `map.setInsets`, so `fit` and `flyTo` aim at what can be seen. Labels keep off marks and are at most 12 on a phone, 18 on a laptop.

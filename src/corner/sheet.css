@@ -1,0 +1,96 @@
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  max-height: 50%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  border-top: 2px solid var(--ink);
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+.sheet-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "grip grip"
+    "title close";
+  align-items: center;
+  gap: 0 var(--s3);
+  padding: 0 var(--s4) var(--s2);
+  border-bottom: 1px solid var(--rule);
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet-bar .grip {
+  grid-area: grip;
+  justify-self: center;
+  width: 36px;
+  height: 4px;
+  margin: var(--s2) 0;
+  background: var(--mute);
+  border-radius: 2px;
+}
+
+.sheet-bar h2 {
+  grid-area: title;
+  font-size: var(--t-lead);
+  line-height: 1.2;
+  font-weight: var(--text-strong);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.sheet-bar h2:focus {
+  outline: none;
+}
+
+.sheet-bar h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sheet-bar .btn {
+  grid-area: close;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sheet-body {
+  overflow: auto;
+  padding: var(--s3) var(--s4) var(--s4);
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    position: static;
+    flex: 1;
+    max-height: none;
+    border-top: 1px solid var(--rule);
+    min-height: 0;
+  }
+
+  .sheet-bar,
+  .sheet-body {
+    padding-left: var(--s5);
+    padding-right: var(--s5);
+  }
+
+  .sheet-bar {
+    grid-template-areas: "title close";
+    padding-top: var(--s3);
+    cursor: auto;
+  }
+
+  .sheet-bar .grip {
+    display: none;
+  }
+}

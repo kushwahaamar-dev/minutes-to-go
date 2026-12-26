@@ -114,6 +114,14 @@ describe("writing an address", () => {
     expect(writeAddress(base, cities)).toEqual({ path: "/paris", hash: "" });
   });
 
+  it("leaves out a corner that came from the visitor's own position", () => {
+    const out = writeAddress({ ...base, corner: { x: 5, y: 6, located: true } }, cities);
+    expect(out.hash).toBe("");
+    expect(writeAddress({ ...base, corner: { x: 5, y: 6 } }, cities).hash).toBe(
+      "#at=5,6",
+    );
+  });
+
   it("says a chosen moment, the filters and the corner", () => {
     const w = writeAddress(
       { ...base, follow: false, minutes: 3, stepFree: true, corner: { x: 5, y: 6 } },

@@ -3,30 +3,59 @@
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  overflow-wrap: anywhere;
 }
 
 .corner .headline,
 .toilet .headline {
   font-weight: var(--text-strong);
-  font-size: var(--t-lead);
+  font-size: 1.3125rem;
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
-.corner h3 {
+.corner .nearest {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  margin-top: var(--s1);
+}
+
+.corner .day,
+.toilet .where {
+  font-size: var(--t-small);
+}
+
+.corner h3,
+.toilet h3 {
   font-size: var(--t-small);
   font-weight: var(--text-strong);
-  margin-top: var(--s2);
+  margin-top: var(--s3);
+}
+
+.toilet h4 {
+  font-family: var(--plain);
+  font-size: var(--t-small);
+  font-weight: var(--plain-strong);
 }
 
 .corner .near {
   list-style: none;
   margin: 0;
   padding: 0;
+  scroll-snap-type: y proximity;
+}
+
+.corner .near li {
+  scroll-snap-align: start;
 }
 
 .corner .near li + li {
   border-top: 1px solid var(--rule);
+}
+
+.corner .near li[data-state="unsure"] {
+  border-left: 2px dashed var(--mute);
+  padding-left: var(--s2);
 }
 
 .near-row {
@@ -40,15 +69,37 @@
   flex-direction: column;
   gap: 2px;
   cursor: pointer;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 .near-row .name {
   font-weight: var(--text-strong);
 }
 
-.near-row .mute {
+.near-row .line,
+.near-row .where,
+.near-row .way {
   font-size: var(--t-small);
+}
+
+.near-row .line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  font-family: var(--plain);
+}
+
+.near-row .walk {
+  white-space: nowrap;
+  color: var(--mute);
+}
+
+.near-row .way {
+  font-family: var(--plain);
+  border-left: 3px solid var(--accent);
+  padding-left: var(--s2);
+  margin-left: calc(-1 * var(--s2) - 3px);
 }
 
 .near-row[aria-current="true"] .name {
@@ -57,12 +108,8 @@
   margin-left: calc(-1 * var(--s2) - 3px);
 }
 
-.toilet h2 {
-  font-size: var(--t-lead);
-  line-height: 1.2;
-}
-
-.toilet dl {
+.toilet .facts {
+  font-family: var(--plain);
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: var(--s1) var(--s4);
@@ -78,9 +125,49 @@
   margin: 0;
 }
 
-.toilet .links {
+.toilet .take {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  font-size: var(--t-small);
+}
+
+.toilet .take .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+
+.toilet table {
+  border-collapse: collapse;
+  font-size: var(--t-small);
+}
+
+.toilet th,
+.toilet td {
+  text-align: left;
+  font-weight: var(--plain-plain);
+  padding: 2px var(--s4) 2px 0;
+  vertical-align: top;
+}
+
+.toilet tr[aria-current="true"] th,
+.toilet tr[aria-current="true"] td {
+  font-weight: var(--plain-strong);
+}
+
+.toilet section {
   display: flex;
   flex-direction: column;
   gap: var(--s1);
+}
+
+.toilet section p,
+.toilet .report {
   font-size: var(--t-small);
 }

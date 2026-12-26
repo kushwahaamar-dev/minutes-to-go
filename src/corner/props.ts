@@ -1,15 +1,15 @@
-import type { CityList, Here, Moment, Near, Toilet } from "../core/types.ts";
+import type { CityList, Here, Moment, Near, Path, Toilet } from "../core/types.ts";
 
 export interface CornerProps {
   /** Null while the corner's answer is being worked out. */
   here: Here | null;
+  /** What `here` was worked out for: the clock and the minutes it answers. */
+  asked: { moment: Moment; minutes: number; pace: number } | null;
   /** Every toilet of the city, `Near.toilet` indexes into this. */
   toilets: Toilet[];
-  minutes: number;
-  pace: number;
-  moment: Moment;
-  /** The toilet whose way is drawn. */
+  /** The toilet whose way is drawn, and the way. */
   chosen: number | null;
+  way: Path | null;
   onChoose(toilet: number): void;
 }
 
@@ -17,9 +17,11 @@ export interface ToiletProps {
   toilet: Toilet;
   list: CityList;
   moment: Moment;
-  /** What the corner said about this toilet, when there is a corner. */
+  /** What the corner said about this toilet, when there is a corner and this toilet is among its nearest. */
   near: Near | null;
   pace: number;
   /** False when no street on foot reaches it. */
   joined: boolean;
+  /** The OpenStreetMap toilet that stands in the same place, if the extract has one. */
+  osm: Toilet | null;
 }
