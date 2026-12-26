@@ -4,8 +4,8 @@ export const JOINT_ROW = 2048;
 /**
  * Streets are drawn into a field of four channels, each kept with MAX blending so that
  * pieces that meet never darken one another. Red: quiet streets. Green: streets where only
- * an unsure toilet is within the walk. Blue: the tone under the lit streets. Alpha: the lit
- * streets. The composite turns the field into colour.
+ * an unsure toilet is within the walk. Alpha: the lit streets. The composite turns the field
+ * into colour.
  */
 export const STREET_VERT = `#version 300 es
 precision highp float;
@@ -30,13 +30,11 @@ uniform vec3 u_floor;
 uniform vec3 u_fade;
 uniform vec3 u_boost;
 uniform float u_cap;
-uniform vec2 u_tone;
 uniform float u_reveal[6];
 out vec2 v_local;
 flat out vec4 v_geo;
 flat out vec4 v_sc;
 flat out float v_second;
-flat out float v_toned;
 flat out vec3 v_s;
 flat out vec4 v_open;
 flat out vec4 v_unsure;
@@ -80,17 +78,14 @@ void main() {
   bool lit = nearest(o, L, a_s) <= u_reach.x || nearest(n, L, a_s) <= u_reach.y;
   bool second = nearest(uo, L, a_s) <= u_reach.x || nearest(un, L, a_s) <= u_reach.y;
 
-  // Footpaths and steps are no part of the tone: it follows roads.
-  bool road = kind != 2 && kind != 3;
-  bool toned = lit && road && u_tone.x > 0.0;
-  if (k < 0.004 && !toned) {
+  if (k < 0.004) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
 
   float pad = hq + 1.5;
   if (second) pad = max(pad, hu + 2.0);
-  if (lit) pad = max(pad, hl + (toned ? u_tone.x : 0.0) + 1.5);
+  if (lit) pad = max(pad, hl + 1.5);
 
   float along = mix(-pad, len + pad, a_corner.x);
   float across = a_corner.y * pad;
@@ -99,7 +94,6 @@ void main() {
   v_local = vec2(along, across);
   v_geo = vec4(len, hq, hu, hl);
   v_sc = vec4(sq, sl, lit ? 1.0 : 0.0, second ? 1.0 : 0.0);
-  v_toned = toned ? 1.0 : 0.0;
   v_second = su;
   v_s = vec3(a_s, L);
   v_open = vec4(o, n);
@@ -112,14 +106,12 @@ in vec2 v_local;
 flat in vec4 v_geo;
 flat in vec4 v_sc;
 flat in float v_second;
-flat in float v_toned;
 flat in vec3 v_s;
 flat in vec4 v_open;
 flat in vec4 v_unsure;
 uniform float u_ppm;
 uniform vec4 u_radii;
 uniform vec2 u_dash;
-uniform vec2 u_tone;
 out vec4 outColor;
 
 // Pixels inside the reach (above 0) or outside it, along the street, from the walk at both ends.
@@ -148,13 +140,11 @@ void main() {
   float quiet = edge(max(v_geo.y, 0.5) - r) * v_sc.x;
 
   float lit = 0.0;
-  float tone = 0.0;
   float cutLit = -1e9;
   if (v_sc.z > 0.5) {
     cutLit = cut(v_open, sm, over);
     float h = max(v_geo.w, 0.5);
     lit = edge(min(h - r, cutLit)) * v_sc.y;
-    if (v_toned > 0.5) tone = edge(min(h + u_tone.x - r, cutLit + u_tone.x));
   }
 
   float second = 0.0;
@@ -164,8 +154,8 @@ void main() {
     float dash = edge(min(p, u_dash.x - p) * u_ppm);
     second = dash * edge(max(v_geo.z, 0.5) - r) * edge(cutSecond) * v_second;
   }
-  if (max(max(quiet, second), max(tone, lit)) < 0.002) discard;
-  outColor = vec4(quiet, second, tone, lit);
+  if (max(max(quiet, second), lit) < 0.002) discard;
+  outColor = vec4(quiet, second, 0.0, lit);
 }`;
 
 export const COMPOSITE_VERT = `#version 300 es
@@ -174,27 +164,18 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-/** Stage 0 lays the tone down, before the water goes over it. Stage 1 draws the streets. */
 export const COMPOSITE_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_field;
 uniform vec3 u_quiet;
 uniform vec3 u_unsure;
 uniform vec3 u_lit;
-uniform vec3 u_tone;
-uniform float u_toneAlpha;
-uniform int u_stage;
 out vec4 outColor;
 
 vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
 
 void main() {
   vec4 f = texelFetch(u_field, ivec2(gl_FragCoord.xy), 0);
-  if (u_stage == 0) {
-    float a = f.b * u_toneAlpha;
-    outColor = vec4(u_tone * a, a);
-    return;
-  }
   vec4 c = vec4(u_quiet * f.r, f.r);
   c = over(vec4(u_unsure * f.g, f.g), c);
   c = over(vec4(u_lit * f.a, f.a), c);

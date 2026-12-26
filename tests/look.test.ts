@@ -27,6 +27,7 @@ const checks = (p: Palette): [string, string, string, number][] => [
   ["text on the seal", p.onAccent, p.accent, 4.5],
   ["streets within reach on paper", p.lit, p.ground, 7],
   ["broken lines on paper", p.unsure, p.ground, 3],
+  ["the broken line of the map on paper", p.broken, p.ground, 3],
   ["the seal on paper", p.accent, p.ground, 3],
   ["a window and its frame", p.window, p.ink, 7],
   ["bars on the white hours", p.ink, p.skyLight, 7],

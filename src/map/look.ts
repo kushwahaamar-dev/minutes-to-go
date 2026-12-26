@@ -16,13 +16,10 @@ export interface Look {
   cap: number;
   /** Dash and period of the broken line, in ground metres. */
   dash: [number, number];
-  /** How far the tone reaches past a street, and how strong it is. */
-  tone: [number, number];
   colours: { sea: Rgb; land: Rgb; water: Rgb; green: Rgb };
   quiet: Rgb;
   unsure: Rgb;
   lit: Rgb;
-  toneColour: Rgb;
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -43,24 +40,26 @@ export function dashMetres(theme: MapTheme, ppm: number): [number, number] {
 
 /** `ppm` is device pixels per ground metre. */
 export function lookAt(theme: MapTheme, zoom: number, dpr: number, ppm: number): Look {
-  const { quiet, unsure, lit, tone, ground } = theme;
+  const { quiet, unsure, lit, ground } = theme;
   const widths = new Float32Array(LINE_KINDS.length);
   LINE_KINDS.forEach((kind, i) => (widths[i] = widthAt(theme.widths[kind], zoom) * dpr));
   const reveal = new Float32Array(LINE_KINDS.length);
   LINE_KINDS.forEach(
     (kind, i) => (reveal[i] = smooth(theme.reveal[kind], theme.reveal[kind] + 1.5, zoom)),
   );
-  const strength = 1 - smooth(tone.fromZoom, tone.toZoom, zoom);
   return {
     widths,
     scale: [quiet.scale, unsure.scale, lit.scale],
-    floor: [quiet.floorPx * dpr, unsure.floorPx * dpr, lit.floorPx * dpr],
+    floor: [
+      Math.max(quiet.floorPx * dpr, quiet.floorDevicePx),
+      Math.max(unsure.floorPx * dpr, unsure.floorDevicePx),
+      Math.max(lit.floorPx * dpr, lit.floorDevicePx),
+    ],
     fade: [quiet.thinFade, unsure.thinFade, lit.thinFade],
     boost: [quiet.boost, unsure.boost, lit.boost],
     reveal,
     cap: unsure.maxPx * dpr,
     dash: dashMetres(theme, ppm / dpr),
-    tone: [strength > 0.001 ? tone.px * dpr : 0, tone.alpha * strength],
     colours: {
       sea: parseColour(ground.sea),
       land: parseColour(ground.land),
@@ -70,6 +69,5 @@ export function lookAt(theme: MapTheme, zoom: number, dpr: number, ppm: number):
     quiet: parseColour(quiet.color),
     unsure: parseColour(unsure.color),
     lit: parseColour(lit.color),
-    toneColour: parseColour(tone.color),
   };
 }

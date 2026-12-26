@@ -89,7 +89,7 @@ test("two themes blend colour by colour and meet at both ends", () => {
   expect(blend(day, dusk, 0)).toBe(day);
   expect(blend(day, dusk, 1)).toBe(dusk);
   const half = blend(day, dusk, 0.5);
-  expect(half.ground.sea).toBe("#bfccd4");
-  expect(half.tone.alpha).toBeCloseTo((day.tone.alpha + dusk.tone.alpha) / 2);
+  expect(half.ground.sea).toBe("#b8c7d1");
+  expect(half.unsure.color).toBe("#6d757c");
   expect(half.widths.street).toEqual(day.widths.street);
 });

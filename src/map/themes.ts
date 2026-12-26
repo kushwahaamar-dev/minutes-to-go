@@ -34,22 +34,36 @@ const widths: Record<LineKind, Stops> = {
  */
 export const day: MapTheme = {
   name: "day",
-  ground: { sea: "#e3e9eb", land: "#f4f6f3", water: "#dae3e8", green: "#e3eadf" },
+  ground: { sea: "#dae3e8", land: "#f4f6f3", water: "#dae3e8", green: "#e3eadf" },
   widths,
   reveal: { main: 7, bridge: 8, street: 8.5, square: 10, path: 10.5, steps: 12 },
-  quiet: { color: "#c1c9cd", scale: 1, floorPx: 0.5, thinFade: 1, boost: 2 },
-  unsure: {
-    color: "#46525c",
+  quiet: {
+    color: "#c1c9cd",
     scale: 1,
-    maxPx: 2.2,
-    floorPx: 0.9,
+    floorPx: 0.5,
+    floorDevicePx: 0,
+    thinFade: 1,
+    boost: 2,
+  },
+  unsure: {
+    color: "#868a8d",
+    scale: 0.7,
+    maxPx: 1.3,
+    floorPx: 0.5,
+    floorDevicePx: 1,
     thinFade: 1,
     boost: 3,
-    dashPx: 5,
-    gapPx: 4,
+    dashPx: 4,
+    gapPx: 5,
   },
-  lit: { color: "#131b24", scale: 1.15, floorPx: 0.8, thinFade: 1, boost: 1.7 },
-  tone: { color: "#131b24", alpha: 0.11, px: 2.5, fromZoom: 12.5, toZoom: 14.5 },
+  lit: {
+    color: "#131b24",
+    scale: 1.15,
+    floorPx: 0.8,
+    floorDevicePx: 2,
+    thinFade: 0,
+    boost: 1.7,
+  },
   marks: {
     size: [
       [9, 8],

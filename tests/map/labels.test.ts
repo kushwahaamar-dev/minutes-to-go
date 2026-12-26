@@ -71,12 +71,12 @@ test("names are written as people write them", () => {
   expect(plainName("Mitte")).toBe("Mitte");
 });
 
-test("a phone shows about twelve names at most, a laptop eighteen", () => {
+test("a phone shows six names at most, a laptop ten, and a crowd fills them", () => {
   const labels = new Labels();
   labels.setLabels(crowd());
-  expect(paint(labels, 390).drawn.length).toBeLessThanOrEqual(12);
-  expect(paint(labels, 1000).drawn.length).toBeLessThanOrEqual(18);
-  expect(paint(labels, 390).drawn.length).toBeGreaterThan(3);
+  expect(paint(labels, 390).drawn.length).toBe(6);
+  expect(paint(labels, 1000).drawn.length).toBeLessThanOrEqual(10);
+  expect(paint(labels, 1000).drawn.length).toBeGreaterThanOrEqual(8);
 });
 
 test("names are ink on a halo of paper", () => {
@@ -133,4 +133,68 @@ test("the most important name wins its square", () => {
     { text: "Big", x, y, kind: "quarter", rank: 1 },
   ]);
   expect(paint(labels, 390).drawn.map((d) => d.text)).toEqual(["Big"]);
+});
+
+const known = (
+  text: string,
+  dx: number,
+  dy: number,
+  kind: Label["kind"] = "district",
+) => {
+  const [x, y] = here(dx, dy);
+  return { text, x, y, kind, rank: -10, known: true as const };
+};
+
+test("the places a visitor knows come before every other name", () => {
+  const labels = new Labels();
+  labels.setLabels([
+    ...crowd(),
+    known("Old Town", 0.000004, 0.000004),
+    known("The river", -0.000004, 0.000004, "water"),
+  ]);
+  const names = paint(labels, 390).drawn.map((d) => d.text);
+  expect(names).toContain("Old Town");
+  expect(names).toContain("The river");
+});
+
+test("a name that does not fit between the marks stands beside its place, and a name that fits nowhere is not drawn", () => {
+  const labels = new Labels();
+  labels.setLabels([known("Old Town", 0, 0)]);
+  const [px, py] = project(
+    cameraOf(view, 390, 600),
+    ...(here(0, 0).slice(0, 2) as [number, number]),
+  );
+  const mark: Box = [px - 40, py - 12, px + 40, py + 12];
+  const beside = paint(labels, 390, 0, [mark]).drawn;
+  expect(beside.length).toBe(1);
+  expect(beside[0]!.y).not.toBeCloseTo(py, 0);
+  const everywhere: Box = [0, 0, 390, 600];
+  expect(paint(labels, 390, 0, [everywhere]).drawn).toEqual([]);
+});
+
+test("a name is drawn whole or not at all: none reaches the edge of the map", () => {
+  const labels = new Labels();
+  labels.setLabels(crowd());
+  for (const dx of [0, 0.0001, -0.0001, 0.0003]) {
+    const { drawn } = paint(labels, 390, dx);
+    for (const d of drawn) {
+      const w = d.text.length * 6;
+      expect(d.x - w / 2).toBeGreaterThanOrEqual(0);
+      expect(d.x + w / 2).toBeLessThanOrEqual(390);
+      expect(d.y).toBeGreaterThanOrEqual(6);
+      expect(d.y).toBeLessThanOrEqual(594);
+    }
+  }
+});
+
+test("paint says where the names are, so that small marks under them can step aside", () => {
+  const labels = new Labels();
+  labels.setLabels(crowd());
+  const { ctx, drawn } = recorder();
+  const boxes = labels.paint(ctx, cameraOf(view, 390, 600), whitePaper, []);
+  expect(boxes.length).toBe(drawn.length);
+  for (const [x0, y0, x1, y1] of boxes) {
+    expect(x1).toBeGreaterThan(x0);
+    expect(y1).toBeGreaterThan(y0);
+  }
 });

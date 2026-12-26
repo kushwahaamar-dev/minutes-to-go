@@ -2,13 +2,13 @@ import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import type { Coarse } from "../city/index.ts";
 import { WORLD } from "../core/types.ts";
 import { moveTo } from "./camera.ts";
-import { allInSight, viewFor, type Frame } from "./framing.ts";
+import { allInSight, holding, viewFor, withView, type Frame } from "./framing.ts";
 import { coarseNetwork } from "./coarse.ts";
-import { emptiness } from "./empty.ts";
+import { emptiness, type Nothing } from "./empty.ts";
 import { createHost, type Insets } from "./host.ts";
-import { Labels } from "./labels.ts";
-import { Marks } from "./marks.ts";
-import { paintOverlay, type Choice, type Furniture } from "./paint.ts";
+import type { Box } from "./labels.ts";
+import { knownNames } from "./known.ts";
+import { coveredBy, furnish, paintOverlay, type Choice } from "./paint.ts";
 import { Renderer } from "./renderer.ts";
 import { Stage } from "./stage.ts";
 import { createStill, hasWebGL2 } from "./still.ts";
@@ -25,6 +25,8 @@ import {
 
 export type { MapTheme } from "./theme.ts";
 export type { Insets } from "./host.ts";
+export type { Box } from "./labels.ts";
+export type { Nothing } from "./empty.ts";
 export type { Choice } from "./paint.ts";
 export type { Bounds, View } from "./view.ts";
 export { day } from "./themes.ts";
@@ -61,11 +63,17 @@ export interface CityMap {
   /** The way to a door, the corner somebody chose, the toilet selected. Call with nothing to clear. */
   choose(choice?: Choice): void;
   onTap(handler: (tap: Tap) => void): () => void;
-  /** Called with true when nothing in view is within reach of a toilet listed as open, and with false when something is. */
-  onEmpty(handler: (empty: boolean) => void): () => void;
+  /** Called with what there is to say when nothing in view is within reach of a toilet listed as open, and with null when something is. */
+  onEmpty(handler: (nothing: Nothing | null) => void): () => void;
+  /** Shows this toilet together with the view there is now, so that the way back is in sight. */
+  showWithView(toilet: number): void;
+  /** Shows every toilet listed as open in the city. */
+  showOpen(): void;
   flyTo(x: number, y: number, zoom?: number): void;
   /** Tells the map what covers its edges, so that fit and flyTo aim at what can be seen. */
   setInsets(insets: Insets): void;
+  /** Boxes over the map (the credit, the buttons, a line of words) in CSS pixels of the map: names are never drawn under them. */
+  keepClear(boxes: Box[]): void;
   /** Shows these bounds (world units), or the whole city. */
   fit(bounds?: Bounds, padding?: number): void;
   /** Moves only if some of these points are not in the part of the map nothing covers; then shows `bounds`. */
@@ -85,7 +93,8 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
 
 function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   const stage = new Stage(theme);
-  const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
+  const furniture = furnish();
+  let chrome: Box[] = [];
   const taps = new Set<(tap: Tap) => void>();
   const watch = emptiness();
   let wanted: Need | undefined;
@@ -128,8 +137,9 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cam.width, cam.height);
+    furniture.clear = [...chrome, ...coveredBy(cam.width, cam.height, insets)];
     paintOverlay(ctx, cam, furniture, stage.theme.at(now));
-    watch.look(furniture.marks, cam, wanted);
+    watch.look(furniture.marks, cam, wanted, insets);
   };
 
   const host = createHost(element, {
@@ -199,8 +209,12 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     setCity(streets, network, open) {
       stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
-      furniture.labels.setLabels(streets.labels);
-      void loadNames(namesOf(streets.labels));
+      const labels = [
+        ...knownNames(streets.city, streets.labels, streets.spots),
+        ...streets.labels,
+      ];
+      furniture.labels.setLabels(labels);
+      void loadNames(namesOf(labels));
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
@@ -254,10 +268,26 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       host.setInsets(next);
     },
 
+    keepClear(boxes) {
+      chrome = boxes;
+      host.redraw();
+    },
+
     fit(box, padding = 24) {
       const b = box ?? bounds();
       if (!b) return;
       moveTo(host, viewFor(b, frame(), padding), reduced());
+    },
+
+    showWithView(toilet) {
+      const at = furniture.marks.at(toilet);
+      if (!at) return;
+      moveTo(host, viewFor(withView(host.camera(), frame(), at), frame(), 24), reduced());
+    },
+
+    showOpen() {
+      const ones = furniture.marks.openOnes();
+      if (ones.length) moveTo(host, viewFor(holding(ones, 300), frame(), 56), reduced());
     },
 
     reveal(points, box, padding = 56) {
@@ -296,7 +326,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       const c = out.getContext("2d")!;
       c.drawImage(glCanvas, 0, 0);
       // a picture never carries the corner or the way the visitor chose
-      paintOverlay(c, cam, { ...furniture, choice: {} }, stage.theme.target);
+      paintOverlay(c, cam, { ...furniture, choice: {}, clear: [] }, stage.theme.target);
       own.dispose();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return out;

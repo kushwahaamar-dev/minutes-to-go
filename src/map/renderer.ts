@@ -285,13 +285,12 @@ export class Renderer {
     gl.clearColor(...look.colours.sea, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.drawGround(frame, ["land", "green"]);
-    if (look.tone[1] > 0) this.composite(frame, 0);
     this.drawGround(frame, ["water"]);
-    this.composite(frame, 1);
+    this.composite(frame);
   }
 
-  /** Turns the field into colour over what is drawn already. Stage 0 is the tone, stage 1 the streets. */
-  private composite(frame: Frame, stage: 0 | 1) {
+  /** Turns the field into colour over what is drawn already. */
+  private composite(frame: Frame) {
     const gl = this.gl;
     const { look } = frame;
     gl.enable(gl.BLEND);
@@ -303,12 +302,9 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.field);
     gl.uniform1i(u("u_field"), 0);
-    gl.uniform1i(u("u_stage"), stage);
     gl.uniform3fv(u("u_quiet"), look.quiet);
     gl.uniform3fv(u("u_unsure"), look.unsure);
     gl.uniform3fv(u("u_lit"), look.lit);
-    gl.uniform3fv(u("u_tone"), look.toneColour);
-    gl.uniform1f(u("u_toneAlpha"), look.tone[1]);
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -345,7 +341,6 @@ export class Renderer {
     gl.uniform1fv(u("u_reveal"), look.reveal);
     gl.uniform1f(u("u_cap"), look.cap);
     gl.uniform2fv(u("u_dash"), look.dash);
-    gl.uniform2fv(u("u_tone"), look.tone);
     gl.uniform1f(u("u_ppm"), frame.ppm);
     gl.bindVertexArray(this.streetVao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.geometry.count);

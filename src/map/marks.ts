@@ -43,6 +43,12 @@ export class Marks {
   private key = "";
   private version = 0;
   private open = 0;
+  /** Marks a name was drawn over at the last paint: they are not shown, and a tap there does not mean them. */
+  hidden: ReadonlySet<number> = new Set();
+
+  hide(indexes: number[]) {
+    this.hidden = new Set(indexes);
+  }
 
   setToilets(toilets: Toilet[]) {
     this.marks = toilets.map((t, index) => ({
@@ -157,12 +163,36 @@ export class Marks {
     });
   }
 
+  /** True when so few are listed as open that each one is drawn and each one counts. */
+  fewOpen(theme: MapTheme): boolean {
+    return this.open <= theme.marks.few[theme.marks.few.length - 1]![0];
+  }
+
+  /** Toilets listed as open, urinals left out, as they are at the last states given. */
+  openOnes(): Mark[] {
+    return this.marks.filter((m) => m.state === "open" && !m.small);
+  }
+
+  /** The toilet listed as open nearest to a point, in world units. */
+  nearestOpen(x: number, y: number): Mark | undefined {
+    let best: Mark | undefined;
+    let bestD = Infinity;
+    for (const m of this.openOnes()) {
+      const d = Math.hypot(m.x - x, m.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = m;
+      }
+    }
+    return best;
+  }
+
   /** The drawn mark nearest to a tap, if one is within reach. */
   hit(theme: MapTheme, cam: Camera, x: number, y: number): number | null {
     let best: number | null = null;
     let bestD = HIT_RADIUS;
     for (const p of this.place(theme, cam)) {
-      if (p.alpha < 0.5) continue;
+      if (p.alpha < 0.5 || this.hidden.has(p.index)) continue;
       const d = Math.hypot(p.px - x, p.py - y);
       if (d < bestD) {
         bestD = d;

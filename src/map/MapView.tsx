@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { around, holding } from "./framing.ts";
-import { create, type CityMap } from "./index.ts";
+import { create, type Box, type CityMap, type Nothing } from "./index.ts";
 import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
 import { WORLD } from "../core/types.ts";
@@ -32,14 +32,15 @@ const Whole = () => (
 );
 
 export function MapView(p: MapViewProps) {
-  const { w } = useSpeech();
+  const { w, f } = useSpeech();
+  const root = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<CityMap | null>(null);
   const handlers = useRef(p);
   handlers.current = p;
   const [whole, setWhole] = useState(false);
   const [live, setLive] = useState(true);
-  const [empty, setEmpty] = useState(false);
+  const [empty, setEmpty] = useState<Nothing | null>(null);
 
   useEffect(() => {
     const m = create(element.current!, themeAt(handlers.current.dark));
@@ -58,6 +59,36 @@ export function MapView(p: MapViewProps) {
   useEffect(() => {
     map.current?.setInsets(p.insets);
   }, [p.insets.top, p.insets.right, p.insets.bottom, p.insets.left]);
+
+  // Names are never drawn under the credit, the buttons or a line of words over the map.
+  useEffect(() => {
+    const view = root.current!;
+    const measure = () => {
+      const base = view.getBoundingClientRect();
+      const boxes = [...view.querySelectorAll("[data-clear]")].map((e): Box => {
+        const r = e.getBoundingClientRect();
+        return [
+          r.left - base.left,
+          r.top - base.top,
+          r.right - base.left,
+          r.bottom - base.top,
+        ];
+      });
+      map.current?.keepClear(boxes);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(view);
+    view.querySelectorAll("[data-clear]").forEach((e) => watch.observe(e));
+    view.addEventListener("toggle", measure, true);
+    return () => {
+      watch.disconnect();
+      view.removeEventListener("toggle", measure, true);
+    };
+  }, [empty, live]);
+
+  const nearest =
+    empty?.nearest && p.network ? p.network.toilets[empty.nearest.toilet] : undefined;
 
   const opening = () => around(p.centre.lon, p.centre.lat, HEART);
 
@@ -119,15 +150,50 @@ export function MapView(p: MapViewProps) {
   };
 
   return (
-    <div class="mapview" role="region" aria-label={w.map.region}>
+    <div class="mapview" role="region" aria-label={w.map.region} ref={root}>
       <div class="canvas" ref={element} aria-label={w.map.canvas} />
-      {!live && <p class="still-note">{w.map.still}</p>}
-      {empty && (
-        <p class="nothing" role="status">
-          {p.nothing}
+      {!live && (
+        <p class="still-note" data-clear>
+          {w.map.still}
         </p>
       )}
-      <div class="buttons">
+      {empty && (
+        <div class="nothing" role="status" data-clear>
+          {empty.nearest && nearest ? (
+            <>
+              <p>
+                {w.map.none(
+                  f,
+                  nearest.name || nearest.where || "",
+                  empty.nearest.metres,
+                  empty.nearest.octant,
+                )}
+              </p>
+              <div class="row">
+                <button
+                  class="btn"
+                  type="button"
+                  onClick={() => map.current?.showWithView(empty.nearest!.toilet)}
+                >
+                  {w.map.showNearest}
+                </button>
+                {empty.count > 1 && (
+                  <button
+                    class="btn"
+                    type="button"
+                    onClick={() => map.current?.showOpen()}
+                  >
+                    {w.map.showAll(f, empty.count)}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <p>{p.nothing}</p>
+          )}
+        </div>
+      )}
+      <div class="buttons" data-clear>
         <button
           class="btn square"
           type="button"
@@ -146,7 +212,7 @@ export function MapView(p: MapViewProps) {
           <Whole />
         </button>
       </div>
-      <details class="credit">
+      <details class="credit" data-clear>
         <summary>{w.map.credit}</summary>
         <p>
           {w.map.creditMore}: {w.map.osm}.
