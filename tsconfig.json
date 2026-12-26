@@ -18,5 +18,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "bench", "data/**/*.ts", "scripts", "looks", "*.ts"]
+  "include": ["src", "tests", "data/**/*.ts", "scripts", "*.ts"]
 }

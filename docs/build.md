@@ -1,6 +1,6 @@
 # How the site is built
 
-One page for everybody who works on it. The contract between the data and the engine is `src/core/types.ts`; the rules for what a list may say are in `looks/START.md` and the brief.
+One page for everybody who works on it. The contract between the data and the engine is `src/core/types.ts`; the rules for what a list may say are in `docs/calls.md` and the brief.
 
 ## Run it
 

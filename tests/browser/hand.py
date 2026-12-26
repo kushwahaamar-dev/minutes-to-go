@@ -2,7 +2,7 @@
 
     python3 tests/browser/hand.py [PORT]
 
-Builds looks/hand (the real host, drawing a flat colour, a city box of 30 km and a lowest zoom of 9),
+Builds tests/browser/gesture (the real host, drawing a flat colour, a city box of 30 km and a lowest zoom of 9),
 serves the build, and drives it in Chromium with real touch events (CDP Input.dispatchTouchEvent) and
 real mouse and wheel events. Then WebKit and Firefox do what Playwright lets them do (mouse, wheel,
 keys, a tap). Prints one line for each check and ends with a non-zero code when one failed.

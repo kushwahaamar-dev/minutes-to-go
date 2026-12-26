@@ -56,14 +56,14 @@ def preview(port: int, dist: Path = ROOT / "dist", no_cache: bool = False):
 
 @contextmanager
 def hand(port: int):
-    """Builds the bare map page of looks/hand (the real host, nothing drawn) and serves the build."""
+    """Builds the bare map page of tests/browser/gesture (the real host, nothing drawn) and serves the build."""
     out = ROOT / "node_modules/.cache/hand"
     vite = str(ROOT / "node_modules/.bin/vite")
     subprocess.run(
-        [vite, "build", "looks/hand", "--outDir", str(out), "--emptyOutDir", "--base", "./"],
+        [vite, "build", "tests/browser/gesture", "--outDir", str(out), "--emptyOutDir", "--base", "./"],
         cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
     )
-    with serve(["preview", "looks/hand", "--outDir", str(out), "--host", "127.0.0.1"], port) as base:
+    with serve(["preview", "tests/browser/gesture", "--outDir", str(out), "--host", "127.0.0.1"], port) as base:
         yield base
 
 
