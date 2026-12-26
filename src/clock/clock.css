@@ -1,7 +1,7 @@
 .clock {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: 2px;
 }
 
 .count p {

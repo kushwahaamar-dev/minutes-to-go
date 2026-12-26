@@ -4,6 +4,7 @@ import { WORLD } from "../core/types.ts";
 import { moveTo } from "./camera.ts";
 import { allInSight, viewFor, type Frame } from "./framing.ts";
 import { coarseNetwork } from "./coarse.ts";
+import { emptiness } from "./empty.ts";
 import { createHost, type Insets } from "./host.ts";
 import { Labels } from "./labels.ts";
 import { Marks } from "./marks.ts";
@@ -60,6 +61,8 @@ export interface CityMap {
   /** The way to a door, the corner somebody chose, the toilet selected. Call with nothing to clear. */
   choose(choice?: Choice): void;
   onTap(handler: (tap: Tap) => void): () => void;
+  /** Called with true when nothing in view is within reach of a toilet listed as open, and with false when something is. */
+  onEmpty(handler: (empty: boolean) => void): () => void;
   flyTo(x: number, y: number, zoom?: number): void;
   /** Tells the map what covers its edges, so that fit and flyTo aim at what can be seen. */
   setInsets(insets: Insets): void;
@@ -84,6 +87,8 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
   const stage = new Stage(theme);
   const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
   const taps = new Set<(tap: Tap) => void>();
+  const watch = emptiness();
+  let wanted: Need | undefined;
   let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let card: WebGL2RenderingContext | undefined;
   let renderer: Renderer | undefined;
@@ -124,6 +129,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cam.width, cam.height);
     paintOverlay(ctx, cam, furniture, stage.theme.at(now));
+    watch.look(furniture.marks, cam, wanted);
   };
 
   const host = createHost(element, {
@@ -204,6 +210,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     show(reach, need) {
+      wanted = need;
       const fresh = stage.show(
         reach,
         need,
@@ -230,6 +237,8 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       taps.add(handler);
       return () => taps.delete(handler);
     },
+
+    onEmpty: watch.on,
 
     flyTo(x, y, zoom) {
       const view = {

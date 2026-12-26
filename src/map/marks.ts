@@ -1,6 +1,13 @@
 import { WORLD, type State, type Toilet } from "../core/types.ts";
 import { widthAt, type MapTheme } from "./theme.ts";
-import { mercatorX, mercatorY, pxPerUnit, project, type Camera } from "./view.ts";
+import {
+  mercatorX,
+  mercatorY,
+  metresPerPx,
+  pxPerUnit,
+  project,
+  type Camera,
+} from "./view.ts";
 
 /** A tap this close to a mark's middle counts as a tap on it: a target of 44 px. */
 export const HIT_RADIUS = 16;
@@ -138,6 +145,16 @@ export class Marks {
       });
     }
     return out;
+  }
+
+  /** True when a toilet listed as open stands in view, or near enough outside it to light a street in view. */
+  openReaches(cam: Camera, metres: number): boolean {
+    const pad = metres / metresPerPx(cam);
+    return this.marks.some((m) => {
+      if (m.state !== "open" || m.small) return false;
+      const [px, py] = project(cam, m.x, m.y);
+      return px > -pad && px < cam.width + pad && py > -pad && py < cam.height + pad;
+    });
   }
 
   /** The drawn mark nearest to a tap, if one is within reach. */

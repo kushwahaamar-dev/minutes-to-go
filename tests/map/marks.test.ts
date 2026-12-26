@@ -122,3 +122,13 @@ test("urinals are drawn smaller than toilets", () => {
   const [a, b] = marks.place(day, cam);
   expect(b!.size).toBeLessThan(a!.size);
 });
+
+test("a view is empty when no toilet listed as open stands in it or near enough to light a street in it", () => {
+  const metresPerPx =
+    (40075016.686 * Math.cos((view.lat * Math.PI) / 180)) / (512 * 2 ** view.zoom);
+  const near = setup([at(200 + 50, "open")]);
+  expect(near.openReaches(cam, 0)).toBe(false);
+  expect(near.openReaches(cam, 60 * metresPerPx)).toBe(true);
+  expect(setup([at(0, "unsure"), at(10, "shut")]).openReaches(cam, 1000)).toBe(false);
+  expect(setup([at(0, "open")]).openReaches(cam, 0)).toBe(true);
+});

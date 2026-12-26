@@ -67,3 +67,19 @@
   background: color-mix(in srgb, var(--ground) 90%, transparent);
   padding: var(--s1) var(--s2);
 }
+
+/* An empty view says so, in the colour of the text and on the paper, never in alarm colours. */
+.mapview .nothing {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: calc(100% - 96px);
+  text-align: center;
+  font-family: var(--text);
+  font-size: var(--t-small);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  padding: var(--s1) var(--s3);
+  pointer-events: none;
+}

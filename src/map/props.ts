@@ -8,6 +8,8 @@ export interface MapViewProps {
   streets: Streets | null;
   network: Network | null;
   reach: Reach | null;
+  /** What the map says over an empty view: nothing is listed as open at this hour. */
+  nothing: string;
   need: Need;
   /** 0 in day, 1 in night. */
   dark: number;

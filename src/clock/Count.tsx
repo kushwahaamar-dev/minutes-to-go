@@ -41,8 +41,7 @@ export function Count(p: CountProps) {
           {f.number(open)}
         </b>
         <span>
-          {w.clock.countRest(f, open, p.listed)} <b>{time}</b>
-          {". "}
+          {w.clock.countRest(f, open, p.listed)} <b>{time}</b>.{" "}
           <b class="share">{share}%</b> {w.clock.shareRest(p.minutes)}
         </span>
       </p>

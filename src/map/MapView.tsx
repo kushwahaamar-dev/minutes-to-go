@@ -40,12 +40,14 @@ export function MapView(p: MapViewProps) {
   handlers.current = p;
   const [whole, setWhole] = useState(false);
   const [live, setLive] = useState(true);
+  const [empty, setEmpty] = useState(false);
 
   useEffect(() => {
     const m = create(element.current!, themeAt(handlers.current.dark));
     map.current = m;
     setLive(m.live);
     m.onTap((tap) => handlers.current.onTap(tap));
+    m.onEmpty(setEmpty);
     handlers.current.onMap(m);
     return () => {
       handlers.current.onMap(null);
@@ -124,6 +126,11 @@ export function MapView(p: MapViewProps) {
     <div class="mapview" role="region" aria-label={w.map.region}>
       <div class="canvas" ref={element} aria-label={w.map.canvas} />
       {!live && <p class="still-note">{w.map.still}</p>}
+      {empty && (
+        <p class="nothing" role="status">
+          {p.nothing}
+        </p>
+      )}
       <div class="buttons">
         <button
           class="btn square"

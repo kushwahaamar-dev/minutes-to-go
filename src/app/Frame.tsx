@@ -416,6 +416,7 @@ export function Frame() {
             streets={s.streets}
             network={s.network}
             reach={s.reach}
+            nothing={w.map.nothing(f.time(s.minute))}
             need={need}
             dark={s.dark}
             corner={s.corner}

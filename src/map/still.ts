@@ -1,3 +1,4 @@
+import { emptiness } from "./empty.ts";
 import { LINE_KINDS, WORLD } from "../core/types.ts";
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import { allInSight, viewFor, type Frame } from "./framing.ts";
@@ -192,6 +193,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
   const ctx = canvas.getContext("2d")!;
   const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
   const taps = new Set<(tap: Tap) => void>();
+  const watch = emptiness();
   let streets: Streets | undefined;
   let network: Network | undefined;
   let reach: Reach | undefined;
@@ -212,6 +214,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     if (!streets || !network || !need) return;
     drawCity(target, cam, look, streets, network, reach, need);
     paintOverlay(target, cam, { ...furniture, choice }, look);
+    watch.look(furniture.marks, cam, need);
   };
 
   const draw = () => {
@@ -282,6 +285,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       furniture.choice = choice;
       later();
     },
+    onEmpty: watch.on,
     onTap(handler) {
       taps.add(handler);
       return () => taps.delete(handler);

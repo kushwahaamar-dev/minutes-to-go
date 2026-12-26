@@ -51,12 +51,12 @@ See the last part of this file, filled in from the runs of `ways.py` and `update
 
 Run by `tests/browser/ways.py` and `tests/browser/update.py` in Chromium, WebKit and Firefox with the browser's own cache switched off, so that what comes back comes from the service worker.
 
-| Way | What happens | On return |
-|---|---|---|
-| Second visit to a city | The street file comes from the saved copy; only the list is asked for again | Same picture, no street file requested |
-| Offline, a city opened before | Opens from the saved files; the page says how old its list is ("You are offline. The list on this device is from ...") | Online again, the next load takes the fresh list |
-| Offline, a city never opened | One sentence: not saved on this device, and Try again | Try again works once the network is back |
-| A new version while the page is open | The open page keeps working, including a part of the app it had not fetched yet | A reload gives the new version; once every page is closed the old cache is deleted |
+| Way                                  | What happens                                                                                                           | On return                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Second visit to a city               | The street file comes from the saved copy; only the list is asked for again                                            | Same picture, no street file requested                                             |
+| Offline, a city opened before        | Opens from the saved files; the page says how old its list is ("You are offline. The list on this device is from ...") | Online again, the next load takes the fresh list                                   |
+| Offline, a city never opened         | One sentence: not saved on this device, and Try again                                                                  | Try again works once the network is back                                           |
+| A new version while the page is open | The open page keeps working, including a part of the app it had not fetched yet                                        | A reload gives the new version; once every page is closed the old cache is deleted |
 
 ## Known gaps
 

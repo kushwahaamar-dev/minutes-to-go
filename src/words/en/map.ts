@@ -7,6 +7,7 @@ export const map = {
   creditList: "Toilets",
   creditLicence: "Licence",
   osm: "OpenStreetMap contributors, Open Database Licence",
+  nothing: (time: string) => `Nothing here is listed as open at ${time}.`,
   region: "Map of the city",
   canvas: "The map. Arrow keys move it, plus and minus zoom.",
   still:
