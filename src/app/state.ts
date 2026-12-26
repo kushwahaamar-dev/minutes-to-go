@@ -64,6 +64,8 @@ export interface State {
   corner: Corner | null;
   /** An index into `network.toilets`. */
   toilet: number | null;
+  /** The id of the toilet an address asked for, until the city has loaded and it is found. */
+  want: string | null;
   sheet: Sheet | null;
   lang: Lang;
 

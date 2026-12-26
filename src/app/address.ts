@@ -24,10 +24,15 @@ export interface Address {
   free?: boolean;
   baby?: boolean;
   corner?: Corner;
+  /** The id of a toilet whose card is open. It is looked up when the city has loaded. */
+  toilet?: string;
 }
 
 /** Longer than anything we write, so it is somebody else's. */
 const LONGEST = 600;
+
+/** What the ids in the lists and in the street files are made of. */
+const TOILET_ID = /^[A-Za-z0-9._:/-]{1,120}$/;
 
 const PAGES: Record<string, Page> = { "after-dark": "after-dark", how: "how" };
 
@@ -86,6 +91,8 @@ export function readAddress(
     const [x, y] = [Number(at[1]), Number(at[2])];
     if (x < WORLD && y < WORLD) address.corner = { x, y };
   }
+  const toilet = params.get("toilet") ?? "";
+  if (TOILET_ID.test(toilet)) address.toilet = toilet;
   return address;
 }
 
@@ -107,7 +114,8 @@ export function writeAddress(
     | "free"
     | "baby"
     | "corner"
-  >,
+  > &
+    Partial<Pick<State, "toilet" | "want" | "sheet" | "network">>,
   cities: CityInfo[],
 ): { path: string; hash: string } {
   if (s.page !== "map") return { path: `/${s.page}`, hash: "" };
@@ -124,6 +132,15 @@ export function writeAddress(
   }
   if (s.corner && !s.corner.located)
     params.set("at", `${Math.round(s.corner.x)},${Math.round(s.corner.y)}`);
-  const text = params.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
+  const toilet =
+    s.sheet === "toilet" && s.toilet != null && s.network
+      ? s.network.toilets[s.toilet]?.id
+      : s.want;
+  if (toilet) params.set("toilet", toilet);
+  const text = params
+    .toString()
+    .replace(/%2C/g, ",")
+    .replace(/%3A/g, ":")
+    .replace(/%2F/g, "/");
   return { path: `/${city?.slug ?? ""}`, hash: text ? `#${text}` : "" };
 }

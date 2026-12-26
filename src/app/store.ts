@@ -1,5 +1,5 @@
 import type { Coarse } from "../city/index.ts";
-import type { Engine, Lang, Moment } from "../core/types.ts";
+import type { Engine, Lang, Moment, Network } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
@@ -84,7 +84,12 @@ function choices(deps: Deps, address: Address, city: string) {
     today: present.date,
     corner: address.corner ?? null,
     toilet: null,
-    sheet: address.corner ? ("corner" as const) : null,
+    want: address.toilet ?? null,
+    sheet: address.toilet
+      ? ("toilet" as const)
+      : address.corner
+        ? ("corner" as const)
+        : null,
   };
 }
 
@@ -184,6 +189,18 @@ export function createStore(deps: Deps, first: State): Store {
     if (fresh || changed(before, now, ["corner", "toilet", ...NEED])) void askPath();
   }
 
+  /** The toilet an address asked for, now that the city is here. One that is not in the city is dropped. */
+  function foundToilet(
+    network: Network,
+    want: string | null,
+    corner: Corner | null,
+  ): Partial<State> {
+    if (want === null) return {};
+    const found = network.toilets.findIndex((t) => t.id === want);
+    if (found >= 0) return { toilet: found, want: null };
+    return { want: null, sheet: corner ? "corner" : null };
+  }
+
   async function ensureCity() {
     const id = state.city;
     if (state.network && state.list?.city === id) return;
@@ -212,6 +229,7 @@ export function createStore(deps: Deps, first: State): Store {
         status: "ready",
         error: null,
         problem: null,
+        ...foundToilet(network, state.want, state.corner),
       });
     } catch (e) {
       if (run !== cityRun || e instanceof Superseded) return;
@@ -314,11 +332,15 @@ export function createStore(deps: Deps, first: State): Store {
     restore(address) {
       const city = address.city ?? state.city;
       const moved = city !== state.city;
-      pinned = false;
+      pinned = address.toilet !== undefined;
       if (moved) leaveCity();
+      const next = choices(deps, address, city);
       update({
-        ...choices(deps, address, city),
+        ...next,
         ...(moved ? gone() : { here: null, hereFor: null, path: null }),
+        ...(!moved && state.network
+          ? foundToilet(state.network, next.want, next.corner)
+          : {}),
       });
     },
 
@@ -331,7 +353,7 @@ export function createStore(deps: Deps, first: State): Store {
     setLang: (lang) => update({ lang }),
 
     setPage(page) {
-      update({ page, sheet: null });
+      update({ page, sheet: null, want: null });
     },
 
     setCity(city) {
@@ -345,6 +367,7 @@ export function createStore(deps: Deps, first: State): Store {
         today: deps.moment(city).date,
         corner: null,
         toilet: null,
+        want: null,
         sheet: null,
         ...gone(),
       });
@@ -380,6 +403,7 @@ export function createStore(deps: Deps, first: State): Store {
       update({
         corner,
         toilet: null,
+        want: null,
         here: null,
         hereFor: null,
         path: null,
@@ -388,9 +412,9 @@ export function createStore(deps: Deps, first: State): Store {
     },
     chooseToilet(toilet) {
       pinned = true;
-      update({ toilet, sheet: "toilet" });
+      update({ toilet, want: null, sheet: "toilet" });
     },
-    openSheet: (sheet) => update({ sheet }),
+    openSheet: (sheet) => update({ sheet, want: null }),
     closeSheet() {
       const s = state;
       if (s.sheet === "corner") {
@@ -399,13 +423,14 @@ export function createStore(deps: Deps, first: State): Store {
           sheet: null,
           corner: null,
           toilet: null,
+          want: null,
           here: null,
           hereFor: null,
           path: null,
         });
       } else if (s.sheet === "toilet") {
-        if (s.corner) update({ sheet: "corner" });
-        else update({ sheet: null, toilet: null, path: null });
+        if (s.corner) update({ sheet: "corner", want: null });
+        else update({ sheet: null, toilet: null, want: null, path: null });
       } else if (ownSheets.includes(s.sheet)) {
         update({ sheet: s.corner ? "corner" : s.toilet !== null ? "toilet" : null });
       }
