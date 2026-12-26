@@ -32,6 +32,7 @@ const host = createHost(element, {
   tap(x, y) {
     log.taps.push([x, y, performance.now()]);
   },
+  pick() {},
   unsupported() {
     log.unsupported = true;
   },

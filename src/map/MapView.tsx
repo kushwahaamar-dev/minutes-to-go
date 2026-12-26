@@ -41,6 +41,7 @@ export function MapView(p: MapViewProps) {
   const [whole, setWhole] = useState(false);
   const [live, setLive] = useState(true);
   const [empty, setEmpty] = useState<Nothing | null>(null);
+  const [keys, setKeys] = useState(false);
 
   useEffect(() => {
     const m = create(element.current!, themeAt(handlers.current.dark));
@@ -152,7 +153,27 @@ export function MapView(p: MapViewProps) {
 
   return (
     <div class="mapview" role="region" aria-label={w.map.region} ref={root}>
-      <div class="canvas" ref={element} aria-label={w.map.canvas} />
+      <div
+        class="canvas"
+        ref={element}
+        aria-label={w.map.canvas}
+        onFocus={(e) => setKeys(e.currentTarget.matches(":focus-visible"))}
+        onBlur={() => setKeys(false)}
+      />
+      {keys && (
+        <svg
+          class="cross"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          style={{
+            left: `calc(50% + ${(p.insets.left - p.insets.right) / 2}px)`,
+            top: `calc(50% + ${(p.insets.top - p.insets.bottom) / 2}px)`,
+          }}
+        >
+          <path class="under" d="M12 2v20M2 12h20" />
+          <path class="over" d="M12 2v20M2 12h20" />
+        </svg>
+      )}
       {!live && (
         <p class="still-note" data-clear>
           {w.map.still}

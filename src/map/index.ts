@@ -173,6 +173,11 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       const toilet = furniture.marks.hit(stage.theme.at(performance.now()), cam, px, py);
       for (const handler of taps) handler({ x, y, toilet });
     },
+    // The keyboard picks the street in the middle, never a toilet that happens to stand there.
+    pick(px, py) {
+      const [x, y] = unproject(host.camera(), px, py);
+      for (const handler of taps) handler({ x, y, toilet: null });
+    },
   });
   element.appendChild(overlay);
 

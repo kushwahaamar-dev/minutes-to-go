@@ -35,7 +35,8 @@ export const map = {
   showNearest: "Show it",
   showAll: (f: Format, count: number) => `Show all ${f.count(count)}`,
   region: "Map of the city",
-  canvas: "The map. Arrow keys move it, plus and minus zoom.",
+  canvas:
+    "The map. Arrow keys move it, plus and minus zoom, Enter picks the street in the middle, which a small cross shows.",
   still:
     "This browser cannot draw the moving map, so the picture stays still and follows the hour.",
 };

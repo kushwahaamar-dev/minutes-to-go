@@ -39,6 +39,8 @@ export interface HostEvents {
   draw(gl: WebGL2RenderingContext, cam: Camera, dpr: number, now: number): boolean;
   /** A tap or click, in CSS pixels from the top left corner. */
   tap(px: number, py: number): void;
+  /** The key that picks: the middle of what can be seen, in the same pixels. */
+  pick(px: number, py: number): void;
 }
 
 /** Owns the canvas, the camera and the hand on it. It draws nothing itself. */
@@ -247,8 +249,14 @@ export function createHost(element: HTMLElement, on: HostEvents): Host {
     _: [0, 0, -1],
   };
   const key = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Enter" && !e.repeat) {
+      e.preventDefault();
+      on.pick(...middle());
+      return;
+    }
     const step = KEYS[e.key];
-    if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!step) return;
     e.preventDefault();
     const [dx, dy, dz] = step;
     const base = motion?.to ?? pose;
