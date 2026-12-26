@@ -3,6 +3,8 @@ import type { Sun } from "../light/index.ts";
 
 export interface CountProps {
   reach: Reach | null;
+  /** The city's day: its figure for a quarter hour is shown while the engine works out the picture. */
+  day: Day | null;
   /** Toilets on the city's own list that count. */
   listed: number;
   date: string;
@@ -24,7 +26,14 @@ export interface ClockProps {
   dates: string[];
   /** 0 in day, 1 in night. */
   dark: number;
+  /** The city's id and name, for its time zone, its holidays and "Now in New York it is 07:45". */
+  city: string;
+  cityName: string;
+  /** Toilets on the city's own list that count. */
+  listed: number;
   sun: Sun;
+  /** The engine's answer for the moment, if there is one yet. */
+  reach: Reach | null;
   /** The chosen corner's own day, per quarter hour: 2 solid, 1 broken, 0 nothing. */
   cornerDay: Uint8Array | null;
   onMinute(minute: number): void;
