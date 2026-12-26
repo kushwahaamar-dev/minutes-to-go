@@ -58,7 +58,7 @@ export const dark = {
     newyork:
       "La liste est faite en grande partie de toilettes des parcs (Parks), indiquées de 8 h à 16 h. Sur les 26 entrées dont les horaires comprennent 23 h un mercredi de décembre, une seconde source en a confirmé 12 et contredit 8.",
     paris:
-      "La liste compte 156 sanisettes indiquées comme ouvertes jour et nuit. L’office de tourisme en donne environ 150 sur 400 environ comme ouvertes jour et nuit. Nous n’avons pu en vérifier aucune.",
+      "La liste compte 156 sanisettes indiquées comme ouvertes jour et nuit. L’office de tourisme en donne près de 150, sur quelque 400, comme ouvertes jour et nuit. Nous n’avons pu en vérifier aucune.",
     berlin:
       "Aucune page autre que celle de la ville ne donne les horaires de la moindre de ces toilettes. Son fichier précise que certaines toilettes ouvertes 24 h sur 24 ferment en cas de gel intense.",
     vienna:

@@ -69,7 +69,10 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const words = UNITS[lang];
   const twelve = lang === "en" && TWELVE_HOUR.has(city);
   const imperial = region ? region.toUpperCase() === "US" : AMERICAN.has(city);
-  const numbers = new Intl.NumberFormat(locale);
+  // French leaves 1097 ungrouped by default; the newspapers write 1 097.
+  const numbers = new Intl.NumberFormat(locale, {
+    useGrouping: (lang === "fr" ? "always" : "auto") as unknown as boolean,
+  });
   const tenths = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const percents = new Intl.NumberFormat(locale, { style: "percent" });
   const rules = new Intl.PluralRules(locale);
