@@ -45,6 +45,7 @@ def canvas_png(page, selector: str) -> bytes:
 
 
 def card(page, base: str, slug: str, date: str, hour: str) -> bytes:
+    page.goto("about:blank")  # a change of the hash alone leaves the share sheet of the last picture open
     page.goto(f"{base}/{slug}#d={date}&t={hour}")
     page.wait_for_selector(".count .figure")
     page.wait_for_timeout(5000)
