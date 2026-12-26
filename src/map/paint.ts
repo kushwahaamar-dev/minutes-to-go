@@ -132,9 +132,10 @@ export function paintOverlay(
     p.px + p.size / 2,
     p.py + p.size / 2,
   ];
-  // Names push the small marks aside. A toilet listed as open stays, unless the city is so small
-  // on the screen that its windows are a sample and a name is worth more than one of them.
-  const firm = (p: Placed) => p.state === "open" && !p.small && cam.zoom >= SAMPLE_UNTIL;
+  // Names push the small marks aside. A toilet listed as open stays, unless there are hundreds and the
+  // city is so small on the screen that its windows are a sample, and a name is worth more than one of them.
+  const sample = cam.zoom < SAMPLE_UNTIL && !marks.fewOpen(theme);
+  const firm = (p: Placed) => p.state === "open" && !p.small && !sample;
   const taken: Box[] = [...furniture.clear, ...placed.filter(firm).map(box)];
   if (choice.corner) {
     const [x, y] = project(cam, choice.corner.x, choice.corner.y);

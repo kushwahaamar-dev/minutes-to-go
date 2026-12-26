@@ -153,3 +153,9 @@ test("a mark a name was drawn over is not hit by a tap", () => {
   marks.hide([]);
   expect(marks.hit(day, cam, 200, 200)).toBe(0);
 });
+
+test("a hundred toilets listed as open or fewer are few, more are not", () => {
+  const spots = (n: number) => Array.from({ length: n }, (_, i) => at(i * 3, "open"));
+  expect(setup(spots(100)).fewOpen(day)).toBe(true);
+  expect(setup(spots(101)).fewOpen(day)).toBe(false);
+});

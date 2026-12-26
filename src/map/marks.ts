@@ -163,6 +163,11 @@ export class Marks {
     });
   }
 
+  /** True when so few are listed as open that each one is drawn and each one counts. */
+  fewOpen(theme: MapTheme): boolean {
+    return this.open <= theme.marks.few[theme.marks.few.length - 1]![0];
+  }
+
   /** Toilets listed as open, urinals left out, as they are at the last states given. */
   openOnes(): Mark[] {
     return this.marks.filter((m) => m.state === "open" && !m.small);
