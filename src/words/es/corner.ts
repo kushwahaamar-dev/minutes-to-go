@@ -1,7 +1,7 @@
 import { toilet as english } from "../en/corner.ts";
 import type { State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
-import { At, hour } from "./time.ts";
+import { hour } from "./time.ts";
 
 /** The end of a stretch of hours: the end of the day is midnight, not 24:00. */
 const endText = (f: Format, end: number) => (end === 1440 ? "medianoche" : f.time(end));
@@ -20,12 +20,6 @@ export const corner = {
   title: "Este punto",
   at: (first: string, second: string | null) =>
     second ? `${first} con ${second}` : first,
-  open: (f: Format, minutes: number, until: number | null) =>
-    until === null
-      ? `Un baño figura como abierto a menos de ${minutes} minutos de aquí, las 24 horas.`
-      : `Un baño figura como abierto a menos de ${minutes} minutos de aquí hasta ${untilText(f, until)}.`,
-  none: (minutes: number, time: string) =>
-    `${At(time)}, ningún baño a menos de ${minutes} minutos de aquí figura como abierto.`,
   late: (minutes: number) =>
     `Ningún baño a menos de ${minutes} minutos de aquí sigue figurando como abierto cuando llegues.`,
   leaveBy: (time: string) => `Sal antes de ${time} para llegar a tiempo.`,
@@ -37,9 +31,6 @@ export const corner = {
   working: "Calculando el alcance desde este punto.",
   day: (minutes: number, spans: string) =>
     `Este día, a menos de ${minutes} minutos de aquí hay un baño que figura como abierto: ${spans}.`,
-  dayNever: (minutes: number) =>
-    `Este día, ningún baño a menos de ${minutes} minutos de aquí figura como abierto.`,
-  dayAll: "todo el día",
   span: (f: Format, from: number, to: number) => `de ${f.time(from)} a ${endText(f, to)}`,
   list: "Baños más cercanos",
   walk,

@@ -16,12 +16,6 @@ export const corner = {
   title: "Dieser Ort",
   at: (first: string, second: string | null) =>
     second ? `${first} Ecke ${second}` : first,
-  open: (f: Format, minutes: number, until: number | null) =>
-    until === null
-      ? `Von hier aus ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet, rund um die Uhr.`
-      : `Von hier aus ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet, bis ${untilText(f, until)}.`,
-  none: (minutes: number, time: string) =>
-    `Um ${time}\u00a0Uhr ist von hier aus laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette geöffnet.`,
   late: (minutes: number) =>
     `Bis man dort ankommt, ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette mehr geöffnet.`,
   leaveBy: (time: string) => `Spätester Aufbruch: ${time}, um rechtzeitig dort zu sein.`,
@@ -33,9 +27,6 @@ export const corner = {
   working: "Dieser Ort wird berechnet.",
   day: (minutes: number, spans: string) =>
     `Laut\u00a0Liste ist an diesem Tag ${spans} innerhalb von ${minutes}\u00a0Minuten eine Toilette geöffnet.`,
-  dayNever: (minutes: number) =>
-    `An diesem Tag ist laut\u00a0Liste innerhalb von ${minutes}\u00a0Minuten keine Toilette geöffnet.`,
-  dayAll: "ganztägig",
   span: (f: Format, from: number, to: number) =>
     `von ${f.time(from)} bis ${endText(f, to)}`,
   list: "Nächste Toiletten",

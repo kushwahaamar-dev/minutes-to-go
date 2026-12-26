@@ -12,12 +12,6 @@ export const corner = {
   title: "Questo angolo",
   at: (first: string, second: string | null) =>
     second ? `${first}, angolo ${second}` : first,
-  open: (f: Format, minutes: number, until: number | null) =>
-    until === null
-      ? `Un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui, 24 ore su 24.`
-      : `Un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui ${fino(untilText(f, until))}.`,
-  none: (minutes: number, time: string) =>
-    `Nessun bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui alle ${time}.`,
   late: (minutes: number) =>
     `Entro ${minuti(minutes)} a piedi da qui nessun bagno è ancora indicato come aperto quando ci arrivi.`,
   leaveBy: (time: string) => `Parti ${entro(time)} per arrivare in tempo.`,
@@ -28,9 +22,6 @@ export const corner = {
   working: "Calcolo in corso.",
   day: (minutes: number, spans: string) =>
     `In questo giorno un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui ${spans}.`,
-  dayNever: (minutes: number) =>
-    `In questo giorno nessun bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui.`,
-  dayAll: "tutto il giorno",
   span: (f: Format, from: number, to: number) =>
     `${dalle(f.time(from))} ${to === 1440 ? "a mezzanotte" : `alle ${f.time(to)}`}`,
   list: "Bagni più vicini",

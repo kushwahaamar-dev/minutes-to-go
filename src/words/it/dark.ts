@@ -16,7 +16,6 @@ export const dark = {
   clock: "Ora, la stessa in ogni città",
   of: (f: Format, open: number, listed: number) =>
     `${f.count(open)} su ${f.number(listed)}`,
-  ofListed: (listed: string) => `su ${listed} indicati come aperti`,
   streets: (percent: string, time: string) =>
     `Quota di strade a 10 minuti a piedi o meno da un bagno indicato come aperto, alle ${time}: ${percent}.`,
   loading: "Caricamento degli elenchi.",

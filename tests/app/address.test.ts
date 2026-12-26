@@ -161,8 +161,8 @@ describe("the language in the address", () => {
     expect(readIn("/de/paris", "#m=5")).toMatchObject({ minutes: 5, lang: "de" });
   });
 
-  it("does not know a language that is not offered, so /fr/paris is no city", () => {
-    expect(read("/fr/paris")).toEqual({ page: "map", city: null });
+  it("does not know a language the code does not have, so /sv/paris is no city", () => {
+    expect(read("/sv/paris")).toEqual({ page: "map", city: null });
   });
 
   it("writes the language in front of the path, English not at all", () => {

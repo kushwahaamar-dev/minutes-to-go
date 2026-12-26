@@ -15,12 +15,6 @@ export const corner = {
   title: "Cet endroit",
   at: (first: string, second: string | null) =>
     second ? `${first}, au croisement avec ${second}` : first,
-  open: (f: Format, minutes: number, until: number | null) =>
-    until === null
-      ? `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes d’ici, jour et nuit.`
-      : `Des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes d’ici, jusqu’à ${untilText(f, until)}.`,
-  none: (minutes: number, time: string) =>
-    `À ${time}, rien n’est indiqué comme ouvert à moins de ${minutes} minutes à pied d’ici.`,
   late: (minutes: number) =>
     `Rien à moins de ${minutes} minutes à pied d’ici n’est encore indiqué comme ouvert à votre arrivée.`,
   leaveBy: (time: string) => `Partez au plus tard à ${time} pour arriver à temps.`,
@@ -32,9 +26,6 @@ export const corner = {
   working: "Calcul en cours pour cet endroit.",
   day: (minutes: number, spans: string) =>
     `Ce jour-là, des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes à pied d’ici ${spans}.`,
-  dayNever: (minutes: number) =>
-    `Ce jour-là, rien n’est indiqué comme ouvert à moins de ${minutes} minutes à pied d’ici.`,
-  dayAll: "toute la journée",
   span: (f: Format, from: number, to: number) => `de ${f.time(from)} à ${endText(f, to)}`,
   list: "Toilettes les plus proches",
   walk,
