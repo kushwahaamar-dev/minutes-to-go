@@ -229,6 +229,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
     .load(`500 12px ${theme.labels.font}`)
     .then(() => {
       furniture.labels.invalidate();
+      furniture.streets.invalidate();
       later();
     })
     .catch(() => undefined);
@@ -254,6 +255,7 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       reach = undefined;
       bounds = boundsOf(net.joints.x, net.joints.y);
       furniture.marks.setToilets(net.toilets);
+      furniture.streets.setCity(net, next.names, later);
       furniture.labels.setLabels([
         ...knownNames(next.city, next.labels, next.spots),
         ...next.labels,

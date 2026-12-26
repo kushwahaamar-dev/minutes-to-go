@@ -185,6 +185,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       .load('500 12px "Schibsted Grotesk"', text)
       .then(() => {
         furniture.labels.invalidate();
+        furniture.streets.invalidate();
         host.redraw();
       })
       .catch(() => undefined);
@@ -200,6 +201,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     setCoarse(coarse, box, padding = 24) {
       stage.setCity(coarse.ground, coarseNetwork(coarse));
       furniture.marks.setToilets([]);
+      furniture.streets.clear();
       furniture.labels.setLabels(coarse.labels);
       void loadNames(namesOf(coarse.labels));
       furniture.choice = {};
@@ -218,6 +220,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
         ...streets.labels,
       ];
       furniture.labels.setLabels(labels);
+      furniture.streets.setCity(network, streets.names, () => host.redraw());
       void loadNames(namesOf(labels));
       furniture.choice = {};
       build();
@@ -345,6 +348,7 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
     },
 
     destroy() {
+      furniture.streets.clear();
       taps.clear();
       renderer?.dispose();
       host.destroy();

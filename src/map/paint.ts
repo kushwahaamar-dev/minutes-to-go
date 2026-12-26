@@ -1,5 +1,6 @@
 import type { Path } from "../core/types.ts";
 import { Labels, overlaps, type Box } from "./labels.ts";
+import { StreetNames } from "./streetNames.ts";
 import { Marks, type Placed } from "./marks.ts";
 import type { Insets } from "./host.ts";
 import type { MapTheme, MarkLook } from "./theme.ts";
@@ -15,6 +16,7 @@ export interface Choice {
 
 export interface Furniture {
   labels: Labels;
+  streets: StreetNames;
   marks: Marks;
   choice: Choice;
   /** What covers the map and names keep clear of: the credit, the buttons, the sheet. CSS pixels. */
@@ -23,6 +25,7 @@ export interface Furniture {
 
 export const furnish = (): Furniture => ({
   labels: new Labels(),
+  streets: new StreetNames(),
   marks: new Marks(),
   choice: {},
   clear: [],
@@ -83,6 +86,32 @@ function way(ctx: CanvasRenderingContext2D, cam: Camera, path: Path, theme: MapT
 
 const CORNER = 9;
 
+/** A name stays this far from the chosen toilet, the corner and the way. */
+const KEEP_OFF = 28;
+
+/** Boxes round what the visitor chose, so that no name stands near it: the corner, the toilet, and the way every few pixels. */
+function chosenRoom(cam: Camera, choice: Choice, marks: Marks): Box[] {
+  const out: Box[] = [];
+  const near = (x: number, y: number) =>
+    out.push([x - KEEP_OFF, y - KEEP_OFF, x + KEEP_OFF, y + KEEP_OFF]);
+  if (choice.corner) near(...project(cam, choice.corner.x, choice.corner.y));
+  const toilet = choice.toilet !== undefined ? marks.at(choice.toilet) : undefined;
+  if (toilet) near(...project(cam, toilet.x, toilet.y));
+  const path = choice.path?.points;
+  if (path) {
+    let [px, py] = project(cam, path[0]!, path[1]!);
+    near(px, py);
+    for (let i = 2; i < path.length; i += 2) {
+      const [x, y] = project(cam, path[i]!, path[i + 1]!);
+      const steps = Math.ceil(Math.hypot(x - px, y - py) / (KEEP_OFF / 2));
+      for (let k = 1; k <= steps; k++)
+        near(px + ((x - px) * k) / steps, py + ((y - py) * k) / steps);
+      [px, py] = [x, y];
+    }
+  }
+  return out;
+}
+
 /** Below this zoom the windows drawn are a thinned sample of the city's, and names may take their room. */
 const SAMPLE_UNTIL = 12;
 
@@ -125,21 +154,27 @@ export function paintOverlay(
   // city is so small on the screen that its windows are a sample, and a name is worth more than one of them.
   const sample = cam.zoom < SAMPLE_UNTIL && !marks.fewOpen(theme);
   const firm = (p: Placed) => p.state === "open" && !p.small && !sample;
-  const taken: Box[] = [...furniture.clear, ...placed.filter(firm).map(box)];
-  if (choice.corner) {
-    const [x, y] = project(cam, choice.corner.x, choice.corner.y);
-    taken.push([x - CORNER, y - CORNER, x + CORNER, y + CORNER]);
-  }
+  // Nothing the visitor chose is written over, and no mark stands under the credit, the buttons or the sheet.
+  const chosen = chosenRoom(cam, choice, marks);
+  const taken: Box[] = [...furniture.clear, ...chosen, ...placed.filter(firm).map(box)];
   const names = furniture.labels.paint(ctx, cam, theme, taken);
+  const covered = (p: Placed) => furniture.clear.some((c) => overlaps(box(p), c));
   marks.hide(
     placed
       .filter(
         (p) =>
-          !firm(p) && p.index !== choice.toilet && names.some((n) => overlaps(box(p), n)),
+          p.index !== choice.toilet &&
+          (covered(p) || (!firm(p) && names.some((n) => overlaps(box(p), n)))),
       )
       .map((p) => p.index),
   );
   const visible = placed.filter((p) => !marks.hidden.has(p.index));
+  furniture.streets.paint(ctx, cam, theme, [
+    ...furniture.clear,
+    ...chosen,
+    ...names,
+    ...visible.map(box),
+  ]);
   if (choice.path) way(ctx, cam, choice.path, theme);
   // Small ones first, and open ones last, so the marks that matter most are never covered.
   visible.reverse().sort((a, b) => Number(b.small) - Number(a.small));
