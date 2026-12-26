@@ -1,0 +1,32 @@
+{
+  "newyork": {
+    "name": "New York",
+    "pbf": "new-york",
+    "boundary": [8398124, 9691750, 9691819, 9691916, 9691948],
+    "bbox": [-74.3, 40.47, -73.68, 40.93]
+  },
+  "paris": {
+    "name": "Paris",
+    "pbf": "ile-de-france",
+    "boundary": [7444],
+    "bbox": [2.2, 48.8, 2.5, 48.92]
+  },
+  "berlin": {
+    "name": "Berlin",
+    "pbf": "@sd:berlin",
+    "boundary": [62422],
+    "bbox": [13.07, 52.3, 13.8, 52.7]
+  },
+  "london": {
+    "name": "London",
+    "pbf": "@sd:greater-london",
+    "boundary": [175342],
+    "bbox": [-0.53, 51.26, 0.34, 51.7]
+  },
+  "munich": {
+    "name": "München",
+    "pbf": "oberbayern",
+    "boundary": [62428],
+    "bbox": [11.35, 48.05, 11.73, 48.25]
+  }
+}
