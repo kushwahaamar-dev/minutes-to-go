@@ -138,7 +138,8 @@ def run(engine, base):
         page.wait_for_timeout(1500)
         assert page.locator(".sheet .corner").count() == 1, "the link to a corner did not open the corner"
 
-        page.select_option('select[aria-label="City"]', "berlin")
+        page.locator(".sentence h1 button.pick").click()
+        page.locator(".sheet").get_by_role("button", name="Berlin").click()
         ready(page)
         assert city_of(page) == "Berlin" and "/berlin" in page.url
         page.go_back()

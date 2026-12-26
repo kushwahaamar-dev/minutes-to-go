@@ -139,7 +139,7 @@ def run(base):
 
         context, page, problems = new(browser, base, "America/New_York")
         # a device that never answers: the browser reports the timeout it was given
-        page.add_init_script("navigator.geolocation.getCurrentPosition = (ok, fail, o) => setTimeout(() => fail({ code: 3 }), o.timeout)")
+        page.add_init_script("navigator.geolocation.getCurrentPosition = (ok, fail, o) => setTimeout(() => fail({ code: 3, TIMEOUT: 3, PERMISSION_DENIED: 1 }), o.timeout)")
         page.goto(base + f"/new-york#d={DAY}&t=17:30")
         ready(page)
         page.get_by_role("button", name="Find a place").click()
@@ -174,12 +174,21 @@ def run(base):
         say("minutes changed in a corner", f"corner kept, sentence {before!r} -> {after!r}", "at=" in page.url and "m=5" in page.url)
         page.go_back()
         page.wait_for_timeout(1200)
-        say("  back button", f"{page.url.replace(base, '')}", True)
+        say("  back button", f"{page.url.replace(base, '')}: the corner is undone, the new minutes stay, sheet {sheet(page)!r}", "at=" not in page.url and "m=5" in page.url)
         page.go_forward()
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(1500)
+        say("  forward button", f"{page.url.replace(base, '')}: a sheet that was closed stays closed, the corner is chosen again by a tap", sheet(page) == "none")
+        tap_map(page, 0.3, 0.3)
 
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(300)
+        page.get_by_role("button", name="Clock", exact=True).click()
+        page.wait_for_timeout(600)
+        sky = page.locator(".skyline canvas").bounding_box()
+        page.mouse.click(sky["x"] + sky["width"] * 0.9, sky["y"] + sky["height"] * 0.5)
+        page.wait_for_timeout(2000)
+        say("hour moved in a corner", f"clock reached by lowering the sheet, address {page.url.replace(base, '')}", "at=" in page.url and "t=21:" in page.url)
+        page.get_by_role("button", name="Close", exact=True).click()
+        page.wait_for_timeout(600)
+        say("  sheet closed to reach the filters", f"corner forgotten, address {page.url.replace(base, '')}", "at=" not in page.url)
         page.get_by_role("button", name="Filters").click()
         page.wait_for_timeout(500)
         page.locator(".sheet").get_by_label("Step-free").check()
@@ -187,7 +196,8 @@ def run(base):
         say("filter changed", f"{page.url.replace(base, '')}", "stepfree=1" in page.url)
         page.reload()
         ready(page)
-        say("  and back after a reload", f"step-free still ticked: {page.get_by_role('button', name='Filters').count() > 0}", "stepfree=1" in page.url)
+        page.wait_for_timeout(1000)
+        say("  and back after a reload", f"{page.url.replace(base, '')}", "stepfree=1" in page.url)
 
         page.get_by_role("button", name="Wed 30 Dec").click()
         page.wait_for_timeout(500)
@@ -195,6 +205,8 @@ def run(base):
         page.wait_for_timeout(2000)
         say("day changed", f"{page.url.replace(base, '')}", "d=" in page.url and "t=20:00" in page.url)
 
+        page.keyboard.press("Escape")
+        tap_map(page, 0.3, 0.3)
         page.locator(".sentence h1 button.pick").click()
         page.get_by_role("button", name="Paris").first.click()
         ready(page)
@@ -219,7 +231,7 @@ def run(base):
             page.go_back()
             page.wait_for_timeout(1200)
             trail.append(f"{sheet(page)!r}")
-        say("back button, corner > toilet", "toilet, then back gives " + " > ".join(trail) + f" ({page.url.replace(base, '')})", "none" in trail)
+        say("back button, corner > toilet", "toilet, then back gives " + " > ".join(trail) + f" ({page.url.replace(base, '')})", "'none'" in trail)
         context.close()
 
         # two tabs
