@@ -1,4 +1,5 @@
 import type { Adapter } from "../adapter.ts";
+import { hongkong } from "./hongkong.ts";
 import { berlin } from "./berlin.ts";
 import { london } from "./london.ts";
 import { lyon } from "./lyon.ts";
@@ -15,4 +16,5 @@ export const ADAPTERS: Record<string, Adapter> = {
   vienna,
   munich,
   lyon,
+  hongkong,
 };

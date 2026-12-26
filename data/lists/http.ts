@@ -12,7 +12,7 @@ export async function get(url: string): Promise<string> {
     last.set(host, Date.now());
     try {
       const res = await fetch(url, {
-        headers: { "user-agent": AGENT },
+        headers: { "user-agent": AGENT, "accept-language": "en" },
         signal: AbortSignal.timeout(90_000),
       });
       if (res.ok) return await res.text();

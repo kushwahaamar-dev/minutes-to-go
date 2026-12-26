@@ -1,0 +1,33 @@
+name: lists
+
+on:
+  workflow_dispatch:
+  # Switched on at launch. Odd minute on purpose, so it does not queue with the rest of the hour.
+  # schedule:
+  #   - cron: "17 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Fetch every list; a city that fails keeps its old file
+        run: node data/lists/refresh.ts
+      - name: Commit only when a list changed
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -n "$(git status --porcelain lists)" ]; then
+            git config user.name "lists-bot"
+            git config user.email "lists-bot@users.noreply.github.com"
+            git add lists
+            git commit -m "Refresh city lists"
+            git push
+          fi
