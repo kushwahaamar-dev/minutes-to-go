@@ -96,7 +96,7 @@ function small(): Streets {
     spots: [
       { text: "Rue Haute", area: "Paris 11e", kind: "street", x: 800, y: 0 },
       { text: "Rue Haute", area: "Lyon 3e", kind: "street", x: 0, y: 4000 },
-      { text: "Gare", area: null, kind: "station", x: 4, y: 8 },
+      { text: "Gare", area: null, kind: "station", x: 8, y: 16 },
     ],
     mapped: [
       toilet("osm:node/1", "Mo-Su 08:00-20:00; PH off"),

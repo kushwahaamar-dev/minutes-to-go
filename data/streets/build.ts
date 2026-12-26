@@ -1,8 +1,8 @@
 /**
- * node data/streets/build.ts EXTRACT.jsonl.gz OUT.bin
+ * node data/streets/build.ts EXTRACT.jsonl.gz OUT.bin [proof]
  *
- * Reads what read.py made and writes the city file, and next to it OUT.proof.json:
- * how much walking distances change against the network with nothing folded.
+ * Reads what read.py made and writes the city file. With `proof`, also OUT.proof.json: how much walking
+ * distances change against the network with nothing folded.
  */
 import { renameSync, writeFileSync } from "node:fs";
 import { writeStreets } from "../../src/city/write.ts";
@@ -44,14 +44,18 @@ export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
 }
 
 async function main() {
-  const [, , input, out] = process.argv;
+  const [, , input, out, proof] = process.argv;
   if (!input || !out) throw new Error("usage: build.ts EXTRACT.jsonl.gz OUT.bin");
   const t0 = Date.now();
   const { streets, net, mpu } = await build(input);
   const bytes = writeStreets(streets);
   writeFileSync(out + ".part", bytes);
   renameSync(out + ".part", out);
-  writeFileSync(out.replace(/\.bin$/, ".proof.json"), JSON.stringify(prove(net.full, streets, mpu), null, 1));
+  if (proof === "proof")
+    writeFileSync(
+      out.replace(/\.bin$/, ".proof.json"),
+      JSON.stringify(prove(net.full, streets, mpu), null, 1),
+    );
   console.log(
     JSON.stringify({
       city: streets.city,

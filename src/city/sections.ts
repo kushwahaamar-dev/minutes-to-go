@@ -5,8 +5,9 @@
  */
 import type { Ground, Label, Lines, Spot, Streets, Toilet } from "../core/types.ts";
 import { CityFileError, Reader, Writer } from "./codec.ts";
+import { polylineMetres } from "./geometry.ts";
 
-export const QUANTUM = 4;
+export const QUANTUM = 8;
 
 export interface Coarse {
   city: string;
@@ -274,7 +275,12 @@ export function encodeCity(s: Streets): Uint8Array {
     w.signed(L.name[i]! - pn);
     pn = L.name[i]!;
   }
-  for (let i = 0; i < nl; i++) w.varint(Math.round(L.metres[i]! * 10));
+  // what the line measures on the ground is stored as the step from what its points add up to
+  for (let i = 0; i < nl; i++)
+    w.signed(
+      Math.round(L.metres[i]! * 10) -
+        Math.round(polylineMetres(L.x, L.y, L.first[i]!, L.first[i + 1]!) * 10),
+    );
   for (let i = 0; i < nl; i++) w.varint(L.first[i + 1]! - L.first[i]! - 2);
   for (let i = 0; i < nl; i++) {
     const lo = L.first[i]! + 1;
@@ -338,7 +344,8 @@ export function decodeCity(bytes: Uint8Array): Streets {
     name[i] = pn;
   }
   const metres = new Float32Array(nl);
-  for (let i = 0; i < nl; i++) metres[i] = Math.fround(r.varint() / 10);
+  const residue = new Int32Array(nl);
+  for (let i = 0; i < nl; i++) residue[i] = r.signed();
   const first = new Uint32Array(nl + 1);
   for (let i = 0; i < nl; i++) first[i + 1] = first[i]! + r.varint() + 2;
   const total = first[nl]!;
@@ -361,6 +368,9 @@ export function decodeCity(bytes: Uint8Array): Streets {
     }
     x[hi] = jx[b[i]!]!;
     y[hi] = jy[b[i]!]!;
+    metres[i] = Math.fround(
+      (Math.round(polylineMetres(x, y, lo, hi + 1) * 10) + residue[i]!) / 10,
+    );
   }
   const names = readStrings(r);
   if (nl > 0 && names.length === 0) throw new CityFileError("malformed", "no names");

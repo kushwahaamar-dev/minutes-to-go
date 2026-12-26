@@ -1,6 +1,5 @@
+import { metresPerUnit, polylineMetres } from "../../src/city/geometry.ts";
 import { WORLD } from "../../src/core/types.ts";
-
-const EARTH = 40075016.686;
 
 export function mercator(lon: number, lat: number): [number, number] {
   const x = ((lon + 180) / 360) * WORLD;
@@ -9,18 +8,10 @@ export function mercator(lon: number, lat: number): [number, number] {
   return [x, y];
 }
 
-/** Metres in one world unit at height y. */
-export function metresPerUnit(y: number): number {
-  return EARTH / WORLD / Math.cosh(Math.PI * (1 - (2 * y) / WORLD));
-}
+export { metresPerUnit };
 
 export function lengthMetres(x: ArrayLike<number>, y: ArrayLike<number>): number {
-  let sum = 0;
-  for (let i = 1; i < x.length; i++) {
-    const d = Math.hypot(x[i]! - x[i - 1]!, y[i]! - y[i - 1]!);
-    sum += d * metresPerUnit((y[i]! + y[i - 1]!) / 2);
-  }
-  return sum;
+  return polylineMetres(x, y);
 }
 
 /** Closest point on the segment p-q to (px, py): its distance and where along p-q (0 to 1). */

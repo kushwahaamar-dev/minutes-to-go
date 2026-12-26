@@ -2,9 +2,9 @@ import type { Streets } from "../core/types.ts";
 import { QUANTUM, type Coarse } from "./sections.ts";
 import { simplifyIndexes } from "./simplify.ts";
 
-/** Ground to about 12 m, roads to about 8 m, and only the bigger labels. */
-const GROUND_TOLERANCE = 3 * 4 * QUANTUM;
-const ROAD_TOLERANCE = 2 * 4 * QUANTUM;
+/** In world units: about 12 m for the ground and 7 m for the roads. */
+const GROUND_TOLERANCE = 400;
+const ROAD_TOLERANCE = 250;
 const COARSE_RANK = 1;
 
 const snap = (v: number): number => Math.round(v / QUANTUM) * QUANTUM;

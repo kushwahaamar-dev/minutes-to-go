@@ -33,7 +33,8 @@ export function graphOfStreets(s: Pick<Streets, "joints" | "lines">): Graph {
   return g;
 }
 
-const walkable = (e: Edge): boolean => e.live && e.role !== "sidewalk" && e.role !== "crossing" && e.role !== "square";
+const walkable = (e: Edge): boolean =>
+  e.live && e.role !== "sidewalk" && e.role !== "crossing" && e.role !== "square";
 
 interface Snap {
   edge: number;
@@ -68,7 +69,8 @@ class Index {
     if (!c) {
       const e = this.g.edges[ei]!;
       c = [0];
-      for (let i = 0; i + 1 < e.x.length; i++) c.push(c[i]! + Math.hypot(e.x[i + 1]! - e.x[i]!, e.y[i + 1]! - e.y[i]!));
+      for (let i = 0; i + 1 < e.x.length; i++)
+        c.push(c[i]! + Math.hypot(e.x[i + 1]! - e.x[i]!, e.y[i + 1]! - e.y[i]!));
       this.cum.set(ei, c);
     }
     return c;
@@ -87,7 +89,12 @@ class Index {
     const c = this.along(best.ei);
     const here = c[best.s]! + best.t * (c[best.s + 1]! - c[best.s]!);
     const total = c[c.length - 1]! || 1;
-    return { edge: best.ei, toA: (here / total) * e.metres, toB: ((total - here) / total) * e.metres, off: best.d * mpu };
+    return {
+      edge: best.ei,
+      toA: (here / total) * e.metres,
+      toB: ((total - here) / total) * e.metres,
+      off: best.d * mpu,
+    };
   }
 
   walk(p: Snap, q: Snap, cap: number): number {
@@ -95,9 +102,15 @@ class Index {
     const e2 = this.g.edges[q.edge]!;
     let best = Infinity;
     if (p.edge === q.edge) best = Math.abs(p.toA - q.toA);
-    for (const [vp, dp] of [[e1.a, p.toA], [e1.b, p.toB]] as const) {
+    for (const [vp, dp] of [
+      [e1.a, p.toA],
+      [e1.b, p.toB],
+    ] as const) {
       const reach = this.router.from(vp, cap);
-      for (const [vq, dq] of [[e2.a, q.toA], [e2.b, q.toB]] as const) {
+      for (const [vq, dq] of [
+        [e2.a, q.toA],
+        [e2.b, q.toB],
+      ] as const) {
         const d = reach.get(vq);
         if (d !== undefined) best = Math.min(best, dp + d + dq);
       }
@@ -116,7 +129,13 @@ export interface Proof {
   p95Abs: number;
   max: number;
   min: number;
-  worst: { metresFull: number; metresFile: number; percent: number; from: [number, number]; to: [number, number] }[];
+  worst: {
+    metresFull: number;
+    metresFile: number;
+    percent: number;
+    from: [number, number];
+    to: [number, number];
+  }[];
 }
 
 function rng(seed: number): () => number {
@@ -128,7 +147,13 @@ function rng(seed: number): () => number {
   };
 }
 
-export function prove(full: Graph, file: Streets, mpu: number, count = 1000, seed = 7): Proof {
+export function prove(
+  full: Graph,
+  file: Streets,
+  mpu: number,
+  count = 1000,
+  seed = 7,
+): Proof {
   const cell = 200 / mpu;
   const original = new Index(full, walkable, cell);
   const shipped = new Index(graphOfStreets(file), (e) => e.kind !== "square", cell);
@@ -138,7 +163,8 @@ export function prove(full: Graph, file: Streets, mpu: number, count = 1000, see
   const anchors: [number, number][] = [];
   full.edges.forEach((e) => {
     if (!walkable(e)) return;
-    for (let i = 0; i < e.x.length; i++) if (next() < 0.1) anchors.push([e.x[i]!, e.y[i]!]);
+    for (let i = 0; i < e.x.length; i++)
+      if (next() < 0.1) anchors.push([e.x[i]!, e.y[i]!]);
   });
   const places = new SegmentGrid(1100 / mpu);
   anchors.forEach(([x, y], i) => places.add(i, x, y, x, y));
@@ -150,10 +176,12 @@ export function prove(full: Graph, file: Streets, mpu: number, count = 1000, see
   let tries = 0;
   while (diffs.length + split < count && tries++ < count * 20) {
     const [px, py] = anchors[Math.floor(next() * anchors.length)]!;
-    const near = places.near(px - maxApart, py - maxApart, px + maxApart, py + maxApart).filter((i) => {
-      const d = Math.hypot(anchors[i]![0] - px, anchors[i]![1] - py) * mpu;
-      return d >= 150 && d <= 1100;
-    });
+    const near = places
+      .near(px - maxApart, py - maxApart, px + maxApart, py + maxApart)
+      .filter((i) => {
+        const d = Math.hypot(anchors[i]![0] - px, anchors[i]![1] - py) * mpu;
+        return d >= 150 && d <= 1100;
+      });
     if (near.length === 0) continue;
     const [qx, qy] = anchors[near[Math.floor(next() * near.length)]!]!;
     const reach = 6 / mpu;
@@ -178,13 +206,21 @@ export function prove(full: Graph, file: Streets, mpu: number, count = 1000, see
     }
     const lonlat = (x: number, y: number): [number, number] => {
       const lon = (x / 2 ** 30) * 360 - 180;
-      const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** 30))) * 180) / Math.PI;
+      const lat =
+        (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** 30))) * 180) / Math.PI;
       return [lon, lat];
     };
-    diffs.push({ metresFull: dFull, metresFile: dFile, percent: ((dFile - dFull) / dFull) * 100, from: lonlat(px, py), to: lonlat(qx, qy) });
+    diffs.push({
+      metresFull: dFull,
+      metresFile: dFile,
+      percent: ((dFile - dFull) / dFull) * 100,
+      from: lonlat(px, py),
+      to: lonlat(qx, qy),
+    });
   }
   const abs = diffs.map((d) => Math.abs(d.percent)).sort((a, b) => a - b);
-  const at = (q: number) => abs[Math.min(abs.length - 1, Math.floor(q * abs.length))] ?? 0;
+  const at = (q: number) =>
+    abs[Math.min(abs.length - 1, Math.floor(q * abs.length))] ?? 0;
   const signed = diffs.map((d) => d.percent);
   return {
     pairs: diffs.length,
@@ -194,6 +230,8 @@ export function prove(full: Graph, file: Streets, mpu: number, count = 1000, see
     p95Abs: at(0.95),
     max: Math.max(...signed),
     min: Math.min(...signed),
-    worst: [...diffs].sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent)).slice(0, 8),
+    worst: [...diffs]
+      .sort((a, b) => Math.abs(b.percent) - Math.abs(a.percent))
+      .slice(0, 8),
   };
 }
