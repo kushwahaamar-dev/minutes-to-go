@@ -35,22 +35,14 @@ export class Labels {
     return `${style}${weight} ${theme.labels.sizes[kind]}px ${theme.labels.font}`;
   }
 
-  private text(kind: Kind, text: string): string {
-    return kind === "district" || kind === "quarter" ? text.toLocaleUpperCase() : text;
-  }
-
-  private spacing(kind: Kind): string {
-    return kind === "district" ? "0.14em" : kind === "quarter" ? "0.08em" : "0.01em";
-  }
-
   private measure(ctx: CanvasRenderingContext2D, theme: MapTheme) {
     const key = `${theme.labels.font}/${JSON.stringify(theme.labels.sizes)}`;
     if (key === this.measured) return;
     this.measured = key;
     for (const item of this.items) {
       ctx.font = this.font(theme, item.label.kind);
-      ctx.letterSpacing = this.spacing(item.label.kind);
-      item.width = ctx.measureText(this.text(item.label.kind, item.label.text)).width;
+      ctx.letterSpacing = "0.01em";
+      item.width = ctx.measureText(item.label.text).width;
     }
   }
 
@@ -89,8 +81,8 @@ export class Labels {
         continue;
       placed.push(box);
       ctx.font = this.font(theme, label.kind);
-      ctx.letterSpacing = this.spacing(label.kind);
-      const text = this.text(label.kind, label.text);
+      ctx.letterSpacing = "0.01em";
+      const text = label.text;
       ctx.lineWidth = t.haloPx;
       ctx.strokeStyle = t.halo;
       ctx.strokeText(text, px, py);
