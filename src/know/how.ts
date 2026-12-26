@@ -162,6 +162,7 @@ export function howPage(cities: CityFacts[], numbers: Numbers): PageContent {
     section(
       "walk",
       p(k.walk.pace(RULES, f, 10)) +
+        p(k.walk.inTime) +
         p(k.walk.join(RULES)) +
         drawing(k.walk.figure, f, RULES.pace) +
         tag("h3", esc(k.walk.leftOutTitle)) +

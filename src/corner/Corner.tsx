@@ -15,9 +15,13 @@ export function Corner(p: CornerProps) {
   const nearest = a.nearest ? p.toilets[a.nearest.toilet]!.name : null;
   const headline = a.open
     ? c.open(f, minutes, a.open.until)
-    : c.none(minutes, f.time(moment.minute));
+    : a.late
+      ? c.late(minutes)
+      : c.none(minutes, f.time(moment.minute));
   const second = a.open
-    ? null
+    ? a.open.leaveBy !== null
+      ? c.leaveBy(c.untilText(f, a.open.leaveBy))
+      : null
     : a.nearest && nearest
       ? c.nearest(a.nearest.minutes, nearest)
       : c.nothingNear;
@@ -56,9 +60,11 @@ export function Corner(p: CornerProps) {
                     <span class="name">{t.name}</span>
                     <span class="line">
                       <span>
-                        {typeof s === "function"
-                          ? s(n.until === null ? null : c.untilText(f, n.until))
-                          : s}
+                        {n.late
+                          ? c.openLate(c.untilText(f, n.until!))
+                          : typeof s === "function"
+                            ? s(n.until === null ? null : c.untilText(f, n.until))
+                            : s}
                       </span>
                       <span class="walk">
                         {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}

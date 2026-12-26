@@ -86,8 +86,18 @@ test("the clock, a corner and the map tell the same story", async () => {
     const now = { date: town.date, minute: town.minute };
     const reach = await engine.reach(now, town.need);
     const corner = await engine.here(x, y, now, town.need);
-    const nearest = corner.near.find((n) => n.state === "open");
-    if (nearest && reach.open[j] !== FAR) expect(nearest.metres * 10).toBe(reach.open[j]);
+    const nearest = corner.near.find((n) => n.state === "open" && !n.late);
+    const { minutes, pace } = town.need;
+    const lost = (until: number | null) =>
+      until === null ? 0 : Math.max(0, minutes - (until - town.minute)) * pace * 600;
+    if (reach.open[j] !== FAR) {
+      const best = corner.near
+        .filter((n) => n.state === "open" && !n.late)
+        .map((n) => n.metres * 10 + lost(n.until));
+      expect(Math.min(...best), `town ${seed}`).toBeCloseTo(reach.open[j]!, 6);
+    } else if (nearest) {
+      expect(nearest.metres).toBeGreaterThan(minutes * pace * 60);
+    }
     if (nearest) {
       const way = await engine.path(x, y, nearest.toilet, town.need);
       expect(way, `town ${seed}`).not.toBeNull();

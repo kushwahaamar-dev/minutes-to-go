@@ -14,7 +14,7 @@ import {
   type Streets,
   type Toilet,
 } from "../core/types.ts";
-import { holidayName, nextChange, state } from "../hours/index.ts";
+import { addDays, holidayName, nextChange, state } from "../hours/index.ts";
 import { project } from "./geo.ts";
 import { Graph, STEPS, Walker } from "./graph.ts";
 import { buildNetwork } from "./network.ts";
@@ -33,9 +33,9 @@ function afterMessages(fn: () => void): void {
   };
   port2.postMessage(null);
 }
-/** Open toilets listed for a corner, and unsure ones nearer than the first. */
+/** Open toilets listed for a corner, and late and unsure ones nearer than the first. */
 const NEAR_OPEN = 5;
-const NEAR_UNSURE = 3;
+const NEAR_OTHER = 3;
 
 interface Loaded {
   net: Network;
@@ -67,8 +67,46 @@ function view(t: Toilet, s: State, need: Need): State | null {
   return result;
 }
 
-function limitDm(need: Need): number {
-  return Math.min(MAX_DM, Math.round(need.minutes * 60 * need.pace * 10));
+/** Decimetres walked in this many minutes. */
+const walked = (minutes: number, need: Need) => Math.round(minutes * 60 * need.pace * 10);
+
+const limitDm = (need: Need) => Math.min(MAX_DM, walked(need.minutes, need));
+
+/** This many minutes on, past midnight if need be. */
+function later(moment: Moment, minutes: number): Moment {
+  const minute = moment.minute + minutes;
+  return minute < 1440
+    ? { date: moment.date, minute }
+    : { date: addDays(moment.date, 1), minute: minute - 1440 };
+}
+
+/** There is a toilet, and the list does not say that it is shut. */
+const maybe = (s: State | null) => s === "open" || s === "unsure";
+
+/**
+ * For somebody who sets out at this moment: how many minutes the toilet goes on being listed as
+ * open, and how many until the list says that it is shut. Neither looks further than `within`.
+ */
+function lasting(
+  toilet: Toilet,
+  moment: Moment,
+  list: CityList,
+  need: Need,
+  within: number,
+): { open: number; maybe: number } {
+  const out = { open: 0, maybe: 0 };
+  let opened = true;
+  for (let gone = 0; gone < within;) {
+    const at = later(moment, gone);
+    const s = view(toilet, state(toilet, at, list), need);
+    if (!maybe(s)) break;
+    const until = nextChange(toilet, at, list, within - gone);
+    gone = until === null ? within : gone + until - at.minute;
+    if (s !== "open") opened = false;
+    if (opened) out.open = gone;
+    out.maybe = gone;
+  }
+  return out;
 }
 
 /** The engine, with its work done on whichever thread calls it. */
@@ -159,14 +197,20 @@ export function createEngine(): Engine {
         const v = view(net.toilets[t]!, states[t]!, need);
         if (v === null) continue;
         count[v]++;
-        if ((v !== "open" && v !== "unsure") || net.joint[t]! < 0) continue;
-        const into = v === "open" ? open : unsure;
-        for (let k = table.first[t]!, end = table.first[t + 1]!; k < end; k++) {
-          const d = table.dist[k]!;
-          if (d > lim) break;
-          const j = table.joint[k]!;
-          if (d < into[j]!) into[j] = d;
-        }
+        if (!maybe(v) || net.joint[t]! < 0) continue;
+        const light = (into: Uint16Array, minutes: number) => {
+          const far = Math.min(lim, walked(minutes, need));
+          const cut = lim - far;
+          for (let k = table.first[t]!, end = table.first[t + 1]!; k < end; k++) {
+            const d = table.dist[k]!;
+            if (d > far) break;
+            const j = table.joint[k]!;
+            if (d + cut < into[j]!) into[j] = d + cut;
+          }
+        };
+        const stays = lasting(net.toilets[t]!, moment, l.list, need, need.minutes);
+        if (v === "open") light(open, stays.open);
+        if (stays.maybe > stays.open) light(unsure, stays.maybe);
       }
       const metres = { open: 0, unsure: 0, all: l.length };
       const { a, b, metres: len } = net.lines;
@@ -214,16 +258,22 @@ export function createEngine(): Engine {
         toilet: number;
         dm: number;
         state: State;
+        until: number | null;
+        late: boolean;
       }
       const opens: Found[] = [];
-      const unsures: Found[] = [];
+      const others: Found[] = [];
       let kth = Infinity;
       walker.go(joint, 0, 2 ** 30, steps, (j, dm) => {
         for (const t of places.at(j)) {
           const v = view(net.toilets[t]!, states[t]!, need);
-          if (v !== "open" && v !== "unsure") continue;
-          const found = { toilet: t, dm: dm + Math.round(net.spur[t]! * 10), state: v };
-          (v === "open" ? opens : unsures).push(found);
+          if (v === null || !maybe(v)) continue;
+          const total = dm + Math.round(net.spur[t]! * 10);
+          const until = nextChange(net.toilets[t]!, moment, l.list);
+          const late =
+            v === "open" && until !== null && total > walked(until - moment.minute, need);
+          const found = { toilet: t, dm: total, state: v, until, late };
+          (v === "open" && !late ? opens : others).push(found);
         }
         if (opens.length >= NEAR_OPEN) {
           kth = opens.map((f) => f.dm).sort((p, q) => p - q)[NEAR_OPEN - 1]!;
@@ -231,39 +281,36 @@ export function createEngine(): Engine {
         return dm >= kth;
       });
       opens.sort((p, q) => p.dm - q.dm);
-      unsures.sort((p, q) => p.dm - q.dm);
+      others.sort((p, q) => p.dm - q.dm);
       const first = opens[0]?.dm ?? Infinity;
-      const chosen = [
+      const nearer = others.filter((f) => f.dm < first);
+      const near: Near[] = [
         ...opens.slice(0, NEAR_OPEN),
-        ...unsures.filter((f) => f.dm < first).slice(0, NEAR_UNSURE),
-      ];
-      const near: Near[] = chosen.map((f) => ({
-        toilet: f.toilet,
-        metres: f.dm / 10,
-        state: f.state,
-        until: nextChange(net.toilets[f.toilet]!, moment, l.list),
-      }));
+        ...nearer.filter((f) => f.late).slice(0, NEAR_OTHER),
+        ...nearer.filter((f) => !f.late).slice(0, NEAR_OTHER),
+      ].map(({ dm, ...f }) => ({ ...f, metres: dm / 10 }));
 
-      const within: number[] = [];
+      const within: { toilet: Toilet; minutes: number }[] = [];
       const lim = limitDm(need);
       walker.go(joint, 0, lim, steps);
       for (let k = 0; k < walker.reached; k++) {
         for (const t of places.at(walker.order[k]!)) {
-          if (walker.distance(walker.order[k]!) + Math.round(net.spur[t]! * 10) <= lim) {
-            within.push(t);
-          }
+          const dm = walker.distance(walker.order[k]!) + Math.round(net.spur[t]! * 10);
+          if (dm <= lim)
+            within.push({ toilet: net.toilets[t]!, minutes: dm / walked(1, need) });
         }
       }
       const day = new Uint8Array(96);
       for (let q = 0; q < 96 && within.length > 0; q++) {
         const at = { date: moment.date, minute: q * 15 };
-        for (const t of within) {
-          const v = view(net.toilets[t]!, state(net.toilets[t]!, at, l.list), need);
-          if (v === "open") {
+        for (const { toilet, minutes } of within) {
+          // Somebody standing at the door still needs it to be open this minute.
+          const stays = lasting(toilet, at, l.list, need, Math.max(1, minutes));
+          if (stays.open >= minutes && stays.open > 0) {
             day[q] = 2;
             break;
           }
-          if (v === "unsure") day[q] = 1;
+          if (stays.maybe >= minutes && stays.maybe > 0) day[q] = 1;
         }
       }
       return { joint, near, day };

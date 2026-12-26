@@ -22,7 +22,9 @@ export function ToiletCard(p: ToiletProps) {
       : now === "open"
         ? change === null
           ? t.openAlways
-          : t.openUntil(w.corner.untilText(f, change))
+          : p.near?.late
+            ? t.openLate(w.corner.untilText(f, change))
+            : t.openUntil(w.corner.untilText(f, change))
         : now === "shut"
           ? change === null
             ? t.shut

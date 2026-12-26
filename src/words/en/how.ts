@@ -68,6 +68,8 @@ export const how = {
       `A walk is measured along the streets and paths of OpenStreetMap, at ${f.number(r.pace)} metres a second, or ${f.number(r.slowPace)} when you choose a slow walk. A walk of ${f.number(minutes)} minutes is ${f.number(Math.round(minutes * 60 * r.pace))} metres, or ${f.number(Math.round(minutes * 60 * r.slowPace))} metres slowly. The same pace is used for everybody.`,
     join: (r: Rules) =>
       `A toilet is joined to the nearest street within ${r.snapMetres} metres, never across water and never across a road nobody may walk along, such as a motorway. The walk from the door to that street counts. A toilet from OpenStreetMap within ${r.sameMetres} metres of a listed one is taken to be the same toilet.`,
+    inTime:
+      "The clock runs while you walk. A street is lit only when the toilet stays listed as open until you get there. In the last minutes before closing time the lit streets draw in towards the door.",
     leftOutTitle: "What the walk leaves out",
     leftOut: [
       "Traffic lights and waiting at crossings.",

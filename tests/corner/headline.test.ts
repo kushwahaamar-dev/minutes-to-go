@@ -6,11 +6,13 @@ const near = (
   metres: number,
   until: number | null,
   state: Near["state"] = "open",
+  late = false,
 ): Near => ({
   toilet: Math.round(metres),
   metres,
   state,
   until,
+  late,
 });
 
 /** A day of 96 quarter hours: 2 between from and to. */
@@ -29,23 +31,51 @@ const here = (nearby: Near[], d: Uint8Array): Here => ({
 describe("the corner's answer", () => {
   it("says until when something is listed as open within the minutes", () => {
     const a = answer(here([near(300, 960)], day([480, 960])), 10, 1.2, 14 * 60);
-    expect(a.open).toEqual({ until: 960 });
+    expect(a.open).toEqual({ until: 960, leaveBy: null });
     expect(a.spans).toEqual([[480, 960]]);
   });
 
   it("uses the exact closing time when it falls inside the last quarter hour", () => {
     const a = answer(here([near(300, 1325)], day([480, 1335])), 10, 1.2, 14 * 60);
-    expect(a.open).toEqual({ until: 1325 });
+    expect(a.open).toEqual({ until: 1325, leaveBy: null });
+  });
+
+  it("names the last minute to set out when it is near", () => {
+    // 600 m are 9 minutes; shut at 18:15.
+    const soon = answer(here([near(600, 1095)], day([480, 1095])), 10, 1.2, 17 * 60 + 50);
+    expect(soon.open).toEqual({ until: 1095, leaveBy: 1086 });
+    const early = answer(here([near(600, 1095)], day([480, 1095])), 10, 1.2, 14 * 60);
+    expect(early.open?.leaveBy).toBeNull();
+    // A second one that never shuts takes the hurry away.
+    const both = answer(
+      here([near(600, 1095), near(700, null)], day([0, 1440])),
+      10,
+      1.2,
+      17 * 60 + 50,
+    );
+    expect(both.open).toEqual({ until: null, leaveBy: null });
+  });
+
+  it("does not count one that shuts before you get there", () => {
+    const a = answer(
+      here([near(2000, null), near(600, 1095, "open", true)], day([480, 1080])),
+      10,
+      1.2,
+      18 * 60 + 10,
+    );
+    expect(a.open).toBeNull();
+    expect(a.late).toBe(true);
+    expect(a.nearest).toEqual({ toilet: 2000, minutes: 28 });
   });
 
   it("goes past midnight when the list does", () => {
     const a = answer(here([near(300, 1440 + 120)], day([480, 1440])), 10, 1.2, 23 * 60);
-    expect(a.open).toEqual({ until: 1560 });
+    expect(a.open).toEqual({ until: 1560, leaveBy: null });
   });
 
   it("says around the clock when nothing ever shuts it", () => {
     const a = answer(here([near(300, null)], day([0, 1440])), 10, 1.2, 3 * 60);
-    expect(a.open).toEqual({ until: null });
+    expect(a.open).toEqual({ until: null, leaveBy: null });
   });
 
   it("ignores a toilet that is listed as open but farther than the minutes", () => {

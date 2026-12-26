@@ -199,7 +199,17 @@ export function holidayName(list: CityList, date: string): string | null {
   return factsFor(list, date).holiday;
 }
 
-function endpoints(hours: Hours): { marks: number[]; sun: boolean } {
+interface Ends {
+  marks: number[];
+  sun: boolean;
+}
+
+const endsCache = new WeakMap<Hours, Ends>();
+
+/** The minutes of the day at which these hours may change, worked out once for each toilet. */
+function endpoints(hours: Hours): Ends {
+  const have = endsCache.get(hours);
+  if (have) return have;
   const set = new Set<number>([0]);
   let sun = false;
   for (const s of hours.seasons) {
@@ -212,7 +222,9 @@ function endpoints(hours: Hours): { marks: number[]; sun: boolean } {
       }
     }
   }
-  return { marks: [...set].sort((a, b) => a - b), sun };
+  const ends = { marks: [...set].sort((a, b) => a - b), sun };
+  endsCache.set(hours, ends);
+  return ends;
 }
 
 /** The minutes around sunrise and sunset at which a sun-bound toilet may change. */
@@ -223,14 +235,17 @@ function sunMarks(f: DayFacts): number[] {
 
 /**
  * Minutes after midnight of the moment's date at which the state next differs from the
- * current one (past 1440 means a later day), or null when it does not within 15 days.
+ * current one (past 1440 means a later day), or null when it does not within these minutes,
+ * 15 days unless told otherwise.
  */
 export function nextChange(
   toilet: Toilet,
   moment: Moment,
   list: CityList,
+  within = LOOKAHEAD * 1440,
 ): number | null {
   const now = state(toilet, moment, list);
+  const last = moment.minute + within;
   const { marks, sun } = endpoints(toilet.hours);
   for (let k = 0; k < LOOKAHEAD; k++) {
     const date = addDays(moment.date, k);
@@ -239,6 +254,7 @@ export function nextChange(
     for (const mark of all) {
       const at = 1440 * k + mark;
       if (at <= moment.minute) continue;
+      if (at > last) return null;
       if (stateOn(toilet, f, mark) !== now) return at;
     }
   }

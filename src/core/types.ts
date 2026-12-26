@@ -258,7 +258,11 @@ export const FAR = 65535;
 
 export interface Reach {
   moment: Moment;
-  /** Per joint: decimetres to the nearest open toilet, and to the nearest unsure one. FAR when none. */
+  /**
+   * Per joint: decimetres to the nearest open toilet, and to the nearest unsure one. FAR when none.
+   * A toilet that shuts before the longest walk is over counts from as much farther away as the
+   * walk is cut short, so the limit less this number is always what the streets beyond can use.
+   */
   open: Uint16Array;
   unsure: Uint16Array;
   /** Per toilet, in the order of Network.toilets. */
@@ -284,14 +288,16 @@ export interface Near {
   state: State;
   /** Minutes after midnight when it shuts or opens next; null when it never does or nobody says. */
   until: number | null;
+  /** Listed as open now, and no longer by the time somebody who sets out now is there. */
+  late: boolean;
 }
 
 /** One corner of the city and its own day. */
 export interface Here {
   joint: number;
-  /** The nearest open ones first, however far, then unsure ones that are nearer than the first. */
+  /** Open ones that can be reached in time, nearest first, however far. Then late and unsure ones nearer than the first. */
   near: Near[];
-  /** Per quarter hour: 2 an open toilet within the minutes, 1 only an unsure one, 0 none. */
+  /** Per quarter hour, for somebody who sets out then: 2 an open toilet within the minutes and still open on arrival, 1 only an unsure one, 0 none. */
   day: Uint8Array;
 }
 

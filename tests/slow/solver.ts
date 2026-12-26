@@ -80,13 +80,13 @@ export interface Answer {
   ids: string[];
   states: State[];
   count: { open: number; unsure: number; shut: number; out: number };
-  /** Per original joint, metres to the nearest lit toilet, Infinity if none. */
+  /** Per original joint, metres to the nearest lit toilet and those lost to its closing time, Infinity if none. */
   open: number[];
   unsure: number[];
   metres: { open: number; unsure: number; all: number };
   joined: boolean[];
   spurs: number[];
-  /** A door whose street point sits on the edge of water: whether it crosses depends on a rounding. */
+  /** A door that sits just on an edge, of water or of the 30 cm rule: which side depends on a rounding. */
   ambiguous: boolean;
 }
 
@@ -256,24 +256,66 @@ export function solve(town: Town): Answer {
     return v;
   };
   const views = all.map((t, i) => view(t, states[i]!));
+
+  /** What the list says about toilet i this many minutes from now, minute by minute. */
+  const viewIn = (i: number, k: number): State | null => {
+    const minute = town.minute + k;
+    const date = minute < 1440 ? town.date : plusDays(town.date, 1);
+    return view(
+      all[i]!,
+      listedState(
+        all[i]!,
+        date,
+        minute % 1440,
+        list.list.fetched,
+        town.holidays ?? frenchHolidays,
+      ),
+    );
+  };
+  /** The first minute from now, up to the longest walk, at which toilet i is none of these. */
+  const ends = (i: number, good: State[]): number => {
+    for (let k = 0; k < need.minutes; k++) {
+      const v = viewIn(i, k);
+      if (v === null || !good.includes(v)) return k;
+    }
+    return need.minutes;
+  };
+  /**
+   * How many metres of the walk are lost because toilet i stops being of this kind before
+   * the longest walk is over, or null when it does not count as this kind.
+   */
+  const lost = (i: number, kind: "open" | "unsure"): number | null => {
+    const open = ends(i, ["open"]);
+    const minutes = kind === "open" ? open : ends(i, ["open", "unsure"]);
+    if (minutes === 0 || (kind === "unsure" && minutes === open)) return null;
+    return limit - minutes * 60 * need.pace;
+  };
   const count = { open: 0, unsure: 0, shut: 0, out: 0 };
   for (const v of views) if (v) count[v]++;
 
   const nJoints = s.joints.x.length;
   const walkable = (l: number) => !(need.stepFree && lines[l]!.steps);
+  // A door just about 30 cm from the end of a flight of steps: whether it stands at the end depends on a rounding.
+  for (const door of doors) {
+    if (!door || walkable(door.line)) continue;
+    const { metres } = lines[door.line]!;
+    if ([door.along, metres - door.along].some((d) => Math.abs(d - 0.3) < 0.05))
+      ambiguous = true;
+  }
   /** Distance from the nearest toilet of one kind to every joint: repeated relaxation, no cleverness. */
   const distances = (kind: "open" | "unsure"): number[] => {
     const d = new Array<number>(nJoints).fill(Infinity);
     all.forEach((_, i) => {
       const door = doors[i];
-      if (!door || views[i] !== kind) return;
+      const less = lost(i, kind);
+      if (!door || less === null) return;
       const ln = lines[door.line]!;
       // A door within 30 cm of a street's end stands at that joint, whatever the street is.
       const atA = door.along <= 0.3;
       const atB = ln.metres - door.along <= 0.3;
       if (!atA && !atB && !walkable(door.line)) return;
-      if (!atB) d[ln.a] = Math.min(d[ln.a]!, door.spur + door.along);
-      if (!atA) d[ln.b] = Math.min(d[ln.b]!, door.spur + (ln.metres - door.along));
+      if (!atB) d[ln.a] = Math.min(d[ln.a]!, less + door.spur + door.along);
+      if (!atA) d[ln.b] = Math.min(d[ln.b]!, less + door.spur + (ln.metres - door.along));
     });
     for (let round = 0; round < nJoints + 1; round++) {
       let changed = false;
@@ -301,15 +343,14 @@ export function solve(town: Town): Answer {
     lines.forEach((ln, l) => {
       if (!walkable(l)) return;
       const steps = Math.max(1, Math.ceil(ln.metres / 0.05));
-      const doorsHere = all
-        .map((_, i) => ({ i, door: doors[i] }))
-        .filter(
-          ({ i, door }) =>
-            door &&
-            door.line === l &&
-            views[i] &&
-            kinds.includes(views[i] as "open" | "unsure"),
-        );
+      const doorsHere = all.flatMap((_, i) => {
+        const door = doors[i];
+        if (!door || door.line !== l) return [];
+        return kinds.flatMap((kind) => {
+          const less = lost(i, kind);
+          return less === null ? [] : [{ door, less }];
+        });
+      });
       let hit = 0;
       for (let k = 0; k < steps; k++) {
         const at = ((k + 0.5) / steps) * ln.metres;
@@ -317,8 +358,8 @@ export function solve(town: Town): Answer {
         for (const d of kinds.map((x) => (x === "open" ? openD : unsureD))) {
           best = Math.min(best, d[ln.a]! + at, d[ln.b]! + (ln.metres - at));
         }
-        for (const { door } of doorsHere)
-          best = Math.min(best, door!.spur + Math.abs(at - door!.along));
+        for (const { door, less } of doorsHere)
+          best = Math.min(best, less + door.spur + Math.abs(at - door.along));
         if (best <= limit) hit++;
       }
       sum += (hit / steps) * ln.metres;

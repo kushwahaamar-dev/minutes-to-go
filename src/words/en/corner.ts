@@ -22,9 +22,12 @@ export const corner = {
       : `A toilet is listed as open within ${minutes} minutes of here until ${untilText(f, until)}.`,
   none: (minutes: number, time: string) =>
     `Nothing is listed as open within ${minutes} minutes of here at ${time}.`,
+  late: (minutes: number) =>
+    `Nothing within ${minutes} minutes of here is still listed as open by the time you get there.`,
+  leaveBy: (time: string) => `Set out by ${time} to be there in time.`,
   nearest: (walk: number, name: string) =>
     `The nearest one listed as open is ${walk} ${walk === 1 ? "minute" : "minutes"} away: ${name}.`,
-  nothingNear: "No toilet listed as open can be reached on foot from here.",
+  nothingNear: "No toilet listed as open can be reached on foot from here in time.",
   noStreet: "There is no street we know of near this place.",
   working: "Working out this corner.",
   day: (minutes: number, spans: string) =>
@@ -45,6 +48,8 @@ export const corner = {
     shut: "Listed as shut",
     out: "Listed as out of order",
   } satisfies Record<State, string | ((until: string | null) => string)>,
+  /** In the list, for one that shuts while you are on the way. */
+  openLate: (until: string) => `Listed as open until ${until}, before you could be there`,
   untilText,
   nextDay: "tomorrow",
   onlyMapped: "Only on OpenStreetMap",
@@ -62,6 +67,8 @@ export const toilet = {
     other: "Toilet",
   } satisfies Record<ToiletKind, string>,
   openUntil: (until: string) => `Listed as open until ${until}.`,
+  openLate: (until: string) =>
+    `Listed as open until ${until}, before you could be there from the corner.`,
   openAlways: "Listed as open around the clock.",
   shutUntil: (at: string) => `Listed as shut. It is listed as open from ${at}.`,
   shut: "Listed as shut.",

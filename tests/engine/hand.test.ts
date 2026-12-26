@@ -213,6 +213,45 @@ describe("reach", () => {
     expect(r.unsure[3]).toBe(0);
   });
 
+  test("a toilet that shuts soon lights only what gets there in time", async () => {
+    const until18 = hours([season(everyDay(8, 18))]);
+    const { engine } = await load(street(), [door("a", 0, 0, { hours: until18 })]);
+    const early = await engine.reach({ ...moment, minute: 17 * 60 + 50 }, need);
+    expect(Array.from(early.open.slice(0, 4))).toEqual([0, 1000, 2000, 3000]);
+    // Three minutes are left: 216 m at the usual pace.
+    const late = await engine.reach({ ...moment, minute: 17 * 60 + 57 }, need);
+    expect(late.count).toEqual({ open: 1, unsure: 0, shut: 0, out: 0 });
+    expect(late.metres.open).toBeCloseTo(216, 1);
+    expect(late.open[2]).not.toBe(FAR);
+    expect(late.open[3]).toBe(FAR);
+    // What is left at a joint is what the street beyond it can still use.
+    expect(3600 - late.open[2]!).toBe(160);
+    const slow = await engine.reach(
+      { ...moment, minute: 17 * 60 + 57 },
+      { ...need, pace: 0.8 },
+    );
+    expect(slow.metres.open).toBeCloseTo(144, 1);
+  });
+
+  test("open now and hours not known on arrival is hours not known", async () => {
+    const thenUnsure = hours([{ ...season(everyDay(8, 18)), outside: "unsure" }]);
+    const { engine } = await load(street(), [door("a", 0, 0, { hours: thenUnsure })]);
+    const r = await engine.reach({ ...moment, minute: 17 * 60 + 58 }, need);
+    expect(r.metres.open).toBeCloseTo(144, 1);
+    expect(r.metres.unsure).toBeCloseTo(156, 1);
+    expect(r.unsure[3]).toBe(3000);
+  });
+
+  test("closing at midnight counts the same as closing at any other hour", async () => {
+    const untilMidnight = hours([season(everyDay(8, 24))]);
+    const { engine } = await load(street(), [door("a", 0, 0, { hours: untilMidnight })]);
+    const r = await engine.reach({ ...moment, minute: 1438 }, need);
+    expect(r.metres.open).toBeCloseTo(144, 1);
+    const always = await load(street(), [door("a", 0, 0)]);
+    const all = await always.engine.reach({ ...moment, minute: 1438 }, need);
+    expect(all.metres.open).toBeCloseTo(300, 1);
+  });
+
   test("a list a year old lights nothing", async () => {
     const engine = createEngine();
     await engine.load(street(), list("paris", [door("a", 0, 0)], "2026-01-01"));
@@ -279,6 +318,47 @@ describe("a corner of the city", () => {
     const { engine } = await load(street(), [door("a", 0, 5, { hours: day })]);
     const h = await engine.here(...at(0, 0), moment, need);
     expect(h.near[0]!.until).toBe(20 * 60);
+  });
+
+  test("one that shuts before you get there comes after one that does not", async () => {
+    const until18 = hours([season(everyDay(8, 18))]);
+    const { engine } = await load(street(), [
+      door("shuts", 200, 0, { hours: until18 }),
+      door("stays", 300, 0),
+    ]);
+    // 200 m is 2.8 minutes, and 2 are left.
+    const h = await engine.here(...at(0, 0), { ...moment, minute: 17 * 60 + 58 }, need);
+    expect(h.near.map((n) => [n.toilet, n.late])).toEqual([
+      [1, false],
+      [0, true],
+    ]);
+    const before = await engine.here(...at(0, 0), { ...moment, minute: 17 * 60 }, need);
+    expect(before.near.map((n) => [n.toilet, n.late])).toEqual([
+      [0, false],
+      [1, false],
+    ]);
+  });
+
+  test("the corner's day ends when setting out no longer gets you there", async () => {
+    const until = hours([season(everyDay(8, 18))]);
+    const { engine } = await load(street([0, 0, 0]), [
+      door("a", 300, 0, { hours: until }),
+    ]);
+    // 300 m at the slow pace is 6.25 minutes: 17:45 is in time, and so is every quarter before it.
+    const h = await engine.here(...at(0, 0), moment, { ...need, minutes: 10, pace: 0.8 });
+    expect(h.day[8 * 4]).toBe(2);
+    expect(h.day[18 * 4 - 1]).toBe(2);
+    expect(h.day[18 * 4]).toBe(0);
+    const soon = hours([season(everyDay(8, 17 + 50 / 60))]);
+    const other = await load(street(), [door("b", 300, 0, { hours: soon })]);
+    const g = await other.engine.here(...at(0, 0), moment, {
+      ...need,
+      minutes: 10,
+      pace: 0.8,
+    });
+    // Shut at 17:50: whoever sets out at 17:45 is there at 17:51.
+    expect(g.day[17 * 4 + 2]).toBe(2);
+    expect(g.day[17 * 4 + 3]).toBe(0);
   });
 
   test("the way to the door", async () => {
