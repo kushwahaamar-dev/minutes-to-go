@@ -3,6 +3,7 @@ import {
   type CityList,
   type Ground,
   type Need,
+  type Polylines,
   type Streets,
   type Toilet,
 } from "../src/core/types.ts";
@@ -11,6 +12,12 @@ import { addDays } from "../src/hours/index.ts";
 import { everyDay, hours, season, toilet } from "./helpers.ts";
 import { randomHours } from "./randomHours.ts";
 import { between, pick, type Rng } from "./rng.ts";
+
+export const noBarriers: Polylines = {
+  first: new Uint32Array(1),
+  x: new Int32Array(0),
+  y: new Int32Array(0),
+};
 
 export function unproject(x: number, y: number): [lon: number, lat: number] {
   const lon = (x / WORLD) * 360 - 180;
@@ -43,6 +50,7 @@ export function streetsOf(
   }[],
   ground: Ground[],
   mapped: Toilet[],
+  barriers: Polylines = noBarriers,
 ): Streets {
   const x: number[] = [];
   const y: number[] = [];
@@ -74,6 +82,7 @@ export function streetsOf(
     },
     names: [""],
     ground,
+    barriers,
     labels: [],
     spots: [],
     mapped,

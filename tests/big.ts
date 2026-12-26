@@ -2,7 +2,7 @@ import type { CityList, Ground, Streets, Toilet } from "../src/core/types.ts";
 import { metresPerUnit, project } from "../src/engine/geo.ts";
 import { everyDay, hours, season, toilet } from "./helpers.ts";
 import { rng } from "./rng.ts";
-import { unproject } from "./town.ts";
+import { noBarriers, unproject } from "./town.ts";
 
 /**
  * A city as large as the largest one we expect: a grid of streets with a few holes, a river
@@ -121,6 +121,7 @@ export function bigCity(
       },
       names: [""],
       ground,
+      barriers: noBarriers,
       labels: [],
       spots: [],
       mapped: osm,

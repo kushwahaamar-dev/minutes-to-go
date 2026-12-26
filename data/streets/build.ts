@@ -36,6 +36,7 @@ export async function build(input: string, maxStreets = MAX_STREET_SPOTS) {
     lines,
     names,
     ground: groundOf(extract.ground, mpu),
+    barriers: { first: new Uint32Array(1), x: new Int32Array(0), y: new Int32Array(0) },
     labels,
     spots: spotsOf(extract, lines, names, labels, mpu, maxStreets),
     mapped: mappedToilets(extract),

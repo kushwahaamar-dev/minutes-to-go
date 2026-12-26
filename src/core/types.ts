@@ -172,6 +172,13 @@ export interface Lines {
   y: Int32Array;
 }
 
+/** Open lines: line i runs through points first[i] .. first[i + 1] - 1. */
+export interface Polylines {
+  first: Uint32Array;
+  x: Int32Array;
+  y: Int32Array;
+}
+
 export interface Ground {
   kind: "land" | "water" | "green";
   /** Rings of x, y pairs. The first is the outside, the others are holes. */
@@ -206,6 +213,8 @@ export interface Streets {
   lines: Lines;
   names: string[];
   ground: Ground[];
+  /** Roads at ground level that nobody may walk along (motorways and the like). Nothing is joined across one. */
+  barriers: Polylines;
   labels: Label[];
   spots: Spot[];
   /** Toilets on OpenStreetMap inside the city. */

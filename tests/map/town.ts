@@ -10,6 +10,7 @@ import {
   type Toilet,
   type Week,
 } from "../../src/core/types.ts";
+import { noBarriers } from "../town.ts";
 import { latOfY, lonOfX, mercatorX, mercatorY } from "../../src/map/view.ts";
 
 /** A made-up town that fits the contract: a gridded island with a river, a park and a few oddities. */
@@ -385,6 +386,7 @@ export function makeTown(options: TownOptions = {}): Town {
     lines: network.lines,
     names: [""],
     ground,
+    barriers: noBarriers,
     labels,
     spots: [],
     mapped: [],
