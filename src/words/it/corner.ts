@@ -13,7 +13,7 @@ export const corner = {
     second ? `${first}, angolo ${second}` : first,
   open: (f: Format, minutes: number, until: number | null) =>
     until === null
-      ? `Un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui, 24 ore su 24.`
+      ? `Un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui, 24 ore su 24.`
       : `Un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui ${fino(untilText(f, until))}.`,
   none: (minutes: number, time: string) =>
     `Nessun bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui alle ${time}.`,
@@ -38,7 +38,7 @@ export const corner = {
   wayWithSteps: "Il percorso è tracciato sulla mappa. Ci sono dei gradini.",
   state: {
     open: (until: string | null) =>
-      until ? `Indicato come aperto ${fino(until)}` : "Indicato come aperto 24 ore su 24",
+      until ? `Indicato come aperto ${fino(until)}` : "Indicato come aperto 24 ore su 24",
     unsure: "Orari non noti",
     shut: "Indicato come chiuso",
     out: "Indicato come fuori servizio",
@@ -64,7 +64,7 @@ export const toilet = {
   openUntil: (until: string) => `Indicato come aperto ${fino(until)}.`,
   openLate: (until: string) =>
     `Indicato come aperto ${fino(until)}, quindi chiude prima che tu ci possa arrivare dall'angolo.`,
-  openAlways: "Indicato come aperto 24 ore su 24.",
+  openAlways: "Indicato come aperto 24 ore su 24.",
   shutUntil: (at: string) =>
     `Indicato come chiuso. L'elenco lo dà come aperto ${dalle(at)}.`,
   shut: "Indicato come chiuso.",
@@ -111,13 +111,15 @@ export const toilet = {
     days: (f: Format, from: number, to: number) =>
       from === to ? f.weekday(from) : `da ${f.weekday(from)} a ${f.weekday(to)}`,
     span: (f: Format, from: number, to: number) =>
-      `${dalle(f.time(from))} ${
-        to > 1440
-          ? `alle ${f.time(to)} del giorno dopo`
-          : to === 1440
-            ? "a mezzanotte"
-            : `alle ${endText(f, to)}`
-      }`,
+      from === 0 && to === 1440
+        ? "24 ore su 24"
+        : `${dalle(f.time(from))} ${
+            to > 1440
+              ? `alle ${f.time(to)} del giorno dopo`
+              : to === 1440
+                ? "a mezzanotte"
+                : `alle ${endText(f, to)}`
+          }`,
     season: (f: Format, from: string, to: string) =>
       `dal ${f.monthDay(from)} al ${f.monthDay(to)}`,
     outsideShut: "Fuori da questi orari è indicato come chiuso.",
@@ -126,7 +128,7 @@ export const toilet = {
     holidays: {
       same: "Questi orari restano gli stessi nei giorni festivi.",
       shut: "Chiuso nei giorni festivi.",
-      none: "L'elenco non dice che cosa succede nei giorni festivi. In quei giorni gli orari risultano non noti per ogni bagno, tranne quelli indicati come aperti 24 ore su 24.",
+      none: "L'elenco non dice che cosa succede nei giorni festivi. In quei giorni gli orari risultano non noti per ogni bagno, tranne quelli indicati come aperti 24 ore su 24.",
     },
     noSeason: "Per questa data l'elenco non dà orari, quindi è indicato come chiuso.",
   },
@@ -169,7 +171,7 @@ export const toilet = {
 /** What each second-source check says, in Italian, by the English words the check file carries. */
 const NOTES: Record<string, string> = {
   "The city list itself says 24 hours but closed in frost below about minus 4 to 5 degrees. No independent page found.":
-    "L'elenco della città stesso dice 24 ore su 24 ma chiuso con gelo sotto circa meno 4 o 5 gradi. Nessuna pagina indipendente trovata.",
+    "L'elenco della città stesso dice 24 ore su 24 ma chiuso con gelo sotto circa meno 4 o 5 gradi. Nessuna pagina indipendente trovata.",
   "No page about this toilet found that does not repeat the city list.":
     "Non abbiamo trovato nessuna pagina su questo bagno che non ripeta l'elenco della città.",
   "The Lyon tourist office lists Place Guichard 6 am to 10 pm. The list says 6 am to 2 am.":
@@ -179,7 +181,7 @@ const NOTES: Record<string, string> = {
   "The 2nd arrondissement page says 6 am to 2 am, but it is the city's own page and is not counted.":
     "La pagina del 2º arrondissement dice dalle 6 alle 2, ma è una pagina della città stessa e non viene contata.",
   "The same council report says the city toilets in the main U-Bahn stations are open 6 am to midnight, and that the operator refused 24-hour opening. It names other stations, not this one.":
-    "La stessa relazione del consiglio comunale dice che i bagni della città nelle principali stazioni della U-Bahn sono aperti dalle 6 a mezzanotte e che il gestore ha rifiutato l'apertura 24 ore su 24. Nomina altre stazioni, non questa.",
+    "La stessa relazione del consiglio comunale dice che i bagni della città nelle principali stazioni della U-Bahn sono aperti dalle 6 a mezzanotte e che il gestore ha rifiutato l'apertura 24 ore su 24. Nomina altre stazioni, non questa.",
   "A council report of October 2025 gives Marienplatz Prunkhof as staffed Monday to Friday 8 am to 9 pm, Saturday 9 am to 8 pm. That agrees with the list. Council report, not the open-data file.":
     "Una relazione del consiglio comunale dell'ottobre 2025 dà il Prunkhof di Marienplatz con personale dal lunedì al venerdì dalle 8 alle 21, il sabato dalle 9 alle 20. Concorda con l'elenco. È una relazione del consiglio, non il file di dati aperti.",
   "Hudson River Park Trust lists Chelsea Waterside Wednesday 8 am to 10 pm. The city list says 10 am to midnight.":
@@ -193,21 +195,21 @@ const NOTES: Record<string, string> = {
   "Hudson River Park Trust lists Pier 57 ground floor 6 am to 1 am. The rooftop closes at 10 pm.":
     "Hudson River Park Trust dà il piano terra di Pier 57 dalle 6 all'1. Il tetto chiude alle 22.",
   "The terminal says its public spaces are open sunrise to sunset every day. The list says Building A is open 24/7.":
-    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Edificio A è aperto 24 ore su 24, 7 giorni su 7.",
+    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Edificio A è aperto 24 ore su 24, 7 giorni su 7.",
   "The terminal says its public spaces are open sunrise to sunset every day. The list says the Annex is open 24/7.":
-    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Annex è aperto 24 ore su 24, 7 giorni su 7.",
+    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Annex è aperto 24 ore su 24, 7 giorni su 7.",
   "The terminal says its public spaces are open sunrise to sunset every day. The list says Building B is open 24/7.":
-    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Edificio B è aperto 24 ore su 24, 7 giorni su 7.",
+    "Il terminal dice che i suoi spazi pubblici sono aperti dall'alba al tramonto ogni giorno. L'elenco dice che l'Edificio B è aperto 24 ore su 24, 7 giorni su 7.",
   "MADE says its public spaces are open sunrise to sunset. The city list says Building A is open 24/7.":
-    "MADE dice che i suoi spazi pubblici sono aperti dall'alba al tramonto. L'elenco della città dice che l'Edificio A è aperto 24 ore su 24, 7 giorni su 7.",
+    "MADE dice che i suoi spazi pubblici sono aperti dall'alba al tramonto. L'elenco della città dice che l'Edificio A è aperto 24 ore su 24, 7 giorni su 7.",
   "Mobil at 71 Major Deegan Expressway, 4 m from the listed point, is open 24 hours. A review says the restrooms are often out of order or limited to customers.":
-    "Il Mobil al 71 di Major Deegan Expressway, a 4 m dal punto dell'elenco, è aperto 24 ore su 24. Una recensione dice che i bagni sono spesso fuori servizio o riservati ai clienti.",
+    "Il Mobil al 71 di Major Deegan Expressway, a 4 m dal punto dell'elenco, è aperto 24 ore su 24. Una recensione dice che i bagni sono spesso fuori servizio o riservati ai clienti.",
   "Mobil at 70 Major Deegan Expressway is open 24 hours (about 100 m from the listed point). Restroom access is not mentioned.":
-    "Il Mobil al 70 di Major Deegan Expressway è aperto 24 ore su 24 (a circa 100 m dal punto dell'elenco). L'accesso ai bagni non è menzionato.",
+    "Il Mobil al 70 di Major Deegan Expressway è aperto 24 ore su 24 (a circa 100 m dal punto dell'elenco). L'accesso ai bagni non è menzionato.",
   "Gulf at 196-03 Grand Central Parkway, 13 m from the listed point, is listed open 24 hours on a place directory. No operator page found; restroom access not mentioned.":
-    "Il Gulf al 196-03 di Grand Central Parkway, a 13 m dal punto dell'elenco, risulta aperto 24 ore su 24 in un elenco di luoghi. Nessuna pagina del gestore trovata; l'accesso ai bagni non è menzionato.",
+    "Il Gulf al 196-03 di Grand Central Parkway, a 13 m dal punto dell'elenco, risulta aperto 24 ore su 24 in un elenco di luoghi. Nessuna pagina del gestore trovata; l'accesso ai bagni non è menzionato.",
   "The Dunkin at the Citgo on the northbound Hutchinson River Parkway, at the listed point, is open 4:30 am to 11 pm on weekdays. At 11 pm it is shut. The list says 24 hours.":
-    "Il Dunkin presso il Citgo sulla Hutchinson River Parkway in direzione nord, nel punto dell'elenco, è aperto dalle 4:30 alle 23 nei giorni feriali. Alle 23 è chiuso. L'elenco dice 24 ore su 24.",
+    "Il Dunkin presso il Citgo sulla Hutchinson River Parkway in direzione nord, nel punto dell'elenco, è aperto dalle 4:30 alle 23 nei giorni feriali. Alle 23 è chiuso. L'elenco dice 24 ore su 24.",
   "Same Citgo station as the Dunkin. The station itself has no page with hours.":
     "È la stessa stazione Citgo del Dunkin. La stazione stessa non ha una pagina con gli orari.",
   "Parks lists the concession but gives no hours. No station page found.":
@@ -225,9 +227,9 @@ const NOTES: Record<string, string> = {
   "MatchPoint says Monday to Friday 7 am to 12 am. It is a tennis club, so a stranger may be asked to pay.":
     "MatchPoint dice dal lunedì al venerdì dalle 7 a mezzanotte. È un circolo di tennis, quindi a un estraneo possono chiedere di pagare.",
   "The Port Authority says the terminal runs 24 hours and the South Wing closes from 1:00 to 5:30 am. That fits the list. 2021 document.":
-    "La Port Authority dice che il terminal funziona 24 ore su 24 e che l'ala sud chiude dall'1:00 alle 5:30. Concorda con l'elenco. Documento del 2021.",
+    "La Port Authority dice che il terminal funziona 24 ore su 24 e che l'ala sud chiude dall'1:00 alle 5:30. Concorda con l'elenco. Documento del 2021.",
   "Same Port Authority document: terminal open 24 hours, South Wing closed 1:00 to 5:30 am. Level 2 toilets not named separately.":
-    "Lo stesso documento della Port Authority: terminal aperto 24 ore su 24, ala sud chiusa dall'1:00 alle 5:30. I bagni del livello 2 non sono nominati a parte.",
+    "Lo stesso documento della Port Authority: terminal aperto 24 ore su 24, ala sud chiusa dall'1:00 alle 5:30. I bagni del livello 2 non sono nominati a parte.",
   "Station open daily 5 am to 1 am, quoted from the Port Authority. Second-hand page; the Port Authority page was not read.":
     "Stazione aperta ogni giorno dalle 5 all'1, citata dalla Port Authority. Pagina di seconda mano; la pagina della Port Authority non è stata letta.",
   'The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
@@ -253,7 +255,7 @@ const NOTES: Record<string, string> = {
   "The listed hours are a two-hour or two-minute placeholder. No page found.":
     "Gli orari dell'elenco sono un segnaposto di due ore o di due minuti. Nessuna pagina trovata.",
   "No page about this unit. The tourist office says about 150 of the 400 sanisettes are open around the clock, which fits the count in the list, but it does not name this one.":
-    "Nessuna pagina su questa unità. L'ufficio del turismo dice che circa 150 delle 400 sanisette sono aperte 24 ore su 24, il che concorda con il conteggio dell'elenco, ma non nomina questa.",
+    "Nessuna pagina su questa unità. L'ufficio del turismo dice che circa 150 delle 400 sanisette sono aperte 24 ore su 24, il che concorda con il conteggio dell'elenco, ma non nomina questa.",
   'The city\'s own record (M45_FWC02) has "Wintersperre" in its restrictions column, which the list reader dropped. The MA 45 Danube Island map also marks some toilets closed in winter. Same city data, a column the list ignored.':
     "La scheda della città (M45_FWC02) ha \"Wintersperre\" (chiusura invernale) nella colonna delle restrizioni, che il lettore dell'elenco ha scartato. Anche la mappa dell'isola del Danubio di MA 45 segna alcuni bagni come chiusi d'inverno. Sono gli stessi dati della città, in una colonna che l'elenco ha ignorato.",
   "Wiener Linien says the attended toilet is open 6 am to 11 pm. After that only the accessible cabin is open as a night toilet, with a Euro key. The city data gives attended hours of 8 am to 8 pm. 2019 release.":

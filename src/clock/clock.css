@@ -149,7 +149,7 @@ button.figure {
 }
 
 /* Four buttons stand in one line on a phone. */
-@media (max-width: 430px) {
+@media (min-width: 381px) and (max-width: 430px) {
   .clock .row {
     gap: 6px;
     flex-wrap: nowrap;
@@ -324,6 +324,14 @@ button.figure {
 
 .legend .rest {
   border-top: 1px solid var(--quiet);
+}
+
+/* Italian needs about a fifth more room for the same three lines. */
+@media (min-width: 381px) and (max-width: 430px) {
+  :lang(it) .legend {
+    gap: 0 10px;
+    font-size: 0.66rem;
+  }
 }
 
 @media (max-width: 380px) {

@@ -14,9 +14,9 @@ export const clock = {
       ? "Mostra sulla mappa il bagno indicato come aperto"
       : `Mostra sulla mappa i ${f.number(open)} bagni indicati come aperti`,
   legend: {
-    open: "indicato come aperto",
+    open: "aperto in elenco",
     unsure: "orari non noti",
-    rest: "nessuno indicato come aperto",
+    rest: "nessuno aperto in elenco",
   },
   age: (days: number) => `L'elenco ha ${days} giorni.`,
   dead: (days: number) =>
@@ -38,7 +38,8 @@ export const clock = {
   tomorrow: "Domani",
   closeDays: "Chiudi",
   square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
-  holidayOn: (day: string, name: string) => `${day}: ${name}.`,
+  holidayOn: (day: string, name: string) =>
+    `${day.charAt(0).toLocaleUpperCase("it")}${day.slice(1)}: ${name}.`,
   holiday: (name: string) => `Giorno festivo: ${name}.`,
   holidayName: (name: string) => HOLIDAYS[name] ?? name,
   nothingAtAll: "In questo giorno nessun bagno è indicato come aperto.",
@@ -48,12 +49,12 @@ export const clock = {
       : `Nel corso del giorno i bagni indicati come aperti vanno da ${f.number(low)} a ${f.number(high)}.`,
   fewer: (f: Format, n: number, from: number, to: number) =>
     n === 1
-      ? `Alle ${f.time(to)} un bagno in meno è indicato come aperto rispetto alle ${f.time(from)}.`
-      : `Alle ${f.time(to)} ${f.number(n)} bagni in meno sono indicati come aperti rispetto alle ${f.time(from)}.`,
+      ? `Alle ${f.time(to)} è indicato come aperto un bagno in meno rispetto alle ${f.time(from)}.`
+      : `Alle ${f.time(to)} sono indicati come aperti ${f.number(n)} bagni in meno rispetto alle ${f.time(from)}.`,
   more: (f: Format, n: number, from: number, to: number) =>
     n === 1
-      ? `Alle ${f.time(to)} un bagno in più è indicato come aperto rispetto alle ${f.time(from)}.`
-      : `Alle ${f.time(to)} ${f.number(n)} bagni in più sono indicati come aperti rispetto alle ${f.time(from)}.`,
+      ? `Alle ${f.time(to)} è indicato come aperto un bagno in più rispetto alle ${f.time(from)}.`
+      : `Alle ${f.time(to)} sono indicati come aperti ${f.number(n)} bagni in più rispetto alle ${f.time(from)}.`,
   forward: (f: Format, from: number, to: number) =>
     `Alle ${f.time(from)} le lancette vanno avanti: l'intervallo tra le ${f.time(from)} e le ${f.time(to)} non esiste.`,
   back: (f: Format, from: number, to: number) =>

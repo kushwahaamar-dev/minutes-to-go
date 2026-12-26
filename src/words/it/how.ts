@@ -55,7 +55,7 @@ export const how = {
       "L'elenco dà orari in parole che non sappiamo leggere. Li contiamo nella tabella qui sotto.",
       "È un bar, un banco di accoglienza o un altro posto dove si chiede, oppure un bagno per i clienti.",
       "È su OpenStreetMap e non nell'elenco della città.",
-      "La data è un giorno festivo in quella città. I bagni che l'elenco dà aperti 24 ore su 24 restano indicati come aperti, e così quelli per cui l'elenco dice che cosa succede nei festivi. Tutti gli altri hanno orari non noti.",
+      "La data è un giorno festivo in quella città. I bagni che l'elenco dà aperti 24 ore su 24 restano indicati come aperti, e così quelli per cui l'elenco dice che cosa succede nei festivi. Tutti gli altri hanno orari non noti.",
       `L'elenco ha più di ${r.staleDays} giorni a quella data. Dopo ${r.deadDays} giorni nessuna strada viene evidenziata e ogni bagno ha orari non noti.`,
       "È attivo un filtro (senza gradini, gratuiti o con fasciatoio) e l'elenco non dice nulla. Un bagno per cui l'elenco dice che non ha quella caratteristica esce dal conteggio.",
     ],
@@ -144,7 +144,7 @@ export const how = {
     noReport: "L'elenco non dà un indirizzo per le segnalazioni. La sua pagina:",
     known: {
       newyork: (c: CityFacts, f: Format) => [
-        `${f.number(c.contradictedLibraries)} filiali delle biblioteche pubbliche stampano gli orari del martedì e del giovedì come "10:00 pm - 7:00 pm", dove si intendeva le 10:00 am. Abbiamo aperto la pagina di ognuna: il mercoledì chiudono tra le 6 e le 8 pm. Il nostro lettore rifiuta un intervallo così e ognuna di queste voci è segnata come smentita.`,
+        `${f.number(c.contradictedLibraries)} filiali delle biblioteche pubbliche stampano gli orari del martedì e del giovedì come "10:00 pm - 7:00 pm", dove si intendevano le 10:00 del mattino. Abbiamo aperto la pagina di ognuna: il mercoledì chiudono tra le 18 e le 20. Il nostro lettore rifiuta un intervallo così e ognuna di queste voci è segnata come smentita.`,
         "Hudson River Park dà ai bagni di Pier 45 e di Chelsea Waterside, sulla propria pagina, orari più brevi di quelli dell'elenco della città.",
         'La maggior parte dei bagni dei parchi dice "8am-4pm, Open later seasonally" (dalle 8 alle 16, più tardi in alcune stagioni). Nessuna pagina diversa da quella della città dice che in inverno chiudono dopo le quattro. La pagina di Bryant Park dà orari più tardi, quindi lì l\'elenco sbaglia.',
         "Grand Central Terminal e Moynihan Train Hall hanno bagni pubblici che questo elenco non riporta con gli orari.",
@@ -155,22 +155,22 @@ export const how = {
         "Nessuna sanisette si è potuta controllare una per una, perché nessun altro scrive di una singola.",
       ],
       berlin: () => [
-        "Il file della città dice che alcuni bagni aperti 24 ore su 24 chiudono con il gelo forte. L'elenco non ha un campo per questo, quindi restano indicati come aperti.",
+        "Il file della città dice che alcuni bagni aperti 24 ore su 24 chiudono con il gelo forte. L'elenco non ha un campo per questo, quindi restano indicati come aperti.",
       ],
       vienna: () => [
-        'Un bagno sull\'isola del Danubio è indicato come aperto 24 ore su 24, e la scheda della città lo segna "Wintersperre" (chiusura invernale) in una colonna che non leggiamo.',
-        "Il bagno con personale di Stephansplatz è indicato come aperto 24 ore su 24. Wiener Linien dice che l'orario con il personale finisce prima e che di notte resta in uso solo una cabina accessibile con la chiave Euro.",
+        'Un bagno sull\'isola del Danubio è indicato come aperto 24 ore su 24, e la scheda della città lo segna "Wintersperre" (chiusura invernale) in una colonna che non leggiamo.',
+        "Il bagno con personale di Stephansplatz è indicato come aperto 24 ore su 24. Wiener Linien dice che l'orario con il personale finisce prima e che di notte resta in uso solo una cabina accessibile con la chiave Euro.",
       ],
       munich: () => [
-        "Il gestore ha rifiutato l'apertura 24 ore su 24 dei bagni nelle stazioni centrali della U-Bahn. Una relazione del consiglio comunale ne dà gli orari dalle 6 a mezzanotte e non nomina quelli che abbiamo campionato.",
+        "Il gestore ha rifiutato l'apertura 24 ore su 24 dei bagni nelle stazioni centrali della U-Bahn. Una relazione del consiglio comunale ne dà gli orari dalle 6 a mezzanotte e non nomina quelli che abbiamo campionato.",
       ],
       lyon: () => [
         "Place Guichard è indicata dalle 6 alle 2. L'ufficio del turismo dà dalle 6 alle 22.",
       ],
       hongkong: () => [
-        'Ogni voce con orari dice "24 hours". Il dipartimento ha detto al Consiglio legislativo nel dicembre 2023 che i suoi bagni pubblici sono in uso 24 ore su 24 e gratuiti. L\'elenco non ha un prezzo, quindi "gratuito" si basa su quel documento.',
+        'Ogni voce con orari dice "24 hours". Il dipartimento ha detto al Consiglio legislativo nel dicembre 2023 che i suoi bagni pubblici sono in uso 24 ore su 24 e gratuiti. L\'elenco non ha un prezzo, quindi "gratuito" si basa su quel documento.',
         "Molte voci sono state modificate l'ultima volta anni fa. Il dipartimento gestisce i bagni e pubblica lui stesso il registro, perciò una voce non modificata conta ancora, e la data è mostrata insieme al bagno.",
-        "Per Hong Kong non sono impostati giorni festivi, perché ogni voce con orari dice 24 ore su 24.",
+        "Per Hong Kong non sono impostati giorni festivi, perché ogni voce con orari dice 24 ore su 24.",
       ],
     } as Record<string, (c: CityFacts, f: Format) => string[]>,
   },
