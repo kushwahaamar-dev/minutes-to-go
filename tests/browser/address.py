@@ -47,7 +47,8 @@ def main():
             assert "9:30 pm" in page.inner_text(".count"), page.inner_text(".count")
             assert page.locator(".filters input").first.is_checked()
 
-            page.select_option('select[aria-label="City"]', "paris")
+            page.click("button.pick")
+            page.click('.cities button:has-text("Paris")')
             ready(page)
             assert page.url.endswith("/paris#m=5&stepfree=1&d=2026-12-24&t=21:30") or "/paris" in page.url, page.url
             assert city_of(page) == "Paris"
