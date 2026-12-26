@@ -130,13 +130,40 @@
   }
 }
 
-@media (max-width: 380px) {
+/* Four buttons stand in one line on a phone. */
+@media (max-width: 430px) {
   .clock .row {
     gap: 6px;
+    flex-wrap: nowrap;
   }
 
   .clock .row .btn {
-    padding-inline: 9px;
+    padding-inline: 10px;
+    font-size: calc(var(--t-small) * 0.92);
+    white-space: nowrap;
+  }
+}
+
+/* On a short phone the clock gives a little height back to the map. */
+@media (max-height: 760px) {
+  .clock .skyline canvas {
+    height: max(60px, 4rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .count p {
+    gap: var(--s2);
+    font-size: calc(var(--t-small) * 0.9);
+  }
+
+  .count .figure {
+    font-size: calc(var(--t-figure) * 0.85);
+  }
+
+  .clock .row .btn {
+    padding-inline: 7px;
+    font-size: calc(var(--t-small) * 0.86);
   }
 }
 
@@ -262,6 +289,21 @@
 
 .legend .rest {
   border-top: 1px solid var(--quiet);
+}
+
+@media (max-width: 380px) {
+  .legend {
+    gap: 0 6px;
+    font-size: 0.6rem;
+  }
+
+  .legend span {
+    gap: 3px;
+  }
+
+  .legend .line {
+    width: 9px;
+  }
 }
 
 @media (min-width: 900px) {
