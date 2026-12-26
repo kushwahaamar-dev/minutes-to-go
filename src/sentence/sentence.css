@@ -1,0 +1,42 @@
+.sentence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.sentence .top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.sentence .top .btn.square {
+  width: 36px;
+  height: 36px;
+}
+
+.sentence .wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: 1;
+  text-decoration: none;
+  font-size: var(--t-small);
+  font-weight: var(--w-strong);
+}
+
+.sentence .mark {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.sentence h1 {
+  font-size: var(--t-lead);
+  line-height: 1.25;
+  font-weight: var(--w-text);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}

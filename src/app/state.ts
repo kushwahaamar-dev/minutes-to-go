@@ -82,7 +82,9 @@ export interface State {
   path: Path | null;
 }
 
-export const needOf = (s: Pick<State, "minutes" | "pace" | "stepFree" | "free" | "baby">): Need => ({
+export const needOf = (
+  s: Pick<State, "minutes" | "pace" | "stepFree" | "free" | "baby">,
+): Need => ({
   minutes: s.minutes,
   pace: s.pace,
   stepFree: s.stepFree,

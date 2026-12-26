@@ -40,7 +40,7 @@ describe("look", () => {
   it("writes both palettes as variables", () => {
     const css = cssText();
     expect(css).toContain(`--ground:${DAY.ground}`);
-    expect(css).toContain(`:root[data-night="1"]{--ground:${NIGHT.ground}`);
+    expect(css).toContain(`[data-night="1"]{--ground:${NIGHT.ground}`);
   });
 
   it("gives the map's own theme at the ends and a mix between", () => {

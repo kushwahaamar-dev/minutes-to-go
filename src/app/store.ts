@@ -30,9 +30,11 @@ export type Filter = "stepFree" | "free" | "baby";
 export interface Store {
   get(): State;
   subscribe(listener: () => void): () => void;
-  /** Takes over everything an address says, as the back button does. */
+  /** Takes over everything an address says, as the back button does. A city it leaves open stays as it is. */
   restore(address: Address): void;
   setPage(page: Page): void;
+  /** Tries the city's files again after they failed. */
+  retry(): void;
   setCity(city: string): void;
   setMinutes(minutes: number): void;
   setSlow(slow: boolean): void;
@@ -54,25 +56,32 @@ type Keys = (keyof State)[];
 const NEED: Keys = ["minutes", "pace", "stepFree", "free", "baby"];
 const MOMENT: Keys = ["date", "minute"];
 
-/** The state before anything is known: the first visit, in `city`, at the present moment. */
-export function initialState(deps: Deps, city: string): State {
-  const moment = deps.moment(city);
+/** What an address chooses, with everything it leaves out at its default. */
+function choices(deps: Deps, address: Address, city: string) {
+  const present = deps.moment(city);
   return {
-    page: "map",
+    page: address.page,
     city,
-    minutes: DEFAULT_MINUTES,
-    pace: PACE.normal,
-    date: moment.date,
-    minute: moment.minute,
-    follow: true,
-    stepFree: false,
-    free: false,
-    baby: false,
-    corner: null,
+    minutes: address.minutes ?? DEFAULT_MINUTES,
+    pace: address.pace ?? PACE.normal,
+    stepFree: address.stepFree ?? false,
+    free: address.free ?? false,
+    baby: address.baby ?? false,
+    follow: address.date === undefined && address.minute === undefined,
+    date: address.date ?? present.date,
+    minute: address.minute ?? present.minute,
+    today: present.date,
+    corner: address.corner ?? null,
     toilet: null,
-    sheet: null,
+    sheet: address.corner ? ("corner" as const) : null,
+  };
+}
+
+/** The state before anything is known: what the address says, in `city`, with nothing loaded. */
+export function initialState(deps: Deps, address: Address, city: string): State {
+  return {
+    ...choices(deps, address, city),
     lang: "en",
-    today: moment.date,
     dark: 0,
     sun: { rise: 0, set: 0 },
     status: "loading",
@@ -117,7 +126,11 @@ export function createStore(deps: Deps, first: State): Store {
   function update(patch: Partial<State>) {
     const before = state;
     let next = { ...state, ...patch };
-    if (next.city !== before.city || next.date !== before.date || next.minute !== before.minute)
+    if (
+      next.city !== before.city ||
+      next.date !== before.date ||
+      next.minute !== before.minute
+    )
       next = withLight(next);
     state = next;
     react(before, next);
@@ -257,8 +270,6 @@ export function createStore(deps: Deps, first: State): Store {
     restore(address) {
       const city = address.city ?? state.city;
       const moved = city !== state.city;
-      const follow = address.date === undefined && address.minute === undefined;
-      const present = deps.moment(city);
       pinned = false;
       if (moved) {
         asked.reach++;
@@ -269,22 +280,15 @@ export function createStore(deps: Deps, first: State): Store {
         loading = null;
       }
       update({
-        page: address.page,
-        city,
-        minutes: address.minutes ?? DEFAULT_MINUTES,
-        pace: address.pace ?? PACE.normal,
-        stepFree: address.stepFree ?? false,
-        free: address.free ?? false,
-        baby: address.baby ?? false,
-        follow,
-        date: address.date ?? present.date,
-        minute: address.minute ?? present.minute,
-        today: present.date,
-        corner: address.corner ?? null,
-        toilet: null,
-        sheet: address.corner ? "corner" : null,
+        ...choices(deps, address, city),
         ...(moved ? gone() : { here: null, path: null }),
       });
+    },
+
+    retry() {
+      loading = null;
+      update({ status: "loading", error: null });
+      void ensureCity();
     },
 
     setPage(page) {
