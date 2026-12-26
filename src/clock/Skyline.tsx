@@ -69,7 +69,7 @@ export function Skyline(p: SkyProps) {
         flag: {
           text: f.time(p.minute),
           scale: text,
-          font: `${TYPE.plain.strong} ${Math.round(12 * text * dpr)}px "${TYPE.plain.family}", ${TYPE.plain.fallback}`,
+          font: `${TYPE.plain.strong} ${Math.round(13 * text * dpr)}px "${TYPE.plain.family}", ${TYPE.plain.fallback}`,
         },
       });
       grid.current = drawn.grid;

@@ -53,7 +53,9 @@ export function Sheet(p: SheetProps) {
     if (open) return;
     const back = opener.current;
     opener.current = null;
-    const free = document.activeElement === document.body || !document.activeElement;
+    // The closed sheet may still hold the focus for a moment: the browser moves it to the page only at its next frame.
+    const active = document.activeElement;
+    const free = !active || active === document.body || !!box.current?.contains(active);
     if (back instanceof HTMLElement && back.isConnected && free) back.focus();
   }, [open]);
 

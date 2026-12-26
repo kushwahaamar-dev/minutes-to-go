@@ -22,12 +22,10 @@ export interface CityChoice {
   name: string;
 }
 
-export interface CityGroup {
-  /** Null for cities with no place in the table. */
-  country: string | null;
-  /** The heading: the country's name. */
-  title: string;
-  cities: CityChoice[];
+/** A row of the list: the city and its country's name. */
+export interface CityRow extends CityChoice {
+  /** The country's name, or the word for a city nobody has placed. */
+  country: string;
 }
 
 /** Lower case, without accents, so that "munchen" finds "München". */
@@ -41,28 +39,20 @@ interface Words {
 }
 
 /**
- * The cities by country, countries and cities each by name in the page's language. With a query,
+ * Every city once, by name in the page's language, each with its country's name. With a query,
  * only the cities whose name or whose country's name has it in it, wherever it stands.
  */
-export function grouped(cities: CityChoice[], words: Words, query = ""): CityGroup[] {
+export function listed(cities: CityChoice[], words: Words, query = ""): CityRow[] {
   const collator = new Intl.Collator(words.locale);
   const wanted = plain(query.trim());
-  const by = new Map<string | null, CityChoice[]>();
-  for (const c of cities) {
-    const country = PLACES[c.id]?.country ?? null;
-    const title = country ? words.countryName(country) : words.otherCities;
-    if (wanted && !plain(c.name).includes(wanted) && !plain(title).includes(wanted))
-      continue;
-    by.set(country, [...(by.get(country) ?? []), c]);
-  }
-  const groups = [...by].map(([country, inside]) => ({
-    country,
-    title: country ? words.countryName(country) : words.otherCities,
-    cities: inside.sort((a, b) => collator.compare(a.name, b.name)),
-  }));
-  return groups.sort(
-    (a, b) =>
-      Number(a.country === null) - Number(b.country === null) ||
-      collator.compare(a.title, b.title),
-  );
+  return cities
+    .map((c) => {
+      const code = PLACES[c.id]?.country;
+      return { ...c, country: code ? words.countryName(code) : words.otherCities };
+    })
+    .filter(
+      (c) =>
+        !wanted || plain(c.name).includes(wanted) || plain(c.country).includes(wanted),
+    )
+    .sort((a, b) => collator.compare(a.name, b.name));
 }

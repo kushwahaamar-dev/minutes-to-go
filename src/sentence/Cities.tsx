@@ -1,6 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { useSpeech } from "../words/context.ts";
-import { grouped, type CityChoice } from "./places.ts";
+import { listed, type CityChoice } from "./places.ts";
 import "./cities.css";
 
 interface CitiesProps {
@@ -9,14 +9,14 @@ interface CitiesProps {
   onPick(id: string): void;
 }
 
-/** The cities by country, a search over them, and the way to ask for another at the end. */
+/** The cities by name with their countries beside them, a search over both, and the way to ask for another at the end. */
 export function Cities(p: CitiesProps) {
   const { w, f } = useSpeech();
   const s = w.sentence;
   const [query, setQuery] = useState("");
-  const groups = useMemo(
+  const rows = useMemo(
     () =>
-      grouped(
+      listed(
         p.cities,
         {
           locale: f.locale,
@@ -27,7 +27,6 @@ export function Cities(p: CitiesProps) {
       ),
     [p.cities, f.locale, s, query],
   );
-  const found = groups.reduce((n, g) => n + g.cities.length, 0);
   return (
     <div class="cities">
       <input
@@ -40,26 +39,22 @@ export function Cities(p: CitiesProps) {
         onInput={(e) => setQuery(e.currentTarget.value)}
       />
       <p class="mute found" role="status">
-        {query && (found ? s.found(f, found) : s.noneFound)}
+        {query && (rows.length ? s.found(f, rows.length) : s.noneFound)}
       </p>
-      {groups.map((g) => (
-        <section key={g.country ?? "other"}>
-          <h3>{g.title}</h3>
-          <ul>
-            {g.cities.map((c) => (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  aria-current={c.id === p.city ? "true" : undefined}
-                  onClick={() => p.onPick(c.id)}
-                >
-                  <span class="name">{c.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <ul>
+        {rows.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              aria-current={c.id === p.city ? "true" : undefined}
+              onClick={() => p.onPick(c.id)}
+            >
+              <span class="name">{c.name}</span>
+              <span class="mute">{c.country}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <a class="missing" href="/how#missing">
         {s.notHere}
       </a>

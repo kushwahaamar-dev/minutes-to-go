@@ -14,18 +14,13 @@
 .sentence .tools {
   grid-area: tools;
   display: flex;
-  gap: var(--s2);
-}
-
-.sentence .tools .btn.square {
-  width: 36px;
-  height: 36px;
+  gap: var(--s1);
 }
 
 .sentence h1 {
   grid-area: sentence;
-  font-size: 1.125rem;
-  line-height: 1.28;
+  font-size: var(--t-sentence);
+  line-height: 1.2;
   font-weight: var(--text-plain);
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -49,10 +44,37 @@
   overflow-wrap: anywhere;
 }
 
+/* The words are small, the area to press is not: 44 px high and wide, reaching into the line above and below. */
+.sentence button.pick::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+.sentence .pick select {
+  inset: -13px -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 26px);
+}
+
+/* In a very narrow window the buttons stand above the sentence, which then has the whole width. */
+@media (max-width: 300px) {
+  .sentence {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tools"
+      "sentence";
+  }
+
+  .sentence .tools {
+    justify-self: end;
+  }
+}
+
 /* On a phone the metres would make a third line for the longest city names: they are in the list of choices instead. */
 .sentence .metres {
   display: none;
-  font-size: 0.78em;
+  font-size: var(--t-small);
   color: var(--mute);
   white-space: nowrap;
   font-variant-numeric: proportional-nums;
@@ -91,27 +113,23 @@
     align-items: center;
     gap: var(--s2);
     text-decoration: none;
+    min-height: 44px;
     font-size: var(--t-small);
     font-weight: var(--text-strong);
   }
 
   .sentence h1 {
-    font-size: 1.375rem;
+    font-size: var(--t-lead);
   }
 }
 
 /* A phone on its side: a smaller sentence, and no metres. */
-@media (orientation: landscape) and (max-height: 480px) {
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) {
   .sentence h1 {
-    font-size: 1rem;
+    font-size: var(--t-text);
   }
 
   .sentence .metres {
     display: none;
-  }
-
-  .sentence .tools .btn.square {
-    width: 32px;
-    height: 32px;
   }
 }

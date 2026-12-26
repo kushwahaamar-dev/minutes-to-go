@@ -1,3 +1,9 @@
+/* Six sizes in all: 14, 17, the sentence's 19, 23, the figure's 52 and the laptop's large one. Nothing is read under 14 px. */
+:root {
+  --t-sentence: 1.125rem;
+  --t-big: 6.25rem;
+}
+
 html,
 body {
   height: 100%;
@@ -47,12 +53,28 @@ html:not([data-page="map"]) #plain {
   display: contents;
 }
 
+/* A window as small as 320 px at 400 percent: the figure comes right after the sentence, and the map under it. */
+@media (max-width: 300px), (max-height: 400px) and (max-width: 519px) {
+  .frame {
+    grid-template-rows: auto auto minmax(14rem, 1fr) auto;
+    grid-template-areas:
+      "head"
+      "figures"
+      "map"
+      "bottom";
+  }
+
+  .figures {
+    border-top: 0;
+  }
+}
+
 .head {
   grid-area: head;
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
-  padding: var(--s2) var(--s4) var(--s2);
+  gap: 2px;
+  padding: var(--s2) var(--s4) var(--s1);
 }
 
 .map {
@@ -64,13 +86,13 @@ html:not([data-page="map"]) #plain {
 
 .figures {
   grid-area: figures;
-  padding: var(--s2) var(--s4) var(--s1);
+  padding: var(--s1) var(--s4) 0;
   border-top: 1px solid var(--rule);
 }
 
 .bottom {
   grid-area: bottom;
-  padding: 0 var(--s4) var(--s2);
+  padding: 0 var(--s4) max(var(--s1), env(safe-area-inset-bottom));
 }
 
 .inline-filters {
@@ -146,7 +168,7 @@ html:not([data-page="map"]) #plain {
 }
 
 /* A phone on its side takes the laptop's order in small: the map left, the column right, the clock along the bottom. */
-@media (orientation: landscape) and (max-height: 480px) {
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 520px) {
   #app {
     height: 100dvh;
     min-height: 0;
@@ -188,5 +210,87 @@ html:not([data-page="map"]) #plain {
 
   .inline-filters {
     display: none;
+  }
+}
+
+/* Everything that can be pressed is 44 px high and wide. Where the picture is smaller, the area reaches beyond it. */
+.frame .btn {
+  min-height: 44px;
+}
+
+.frame .mapview .credit {
+  font-size: var(--t-small);
+}
+
+.frame .mapview .credit summary {
+  position: relative;
+}
+
+.frame .mapview .credit summary::before {
+  content: "";
+  position: absolute;
+  inset: -24px -8px -2px;
+}
+
+.frame .mapview .still-note {
+  font-size: var(--t-small);
+}
+
+.frame .mapview .nothing .btn {
+  min-height: 44px;
+}
+
+/* The place search's clear button is ink like the rest, not the browser's blue. */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px 0;
+  background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2' fill='none'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2' fill='none'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  cursor: pointer;
+}
+
+/* Where a column or a sheet scrolls, a line at the edge says that there is more in that direction. */
+.frame .sheet-body,
+.column {
+  background:
+    linear-gradient(var(--ground) 30%, transparent) top / 100% 18px local no-repeat,
+    linear-gradient(transparent, var(--ground) 70%) bottom / 100% 18px local no-repeat,
+    linear-gradient(var(--mute), transparent) top / 100% 2px scroll no-repeat,
+    linear-gradient(transparent, var(--mute)) bottom / 100% 2px scroll no-repeat;
+  background-color: var(--ground);
+}
+
+.menu .memory {
+  margin-top: var(--s4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+  font-size: var(--t-small);
+}
+
+#plain h1 {
+  font-size: var(--t-lead);
+}
+
+.frame .mapview .credit a,
+#plain p > a:only-child {
+  display: inline-block;
+  padding-block: 14px;
+  margin-block: -14px;
+}
+
+/* Choosing a city, the sheet takes the whole height of a phone, so that the list is one screen. */
+@media (max-width: 899px) {
+  .frame[data-sheet="city"] .sheet {
+    top: 0;
+    max-height: none;
   }
 }
