@@ -1,5 +1,5 @@
 import type { CityList, Hours, Moment, Season, State, Toilet } from "../core/types.ts";
-import { addDays, dayNumber, weekday, yearsBefore } from "./dates.ts";
+import { addDays, dayNumber, weekday } from "./dates.ts";
 import { holidayOn } from "./holidays.ts";
 
 /** Beyond this the page says the list is old; beyond a year nothing is lit. */
@@ -20,8 +20,6 @@ interface DayFacts {
   holiday: string | null;
   /** The list is too old to light anything. */
   dead: boolean;
-  /** Entries last edited before this date have gone untouched for three years. */
-  touchedLimit: string;
 }
 
 export function listAgeDays(list: CityList, date: string): number {
@@ -44,7 +42,6 @@ function factsFor(list: CityList, date: string): DayFacts {
     yesterdayWd: weekday(day - 1),
     holiday: holidayOn(list.city, day),
     dead: listAgeDays(list, date) > DEAD_DAYS,
-    touchedLimit: yearsBefore(date, 3),
   };
   if (factsCache.size > 4000) factsCache.clear();
   factsCache.set(key, f);
@@ -111,7 +108,6 @@ function stateOn(t: Toilet, f: DayFacts, minute: number): State {
   if (f.dead) return "unsure";
   if (!t.working) return "out";
   if (t.from === "osm") return "unsure";
-  if (t.touched !== null && t.touched.slice(0, 10) < f.touchedLimit) return "unsure";
   if (t.access !== "public") return "unsure";
   if (t.hours.read !== "read") return "unsure";
   const result = hoursState(t.hours, f, minute);

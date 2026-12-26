@@ -97,12 +97,6 @@ function distToSegments(streets: Streets, px: number, py: number): number {
   return best;
 }
 
-/** A date some days before this one, never a 29 February. */
-function untouchedSince(date: string, days: number): string {
-  const d = addDays(date, -days);
-  return d.endsWith("02-29") ? addDays(d, 1) : d;
-}
-
 const friendly = (r: Rng) =>
   pick(r, [
     () => hours([season(everyDay(0, 24))]),
@@ -203,7 +197,7 @@ export function makeTown(r: Rng): Town {
       stepFree: pick(r, [true, true, false, null] as const),
       free: pick(r, [true, true, false, null] as const),
       baby: pick(r, [true, false, null] as const),
-      touched: r() < 0.3 ? null : untouchedSince(date, Math.floor(r() * 1500)),
+      touched: r() < 0.3 ? null : addDays(date, -Math.floor(r() * 1500)),
     });
     return t;
   };

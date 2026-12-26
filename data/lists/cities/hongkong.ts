@@ -122,7 +122,9 @@ export const hongkong: Adapter = {
             : hours,
         access: "public",
         urinalOnly: /\burinal\b/i.test(r.name_e!),
-        free: null,
+        // "All public toilets and aqua privies are open 24 hours daily for public use free of charge",
+        // the department's paper to the Legislative Council, CB(2)1125/2023(03), December 2023.
+        free: true,
         price: null,
         stepFree: null,
         baby: null,

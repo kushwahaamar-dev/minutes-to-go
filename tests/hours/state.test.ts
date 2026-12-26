@@ -133,22 +133,10 @@ describe("what is never open", () => {
   });
 });
 
-describe("the three year rule", () => {
-  const t = (touched: string | null) =>
-    toilet(hours([season(everyDay(0, 24))]), { touched });
-  const m = at("2026-12-23", 12);
-  test("exactly three years is still fresh, a day more is not", () => {
-    expect(state(t("2023-12-23"), m, L)).toBe("open");
-    expect(state(t("2023-12-22"), m, L)).toBe("unsure");
-    expect(state(t(null), m, L)).toBe("open");
-  });
-  test("an old shut toilet is unsure rather than shut", () => {
-    const shut = toilet(hours([season(week())]), { touched: "2020-01-01" });
-    expect(state(shut, m, L)).toBe("unsure");
-  });
-  test("it is measured at the date asked about", () => {
-    expect(state(t("2023-12-30"), at("2026-12-29", 12), L)).toBe("open");
-    expect(state(t("2023-12-30"), at("2026-12-31", 12), L)).toBe("unsure");
+describe("an entry's own date", () => {
+  test("a register kept by the owner may leave an entry alone for years", () => {
+    const old = toilet(hours([season(everyDay(0, 24))]), { touched: "2012-05-01" });
+    expect(state(old, at("2026-12-23", 12), L)).toBe("open");
   });
 });
 

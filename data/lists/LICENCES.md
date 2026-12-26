@@ -68,6 +68,8 @@ Every `lists/<city>.json` carries the licence, the link and the credit in its `l
 - Credit: "Source: Food and Environmental Hygiene Department, Hong Kong SAR Government, via DATA.GOV.HK."
 - Catch: one condition says the user "shall indemnify the Government and the Relevant Organisations against any allegations or claims of infringement" arising from use of the data. That clause is not a bar to reuse, but someone who owns the product should read it before launch.
 - Read: 2026-12-26
+- Hours and price: every entry with hours says "24 hours". The department told the Legislative Council the same in December 2023: "All public toilets and aqua privies are open 24 hours daily for public use free of charge" (paper CB(2)1125/2023(03), https://www.legco.gov.hk/yr2023/english/panels/fseh/papers/fseh20231218cb2-1125-3-e.pdf). The list itself has no price, so "free" rests on that paper.
+- Old entries: many were last edited years ago. The department runs these toilets and publishes the register itself, so an unchanged entry still counts. The date is shown with the toilet.
 - Decision: taken, with the indemnity clause flagged.
 
 ## OpenStreetMap
