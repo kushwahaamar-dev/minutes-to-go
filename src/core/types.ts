@@ -44,7 +44,7 @@ export interface Hours {
   read: "read" | "unread" | "none";
   /** Days of the year in no season are days it stays shut. */
   seasons: Season[];
-  /** What the source says about public holidays. null: nothing. */
+  /** What the source says about public holidays. "same": hours apply on holidays too; "shut": closed; null: nothing, or hours that differ from the weekday. */
   holidays: "same" | "shut" | null;
 }
 
