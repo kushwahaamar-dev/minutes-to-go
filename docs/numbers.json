@@ -1,9 +1,10 @@
 {
- "about": "Made by scripts/numbers.ts. Counts are toilets in each state at the hour, urinal-only entries left out; unsure includes toilets only on OpenStreetMap. Shares are of walkable street length, walking at 1.2 m a second. The days are Wednesday 2026-12-23, Saturday 2026-12-19 and Sunday 2026-12-20.",
+ "about": "Made by scripts/numbers.ts. Counts are toilets in each state at the hour, urinal-only entries left out; unsure includes toilets only on OpenStreetMap. Shares are of walkable street length, walking at 1.2 m a second. The days are 2026-12-30, 2027-01-09 and 2026-12-27: the next Wednesday, Saturday and Sunday after the day this file was made that are a public holiday in none of the cities.",
+ "made": "2026-12-26",
  "days": {
-  "wednesday": "2026-12-23",
-  "saturday": "2026-12-19",
-  "sunday": "2026-12-20"
+  "wednesday": "2026-12-30",
+  "saturday": "2027-01-09",
+  "sunday": "2026-12-27"
  },
  "cities": {
   "berlin": {
@@ -21829,7 +21830,7 @@
    "list": {
     "title": "Public Restrooms",
     "owner": "City of New York, NYC Open Data",
-    "licence": "NYC Open Data Terms of Use (Local Law 11 of 2012, section 23-502)",
+    "licence": "NYC Open Data Terms of Use (the dataset's own page states no licence)",
     "fetched": "2026-12-26",
     "changed": "2026-11-04"
    },
@@ -23822,41 +23823,41 @@
      {
       "hour": 22,
       "all": {
-       "open": 30,
+       "open": 29,
        "unsure": 412,
-       "shut": 825,
+       "shut": 826,
        "out": 103,
        "within": {
         "3": {
-         "open": 0.0022,
-         "openOrUnsure": 0.032
+         "open": 0.002,
+         "openOrUnsure": 0.0318
         },
         "5": {
-         "open": 0.0066,
-         "openOrUnsure": 0.0789
+         "open": 0.0062,
+         "openOrUnsure": 0.0786
         },
         "10": {
-         "open": 0.0251,
+         "open": 0.024,
          "openOrUnsure": 0.2425
         }
        }
       },
       "stepFree": {
-       "open": 27,
+       "open": 26,
        "unsure": 387,
-       "shut": 645,
+       "shut": 646,
        "out": 102,
        "within": {
         "3": {
-         "open": 0.0012,
-         "openOrUnsure": 0.0275
+         "open": 0.0011,
+         "openOrUnsure": 0.0274
         },
         "5": {
-         "open": 0.0039,
-         "openOrUnsure": 0.0694
+         "open": 0.0036,
+         "openOrUnsure": 0.0691
         },
         "10": {
-         "open": 0.0159,
+         "open": 0.0151,
          "openOrUnsure": 0.2181
         }
        }
@@ -23865,41 +23866,41 @@
      {
       "hour": 23,
       "all": {
-       "open": 15,
+       "open": 14,
        "unsure": 411,
-       "shut": 841,
+       "shut": 842,
        "out": 103,
        "within": {
         "3": {
-         "open": 0.0007,
-         "openOrUnsure": 0.0305
+         "open": 0.0005,
+         "openOrUnsure": 0.0303
         },
         "5": {
-         "open": 0.0022,
-         "openOrUnsure": 0.0755
+         "open": 0.0017,
+         "openOrUnsure": 0.0752
         },
         "10": {
-         "open": 0.0092,
+         "open": 0.0081,
          "openOrUnsure": 0.2377
         }
        }
       },
       "stepFree": {
-       "open": 15,
+       "open": 14,
        "unsure": 384,
-       "shut": 660,
+       "shut": 661,
        "out": 102,
        "within": {
         "3": {
-         "open": 0.0006,
-         "openOrUnsure": 0.0265
+         "open": 0.0005,
+         "openOrUnsure": 0.0264
         },
         "5": {
-         "open": 0.002,
-         "openOrUnsure": 0.0667
+         "open": 0.0017,
+         "openOrUnsure": 0.0665
         },
         "10": {
-         "open": 0.0089,
+         "open": 0.008,
          "openOrUnsure": 0.2135
         }
        }
@@ -39235,38 +39236,38 @@
      {
       "hour": 18,
       "all": {
-       "open": 148,
+       "open": 147,
        "unsure": 538,
-       "shut": 94,
+       "shut": 95,
        "out": 0,
        "within": {
         "3": {
-         "open": 0.0467,
-         "openOrUnsure": 0.1616
+         "open": 0.0463,
+         "openOrUnsure": 0.1612
         },
         "5": {
-         "open": 0.1124,
-         "openOrUnsure": 0.3289
+         "open": 0.112,
+         "openOrUnsure": 0.3288
         },
         "10": {
-         "open": 0.3212,
+         "open": 0.3211,
          "openOrUnsure": 0.6376
         }
        }
       },
       "stepFree": {
        "open": 133,
-       "unsure": 425,
-       "shut": 94,
+       "unsure": 424,
+       "shut": 95,
        "out": 0,
        "within": {
         "3": {
          "open": 0.04,
-         "openOrUnsure": 0.1245
+         "openOrUnsure": 0.1241
         },
         "5": {
          "open": 0.0972,
-         "openOrUnsure": 0.2666
+         "openOrUnsure": 0.2663
         },
         "10": {
          "open": 0.2882,
@@ -39321,38 +39322,38 @@
      {
       "hour": 20,
       "all": {
-       "open": 147,
+       "open": 146,
        "unsure": 538,
-       "shut": 95,
+       "shut": 96,
        "out": 0,
        "within": {
         "3": {
-         "open": 0.0463,
-         "openOrUnsure": 0.1612
+         "open": 0.0458,
+         "openOrUnsure": 0.1609
         },
         "5": {
-         "open": 0.112,
-         "openOrUnsure": 0.3288
+         "open": 0.1106,
+         "openOrUnsure": 0.3285
         },
         "10": {
-         "open": 0.3211,
+         "open": 0.3196,
          "openOrUnsure": 0.6376
         }
        }
       },
       "stepFree": {
        "open": 133,
-       "unsure": 424,
-       "shut": 95,
+       "unsure": 423,
+       "shut": 96,
        "out": 0,
        "within": {
         "3": {
          "open": 0.04,
-         "openOrUnsure": 0.1241
+         "openOrUnsure": 0.1238
         },
         "5": {
          "open": 0.0972,
-         "openOrUnsure": 0.2663
+         "openOrUnsure": 0.2661
         },
         "10": {
          "open": 0.2882,

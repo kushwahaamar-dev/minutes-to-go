@@ -1,5 +1,6 @@
 import { useSpeech } from "../words/context.ts";
 import { answer, walkMinutes } from "./headline.ts";
+import { kindLine } from "./kind.ts";
 import type { CornerProps } from "./props.ts";
 import "./corner.css";
 
@@ -70,9 +71,9 @@ export function Corner(p: CornerProps) {
                         {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}
                       </span>
                     </span>
-                    {(t.where || t.from === "osm") && (
+                    {(t.where || t.from === "osm" || t.kind !== "other") && (
                       <span class="where mute">
-                        {t.from === "osm" ? c.onlyMapped : w.toilet.kinds[t.kind]}
+                        {t.from === "osm" ? c.onlyMapped : kindLine(w.toilet, t)}
                         {t.where ? `, ${t.where}` : ""}
                       </span>
                     )}

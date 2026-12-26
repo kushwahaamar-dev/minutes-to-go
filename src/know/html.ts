@@ -9,9 +9,9 @@ const ENTITIES: Record<string, string> = {
 /** Text or an attribute value, safe to put into HTML whatever a list says. */
 export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => ENTITIES[c]!);
 
-/** A link, only if it is a web address: a list can carry any string. */
+/** A link, only if it is a web or mail address: a list can carry any string. */
 export function link(href: string, text: string): string {
-  return /^https?:\/\//.test(href)
+  return /^(?:https?:\/\/|mailto:)/.test(href)
     ? `<a href="${esc(href)}" rel="noreferrer">${esc(text)}</a>`
     : esc(text);
 }

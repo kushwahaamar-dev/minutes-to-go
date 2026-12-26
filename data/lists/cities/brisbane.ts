@@ -114,7 +114,7 @@ export const brisbane: Adapter = {
       "Creative Commons Attribution 4.0 (council's licence); source: Creative Commons Attribution 3.0 Australia",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     credit:
-      "Data source: Department of Health and Aged Care, Australia, National Public Toilet Map, under a Creative Commons Attribution 3.0 Australia Licence, https://data.gov.au/data/dataset/national-public-toilet-map. © Brisbane City Council 2026. Filtered to the Brisbane City Council area; hours are shown as the list gives them.",
+      "Data source: Department of Health and Aged Care, Australia, National Public Toilet Map, under a Creative Commons Attribution 3.0 Australia Licence, https://data.gov.au/data/dataset/national-public-toilet-map. © Brisbane City Council 2026 (the council filtered the source to Queensland and to the Brisbane City Council area, and updated the suburbs from the coordinates, based on Australian Bureau of Statistics data). Licence of the council's list: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Data changed: opening hours read into another format, entries at one spot merged.",
     report: "https://toiletmap.gov.au/",
   },
   async fetch(get) {

@@ -7,6 +7,7 @@ import type { Adapter } from "../data/lists/adapter.ts";
 import { published } from "../data/lists/cities/index.ts";
 import { get as live } from "../data/lists/http.ts";
 import { refreshCity, type Outcome } from "../data/lists/refresh.ts";
+import { referenceDay } from "../src/know/city.ts";
 
 /**
  * The nightly job: refresh every city's list, make docs/numbers.json again, build the site (which
@@ -63,6 +64,15 @@ export interface Result {
   reason: string | null;
 }
 
+/** The numbers are for a reference day that the calendar has moved past. */
+function dayMoved(n: Night): boolean {
+  const file = join(n.root, "docs/numbers.json");
+  if (!existsSync(file)) return false;
+  const made = (JSON.parse(readFileSync(file, "utf8")) as { days: { wednesday: string } })
+    .days.wednesday;
+  return made !== referenceDay(n.today);
+}
+
 export async function night(n: Night): Promise<Result> {
   const outcomes: Outcome[] = [];
   for (const adapter of n.adapters) {
@@ -82,7 +92,7 @@ export async function night(n: Night): Promise<Result> {
   });
 
   const lists = outcomes.filter((o) => o.status === "written");
-  if (lists.length === 0) return result(false, "no list changed");
+  if (lists.length === 0 && !dayMoved(n)) return result(false, "no list changed");
 
   try {
     n.run("node", ["scripts/numbers.ts"]);

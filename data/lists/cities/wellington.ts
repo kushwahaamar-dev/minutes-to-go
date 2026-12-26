@@ -76,7 +76,7 @@ export const wellington: Adapter = {
     licence: "Creative Commons Attribution 4.0 International (CC BY 4.0)",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
     credit:
-      "Source: Wellington City Council, WCC Public Toilets (CC BY 4.0). Hours and places are shown as the list gives them.",
+      "Source: Wellington City Council, WCC Public Toilets (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Data changed: opening hours read into another format, entries at one spot merged.",
     report:
       "https://wellington.govt.nz/community-support-and-resources/resources-and-facilities/public-toilets",
   },

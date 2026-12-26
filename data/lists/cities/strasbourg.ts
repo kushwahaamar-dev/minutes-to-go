@@ -219,7 +219,8 @@ export const strasbourg: Adapter = {
       "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf",
     credit:
       "Source : Ville et Eurométropole de Strasbourg, Lieux - Toilettes publiques, Licence Ouverte (Etalab).",
-    report: null,
+    report:
+      "https://data.strasbourg.eu/explore/dataset/lieux_toilettes_publiques/information/",
   },
   async fetch(get) {
     return { data: await get(EXPORT) };

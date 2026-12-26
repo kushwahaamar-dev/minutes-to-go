@@ -126,7 +126,7 @@ A language is a folder `src/words/<lang>/` with the same files as `src/words/en/
 | Vienna | 258 | 143 | 165 | 165 | 151 | 146 | 143 |
 | Wellington | 87 | 20 | 72 | 72 | 71 | 34 | 21 |
 
-Toilets that each city's own list gives as open, on Wednesday 23 December 2026. Urinal-only entries are left out.
+Toilets that each city's own list gives as open, on Wednesday 30 December 2026. Urinal-only entries are left out.
 <!--/figures-->
 <!-- prettier-ignore-end -->
 

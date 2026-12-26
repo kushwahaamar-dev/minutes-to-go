@@ -58,8 +58,7 @@ export const berlin: Adapter = {
     licenceUrl: "https://www.govdata.de/dl-de/zero-2-0",
     credit:
       "Öffentliche Toiletten, Land Berlin (Datenlizenz Deutschland Zero 2.0), gdi.berlin.de.",
-    report:
-      "https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/infrastruktur/oeffentliche-toiletten/",
+    report: "https://daten.berlin.de/datensaetze/offentliche-toiletten-wfs-ad2c0c24",
   },
   async fetch(get) {
     return { data: await get(WFS), meta: await get(RECORD) };

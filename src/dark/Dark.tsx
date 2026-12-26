@@ -3,6 +3,8 @@ import { Skyline } from "../clock/Skyline.tsx";
 import type { State } from "../core/types.ts";
 import { Front, fitStreet, type FrontToilet } from "../front/index.ts";
 import { state } from "../hours/index.ts";
+import { accountAt, aroundTheClock, checkCounts, hoursWeCanRead } from "../know/facts.ts";
+import { kindsSentence } from "../know/kinds.ts";
 import { darkness, sunTimes, type Sun } from "../light/index.ts";
 import { drawCompare, Share, type SharePicture } from "../share/index.ts";
 import { useSpeech } from "../words/context.ts";
@@ -123,7 +125,10 @@ export function Dark(p: DarkProps) {
         listed,
         front,
         profile,
-        known: profile.readable / (listed.length || 1),
+        known: (() => {
+          const { could, readable } = hoursWeCanRead(c.list);
+          return could ? readable / could : 0;
+        })(),
       };
     });
     const order = orderByChange(made.map((c) => c.profile)).map((c) => c.id);
@@ -248,6 +253,7 @@ export function Dark(p: DarkProps) {
         <p class="lead">
           {p.cities && day ? w.dark.intro(f.count(rows.length)) : w.dark.loading}
         </p>
+        <p class="lead">{w.dark.lists}</p>
       </header>
 
       <div class="band clock">
@@ -346,13 +352,29 @@ export function Dark(p: DarkProps) {
         {rows.map((c) => {
           const share = p.numbers ? shareWithinTen(p.numbers, c.id, hour) : undefined;
           const night = w.dark.nights[c.id];
+          const kinds = kindsSentence(
+            f,
+            w,
+            c.listed.filter((_, j) => states[rows.indexOf(c)]![j] === "open"),
+            false,
+          );
           return (
             <li key={c.id}>
               <h3>{c.name}</h3>
               {share !== undefined && (
                 <p>{w.dark.streets(f.percent(share), f.time(hour * 60))}</p>
               )}
-              {night && <p class="night">{night}</p>}
+              {kinds && <p class="night">{kinds}</p>}
+              {night && (
+                <p class="night">
+                  {night}
+                  {checkCounts(c.list).checked > 0 &&
+                    ` ${w.dark.checked(f, checkCounts(c.list))}`}
+                  {c.id === "paris" && ` ${w.dark.around(f, aroundTheClock(c.list))}`}
+                  {c.id === "newyork" &&
+                    ` ${w.know.city.account(f, accountAt(c.list, day, END), f.time(END))}`}
+                </p>
+              )}
             </li>
           );
         })}

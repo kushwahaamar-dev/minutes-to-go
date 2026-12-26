@@ -6,6 +6,7 @@ import type { Adapter } from "./adapter.ts";
 import { ADAPTERS, published } from "./cities/index.ts";
 import { readChecks, withChecks } from "./checks.ts";
 import { mergeTwins, serialise } from "./common.ts";
+import { finished } from "./finish.ts";
 import { get } from "./http.ts";
 
 /** Outside the box and more than this share of the list: something is wrong with the list. */
@@ -76,11 +77,14 @@ export async function refreshCity(
       parsed.toilets.filter((t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n),
     );
     const next = withChecks(
-      {
-        city: adapter.city,
-        list: { ...adapter.info, fetched: options.today, changed: parsed.changed },
-        toilets,
-      },
+      await finished(
+        {
+          city: adapter.city,
+          list: { ...adapter.info, fetched: options.today, changed: parsed.changed },
+          toilets,
+        },
+        options.root,
+      ),
       readChecks(adapter.city, options.root),
     );
     const prev = existsSync(file)

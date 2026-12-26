@@ -64,24 +64,24 @@
   },
   {
     "id": "nyc-major-deegan-so-gas-station-40.8949--73.8826",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://www.exxonmobilfuels.com/en/find-gas-station/bronx-ny-parkwaymajordeegansouth-200330429",
     "date": "2026-12-26",
-    "words": "Mobil at 71 Major Deegan Expressway, 4 m from the listed point, is open 24 hours. A review says the restrooms are often out of order or limited to customers."
+    "words": "Mobil's own station page gives the station's hours, open 24 hours. It says nothing about a restroom, so it is not counted as a second source. A review says the restrooms are often out of order or limited to customers."
   },
   {
     "id": "nyc-major-deegan-no-gas-station-40.8951--73.8815",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://www.exxonmobilfuels.com/en/find-gas-station/mobil-ashland-or-truax70ashland-200321047/bronx-ny-mobil-200330421",
     "date": "2026-12-26",
-    "words": "Mobil at 70 Major Deegan Expressway is open 24 hours (about 100 m from the listed point). Restroom access is not mentioned."
+    "words": "Mobil's own station page gives the station's hours, open 24 hours. It says nothing about a restroom, so it is not counted as a second source. The station is about 100 m from the listed point."
   },
   {
     "id": "nyc-cunningham-gas-station-40.7251--73.7717",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://exa.ai/library/places?ids=y6z6wnqly7q%2C9y9vlczfxq9",
     "date": "2026-12-26",
-    "words": "Gulf at 196-03 Grand Central Parkway, 13 m from the listed point, is listed open 24 hours on a place directory. No operator page found; restroom access not mentioned."
+    "words": "Only a place directory gives hours for the Gulf station nearby, and it says nothing about a restroom. A directory is not counted as a second source."
   },
   {
     "id": "nyc-hutchinson-river-prkwy-snack-40.8363--73.8390",
@@ -134,45 +134,45 @@
   },
   {
     "id": "nyc-alley-pond-park-driving-range-40.7653--73.7492",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://alleypondgolf.com/pages/contact",
     "date": "2026-12-26",
-    "words": "Alley Pond Golf Center says it is open 6 am to 12 am every day. The list says 6:30 am to 11:30 pm. Restrooms are inside a golf venue."
+    "words": "The golf center's own page gives its hours, 6 am to 12 am every day, and says nothing about a restroom. It is a customer venue, so this is not counted as a second source."
   },
   {
     "id": "nyc-mccarren-park-indoor-tennis-40.7218--73.9546",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://www.mccarrentennisnyc.com/information",
     "date": "2026-12-26",
-    "words": "McCarren Tennis Center says Monday to Sunday 6 am to 12 am. It is a paid tennis club, so a stranger may be asked to pay."
+    "words": "The tennis center's own page gives its hours, 6 am to 12 am, and says nothing about a restroom. It is a paid club, so this is not counted as a second source."
   },
   {
     "id": "nyc-bensonhurst-indoor-tennis-40.5951--74.0014",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://matchpoint.nyc/bensonhurst/",
     "date": "2026-12-26",
-    "words": "MatchPoint says Monday to Friday 7 am to 12 am. It is a tennis club, so a stranger may be asked to pay."
+    "words": "The club's own page gives its hours, Monday to Friday 7 am to 12 am, and says nothing about a restroom. It is a paid club, so this is not counted as a second source."
   },
   {
     "id": "nyc-port-authority-bus-terminal-sw-main-level-40.7569--73.9925",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://www.panynj.gov/content/dam/port-authority/pdfs/altlernative-project-delivery-pdfs/RFIF-Briefing-Book.pdf",
     "date": "2026-12-26",
-    "words": "The Port Authority says the terminal runs 24 hours and the South Wing closes from 1:00 to 5:30 am. That fits the list. 2021 document."
+    "words": "A 2021 Port Authority document says the terminal operates 24 hours and the South Wing closes from 1:00 to 5:30 am. It says nothing about restrooms, and the Port Authority's current page for the terminal gives no hours, so it is not counted as a second source."
   },
   {
     "id": "nyc-port-authority-bus-terminal-nw-sw-level-2-40.7569--73.9925",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://www.panynj.gov/content/dam/port-authority/pdfs/altlernative-project-delivery-pdfs/RFIF-Briefing-Book.pdf",
     "date": "2026-12-26",
-    "words": "Same Port Authority document: terminal open 24 hours, South Wing closed 1:00 to 5:30 am. Level 2 toilets not named separately."
+    "words": "A 2021 Port Authority document says the terminal operates 24 hours and the South Wing closes from 1:00 to 5:30 am. It says nothing about restrooms and does not name this level, so it is not counted as a second source."
   },
   {
     "id": "nyc-gwb-bus-station-bus-pavilion-40.8489--73.9385",
-    "verdict": "confirmed",
+    "verdict": "nothing found",
     "source": "https://busstations.us/gw-bridge-bus-station/",
     "date": "2026-12-26",
-    "words": "Station open daily 5 am to 1 am, quoted from the Port Authority. Second-hand page; the Port Authority page was not read."
+    "words": "The Port Authority's page for the station says the Bus Pavilion has public restrooms but gives no hours. The hours 5 am to 1 am come only from a second-hand page, which is not counted."
   },
   {
     "id": "nyc-high-bridge-library-nypl-40.8380--73.9236",

@@ -1,4 +1,6 @@
-export { cityPage, nextWednesday } from "./city.ts";
+export { cityPage, referenceDay } from "./city.ts";
+export { NearStreets } from "./near.ts";
+export { kindsSentence } from "./kinds.ts";
 export { cityFacts, MIN_READABLE, SHORT_LIST, type CityFacts } from "./facts.ts";
 export { afterDarkPage, homePage } from "./home.ts";
 export { howPage } from "./how.ts";

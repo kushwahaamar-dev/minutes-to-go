@@ -46,7 +46,7 @@ const KINDS: Record<string, ToiletKind> = {
   Park: "park",
   Library: "library",
   "Public Plaza": "street",
-  "Privately Owned Public Space": "building",
+  "Privately Owned Public Space": "plaza",
   Transit: "station",
   EDC: "other",
 };
@@ -74,11 +74,11 @@ export const newyork: Adapter = {
     title: "Public Restrooms",
     owner: "City of New York, NYC Open Data",
     url: "https://data.cityofnewyork.us/City-Government/Public-Restrooms/i7jb-7jku",
-    licence: "NYC Open Data Terms of Use (Local Law 11 of 2012, section 23-502)",
+    licence: "NYC Open Data Terms of Use (the dataset's own page states no licence)",
     licenceUrl: "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
     credit:
-      "Public Restrooms, NYC Open Data, City of New York. Hours and places are shown as the list gives them.",
-    report: "https://portal.311.nyc.gov/",
+      "Public Restrooms, NYC Open Data, City of New York. The City does not warrant that the data are complete or accurate, and the dataset page says it may not reflect real-time conditions. Hours and places are shown as the list gives them.",
+    report: null,
   },
   async fetch(get) {
     return { data: await get(DATA), meta: await get(META) };

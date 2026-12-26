@@ -68,6 +68,12 @@ export type ToiletKind =
   | "market"
   | "cemetery"
   | "building"
+  | "petrol"
+  | "snackbar"
+  | "cafe"
+  | "bus"
+  | "plaza"
+  | "sports"
   | "other";
 
 export interface Toilet {
@@ -76,11 +82,15 @@ export interface Toilet {
   /** list: the city's own list. osm: only on OpenStreetMap, and never lit on its word alone. */
   from: "list" | "osm";
   name: string;
+  /** The list's own words for the name, kept when `name` was written out for a reader. */
+  listName?: string;
   /** Street address or a short description of where it is. */
   where: string | null;
   lon: number;
   lat: number;
   kind: ToiletKind;
+  /** The list's own word for this sort of toilet where the list has one and a visitor may not know it: "sanisette", "WC". */
+  term?: string;
   /** false when the source itself says it is closed or out of order. */
   working: boolean;
   /** Why it is not working, in the source's words. */
@@ -88,6 +98,8 @@ export interface Toilet {
   hours: Hours;
   /** ask: a partner café or a front desk. customers: only if you buy something. */
   access: "public" | "ask" | "customers";
+  /** True where the list itself says who may use it. Left out, the list says nothing and `access` is only our reading. */
+  accessSaid?: boolean;
   urinalOnly: boolean;
   free: boolean | null;
   price: string | null;

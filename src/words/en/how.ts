@@ -14,7 +14,7 @@ export interface Rules {
 
 /** The one sentence that says what a city needs. The table and the end of the page both use it. */
 const rule = (r: Rules, f: Format) =>
-  `A city is taken only when at least ${f.number(Math.round(r.minReadable * 100))} percent of the toilets on its list that anyone may use, that work and that are more than a urinal have hours we can read.`;
+  `A city is taken only when at least ${f.number(Math.round(r.minReadable * 100))} percent of the toilets on its list that work, that the list does not mark as for customers or as a place where you ask, and that are more than a urinal have hours we can read.`;
 
 export const how = {
   title: "How we know",
@@ -38,7 +38,7 @@ export const how = {
     all: [
       "It is on the city's own list, and not only on OpenStreetMap.",
       "The list does not call it closed or out of order.",
-      "Anyone may use it. It is not for customers only, and it is not a place where you have to ask.",
+      "The list does not say that it is for customers only or that you have to ask. Where the list says nothing about who may use it, we count it and the card says that the list does not say. Some of these toilets are in places that serve customers, such as petrol stations, snack bars and sports venues. They are on the city's own list, so they stay in the figure, and the card says what kind of place each one is.",
       "It is not a urinal only.",
       "The hours on the list, for that date and that minute, include it.",
       "No second source that we checked says otherwise.",
@@ -51,7 +51,7 @@ export const how = {
     unknown: (r: Rules) => [
       "The list gives no hours for it.",
       "The list gives hours in words we cannot read. We count these in the table below.",
-      "It is a café, a front desk or another place where you ask, or a toilet for customers.",
+      "The list says it is a café, a front desk or another place where you ask, or a toilet for customers.",
       "It is on OpenStreetMap and not on the city's list.",
       "The date is a public holiday in that city. Toilets the list gives around the clock stay listed as open, and so do those whose list says what holidays do. Everything else is hours not known.",
       `The list is more than ${r.staleDays} days old on that date. After ${r.deadDays} days nothing is lit and every toilet is hours not known.`,
@@ -70,7 +70,7 @@ export const how = {
     ],
     rule,
     caption: (r: Rules, f: Format) =>
-      `Urinal-only entries are left out of every column. "Out of order" counts entries the list calls closed or out of order. "Could light a street" counts the working entries that anyone may use: partner cafés and customers-only toilets are not among them. "Hours we can read" is the share of those entries whose hours we can read. ${rule(r, f)}`,
+      `Urinal-only entries are left out of every column. "Out of order" counts entries the list calls closed or out of order. "Could light a street" counts the working entries that the list does not mark as for customers or as a place where you ask: partner cafés and customers-only toilets are not among them. "Hours we can read" is the share of those entries whose hours we can read. ${rule(r, f)}`,
     share: (n: number, of: number, f: Format) => f.percent(of > 0 ? n / of : 0),
   },
   walk: {
@@ -144,7 +144,8 @@ export const how = {
       `${f.number(c.listed)} entries. For ${day} it lists ${f.number(c.openAt23)} as open at ${late} and ${f.number(c.openAt4)} at ${early}.`,
     wrongTitle: "Known to be wrong or missing",
     report: "Tell the owner that an entry is wrong:",
-    noReport: "The list gives no address for reports. Its page:",
+    noReport:
+      "We found no address that reaches whoever keeps this list. The page of the list itself:",
     known: {
       newyork: (c: CityFacts, f: Format) => [
         `${f.number(c.contradictedLibraries)} public library branches print their Tuesday and Thursday hours as "10:00 pm - 7:00 pm" where 10:00 am was meant. We opened every one of those pages: they close between 6 and 8 pm on a Wednesday. Our reader refuses such a range and each of these is marked as contradicted.`,
@@ -180,17 +181,25 @@ export const how = {
   night: {
     lead: "A street lit at 23:00 rests on one line of a list. On 26 December 2026 we looked for a second source for the toilets that the lists give as open late.",
     method: [
-      "In New York we looked at every entry listed as open at 23:00 or at 04:00 on a Wednesday in December, and at a sample of Parks restrooms listed 8 am to 4 pm. In the other cities we drew 25 entries at random from the active ones, with a fixed seed, so the draw can be repeated.",
-      "For each entry we looked for a page written by someone other than the list's owner: the operator, the park or the station, a council page, a news report or a place directory with hours. We wrote down the address, the date and a few words.",
-      "A verdict is confirmed when a second source gives hours that include the moment. It is contradicted when a second source says it is shut then, or that the entry is not what the list says. It is nothing found when there is no usable page, or the pages disagree.",
+      "In New York we looked at every entry listed as open at 23:00 or at 04:00 on a Wednesday in December, and at a sample of Parks restrooms listed 8 am to 4 pm. In the other cities we drew 25 entries at random from the active ones, with a fixed seed, so the draw can be repeated. Vienna's file of verdicts holds 22 entries and not 25. We have no record of what became of the other three, so the table counts 22.",
+      "A second source is a page written by whoever runs the toilet, or by the place that gives the hours in which a visitor can get to it: the park trust, the terminal, the council that runs the street toilets. A directory of places, a page about the shop next door and a page that says nothing about the toilet do not count, whatever hours the station or the venue gives. We wrote down the address, the date and a few words.",
+      "A verdict is confirmed when such a page gives hours that include the moment. It is contradicted when it says the toilet is shut then, or that the entry is not what the list says. It is nothing found when there is no such page, or the pages disagree. A tourist office or a place directory that disagrees with a list is not a second source, and where it does, we say so under known faults.",
       "OpenStreetMap was not used as a second source. Toilet maps that copy the city's open data were not counted either.",
     ],
     tableTitle: "What came out",
     columns: ["City", "Entries checked", "Confirmed", "Contradicted", "Nothing found"],
     nightTitle: "Listed as open late",
-    nightColumns: ["City", "At 23:00", "At 04:00"],
+    nightColumns: [
+      "City",
+      "Entries whose hours include 23:00",
+      "Shown as listed as open",
+      "Of those, confirmed by a second source",
+      "Set aside: a second source contradicts them",
+      "Set aside: the list says to ask, or customers only",
+      "Set aside: another reason",
+    ],
     nightCaption: (date: string) =>
-      `Toilets listed as open on ${date}, after the contradicted entries are set aside.`,
+      `For ${date}. In each row the second column is the sum of the third, the fifth, the sixth and the seventh. The fourth is part of the third. The figures come from the lists as the page is built.`,
     limits: [
       "Nobody went to a door. A verdict says what a page said on 26 December.",
       "Many venues have special hours between 24 December and 1 January. A page for those days was used only when it showed an ordinary Wednesday.",
@@ -209,11 +218,11 @@ export const how = {
     ],
   },
   wrong: {
-    text: "Every toilet on the map has a link to the page where its owner takes reports. The owner of each list is named above, with that address where one exists. This site takes no reports and keeps none. When you write, give the name of the toilet, the day and time, and what you saw.",
+    text: "Every toilet on the map has a link to the page where its owner takes reports. Where we found none, the link is to the page of the list itself, and the card says so. The owner of each list is named above. This site takes no reports and keeps none. When you write, give the name of the toilet, the day and time, and what you saw.",
   },
   numbers: {
-    text: (monday: string, saturday: string, sunday: string) =>
-      `The counts and shares on this site are in one file, for ${monday}, ${saturday} and ${sunday}, hour by hour, with and without the step-free filter. It is made from the same files the site serves.`,
+    text: (wednesday: string, saturday: string, sunday: string) =>
+      `The counts and shares on this site are in one file, for ${wednesday}, ${saturday} and ${sunday}, hour by hour, with and without the step-free filter. It is made from the same files the site serves. Every table on this site that is not your own day uses the Wednesday: the next one after the site is built that is a public holiday in none of the cities.`,
     link: "numbers.json",
   },
   credits: {
@@ -235,6 +244,9 @@ export const how = {
       "It is kept by the city or by whoever runs the toilets, and not by volunteers.",
     ],
     none: "There is no mode for everywhere else. Without a list, there is no city.",
+    /** What was really done with lists that do not cover a whole city. */
+    small: (items: string, most: string) =>
+      `The first of these rules is not met by every list we took. ${items} are short lists, with fewer than ${most} toilets that can light a street (the number stands in brackets). We took them for the toilets they do list, and each says in its row and on its page that it is not a map of the city. On the map, only those toilets and the streets around them are drawn.`,
     leftTitle: "Cities that were looked at and left out",
     leftDate: "As of 26 December 2026:",
     left: [

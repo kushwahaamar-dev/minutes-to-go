@@ -49,7 +49,7 @@ export const dark = {
   how: {
     title: "How these were counted",
     counted: (day: string) =>
-      `We count a toilet when the city's own list says it is working, anyone may use it, it is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within 10 minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
+      `We count a toilet when the city's own list says it is working, does not say it is for customers only, is not only a urinal, and its listed hours for ${day} include the minute. Entries with no hours, hours we cannot read, and customers-only toilets are left out of that count. The share of streets is of walkable street length from OpenStreetMap, at 1.2 metres a second, within 10 minutes of a toilet counted that way. Nothing is added for lights, stairs or queues.`,
     sentences:
       "The sentence under a city says only what we checked against a second source. Where we did not check, there is no sentence.",
   },
@@ -60,21 +60,34 @@ export const dark = {
   /** Under the picture to save, when the page has more cities than the picture can hold. */
   pictureRule: (shown: string, all: string) =>
     `The picture shows ${shown} of the ${all} cities, the ones that look most unlike each other. It starts with the city whose windows change most. Each next one is the city whose shares of windows listed as open at 14:00 and at 23:00 are farthest from every city already chosen.`,
-  /** What a city's list says about its nights, where we checked enough to say. */
+  /** One plain sentence that says what the comparison compares. */
+  lists:
+    "This page compares lists, not cities. New York's list names park restrooms, libraries and petrol stations. Paris's names the street toilets. Each city is drawn from what its own list names.",
+  /** A shorter one, for the picture to share. */
+  listsShort: "Each city is drawn from its own list, and the lists are not alike.",
+  /** What a city's list says about its nights, where we checked. No figure is typed here. */
   nights: {
-    newyork:
-      "Most of the list is Parks restrooms listed 8 am to 4 pm. Of the 26 entries whose hours include 11 pm on a December Wednesday, a second source confirmed 12 and contradicted 8.",
+    newyork: "Most of the list is Parks restrooms listed 8 am to 4 pm.",
     paris:
-      "The list has 156 sanisettes listed as open around the clock. The tourist office gives about 150 of roughly 400 as open around the clock. We could not check any one of them.",
+      "The tourist office gives about 150 of roughly 400 sanisettes as open around the clock. We could not check any one of them.",
     berlin:
       "No page other than the city's own gives hours for a single toilet. Its file says some 24-hour toilets close in hard frost.",
     vienna:
-      "Of 25 entries we checked, 2 were contradicted. The Donauinsel toilet is marked closed for winter in the city's own record, and Stephansplatz has attendants only until 23:00.",
+      "The Donauinsel toilet is marked closed for winter in the city's own record, and Stephansplatz has attendants only until 23:00.",
     munich:
-      "A council report of October 2025 gives the toilets in the central U-Bahn stations as open 6:00 to 24:00, and says the operator refused 24-hour opening. Of 25 entries we checked, 2 had a second source.",
-    lyon: "Of 25 entries we checked, 1 had a second source and 1 was contradicted: the tourist office gives Place Guichard 6:00 to 22:00 where the list says 6:00 to 2:00.",
+      "A council report of October 2025 gives the toilets in the central U-Bahn stations as open 6:00 to 24:00, and says the operator refused 24-hour opening.",
+    lyon: "A tourist office directory gives Place Guichard 6:00 to 22:00 where the list says 6:00 to 2:00.",
   } as Record<string, string>,
+  /** The count of entries listed around the clock, with the date. Worked out from the list. */
+  around: (f: Format, n: number) =>
+    `The list has ${f.number(n)} ${n === 1 ? "entry" : "entries"} listed around the clock.`,
+  /** What the second-source checks of a city found. Worked out from lists/checked. */
+  checked: (
+    f: Format,
+    c: { checked: number; confirmed: number; contradicted: number; nothing: number },
+  ) =>
+    `We looked for a second source for ${f.number(c.checked)} of its entries: ${f.number(c.confirmed)} confirmed, ${f.number(c.contradicted)} contradicted and ${f.number(c.nothing)} with nothing found.`,
   /** The one place the page speaks of a city it does not draw. */
-  off: "Hong Kong is not drawn here because of the terms of its open data; its hygiene department told the Legislative Council in December 2023 that all its public toilets are open 24 hours a day (paper CB(2)1125/2023(03)).",
+  off: "Hong Kong is not drawn here, because of the terms of its open data. In a paper of 18 December 2023 (CB(2)1125/2023(03)) its Food and Environmental Hygiene Department told the Legislative Council that all public toilets it manages are open 24 hours daily for public use, free of charge.",
   picture: "A picture of this hour",
 };

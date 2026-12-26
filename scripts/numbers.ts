@@ -10,10 +10,16 @@ import { readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { CityList, Need } from "../src/core/types.ts";
 import { readStreets } from "../src/city/index.ts";
 import { createEngine } from "../src/engine/engine.ts";
+import { referenceDay } from "../src/know/city.ts";
 
 const ROOT = new URL("..", import.meta.url);
-/** Ordinary days, none a public holiday in any of the cities. */
-const DAYS = { wednesday: "2026-12-23", saturday: "2026-12-19", sunday: "2026-12-20" };
+/** Ordinary days after the day the site is made, none a public holiday in any of the cities. */
+const TODAY = new Date().toISOString().slice(0, 10);
+const DAYS = {
+  wednesday: referenceDay(TODAY, 2),
+  saturday: referenceDay(TODAY, 5),
+  sunday: referenceDay(TODAY, 6),
+};
 const MINUTES = [3, 5, 10];
 
 interface Share {
@@ -98,8 +104,8 @@ for (const id of chosen) {
 }
 const text = JSON.stringify(
   {
-    about:
-      "Made by scripts/numbers.ts. Counts are toilets in each state at the hour, urinal-only entries left out; unsure includes toilets only on OpenStreetMap. Shares are of walkable street length, walking at 1.2 m a second. The days are Wednesday 2026-12-23, Saturday 2026-12-19 and Sunday 2026-12-20.",
+    about: `Made by scripts/numbers.ts. Counts are toilets in each state at the hour, urinal-only entries left out; unsure includes toilets only on OpenStreetMap. Shares are of walkable street length, walking at 1.2 m a second. The days are ${DAYS.wednesday}, ${DAYS.saturday} and ${DAYS.sunday}: the next Wednesday, Saturday and Sunday after the day this file was made that are a public holiday in none of the cities.`,
+    made: TODAY,
     days: DAYS,
     cities: out,
   },

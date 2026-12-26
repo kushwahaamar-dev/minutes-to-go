@@ -93,8 +93,9 @@ export const vienna: Adapter = {
     url: "https://www.data.gv.at/katalog/dataset/oeffentliche-wc-anlagen-standorte-wien",
     licence: "Creative Commons Namensnennung 4.0 (CC BY 4.0)",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/deed.de",
-    credit: "Datenquelle: Stadt Wien – data.wien.gv.at",
-    report: "https://www.wien.gv.at/zusammenleben/oeffentliche-wc",
+    credit:
+      "Datenquelle: Stadt Wien – data.wien.gv.at. Daten geändert: Öffnungszeiten in ein anderes Format übertragen, Einträge am selben Ort zusammengeführt. Lizenz: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.de",
+    report: null,
   },
   async fetch(get) {
     return { data: await get(WFS) };

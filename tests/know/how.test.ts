@@ -83,7 +83,7 @@ describe("the rule for cities", () => {
 
   it("says in one sentence what a city needs", () => {
     const sentence =
-      "A city is taken only when at least 60 percent of the toilets on its list that anyone may use, that work and that are more than a urinal have hours we can read.";
+      "A city is taken only when at least 60 percent of the toilets on its list that work, that the list does not mark as for customers or as a place where you ask, and that are more than a urinal have hours we can read.";
     expect(plain(page.body)).toContain(sentence);
     expect(MIN_READABLE).toBe(0.6);
   });

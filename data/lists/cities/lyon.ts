@@ -65,7 +65,8 @@ export const lyon: Adapter = {
     licenceUrl: "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
     credit:
       "Source : Ville de Lyon, Toilettes publiques de la commune de Lyon, Licence Ouverte 2.0.",
-    report: null,
+    report:
+      "https://www.data.gouv.fr/datasets/toilettes-publiques-de-la-commune-de-lyon/",
   },
   async fetch(get) {
     return { data: await get(WFS), meta: await get(RECORD) };
