@@ -171,24 +171,20 @@ export class StreetNames {
         theme.lit.floorPx,
         widthAt(theme.widths[LINE_KINDS[b.kind[id]!]!], cam.zoom) * theme.lit.scale,
       );
-      const height = t.size + 2;
-      const slot = Math.max(height + 2, streetPx + 2);
-      search: for (const spot of this.spots(w, total, n, t.end, cam, EDGE + height / 2)) {
-        for (const side of t.cut ? [0] : [1, -1]) {
-          const lift = side * (streetPx / 2 + t.gap + t.size / 2);
-          const turned: Turned = {
-            x: spot.x - Math.sin(spot.angle) * lift,
-            y: spot.y + Math.cos(spot.angle) * lift,
-            angle: spot.angle,
-            along: w / 2 + MARGIN,
-            across: (t.cut ? slot / 2 : height / 2) + MARGIN,
-          };
-          if (!this.room(turned, cam, taken, placed)) continue;
-          claimed.add(key);
-          placed.push({ ...turned, text });
-          this.draw(ctx, theme, turned, text, t.cut, slot, w);
-          break search;
-        }
+      // The street stops where its name stands: a slot of paper, a little longer than the name (`MARGIN` at each end), as tall
+      // as the letters or as the street is wide.
+      const slot = Math.max(t.size + 4, streetPx + 2);
+      for (const spot of this.spots(w, total, n, t.end, cam, EDGE + slot / 2)) {
+        const turned: Turned = {
+          ...spot,
+          along: w / 2 + MARGIN,
+          across: slot / 2 + MARGIN,
+        };
+        if (!this.room(turned, cam, taken, placed)) continue;
+        claimed.add(key);
+        placed.push({ ...turned, text });
+        this.draw(ctx, theme, turned, text, slot);
+        break;
       }
     }
     return placed;
@@ -300,26 +296,16 @@ export class StreetNames {
     theme: MapTheme,
     at: Turned,
     text: string,
-    cut: boolean,
     slot: number,
-    w: number,
   ) {
     const t = theme.labels;
     ctx.save();
     ctx.translate(at.x, at.y);
     ctx.rotate(at.angle);
+    ctx.fillStyle = t.halo;
+    ctx.fillRect(-at.along, -slot / 2, 2 * at.along, slot);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    if (cut) {
-      // the street stops where its name stands
-      ctx.fillStyle = t.halo;
-      ctx.fillRect(-w / 2 - 4, -slot / 2, w + 8, slot);
-    } else {
-      ctx.lineJoin = "round";
-      ctx.lineWidth = t.haloPx;
-      ctx.strokeStyle = t.halo;
-      ctx.strokeText(text, 0, 0);
-    }
     ctx.fillStyle = t.color;
     ctx.fillText(text, 0, 0);
     ctx.restore();

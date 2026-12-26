@@ -106,8 +106,6 @@ export const day: MapTheme = {
       end: 10,
       spacingPx: 640,
       most: [14, 24],
-      cut: true,
-      gap: 3,
     },
   },
   crossover: { ms: 220, ease: "smooth" },

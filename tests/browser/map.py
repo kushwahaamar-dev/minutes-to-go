@@ -127,29 +127,55 @@ def windows(browser, base):
         page.context.close()
 
 
-def way_in_view(browser, base):
-    """Lyon fits on the screen, and a way of a few hundred metres still comes into view, large."""
-    x, y = world(45.7578, 4.832)
-    page = open_page(browser, base, f"/lyon#t=14:00&at={x},{y}", 390, 844, 2)
+def red_way(page, label):
+    """How much of the free part of the map the way takes, and whether it stays clear of its edges."""
     page.wait_for_selector(".sheet .corner")
     page.wait_for_timeout(2500)
+    ratio = page.evaluate("devicePixelRatio")
     free = page.evaluate("""() => {
         const m = document.querySelector('.mapview').getBoundingClientRect();
         const s = document.querySelector('.sheet').getBoundingClientRect();
-        return {x: m.left, y: m.top, w: m.width, h: Math.min(m.bottom, s.top) - m.top};
+        const covers = s.width >= m.width * 0.9;
+        return {x: m.left, y: m.top, w: m.width, h: (covers ? Math.min(m.bottom, s.top) : m.bottom) - m.top};
     }""")
-    shot = picture(page)
-    area = shot[round(free["y"] * 2) : round((free["y"] + free["h"]) * 2), 0 : round(free["w"] * 2)]
+    area = picture(page)[round(free["y"] * ratio) : round((free["y"] + free["h"]) * ratio), round(free["x"] * ratio) : round((free["x"] + free["w"]) * ratio)]
     red = (abs(area[:, :, 0] - 176) < 40) & (abs(area[:, :, 1] - 39) < 40) & (abs(area[:, :, 2] - 14) < 40)
     ys, xs = np.nonzero(red)
-    check(len(xs) > 50, "no red way to be seen in Lyon")
-    if len(xs):
-        w = (xs.max() - xs.min()) / 2 / free["w"]
-        h = (ys.max() - ys.min()) / 2 / free["h"]
-        check(max(w, h) >= 0.45, f"the way takes {max(w, h):.0%} of the free map in Lyon")
-        check(xs.min() / 2 >= 20 and (free["w"] - xs.max() / 2) >= 20, "the way touches the side of the map")
-        check(ys.min() / 2 >= 20 and (free["h"] - ys.max() / 2) >= 20, "the way touches the top or the sheet")
+    check(len(xs) > 50, f"{label}: no red way to be seen")
+    if not len(xs):
+        return
+    w = (xs.max() - xs.min()) / ratio / free["w"]
+    h = (ys.max() - ys.min()) / ratio / free["h"]
+    check(max(w, h) >= 0.45, f"{label}: the way takes {max(w, h):.0%} of the free map")
+    check(xs.min() / ratio >= 20 and free["w"] - xs.max() / ratio >= 20, f"{label}: the way touches the side of the map")
+    check(ys.min() / ratio >= 20 and free["h"] - ys.max() / ratio >= 20, f"{label}: the way touches the top or the sheet")
+
+
+def way_in_view(browser, base):
+    """Lyon fits on the screen, and a way of a few hundred metres still comes into view, large: by a link, a tap, the search and a position."""
+    x, y = world(45.7578, 4.832)
+    page = open_page(browser, base, f"/lyon#t=14:00&at={x},{y}", 390, 844, 2)
+    red_way(page, "a link to a corner in Lyon")
     page.context.close()
+    page = open_page(browser, base, "/lyon#t=14:00", 390, 844, 2)
+    box = page.locator(".mapview .canvas").bounding_box()
+    page.mouse.click(box["x"] + box["width"] * 0.45, box["y"] + box["height"] * 0.4)
+    red_way(page, "a tap in Lyon")
+    page.context.close()
+    page = open_page(browser, base, "/lyon#t=14:00", 390, 844, 2)
+    page.click("button[aria-label='Find a place']")
+    page.fill(".find input", "bellecour")
+    page.click(".find .results button >> nth=0")
+    red_way(page, "the search for Bellecour")
+    page.context.close()
+    context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, timezone_id="Europe/Paris", permissions=["geolocation"], geolocation={"latitude": 45.7640, "longitude": 4.8357, "accuracy": 15})
+    page = context.new_page()
+    page.goto(base + "/lyon#t=14:00")
+    page.wait_for_selector(".load", state="detached", timeout=60000)
+    page.wait_for_timeout(2500)
+    page.click("button[aria-label='Your position']")
+    red_way(page, "a position in Lyon")
+    context.close()
 
 
 def keyboard(browser, base):

@@ -98,10 +98,6 @@ export interface MapTheme {
       spacingPx: number;
       /** At most this many names at once, on a phone and on a laptop. */
       most: [number, number];
-      /** True: the street's line stops where its name stands. False: the name stands beside the line. */
-      cut: boolean;
-      /** Beside the line: the space between the line and the name. */
-      gap: number;
     };
   };
   /** How a street goes out or comes on between two reaches. */
