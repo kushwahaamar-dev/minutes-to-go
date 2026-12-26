@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawFront } from "../src/front/draw.ts";
+import { drawFront, shutTone } from "../src/front/draw.ts";
 import { arrange, westToEast } from "../src/front/order.ts";
 import { DAY, NIGHT } from "../src/look/tokens.ts";
 import {
@@ -9,6 +9,7 @@ import {
   sizeOf,
   slotAt,
   HEIGHTS,
+  LEAST,
 } from "../src/front/layout.ts";
 
 const grid = (n: number) =>
@@ -109,21 +110,20 @@ function recorder() {
   return { g: g as unknown as CanvasRenderingContext2D, calls };
 }
 
-describe("a house front too small for a frame", () => {
-  it("is a solid cell below six device pixels, and a framed window from six", () => {
-    for (const h of [3, 4, 5]) {
-      const s = sizeOf(h, 1);
-      expect(s.solid).toBe(true);
-      expect([s.w, s.h]).toEqual([h, h]);
-      expect([s.gx, s.gy]).toEqual([0, 0]);
-    }
-    expect(sizeOf(6, 1).solid).toBe(false);
-    expect(sizeOf(3, 2).solid).toBe(false);
-    expect(sizeOf(3, 1).solid).toBe(true);
+describe("a house front at the smallest window", () => {
+  it("never closes the gap between windows, at any pixel ratio", () => {
+    for (const dpr of [1, 1.25, 1.5, 2, 2.625, 3, 4])
+      for (const css of HEIGHTS) {
+        const s = sizeOf(css, dpr);
+        expect(s.gx).toBeGreaterThanOrEqual(1);
+        expect(s.gy).toBeGreaterThanOrEqual(1);
+        expect(s.h).toBeGreaterThanOrEqual(LEAST);
+        expect(s.w).toBeGreaterThanOrEqual(3);
+      }
   });
 
   const front = (states: ("open" | "unsure" | "shut")[], dark = 0) => {
-    const layout = layoutOf(states.length, { width: 40 }, sizeOf(4, 1));
+    const layout = layoutOf(states.length, { width: 40 }, sizeOf(3, 1));
     const { g, calls } = recorder();
     drawFront(
       g,
@@ -135,32 +135,24 @@ describe("a house front too small for a frame", () => {
     return { calls, layout };
   };
 
-  it("draws listed as open as a white cell and listed as shut as an ink cell", () => {
-    const { calls, layout } = front(["open", "shut"]);
-    const cell = (style: string) =>
-      calls.filter(
-        (c) => c.op === "fill" && c.style === style && c.at[2] === layout.size.w,
-      );
-    expect(cell(DAY.window)).toHaveLength(1);
-    expect(cell(DAY.ink)).toHaveLength(1);
-    expect(calls.some((c) => c.op === "stroke" && c.at[2] === layout.size.w - 1)).toBe(
-      false,
-    );
+  it("draws listed as open as a framed pane, so that the window can still be seen", () => {
+    const { calls, layout } = front(["open"]);
+    const { w, h } = layout.size;
+    expect(calls[0]).toMatchObject({ style: DAY.ink, at: [0, 0, w, h] });
+    expect(calls[1]).toMatchObject({ style: DAY.window, at: [1, 1, w - 2, h - 2] });
   });
 
-  it("leaves hours not known as paper with one faint dot", () => {
+  it("draws listed as shut in a tone that is not the ink of the clock", () => {
+    const { calls } = front(["shut"]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.style).not.toBe(DAY.ink);
+    expect(calls[0]!.style).toBe(shutTone(DAY));
+  });
+
+  it("draws hours not known as an empty frame", () => {
     const { calls, layout } = front(["unsure"]);
-    expect(
-      calls.filter((c) => c.at[2] === layout.size.w && c.at[3] === layout.size.h),
-    ).toHaveLength(0);
-    const dots = calls.filter((c) => c.op === "fill" && c.at[2] === 1 && c.at[3] === 1);
-    expect(dots).toHaveLength(1);
-    expect(dots[0]!.style).toBe(DAY.rule);
-  });
-
-  it("outlines the whole front in ink, so that a white front still has an edge", () => {
-    const { calls } = front(Array(30).fill("open"));
-    const outline = calls.filter((c) => c.op === "fill" && c.style === DAY.ink);
-    expect(outline.length).toBeGreaterThan(0);
+    expect(calls).toEqual([
+      { op: "stroke", style: DAY.unsure, at: [0.5, 0.5, layout.size.w - 1, layout.size.h - 1] },
+    ]);
   });
 });

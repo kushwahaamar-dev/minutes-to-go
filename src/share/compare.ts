@@ -1,11 +1,11 @@
 import type { State } from "../core/types.ts";
-import { HEIGHTS, type FrontToilet } from "../front/index.ts";
-import { TYPE, paletteAt, type Palette } from "../look/index.ts";
+import { fitStreet, type FrontToilet } from "../front/index.ts";
+import { TYPE, paletteAt } from "../look/index.ts";
 import { type Format, type Words } from "../words/index.ts";
 import { drawMark } from "./mark.ts";
-import { paintFront } from "./card.ts";
+import { paintHouse } from "./card.ts";
+import { drawKey } from "./key.ts";
 import type { Size } from "./props.ts";
-import { tiles } from "./tiles.ts";
 import { fonts } from "./text.ts";
 
 export interface CompareCity {
@@ -15,7 +15,7 @@ export interface CompareCity {
   open: number;
 }
 
-/** The cities at one hour on one clock. Whoever calls it chooses which cities, at most eight. */
+/** The cities at one hour on one clock. Whoever calls it chooses which cities, at most six. */
 export interface Compare {
   day: string;
   time: string;
@@ -38,57 +38,7 @@ function fitFont(
   return 10;
 }
 
-/** A window of the key: the same three looks as on the fronts, at a size that can be read. */
-function glyph(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  kind: State,
-  p: Palette,
-) {
-  if (kind === "open") {
-    g.fillStyle = p.ink;
-    g.fillRect(x, y, 12, 16);
-    g.fillStyle = p.window;
-    for (const [dx, dy] of [
-      [2, 2],
-      [7, 2],
-      [2, 9],
-      [7, 9],
-    ] as const)
-      g.fillRect(x + dx, y + dy, 3, 5);
-  } else if (kind === "unsure") {
-    g.strokeStyle = p.unsure;
-    g.lineWidth = 1;
-    g.strokeRect(x + 0.5, y + 0.5, 11, 15);
-  } else {
-    g.fillStyle = p.ink;
-    g.fillRect(x, y, 12, 16);
-  }
-}
-
-/** The key under the tiles: one line that says what a window is and what each look means. */
-function key(
-  g: CanvasRenderingContext2D,
-  x: number,
-  baseline: number,
-  w: Words,
-  p: Palette,
-  px: number,
-) {
-  g.font = fonts.plain(TYPE.plain.plain, px);
-  g.fillStyle = p.mute;
-  g.fillText(w.dark.key.lead, x, baseline);
-  let at = x + g.measureText(w.dark.key.lead).width + 28;
-  for (const kind of ["open", "unsure", "shut"] as const) {
-    glyph(g, at, baseline - 14, kind, p);
-    g.fillStyle = p.mute;
-    const label = w.dark.key[kind];
-    g.fillText(label, at + 20, baseline);
-    at += 20 + g.measureText(label).width + 28;
-  }
-}
-
+/** The comparison: one street of houses, every window the same size, standing on common ground lines. */
 export function drawCompare(
   c: Compare,
   size: Size,
@@ -105,8 +55,8 @@ export function drawCompare(
   g.fillRect(0, 0, width, height);
   const wide = width > height;
   const pad = wide ? 48 : 64;
-  const head = wide ? 128 : 290;
-  const foot = wide ? 44 : 56;
+  const head = wide ? 120 : 290;
+  const foot = wide ? 76 : 110;
 
   drawMark(g, pad, wide ? 24 : 52, wide ? 20 : 26, p);
   g.fillStyle = p.ink;
@@ -121,31 +71,54 @@ export function drawCompare(
   g.fillText(`${c.day}, ${c.time}`, wide ? width - pad : pad, wide ? 104 : 248);
   g.textAlign = "left";
 
-  const area = { width: width - pad * 2, height: height - head - pad - foot };
-  const label = wide ? 54 : 62;
-  const cells = tiles(c.cities.length, area, wide);
-  c.cities.forEach((city, i) => {
-    const cell = cells[i]!;
-    const x = pad + cell.x;
-    const y = head + cell.y;
-    const figure = w.dark.of(f, city.open, city.toilets.length);
-    g.fillStyle = p.ink;
-    const name = fonts.text.bind(null, TYPE.text.strong);
-    g.font = name(fitFont(g, city.name, cell.width, wide ? 26 : 30, name));
-    g.fillText(city.name, x, y + 22);
-    g.fillStyle = p.mute;
-    const number = fonts.plain.bind(null, TYPE.plain.plain);
-    g.font = number(fitFont(g, figure, cell.width, wide ? 18 : 22, number));
-    g.fillText(figure, x, y + label - 14);
-    paintFront(
-      g,
-      city.toilets,
-      city.states,
-      p,
-      { x, y: y + label, width: cell.width, height: cell.height - label },
-      { most: HEIGHTS[HEIGHTS.length - 1], centred: true },
-    );
+  const namePx = wide ? 24 : 30;
+  const figurePx = wide ? 18 : 24;
+  const room = { width: width - pad * 2, height: height - head - foot };
+  const labels = c.cities.map((city) => {
+    g.font = fonts.text(TYPE.text.strong, namePx);
+    const name = g.measureText(city.name).width;
+    g.font = fonts.plain(TYPE.plain.plain, figurePx);
+    const figure = g.measureText(w.dark.of(f, city.toilets.length, city.toilets.length)).width;
+    return Math.ceil(Math.max(name, figure));
   });
-  key(g, pad, height - pad + (wide ? 8 : 0), w, p, wide ? 17 : 24);
+  const street = fitStreet(
+    c.cities.map((city) => city.toilets.length),
+    labels,
+    {
+      width: room.width,
+      gap: wide ? 28 : 32,
+      label: figurePx + namePx + (wide ? 14 : 20),
+      between: wide ? 20 : 36,
+    },
+    1,
+    room.height,
+    c.cities.length,
+    { lines: wide ? 1 : 2 },
+  );
+  const lower = head + Math.max(0, Math.floor((room.height - street.height) / 2));
+
+  street.lines.forEach((line, n) => {
+    const row = street.houses.filter((h) => h.line === n);
+    const end = row[row.length - 1]!;
+    const shift = pad + Math.floor((room.width - (end.x + end.slot)) / 2);
+    g.fillStyle = p.ink;
+    g.fillRect(pad, lower + line.ground, room.width, 2);
+    for (const h of row) {
+      const city = c.cities[h.index]!;
+      const x = shift + h.x;
+      paintHouse(g, city.toilets, city.states, p, street.size, h.cols, x, lower + h.top);
+      g.fillStyle = p.ink;
+      g.textAlign = "left";
+      g.font = fonts.text(TYPE.text.strong, fitFont(g, city.name, h.slot, namePx, (px) =>
+        fonts.text(TYPE.text.strong, px)));
+      g.fillText(city.name, x, lower + line.ground + 8 + namePx);
+      g.fillStyle = p.mute;
+      const figure = w.dark.of(f, city.open, city.toilets.length);
+      g.font = fonts.plain(TYPE.plain.plain, fitFont(g, figure, h.slot, figurePx, (px) =>
+        fonts.plain(TYPE.plain.plain, px)));
+      g.fillText(figure, x, lower + line.ground + 12 + namePx + figurePx);
+    }
+  });
+  drawKey(g, pad, height - foot + (wide ? 34 : 56), room.width, w, p, wide ? 17 : 24);
   return out;
 }

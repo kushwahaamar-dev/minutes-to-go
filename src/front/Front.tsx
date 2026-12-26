@@ -2,64 +2,57 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { paletteAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { drawFront } from "./draw.ts";
-import { cellOf, layoutOf, sizeOf, slotAt, type Layout } from "./layout.ts";
+import { cellOf, layoutOf, slotAt, type Layout } from "./layout.ts";
 import { arrange, westToEast } from "./order.ts";
 import type { FrontProps } from "./props.ts";
 import "./front.css";
 
-const MIN_HEIGHT = 64;
 const dprNow = () => window.devicePixelRatio || 1;
+
+/** The tip stands over the window it is about, or under it near the top, and never leaves the screen. */
+function tipAt(el: HTMLCanvasElement, where: { x: number; y: number; h: number }) {
+  const rect = el.getBoundingClientRect();
+  const x = rect.left + where.x;
+  const y = rect.top + where.y;
+  const below = y < 56;
+  return {
+    left: `${Math.min(Math.max(x, 112), Math.max(112, window.innerWidth - 112))}px`,
+    top: `${below ? y + where.h + 6 : y - 6}px`,
+    transform: below ? "translateX(-50%)" : "translate(-50%, -100%)",
+  };
+}
 
 export function Front(p: FrontProps) {
   const { w } = useSpeech();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const box = useRef<HTMLDivElement>(null);
   const layout = useRef<Layout | null>(null);
-  const [width, setWidth] = useState(0);
   const [at, setAt] = useState<{ slot: number; by: "pointer" | "keys" } | null>(null);
 
   const west = useMemo(() => westToEast(p.toilets), [p.toilets]);
-  const size = sizeOf(p.size, dprNow());
+  const dpr = dprNow();
+  const size = p.size;
   const lay = useMemo(
-    () => layoutOf(p.toilets.length, { width: Math.round(width * dprNow()) }, size),
-    [p.toilets.length, width, p.size],
+    () => layoutOf(p.toilets.length, { width: p.cols * (size.w + size.gx) - size.gx }, size),
+    [p.toilets.length, p.cols, p.size],
   );
   const placed = useMemo(
     () => arrange(p.toilets, west, lay.rows),
     [p.toilets, west, lay.rows],
   );
-  const cssHeight = Math.max(MIN_HEIGHT, Math.ceil(lay.height / dprNow()));
-
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(Math.floor(entry!.contentRect.width)),
-    );
-    observer.observe(box.current!);
-    return () => observer.disconnect();
-  }, []);
+  const cssWidth = lay.width / dpr;
 
   useEffect(() => {
     const el = canvas.current!;
-    const dpr = dprNow();
-    el.width = Math.max(1, Math.round(width * dpr));
-    el.height = Math.round(cssHeight * dpr);
-    const full = layoutOf(p.toilets.length, { width: el.width, height: el.height }, size);
-    layout.current = full;
+    el.width = lay.width;
+    el.height = lay.height;
+    layout.current = lay;
     const g = el.getContext("2d")!;
-    drawFront(
-      g,
-      full,
-      placed,
-      p.states,
-      paletteAt(p.dark),
-      at?.by === "keys" ? at.slot : -1,
-    );
+    drawFront(g, lay, placed, p.states, paletteAt(p.dark), at?.by === "keys" ? at.slot : -1);
   });
 
   const slotOf = (e: PointerEvent | MouseEvent) => {
     const el = canvas.current!;
     const rect = el.getBoundingClientRect();
-    const dpr = dprNow();
     return slotAt(
       layout.current!,
       placed.length,
@@ -87,21 +80,17 @@ export function Front(p: FrontProps) {
     shown >= 0 && layout.current
       ? (() => {
           const { x, y } = cellOf(layout.current, shown);
-          return {
-            x: x / dprNow(),
-            y: y / dprNow(),
-            h: layout.current.size.h / dprNow(),
-          };
+          return { x: x / dpr, y: y / dpr, h: layout.current.size.h / dpr };
         })()
       : null;
   const state = shown >= 0 ? p.states[placed[shown]!]! : null;
 
   return (
-    <div class="front-box" ref={box}>
+    <div class="front-box" style={{ width: `${cssWidth}px`, height: `${lay.height / dpr}px` }}>
       <canvas
         class="front"
         ref={canvas}
-        style={{ height: `${cssHeight}px` }}
+        style={{ width: `${cssWidth}px`, height: `${lay.height / dpr}px` }}
         role="img"
         aria-label={p.label}
         tabIndex={p.onPick ? 0 : undefined}
@@ -128,15 +117,11 @@ export function Front(p: FrontProps) {
           move(step(shown < 0 ? 0 : shown));
         }}
       />
-      {toilet && where && state && (
+      {toilet && where && state && canvas.current && (
         <p
           class="front-tip fact"
           role="status"
-          style={{
-            left: `${Math.min(Math.max(where.x, 110), Math.max(110, width - 110))}px`,
-            top: `${where.y < 56 ? where.y + where.h + 6 : where.y - 6}px`,
-            transform: where.y < 56 ? "translateX(-50%)" : "translate(-50%, -100%)",
-          }}
+          style={tipAt(canvas.current, where)}
         >
           <b>{toilet.name}</b>
           {toilet.where && toilet.where !== toilet.name ? (

@@ -4,7 +4,7 @@ import { state } from "../hours/index.ts";
 export const BEFORE = 14 * 60;
 export const AFTER = 23 * 60;
 /** The comparison picture shows at most this many cities. */
-export const MOST_SHOWN = 8;
+export const MOST_SHOWN = 6;
 
 /** What the page needs to know about one city to put it in its place. */
 export interface Profile {
@@ -63,7 +63,7 @@ const gap = (a: Profile, b: Profile) =>
   Math.hypot(...(lit(a).map((x, i) => x - lit(b)[i]!) as [number, number]));
 
 /**
- * The cities the comparison picture shows: up to eight that look most unlike each other.
+ * The cities the comparison picture shows: up to six that look most unlike each other.
  * The city whose windows change most goes in first. Then, as often as there is room, the city
  * whose two shares (listed as open at 14:00, at 23:00) are farthest from every city already
  * taken. The result is in the page's order.

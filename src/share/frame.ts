@@ -46,6 +46,29 @@ export function litIn(
   return { lit, all };
 }
 
+/** The middle of the street length inside a box, or null when there is none. */
+function middleIn(net: Net, box: Bounds): { x: number; y: number } | null {
+  const { a, b, metres } = net.lines;
+  const { x, y } = net.joints;
+  let [sx, sy, total] = [0, 0, 0];
+  for (let i = 0; i < a.length; i++) {
+    const mx = (x[a[i]!]! + x[b[i]!]!) / 2;
+    const my = (y[a[i]!]! + y[b[i]!]!) / 2;
+    if (mx < box.x0 || mx > box.x1 || my < box.y0 || my > box.y1) continue;
+    sx += mx * metres[i]!;
+    sy += my * metres[i]!;
+    total += metres[i]!;
+  }
+  return total ? { x: sx / total, y: sy / total } : null;
+}
+
+/** The box moved, not resized, until it lies inside `within`. */
+function keepInside(box: Bounds, within: Bounds): Bounds {
+  const dx = Math.max(0, within.x0 - box.x0) || Math.min(0, within.x1 - box.x1);
+  const dy = Math.max(0, within.y0 - box.y0) || Math.min(0, within.y1 - box.y1);
+  return { x0: box.x0 + dx, x1: box.x1 + dx, y0: box.y0 + dy, y1: box.y1 + dy };
+}
+
 export interface FrameInput {
   net: Net;
   /** `Reach.open`: decimetres to the nearest open toilet, for each joint. */
@@ -96,12 +119,20 @@ export function shareFrame(p: FrameInput): Frame {
   const longest = Math.max(whole.x1 - whole.x0, whole.y1 - whole.y0);
   for (let metres = p.least; metres * p.unitsPerMetre < longest; metres *= STEP) {
     const half = (metres * p.unitsPerMetre) / 2;
-    const box = {
-      x0: p.centre.x - half * Math.max(1, p.aspect),
-      x1: p.centre.x + half * Math.max(1, p.aspect),
-      y0: p.centre.y - half / Math.min(1, p.aspect),
-      y1: p.centre.y + half / Math.min(1, p.aspect),
-    };
+    const around = (c: { x: number; y: number }): Bounds => ({
+      x0: c.x - half * Math.max(1, p.aspect),
+      x1: c.x + half * Math.max(1, p.aspect),
+      y0: c.y - half / Math.min(1, p.aspect),
+      y1: c.y + half / Math.min(1, p.aspect),
+    });
+    // the frame starts at the centre and settles on the middle of the streets it holds, so that
+    // the city is not pushed to one side and no strip of the picture is empty
+    let box = around(p.centre);
+    for (let step = 0; step < 3; step++) {
+      const middle = middleIn(p.net, box);
+      if (middle) box = around(middle);
+    }
+    box = keepInside(box, whole);
     const here = share(box);
     if (Math.abs(here - figure) <= TOLERANCE)
       return { bounds: box, share: here, city: figure };
