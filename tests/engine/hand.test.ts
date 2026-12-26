@@ -151,6 +151,17 @@ describe("reach", () => {
     expect(r.states).toEqual(["unsure"]);
   });
 
+  test("street that both an open and an unsure toilet could light counts once, as open", async () => {
+    const { engine } = await load(street(), [
+      door("o", 0, 0),
+      door("u", 100, 0, { access: "ask" }),
+    ]);
+    const r = await engine.reach(moment, { ...need, minutes: 2 }); // 144 m
+    // open covers 0 to 144 m, the unsure one 0 to 244 m, so 100 m are lit by the unsure one alone
+    expect(r.metres.open).toBeCloseTo(144, 0);
+    expect(r.metres.unsure).toBeCloseTo(100, 0);
+  });
+
   test("shut, out and urinal-only toilets light nothing and urinals are not counted", async () => {
     const night = hours([season(everyDay(20, 23))]);
     const { engine } = await load(street(), [
