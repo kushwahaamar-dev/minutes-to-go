@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SUNRISE, SUNSET } from "../../src/core/types.ts";
-import { capital, formatFor } from "../../src/words/format.ts";
+import { formatFor } from "../../src/words/format.ts";
 
 /** Languages write a space before a percent sign; which kind of space is theirs to choose. */
 const plain = (s: string) => s.replace(/\s/g, " ");
@@ -19,7 +19,6 @@ describe("format", () => {
       for (const f of [paris, york, formatFor("de", "berlin")])
         expect(f.count(n)).toBe(f.number(n));
     }
-    expect(capital(paris.count(15))).toBe("15");
   });
 
   it("writes times on 24 hours, and with am and pm where people there do", () => {

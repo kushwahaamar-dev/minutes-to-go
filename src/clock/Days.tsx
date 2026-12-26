@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import { dayNumber, holidayOn } from "../hours/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { dateLabel, dayLabel } from "../words/index.ts";
 
 interface DaysProps {
   city: string;
@@ -13,7 +12,7 @@ interface DaysProps {
 
 /** Today, tomorrow and the two weeks after, as a list. A row can jump to a time of that day. */
 export function Days(p: DaysProps) {
-  const { w } = useSpeech();
+  const { w, f } = useSpeech();
   const box = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -53,16 +52,16 @@ export function Days(p: DaysProps) {
                 aria-current={d === p.date ? "date" : undefined}
                 onClick={() => p.onPick(d, null)}
               >
-                <span>{name ? `${name}, ${dateLabel(d)}` : dateLabel(d)}</span>
+                <span>{name ? `${name}, ${f.dayShort(d)}` : f.dayShort(d)}</span>
                 {holiday && <small>{holiday}</small>}
               </button>
-              <span class="parts" role="group" aria-label={dayLabel(d)}>
+              <span class="parts" role="group" aria-label={f.dayLong(d)}>
                 {w.clock.parts.map((part) => (
                   <button
                     class="btn"
                     type="button"
                     key={part.name}
-                    aria-label={w.clock.partOf(part.name, dayLabel(d))}
+                    aria-label={w.clock.partOf(part.name, f.dayLong(d))}
                     onClick={() => p.onPick(d, part.minute)}
                   >
                     {part.name}

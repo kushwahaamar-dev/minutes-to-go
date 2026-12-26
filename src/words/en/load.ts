@@ -1,5 +1,4 @@
 import type { Problem } from "../../load/fetch.ts";
-import { dateLabel } from "./clock.ts";
 
 export const load = {
   loading: (name: string) => `Loading ${name}.`,
@@ -22,7 +21,7 @@ export const load = {
   retry: "Try again",
   /** Shown over the map when the list on screen is the copy saved on this device. */
   offline: (date: string, days: number) =>
-    `You are offline. The list on this device is from ${dateLabel(date)}${
+    `You are offline. The list on this device is from ${date}${
       days > 0 ? ` and is ${days} ${days === 1 ? "day" : "days"} old` : ""
     }.`,
   map: "A map of the city. The nearest toilets are listed in the panel.",

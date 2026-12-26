@@ -20,6 +20,8 @@ export interface Format {
   time(minute: number): string;
   /** "720 m" and "0.7 km", or "700 ft" and "0.4 mi", rounded so that nothing looks more exact than it is. */
   distance(metres: number): string;
+  /** A length that was measured, as it is: "370 m" or "1,210 ft", rounded only to the nearest 10 of them. */
+  measure(metres: number): string;
   /** "YYYY-MM-DD" as "26 December 2026". */
   date(iso: string): string;
   /** "Wed 23 Dec". */
@@ -117,6 +119,10 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
         ? space(Math.round(metres / 10) * 10, words.metre)
         : `${tenths.format(metres / 1000)} ${words.kilometre}`;
     },
+    measure: (metres) =>
+      imperial
+        ? space(Math.round((metres * FOOT) / 10) * 10, words.foot)
+        : space(Math.round(metres / 10) * 10, words.metre),
     date: (iso) => long.format(at(iso)),
     dayShort: (iso) => plainDay(short.format(at(iso))),
     dayLong: (iso) => plainDay(full.format(at(iso))),
@@ -126,6 +132,3 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
     plural: (n, forms) => forms[rules.select(n)] ?? forms.other,
   };
 }
-
-/** "fifteen" becomes "Fifteen". */
-export const capital = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);

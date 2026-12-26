@@ -24,8 +24,9 @@ import { fitView, mercatorX, mercatorY } from "../map/view.ts";
 import { Cities, Sentence } from "../sentence/index.ts";
 import type { Size } from "../share/index.ts";
 import { SpeechContext, speech, useSpeech } from "../words/context.ts";
-import { cityName, dateLabel } from "../words/index.ts";
+
 import { project } from "../engine/geo.ts";
+import { cityName } from "../words/index.ts";
 import { writeAddress } from "./address.ts";
 import { listedIndexes } from "./derive.ts";
 import { datesFrom } from "./cities.ts";
@@ -100,10 +101,17 @@ export function Frame() {
   const heart = heartOf(info.id, info);
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
-  const compare = useLists(s.page !== "map");
+  const lists = useLists(s.page !== "map");
+  const compare = useMemo(
+    () => ({
+      numbers: lists.numbers,
+      lists: lists.lists?.map((c) => ({ ...c, name: w.cities.name(c.id) })) ?? null,
+    }),
+    [lists, w],
+  );
   const cityChoices = useMemo(
-    () => cities.map((c) => ({ id: c.id, name: cityName(c.id) })),
-    [],
+    () => cities.map((c) => ({ id: c.id, name: w.cities.name(c.id) })),
+    [w],
   );
   const darkPage = useLazy(() => import("../dark/index.ts"), s.page === "after-dark");
   const howPage = useLazy(() => import("../how/index.ts"), s.page === "how");
@@ -163,13 +171,13 @@ export function Frame() {
     const front = listed.map((i) => s.network!.toilets[i]!);
     const metres = s.reach.metres;
     const card = {
-      city: cityName(s.city),
-      day: dateLabel(s.date),
+      city: w.cities.name(s.city),
+      day: f.dayShort(s.date),
       time: f.time(s.minute),
       open: f.number(s.reach.count.open),
       listed: f.number(listed.length),
       minutes: s.minutes,
-      streets: metres.all > 0 ? Math.round((metres.open / metres.all) * 100) : 0,
+      streets: f.percent(metres.all > 0 ? metres.open / metres.all : 0),
       dark: s.dark,
       toilets: front,
       states: listed.map((i) => s.reach!.states[i]!),
@@ -282,7 +290,7 @@ export function Frame() {
         <Find
           streets={s.streets}
           centre={centre}
-          city={cityName(s.city)}
+          city={w.cities.name(s.city)}
           message={message}
           onPick={(spot) => store.chooseCorner({ x: spot.x, y: spot.y })}
           onLocate={goTo}
@@ -360,7 +368,7 @@ export function Frame() {
           <div class="head">
             <Sentence
               city={s.city}
-              cityName={cityName(s.city)}
+              cityName={w.cities.name(s.city)}
               minutes={s.minutes}
               minuteChoices={MINUTES}
               metresPerMinute={metresPerMinute}
@@ -433,11 +441,13 @@ export function Frame() {
             onLocate={goTo}
             onMap={setMapHandle}
           />
-          {s.status === "loading" && <Load status="loading" city={cityName(s.city)} />}
+          {s.status === "loading" && (
+            <Load status="loading" city={w.cities.name(s.city)} />
+          )}
           {s.status === "failed" && (
             <Load
               status="failed"
-              city={cityName(s.city)}
+              city={w.cities.name(s.city)}
               problem={s.problem ?? "damaged"}
               onRetry={store.retry}
             />
@@ -458,7 +468,7 @@ export function Frame() {
             dates={dates}
             dark={s.dark}
             city={s.city}
-            cityName={cityName(s.city)}
+            cityName={w.cities.name(s.city)}
             listed={listed.length}
             reach={s.reach}
             sun={s.sun}

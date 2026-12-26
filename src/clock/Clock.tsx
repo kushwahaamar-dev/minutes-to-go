@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { now as cityNow } from "../hours/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { dateLabel } from "../words/index.ts";
 import { changeOn } from "./changes.ts";
 import { openAt } from "./Count.tsx";
 import { Days } from "./Days.tsx";
@@ -43,7 +42,7 @@ export function Clock(p: ClockProps) {
       ? w.clock.today
       : p.date === p.dates[1]
         ? w.clock.tomorrow
-        : dateLabel(p.date);
+        : f.dayShort(p.date);
 
   return (
     <section class="clock" aria-label={w.clock.slider}>

@@ -48,8 +48,8 @@ export function drawing(w: Words, f: Format, pace: number): string {
   const m = drawingFigures(pace);
   const minute = (n: number) => w.minutes(n, f);
   const caption = w.caption(
-    f.distance(Math.round(m.straight / 10) * 10),
-    f.distance(Math.round(m.walk / 10) * 10),
+    f.measure(m.straight),
+    f.measure(m.walk),
     minute(m.straightMinutes),
     minute(m.walkMinutes),
   );
