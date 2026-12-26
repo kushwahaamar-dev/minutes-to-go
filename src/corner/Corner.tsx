@@ -27,9 +27,7 @@ export function Corner(p: CornerProps) {
       ? c.dayNever(minutes)
       : c.day(
           minutes,
-          whole
-            ? c.dayAll
-            : a.spans.map(([from, to]) => c.span(f.time(from), f.time(to))).join(", "),
+          whole ? c.dayAll : a.spans.map(([from, to]) => c.span(f, from, to)).join(", "),
         );
 
   return (

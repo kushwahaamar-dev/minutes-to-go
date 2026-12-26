@@ -1,12 +1,11 @@
 import type { State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
 
+/** The end of a stretch of hours: the end of the day is midnight, not "12 am". */
+const endText = (f: Format, end: number) => (end === 1440 ? "midnight" : f.time(end));
+
 const untilText = (f: Format, until: number) =>
-  until === 1440
-    ? "midnight"
-    : until > 1440
-      ? `tomorrow ${f.time(until)}`
-      : f.time(until);
+  until > 1440 ? `tomorrow ${f.time(until)}` : endText(f, until);
 
 /** How far a toilet is, in the corner's list and on the toilet's own card. */
 const walk = (minutes: number, distance: string) => `${minutes} min, ${distance}`;
@@ -33,7 +32,8 @@ export const corner = {
   dayNever: (minutes: number) =>
     `On this day, nothing is listed as open within ${minutes} minutes of here.`,
   dayAll: "all day",
-  span: (from: string, to: string) => `from ${from} to ${to}`,
+  span: (f: Format, from: number, to: number) =>
+    `from ${f.time(from)} to ${endText(f, to)}`,
   list: "Nearest toilets",
   walk,
   way: "The way is drawn on the map.",
@@ -100,7 +100,7 @@ export const toilet = {
     days: (f: Format, from: number, to: number) =>
       from === to ? f.weekday(from) : `${f.weekday(from)} to ${f.weekday(to)}`,
     span: (f: Format, from: number, to: number) =>
-      `${f.time(from)} to ${to > 1440 ? `${f.time(to)} the next day` : f.time(to)}`,
+      `${f.time(from)} to ${to > 1440 ? `${f.time(to)} the next day` : endText(f, to)}`,
     season: (f: Format, from: string, to: string) =>
       `${f.monthDay(from)} to ${f.monthDay(to)}`,
     outsideShut: "Outside these hours it is listed as shut.",

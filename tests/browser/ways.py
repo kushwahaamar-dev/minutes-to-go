@@ -59,7 +59,8 @@ def use_the_map(page):
     for _ in range(12):
         page.keyboard.press("ArrowRight")
     page.locator(".sentence select").first.select_option("5")
-    page.locator(".clock select").select_option(index=1)
+    page.locator("[data-days]").click()
+    page.locator(".days li").nth(1).get_by_role("button", name="Morning").click()
     page.wait_for_timeout(1500)
     visible = page.locator(".filters .check:visible")
     if visible.count():

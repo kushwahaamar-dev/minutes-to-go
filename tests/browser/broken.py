@@ -80,7 +80,8 @@ def run(engine, base):
         page.goto(base + "/lyon")
         page.wait_for_timeout(1500)
         assert page.locator(".load").count() == 1
-        page.select_option('select[aria-label="City"]', "paris")
+        page.locator(".sentence h1 button.pick").click()
+        page.locator(".sheet").get_by_role("button", name="Paris").click()
         ready(page)
         figure = page.inner_text(".count .figure")
         for route in held:
