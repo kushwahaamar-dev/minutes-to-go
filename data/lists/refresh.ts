@@ -10,7 +10,7 @@ import { get } from "./http.ts";
 
 /** Outside the box and more than this share of the list: something is wrong with the list. */
 const MAX_OUTSIDE = 0.02;
-/** The list may grow or shrink this much between two nights. */
+/** A list that grows or shrinks by this share or more between two nights is refused. */
 const MAX_SIZE_CHANGE = 0.2;
 /** Share of hours text we read may fall this much before we stop trusting the reader. */
 const MAX_READ_DROP = 0.1;
@@ -40,7 +40,7 @@ export function problem(
   }
   if (!prev) return null;
   const size = Math.abs(next.toilets.length - prev.toilets.length) / prev.toilets.length;
-  if (size > MAX_SIZE_CHANGE) {
+  if (size >= MAX_SIZE_CHANGE) {
     return `${prev.toilets.length} rows became ${next.toilets.length}`;
   }
   if (readRate(prev) - readRate(next) > MAX_READ_DROP) {
