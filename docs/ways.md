@@ -46,3 +46,21 @@ Each tab keeps its own state in its own address. Changing the minutes and the co
 ## Offline, and a new version while the page is open
 
 See the last part of this file, filled in from the runs of `ways.py` and `update.py`.
+
+## Offline, a second visit, a new version while the page is open
+
+Run by `tests/browser/ways.py` and `tests/browser/update.py` in Chromium, WebKit and Firefox with the browser's own cache switched off, so that what comes back comes from the service worker.
+
+| Way | What happens | On return |
+|---|---|---|
+| Second visit to a city | The street file comes from the saved copy; only the list is asked for again | Same picture, no street file requested |
+| Offline, a city opened before | Opens from the saved files; the page says how old its list is ("You are offline. The list on this device is from ...") | Online again, the next load takes the fresh list |
+| Offline, a city never opened | One sentence: not saved on this device, and Try again | Try again works once the network is back |
+| A new version while the page is open | The open page keeps working, including a part of the app it had not fetched yet | A reload gives the new version; once every page is closed the old cache is deleted |
+
+## Known gaps
+
+- A toilet is not in the address. Reloading a toilet's card gives the map without it. A corner is in the address and survives.
+- After a link to a corner, changing the city, then Back and Forward: Forward stays on the old city. Back itself is right.
+- On a phone the day and filter buttons sit under the corner's sheet even when it is lowered; closing the sheet forgets the corner.
+- No language control: only English words exist.
