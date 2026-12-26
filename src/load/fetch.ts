@@ -46,7 +46,7 @@ export async function getBytes(url: string, options: Options): Promise<Fetched> 
   const fail = (e: unknown, started: boolean): never => {
     if (options.signal.aborted) throw options.signal.reason;
     throw new LoadProblem(
-      started || stalled.signal.aborted ? "cut" : "unreachable",
+      started ? "cut" : "unreachable",
       e instanceof Error ? e.message : String(e),
     );
   };
