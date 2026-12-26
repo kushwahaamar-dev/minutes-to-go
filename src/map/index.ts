@@ -41,6 +41,14 @@ export interface MapStats {
   pieces: number;
 }
 
+/** Pixels at each edge of the map that something else covers. */
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface CityMap {
   /** Resolves when the label font is loaded. Pictures taken before that use a plain font. */
   ready: Promise<void>;
@@ -52,6 +60,8 @@ export interface CityMap {
   choose(choice?: Choice): void;
   onTap(handler: (tap: Tap) => void): () => void;
   flyTo(x: number, y: number, zoom?: number): void;
+  /** Tells the map what covers its edges, so that fit and flyTo aim at what can be seen. */
+  setInsets(insets: Insets): void;
   /** Shows these bounds (world units), or the whole city. */
   fit(bounds?: Bounds, padding?: number): void;
   /** The map as it is now, on a canvas of any size the card allows. */
@@ -115,9 +125,9 @@ class Layer implements CustomLayerInterface {
     const now = performance.now();
     const canvas = map.getCanvas();
     const dpr = gl.drawingBufferWidth / canvas.clientWidth;
-    const center = map.getCenter();
+    const middle = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
     const cam = cameraOf(
-      { lon: center.lng, lat: center.lat, zoom: map.getZoom() },
+      { lon: middle.lng, lat: middle.lat, zoom: map.getZoom() },
       canvas.clientWidth,
       canvas.clientHeight,
     );
@@ -134,6 +144,16 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const furniture: Furniture = { labels: new Labels(), marks: new Marks(), choice: {} };
   const taps = new Set<(tap: Tap) => void>();
   let toilets: Network["toilets"] = [];
+  let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  /** The view that shows `box` in the part of the map nothing covers. */
+  const viewOf = (box: Bounds, pad: number): View =>
+    fitView(
+      box,
+      Math.max(1, element.clientWidth - insets.left - insets.right),
+      Math.max(1, element.clientHeight - insets.top - insets.bottom),
+      pad,
+    );
 
   const map = new MapLibreMap({
     container: element,
@@ -169,8 +189,8 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   const ctx = overlay.getContext("2d")!;
 
   const camera = (): Camera => {
-    const c = map.getCenter();
     const canvas = map.getCanvas();
+    const c = map.unproject([canvas.clientWidth / 2, canvas.clientHeight / 2]);
     return cameraOf(
       { lon: c.lng, lat: c.lat, zoom: map.getZoom() },
       canvas.clientWidth,
@@ -206,11 +226,9 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
   });
 
   const font = new FontFace(
-    "MTG Map",
-    `url(${import.meta.env.BASE_URL}fonts/map.woff2)`,
-    {
-      weight: "400 700",
-    },
+    "Recursive",
+    `url(${import.meta.env.BASE_URL}fonts/recursive.woff2)`,
+    { weight: "450 750" },
   );
   const ready = font
     .load()
@@ -234,7 +252,7 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       furniture.choice = {};
       layer.build();
       const b = bounds()!;
-      const view = fitView(b, element.clientWidth, element.clientHeight, 24);
+      const view = viewOf(b, 24);
       map.setMinZoom(Math.max(0, view.zoom - 1));
       map.jumpTo({ center: [view.lon, view.lat], zoom: view.zoom });
     },
@@ -276,10 +294,15 @@ export function create(element: HTMLElement, theme: MapTheme): CityMap {
       else map.flyTo({ ...options, essential: false });
     },
 
+    setInsets(next) {
+      insets = next;
+      map.setPadding(next);
+    },
+
     fit(box, padding = 24) {
       const b = box ?? bounds();
       if (!b) return;
-      const view = fitView(b, element.clientWidth, element.clientHeight, padding);
+      const view = viewOf(b, padding);
       const options = {
         center: [view.lon, view.lat] as [number, number],
         zoom: view.zoom,

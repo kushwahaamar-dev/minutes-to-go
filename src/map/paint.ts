@@ -24,47 +24,42 @@ function disc(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.arc(x, y, r, 0, TAU);
 }
 
+/** A toilet is a window: lit and crossed by a mullion when listed as open, curtained when nobody says, dark when shut. */
 function mark(ctx: CanvasRenderingContext2D, p: Placed, look: MarkLook) {
-  const r = p.size / 2;
+  const h = p.size;
+  const w = h * 0.78;
+  const x = p.px - w / 2;
+  const y = p.py - h / 2;
   ctx.globalAlpha = p.alpha;
-  ctx.lineWidth = Math.max(1.5, r * 0.18);
+  ctx.lineWidth = Math.max(1.5, h * 0.09);
   ctx.strokeStyle = look.edge;
   ctx.fillStyle = look.fill;
   if (p.state === "open") {
-    disc(ctx, p.px, p.py, r);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = look.ink;
-    ctx.lineWidth = Math.max(1.2, r * 0.16);
-    disc(ctx, p.px, p.py, r * 0.42);
+    ctx.shadowColor = look.fill;
+    ctx.shadowBlur = h * 0.7;
+  }
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.stroke();
+  ctx.strokeStyle = look.ink;
+  ctx.fillStyle = look.ink;
+  ctx.lineWidth = Math.max(1.2, h * 0.07);
+  if (p.state === "open") {
+    ctx.beginPath();
+    ctx.moveTo(p.px, y);
+    ctx.lineTo(p.px, y + h);
+    ctx.moveTo(x, p.py - h * 0.1);
+    ctx.lineTo(x + w, p.py - h * 0.1);
     ctx.stroke();
   } else if (p.state === "unsure") {
-    disc(ctx, p.px, p.py, r);
-    ctx.fill();
-    ctx.setLineDash([r * 0.62, r * 0.42]);
-    ctx.lineWidth = Math.max(1.8, r * 0.24);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = look.ink;
-    disc(ctx, p.px, p.py, r * 0.16);
-    ctx.fill();
-  } else if (p.state === "shut") {
-    disc(ctx, p.px, p.py, r);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = look.ink;
-    ctx.fillRect(p.px - r * 0.5, p.py - r * 0.1, r, r * 0.2);
-  } else {
-    const k = r * 0.8;
-    disc(ctx, p.px, p.py, k);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = look.ink;
+    ctx.globalAlpha = p.alpha * 0.5;
+    ctx.fillRect(x + 1, p.py, w - 2, h / 2 - 1);
+  } else if (p.state === "out") {
     ctx.beginPath();
-    ctx.moveTo(p.px - k * 0.4, p.py - k * 0.4);
-    ctx.lineTo(p.px + k * 0.4, p.py + k * 0.4);
-    ctx.moveTo(p.px + k * 0.4, p.py - k * 0.4);
-    ctx.lineTo(p.px - k * 0.4, p.py + k * 0.4);
+    ctx.moveTo(x + w * 0.15, y + h * 0.85);
+    ctx.lineTo(x + w * 0.85, y + h * 0.15);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
