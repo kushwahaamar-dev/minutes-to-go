@@ -49,10 +49,18 @@
   overflow-wrap: anywhere;
 }
 
+/* On the narrowest phones the metres would make a third line: they are in the list of choices instead. */
 .sentence .metres {
+  display: none;
   font-size: 0.78em;
   color: var(--mute);
   white-space: nowrap;
+}
+
+@media (min-width: 380px) {
+  .sentence .metres {
+    display: inline;
+  }
 }
 
 .sentence .mark {

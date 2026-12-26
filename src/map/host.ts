@@ -91,12 +91,26 @@ export function createHost(element: HTMLElement, on: HostEvents): Host {
     zoom: view.zoom,
   });
 
+  // Changing the padding is a jump in MapLibre and stops a move that is going on, so the padding goes
+  // into every move, and a move under way is started again towards the same place with the new one.
+  let padding: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  let heading: View | null = null;
+  map.on("moveend", () => (heading = null));
+  const easeTo = (view: View, ms: number) => {
+    map.easeTo({ ...at(view), padding, duration: ms });
+    heading = view;
+  };
+
   return {
     camera,
-    jump: (view) => void map.jumpTo(at(view)),
-    ease: (view, ms) => void map.easeTo({ ...at(view), duration: ms }),
+    jump: (view) => void map.jumpTo({ ...at(view), padding }),
+    ease: (view, ms) => easeTo(view, ms),
     setMinZoom: (zoom) => void map.setMinZoom(zoom),
-    setInsets: (insets) => void map.setPadding(insets),
+    setInsets(insets) {
+      padding = insets;
+      if (heading) easeTo(heading, 300);
+      else map.setPadding(insets);
+    },
     redraw: () => map.triggerRepaint(),
     destroy: () => map.remove(),
   };

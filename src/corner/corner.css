@@ -97,7 +97,9 @@
 
 .near-row .way {
   font-family: var(--plain);
-  color: var(--accent);
+  border-left: 3px solid var(--accent);
+  padding-left: var(--s2);
+  margin-left: calc(-1 * var(--s2) - 3px);
 }
 
 .near-row[aria-current="true"] .name {
