@@ -4,13 +4,21 @@
   box-sizing: border-box;
 }
 
+/* The text is 17 px at the browser's usual size, and grows when a person asks for larger text. */
+html {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
+}
+
+body {
   font: var(--text-plain) var(--t-text) / 1.45 var(--text);
-  -webkit-text-size-adjust: 100%;
 }
 
 h1,

@@ -4,8 +4,7 @@ body {
 }
 
 #app {
-  height: 100dvh;
-  min-height: 540px;
+  min-height: max(100dvh, 540px);
 }
 
 html[data-page="map"] body {
@@ -32,10 +31,10 @@ html:not([data-page="map"]) #plain {
 /* The page is one frame: the sentence, the map, the count, the clock. On a laptop the map takes the left, a column the right, and the clock runs along the bottom. */
 .frame {
   position: relative;
-  height: 100%;
+  min-height: max(100dvh, 540px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(12rem, 1fr) auto auto;
   grid-template-areas:
     "head"
     "map"
@@ -92,7 +91,14 @@ html:not([data-page="map"]) #plain {
 }
 
 @media (min-width: 900px) {
+  #app {
+    height: 100dvh;
+    min-height: 540px;
+  }
+
   .frame {
+    height: 100%;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr) 380px;
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:

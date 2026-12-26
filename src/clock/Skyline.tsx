@@ -58,7 +58,8 @@ export function Skyline(p: SkyProps) {
       if (!ticks.current) return;
       const dpr = window.devicePixelRatio || 1;
       const text =
-        parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+        parseFloat(getComputedStyle(document.documentElement).fontSize) /
+          TYPE.size.text || 1;
       const drawn = drawSkyline(el, {
         day: p.day,
         minute: p.minute,

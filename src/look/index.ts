@@ -27,6 +27,9 @@ export function themeAt(dark: number): MapTheme {
   return blend(whitePaper, bluePaper, step(dark));
 }
 
+/** A size in the text size of the page: 17 px is 1rem, because the page sets its root to 17 px. */
+const rem = (px: number) => `${+(px / TYPE.size.text).toFixed(4)}rem`;
+
 /** Everything that never changes, and white paper to begin with. */
 export function cssText(): string {
   const { text, plain, size } = TYPE;
@@ -34,6 +37,6 @@ export function cssText(): string {
     `:root{${paperAt(0)};${SPACE.map((px, i) => `--s${i}:${px}px`).join(";")};--radius:${RADIUS}px;`,
     `--text:"${text.family}",${text.fallback};--text-plain:${text.plain};--text-strong:${text.strong};`,
     `--plain:"${plain.family}",${plain.fallback};--plain-plain:${plain.plain};--plain-strong:${plain.strong};`,
-    `--t-small:${size.small}px;--t-text:${size.text}px;--t-lead:${size.lead}px;--t-figure:${size.figure}px}`,
+    `--t-small:${rem(size.small)};--t-text:${rem(size.text)};--t-lead:${rem(size.lead)};--t-figure:${rem(size.figure)}}`,
   ].join("");
 }
