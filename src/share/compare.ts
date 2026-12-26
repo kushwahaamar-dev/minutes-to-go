@@ -1,11 +1,11 @@
 import type { State } from "../core/types.ts";
-import type { FrontToilet } from "../front/index.ts";
-import { TYPE, paletteAt } from "../look/index.ts";
+import { HEIGHTS, type FrontToilet } from "../front/index.ts";
+import { TYPE, paletteAt, type Palette } from "../look/index.ts";
 import { type Format, type Words } from "../words/index.ts";
 import { drawMark } from "./mark.ts";
 import { paintFront } from "./card.ts";
 import type { Size } from "./props.ts";
-import { shelves } from "./shelves.ts";
+import { tiles } from "./tiles.ts";
 import { fonts } from "./text.ts";
 
 export interface CompareCity {
@@ -15,7 +15,7 @@ export interface CompareCity {
   open: number;
 }
 
-/** The cities at one hour on one clock. */
+/** The cities at one hour on one clock. Whoever calls it chooses which cities, at most eight. */
 export interface Compare {
   day: string;
   time: string;
@@ -38,6 +38,57 @@ function fitFont(
   return 10;
 }
 
+/** A window of the key: the same three looks as on the fronts, at a size that can be read. */
+function glyph(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  kind: State,
+  p: Palette,
+) {
+  if (kind === "open") {
+    g.fillStyle = p.ink;
+    g.fillRect(x, y, 12, 16);
+    g.fillStyle = p.window;
+    for (const [dx, dy] of [
+      [2, 2],
+      [7, 2],
+      [2, 9],
+      [7, 9],
+    ] as const)
+      g.fillRect(x + dx, y + dy, 3, 5);
+  } else if (kind === "unsure") {
+    g.strokeStyle = p.unsure;
+    g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, 11, 15);
+  } else {
+    g.fillStyle = p.ink;
+    g.fillRect(x, y, 12, 16);
+  }
+}
+
+/** The key under the tiles: one line that says what a window is and what each look means. */
+function key(
+  g: CanvasRenderingContext2D,
+  x: number,
+  baseline: number,
+  w: Words,
+  p: Palette,
+  px: number,
+) {
+  g.font = fonts.plain(TYPE.plain.plain, px);
+  g.fillStyle = p.mute;
+  g.fillText(w.dark.key.lead, x, baseline);
+  let at = x + g.measureText(w.dark.key.lead).width + 28;
+  for (const kind of ["open", "unsure", "shut"] as const) {
+    glyph(g, at, baseline - 14, kind, p);
+    g.fillStyle = p.mute;
+    const label = w.dark.key[kind];
+    g.fillText(label, at + 20, baseline);
+    at += 20 + g.measureText(label).width + 28;
+  }
+}
+
 export function drawCompare(
   c: Compare,
   size: Size,
@@ -55,6 +106,7 @@ export function drawCompare(
   const wide = width > height;
   const pad = wide ? 48 : 64;
   const head = wide ? 128 : 290;
+  const foot = wide ? 44 : 56;
 
   drawMark(g, pad, wide ? 24 : 52, wide ? 20 : 26, p);
   g.fillStyle = p.ink;
@@ -69,49 +121,31 @@ export function drawCompare(
   g.fillText(`${c.day}, ${c.time}`, wide ? width - pad : pad, wide ? 104 : 248);
   g.textAlign = "left";
 
-  const area = { width: width - pad * 2, height: height - head - pad };
-  // with many cities the name and the figure share one line
-  const compact = c.cities.length > 12;
-  const label = compact ? 36 : wide ? 54 : 62;
-  const { css, cells } = shelves(
-    c.cities.map((city) => city.toilets.length),
-    area,
-    label,
-  );
-  const nameFont = fonts.text.bind(null, TYPE.text.strong);
-  const figureFont = fonts.plain.bind(null, TYPE.plain.plain);
+  const area = { width: width - pad * 2, height: height - head - pad - foot };
+  const label = wide ? 54 : 62;
+  const cells = tiles(c.cities.length, area, wide);
   c.cities.forEach((city, i) => {
     const cell = cells[i]!;
     const x = pad + cell.x;
     const y = head + cell.y;
     const figure = w.dark.of(f, city.open, city.toilets.length);
     g.fillStyle = p.ink;
-    const nameWidth = compact ? cell.width * 0.55 : cell.width;
-    g.font = nameFont(
-      fitFont(g, city.name, nameWidth, compact ? 18 : wide ? 26 : 30, nameFont),
-    );
+    const name = fonts.text.bind(null, TYPE.text.strong);
+    g.font = name(fitFont(g, city.name, cell.width, wide ? 26 : 30, name));
     g.fillText(city.name, x, y + 22);
     g.fillStyle = p.mute;
-    g.font = figureFont(
-      fitFont(
-        g,
-        figure,
-        compact ? cell.width * 0.4 : cell.width,
-        compact ? 13 : wide ? 18 : 22,
-        figureFont,
-      ),
-    );
-    g.textAlign = compact ? "right" : "left";
-    g.fillText(figure, compact ? x + cell.width : x, y + (compact ? 22 : label - 14));
-    g.textAlign = "left";
+    const number = fonts.plain.bind(null, TYPE.plain.plain);
+    g.font = number(fitFont(g, figure, cell.width, wide ? 18 : 22, number));
+    g.fillText(figure, x, y + label - 14);
     paintFront(
       g,
       city.toilets,
       city.states,
       p,
-      { x, y: y + label, width: cell.width, height: cell.height - label - 10 },
-      css,
+      { x, y: y + label, width: cell.width, height: cell.height - label },
+      { most: HEIGHTS[HEIGHTS.length - 1], centred: true },
     );
   });
+  key(g, pad, height - pad + (wide ? 8 : 0), w, p, wide ? 17 : 24);
   return out;
 }

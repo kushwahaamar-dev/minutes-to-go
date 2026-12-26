@@ -46,7 +46,7 @@ describe("what the page does with your position", () => {
   });
 
   it("does not put a position in the picture to save", () => {
-    for (const file of ["card.ts", "compare.ts", "shelves.ts", "text.ts"]) {
+    for (const file of ["card.ts", "compare.ts", "tiles.ts", "text.ts"]) {
       const draw = readFileSync(join(SRC, "share", file), "utf8");
       expect(draw, file).not.toMatch(/corner|geolocation|coords/i);
     }

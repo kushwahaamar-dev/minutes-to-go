@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withoutPosition } from "../src/share/link.ts";
+import { withoutPosition } from "../../src/share/link.ts";
 
 describe("the link that is copied or sent", () => {
   it("drops the corner and keeps the rest", () => {

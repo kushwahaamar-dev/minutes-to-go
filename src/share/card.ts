@@ -34,23 +34,23 @@ export interface Card {
   states: readonly State[];
 }
 
-/** The tallest window of a house front on a picture, so that a small city does not get giant ones. */
-const MOST = 16;
+/** The tallest window of a house front on the picture of one city, so that a small city does not get giant ones. */
+const MOST = 28;
 
-/** Draws a house front into a box of the picture. */
+/** Draws a house front into a box of the picture, at the largest window size up to `most` that fits. */
 export function paintFront(
   g: CanvasRenderingContext2D,
   toilets: readonly FrontToilet[],
   states: readonly State[],
   palette: Palette,
   box: { x: number; y: number; width: number; height: number },
-  height?: number,
+  { most = MOST, centred = false } = {},
 ) {
-  const css = Math.min(height ?? MOST, fitSize(toilets.length, box.width, box.height, 1));
+  const css = Math.min(most, fitSize(toilets.length, box.width, box.height, 1));
   const layout = layoutOf(toilets.length, { width: box.width }, sizeOf(css, 1));
   const placed = arrange(toilets, westToEast(toilets), layout.rows);
   g.save();
-  g.translate(box.x, box.y);
+  g.translate(box.x + (centred ? Math.floor((box.width - layout.width) / 2) : 0), box.y);
   drawFront(g, layout, placed, states, palette);
   g.restore();
 }

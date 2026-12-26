@@ -21,6 +21,8 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 44341
 OUT = ROOT / "public/share"
 LIMIT = 250_000  # the brief says 300 kB; this leaves room
 HOUR = "23:00"
+# Cities whose data the site does not publish: no picture, no page.
+OFF = {"hongkong"}
 
 
 def next_wednesday(today: datetime.date) -> str:
@@ -43,6 +45,7 @@ def canvas_png(page, selector: str) -> bytes:
 
 
 def card(page, base: str, slug: str, date: str, hour: str) -> bytes:
+    page.goto("about:blank")  # a change of the hash alone leaves the share sheet of the last picture open
     page.goto(f"{base}/{slug}#d={date}&t={hour}")
     page.wait_for_selector(".count .figure")
     page.wait_for_timeout(5000)
@@ -118,6 +121,8 @@ def english() -> dict:
 def how(page, base: str):
     rows, total = "", 0
     for path in sorted((ROOT / "lists").glob("*.json")):
+        if path.stem in OFF:
+            continue
         data = json.loads(path.read_text())
         listed = [t for t in data["toilets"] if t["from"] == "list" and not t["urinalOnly"]]
         total += len(listed)
@@ -127,8 +132,8 @@ def how(page, base: str):
     html = f"""{STYLE}<div class="p"><div style="position:absolute;left:56px;top:48px"><div style="font-weight:700;font-size:26px"><span class="mark"></span>Minutes to go</div></div>
 <h1 style="position:absolute;left:56px;top:110px;font-size:84px">How we know</h1>
 <p style="position:absolute;left:56px;top:226px;width:480px;margin:0;font-size:28px">What listed as open means, how a walk is measured, and where each list comes from. {total:,} toilets on {rows.count('<tr>')} city lists.</p>
-<table style="position:absolute;left:640px;top:96px;width:500px;border-collapse:collapse;font-size:26px"><tr class="plain" style="font-size:16px;color:#46525c"><td>City</td><td>On the list</td><td>List taken</td></tr>{rows}</table></div>
-<style>td{{padding:10px 0;border-bottom:1px solid #d3d9dc}}td:not(:first-child){{text-align:right}}</style>"""
+<table style="position:absolute;left:640px;top:28px;width:500px;border-collapse:collapse;font-size:22px"><tr class="plain" style="font-size:16px;color:#46525c"><td>City</td><td>On the list</td><td>List taken</td></tr>{rows}</table></div>
+<style>td{{padding:5px 0;border-bottom:1px solid #d3d9dc}}td:not(:first-child){{text-align:right}}</style>"""
     compose(page, base, html, "how")
 
 
@@ -142,8 +147,8 @@ def main():
         page = browser.new_context(
             viewport={"width": 1440, "height": 900}, timezone_id="America/New_York", locale="en-US"
         ).new_page()
-        for city in cities.values():
-            if (ROOT / "lists" / f"{next(k for k, v in cities.items() if v is city)}.json").exists():
+        for key, city in cities.items():
+            if key not in OFF and (ROOT / "lists" / f"{key}.json").exists():
                 save(city["slug"], card(page, base, city["slug"], date, HOUR))
         home(page, base, date)
         how(page, base)
