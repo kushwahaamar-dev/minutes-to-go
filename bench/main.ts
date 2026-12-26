@@ -2,7 +2,7 @@ import type { CityList, Engine, Need } from "../src/core/types.ts";
 import { createClient } from "../src/engine/client.ts";
 import { createEngine } from "../src/engine/engine.ts";
 import { bigCity } from "../tests/big.ts";
-import { readStreets } from "@city";
+import { readStreets } from "../src/city/index.ts";
 
 const params = new URLSearchParams(location.search);
 const mode = params.get("mode") ?? "worker";
