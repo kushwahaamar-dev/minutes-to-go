@@ -4,6 +4,8 @@ export const clock = {
   /** The large figure is followed by this, then the time, then the date. */
   countRest: (f: Format, open: number, listed: number) =>
     `of ${f.number(listed)} ${f.plural(listed, { one: "toilet", other: "toilets" })} ${open === 1 ? "is" : "are"} listed as open at`,
+  /** The time after "at" in the sentence of the large figure: German adds "Uhr". */
+  atTime: (time: string) => time,
   /** The share stands between "From" and this, in bold. One listed as open that is still listed as open on arrival. */
   shareRest: (minutes: number) =>
     `of the streets you can reach one within ${minutes} minutes.`,

@@ -132,6 +132,8 @@ export const how = {
           : `, and ${f.number(atNight)} of them ${atNight === 1 ? "is" : "are"} listed as open at ${time}`
       }. What the map shows here is those toilets and the streets around them. It is not a map of the city.`,
     kept: (owner: string) => `, kept by ${owner}. Licence: `,
+    /** The credit line as the licence words it. A language may translate the sentences we added to it, never the rest. */
+    creditText: (text: string) => text,
     credit: (text: string) => `Credit line: ${text}`,
     taken: (fetched: string, changed: string | null) =>
       changed

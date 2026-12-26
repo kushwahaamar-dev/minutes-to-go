@@ -31,13 +31,13 @@ export function Count(p: CountProps) {
   const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0);
   const time = f.time(p.minute);
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`,
+    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${w.clock.atTime(time)}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`,
   );
   // The widest form it can take: the hour moves and the text beside the figure never needs more room than this.
   const text = (n: number, at: string, percent: string) => (
     <>
       <span class="what">
-        {w.clock.countRest(f, n, p.listed)} <b>{at}</b>.
+        {w.clock.countRest(f, n, p.listed)} <b>{w.clock.atTime(at)}</b>.
       </span>{" "}
       <span class="how-much">
         {w.clock.shareFrom} <b class="share">{percent}</b> {w.clock.shareRest(p.minutes)}

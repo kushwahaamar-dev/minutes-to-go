@@ -5,7 +5,7 @@ const minutes = (f: Format, n: number) =>
 
 export const sentence = {
   template:
-    "In {city}: höchstens {minutes} zu Fuß bis zu einer Toilette, die laut Liste geöffnet ist",
+    "In {city}: höchstens {minutes} zu Fuß zu einer laut Liste geöffneten Toilette",
   minutesLabel: "Gehminuten",
   cityLabel: (city: string) => `Stadt: ${city}. Ändern`,
   minutes,

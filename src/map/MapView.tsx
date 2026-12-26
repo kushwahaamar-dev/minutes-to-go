@@ -219,7 +219,8 @@ export function MapView(p: MapViewProps) {
         </p>
         {p.credit && (
           <p>
-            {w.map.creditList}: {p.credit.credit}. {w.map.creditLicence}:{" "}
+            {w.map.creditList}: {w.how.lists.creditText(p.credit.credit)}.{" "}
+            {w.map.creditLicence}:{" "}
             <a href={p.credit.licenceUrl} rel="noreferrer">
               {p.credit.licence}
             </a>

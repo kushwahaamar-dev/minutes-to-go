@@ -5,6 +5,15 @@ import type { Rules } from "../en/how.ts";
 const rule = (r: Rules, f: Format) =>
   `Eine Stadt wird nur aufgenommen, wenn bei mindestens ${f.number(Math.round(r.minReadable * 100))} Prozent der Toiletten ihrer Liste, die jeder benutzen darf, die in Betrieb sind und die mehr als ein Urinal sind, die Öffnungszeiten lesbar sind.`;
 
+/** Sentences we added to some credit lines. What the licence asks for stays as it was written. */
+const ADDED: Record<string, string> = {
+  "The licence asks for no credit.": "Die Lizenz verlangt keine Namensnennung.",
+  "Hours and places are shown as the list gives them.":
+    "Zeiten und Orte sind so wiedergegeben, wie die Liste sie nennt.",
+  "Filtered to the Brisbane City Council area; hours are shown as the list gives them.":
+    "Auf das Gebiet des Brisbane City Council beschränkt; die Zeiten sind so wiedergegeben, wie die Liste sie nennt.",
+};
+
 export const how = {
   title: "Woher wir das wissen",
   loading: "Die Listen werden geladen.",
@@ -104,7 +113,7 @@ export const how = {
   },
   lists: {
     intro:
-      "Jede Liste wird von der Stadt geführt oder von dem, der ihre Toiletten betreibt. Wir bringen jede Liste in ein einheitliches Format: Wir lesen ihre Öffnungszeiten, fassen Einträge zusammen, die am selben Ort liegen, und markieren einen Eintrag als geschlossen, wenn die Liste das in ihrer eigenen Anmerkung sagt. Wir fügen keine Toilette hinzu und ändern keine Öffnungszeit. Die Listen werden jede Nacht neu abgerufen, und eine Datei wird nur dann neu geschrieben, wenn sich darin etwas geändert hat. Jede Stadt ist eine Zeile. Aufgeklappt zeigt sie die Quelle, die Lizenz, die Quellenangabe und was bekanntermaßen nicht stimmt.",
+      "Jede Liste wird von der Stadt geführt oder von denen, die ihre Toiletten betreiben. Wir bringen jede Liste in ein einheitliches Format: Wir lesen ihre Öffnungszeiten, fassen Einträge zusammen, die am selben Ort liegen, und markieren einen Eintrag als geschlossen, wenn die Liste das in ihrer eigenen Anmerkung sagt. Wir fügen keine Toilette hinzu und ändern keine Öffnungszeit. Die Listen werden jede Nacht neu abgerufen, und eine Datei wird nur dann neu geschrieben, wenn sich darin etwas geändert hat. Jede Stadt ist eine Zeile. Aufgeklappt zeigt sie die Quelle, die Lizenz, die Quellenangabe und was bekanntermaßen nicht stimmt.",
     row: {
       entries: (f: Format, n: number) =>
         `${f.number(n)} ${f.plural(n, { one: "Eintrag", other: "Einträge" })}`,
@@ -119,6 +128,11 @@ export const how = {
           : `, und ${f.number(atNight)} davon ${atNight === 1 ? "ist" : "sind"} laut Liste um ${time} Uhr geöffnet`
       }. Die Karte zeigt hier diese Toiletten und die Straßen um sie herum. Sie ist keine Karte der Stadt.`,
     kept: (owner: string) => `, geführt von ${owner}. Lizenz: `,
+    creditText: (text: string) =>
+      Object.entries(ADDED).reduce(
+        (t, [english, german]) => t.replace(english, german),
+        text,
+      ),
     credit: (text: string) => `Quellenangabe: ${text}`,
     taken: (fetched: string, changed: string | null) =>
       changed
@@ -217,7 +231,7 @@ export const how = {
       rule(r, f),
       "Ihre Lizenz erlaubt die Weiterverwendung.",
       "Sie wurde im letzten Jahr geändert, oder es ist ein laufend geführtes Register.",
-      "Sie wird von der Stadt geführt oder von dem, der die Toiletten betreibt, und nicht von Freiwilligen.",
+      "Sie wird von der Stadt geführt oder von denen, die die Toiletten betreiben, und nicht von Freiwilligen.",
     ],
     none: "Einen Modus für den Rest der Welt gibt es nicht. Ohne Liste keine Stadt.",
     leftTitle: "Städte, die wir angesehen und ausgelassen haben",

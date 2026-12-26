@@ -104,7 +104,7 @@ function city({ w, f }: Speech, c: CityFacts, wednesday: string, open: boolean):
           "p",
           `${link(c.info.url, c.info.title)}${esc(h.kept(c.info.owner))}${link(c.info.licenceUrl, c.info.licence)}.`,
         ) +
-          p(h.credit(c.info.credit)) +
+          p(h.credit(h.creditText(c.info.credit))) +
           p(h.taken(f.date(c.info.fetched), c.info.changed && f.date(c.info.changed))) +
           (c.ageDays > STALE_DAYS ? p(h.old(c.ageDays)) : "") +
           (c.readable < SHORT_LIST ? p(h.short(f, c.readable, c.openAt23, night)) : "") +

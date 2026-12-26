@@ -6,6 +6,7 @@ const toilets = (f: Format, n: number) =>
 export const clock = {
   countRest: (f: Format, open: number, listed: number) =>
     `von ${toilets(f, listed)} ${open === 1 ? "ist" : "sind"} laut Liste geöffnet um`,
+  atTime: (time: string) => `${time} Uhr`,
   shareFrom: "Von",
   shareRest: (minutes: number) =>
     `der Straßen aus sind es höchstens ${minutes} Minuten zu Fuß bis zu einer dieser Toiletten.`,
