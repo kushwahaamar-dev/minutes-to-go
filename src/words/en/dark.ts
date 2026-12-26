@@ -15,11 +15,13 @@ export const dark = {
     shut: "listed as shut",
   },
   play: "Play from 14:00",
+  /** Said where the Play button is when the device asks for no motion. */
+  still:
+    "This device asks for no motion, so nothing moves by itself and the clock stands at 23:00. Press Play to run it from 14:00, or move the clock by hand.",
   stop: "Stop",
   clock: "Hour, the same in every city",
   of: (f: Format, open: number, listed: number) =>
     `${f.count(open)} of ${f.number(listed)}`,
-  ofListed: (listed: string) => `of ${listed} listed as open`,
   streets: (percent: string, time: string) =>
     `At ${time}, from ${percent} of its streets you can reach one within 10 minutes.`,
   loading: "Loading the lists.",

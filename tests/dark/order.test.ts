@@ -67,7 +67,7 @@ describe("how much a city's windows change between 14:00 and 23:00", () => {
   });
 });
 
-describe("the eight cities the comparison picture shows", () => {
+describe("the six cities the comparison picture shows", () => {
   const many = [
     profile("newyork", 1000, 900, 700, 750, 15),
     profile("paris", 600, 580, 240, 410, 165),
@@ -83,15 +83,15 @@ describe("the eight cities the comparison picture shows", () => {
     profile("freiburg", 100, 100, 10, 90, 80),
   ];
 
-  it("keeps all of them when there are eight or fewer", () => {
+  it("keeps all of them when there are six or fewer", () => {
     expect(mostDifferent(many.slice(0, 5))).toHaveLength(5);
   });
 
-  it("takes eight, starting with the city that changes most", () => {
+  it("takes six, starting with the city that changes most", () => {
     const picked = mostDifferent(many);
-    expect(picked).toHaveLength(8);
+    expect(picked).toHaveLength(6);
     expect(picked).toContain("newyork");
-    expect(new Set(picked).size).toBe(8);
+    expect(new Set(picked).size).toBe(6);
   });
 
   it("takes the near-white city and the near-black city, which differ most", () => {
@@ -100,7 +100,7 @@ describe("the eight cities the comparison picture shows", () => {
     expect(picked).toContain("sanfrancisco");
   });
 
-  it("gives the same eight whatever the order the cities arrive in", () => {
+  it("gives the same six whatever the order the cities arrive in", () => {
     const a = mostDifferent(many);
     const b = mostDifferent([...many].reverse());
     expect([...a].sort()).toEqual([...b].sort());

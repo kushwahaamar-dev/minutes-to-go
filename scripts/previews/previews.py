@@ -5,10 +5,12 @@
     npm run build      # again, so that the pages carry the pictures
 
 One 1200 by 630 picture for each city, the front page, /after-dark and /how, each under 300 kB.
-The city pictures are the share pictures of the page itself, taken at 23:00 on the next Wednesday
-(the page only lets a visitor choose today and the next 13 days). Needs Python Playwright and Pillow.
+The city pictures are the share pictures of the page itself, taken at 23:00 on the reference day of
+docs/numbers.json (the page only lets a visitor choose today and the next 13 days; PREVIEW_DAY
+overrides the day while numbers.json is old). No date is written here: the pictures take it from the page.
+Needs Python Playwright and Pillow.
 """
-import base64, datetime, io, json, re, sys
+import base64, datetime, io, json, os, re, sys
 from pathlib import Path
 
 from PIL import Image
@@ -25,8 +27,9 @@ HOUR = "23:00"
 OFF = {"hongkong"}
 
 
-def next_wednesday(today: datetime.date) -> str:
-    return (today + datetime.timedelta(days=(2 - today.weekday()) % 7)).isoformat()
+def reference_day() -> str:
+    """The day every figure of the site is for."""
+    return os.environ.get("PREVIEW_DAY") or json.loads((ROOT / "docs/numbers.json").read_text())["days"]["wednesday"]
 
 
 def shrink(png: bytes) -> bytes:
@@ -88,28 +91,51 @@ background-size:6px 8px;background-repeat:no-repeat;background-position:4px 4px,
 .plain{font-family:"Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:lining-nums proportional-nums}</style>"""
 
 
+def map_picture(page, base: str, date: str, hour: str):
+    """The first view of New York on the page at this hour, with nothing over the map, and what the page says about it."""
+    page.goto("about:blank")
+    page.goto(f"{base}/new-york#d={date}&t={hour}")
+    page.wait_for_selector(".count .figure")
+    page.wait_for_timeout(5000)
+    page.add_style_tag(content=".map .buttons,.map .credit{display:none!important}")
+    page.wait_for_timeout(300)
+    count = page.inner_text(".count")
+    shown, listed = re.search(r"(\d[\d,]*)\s+of ([\d,]+)", count).groups()
+    when = re.search(r" at (.+?)\.", count).group(1)
+    day = page.locator("button", has_text=re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)")).first.inner_text()
+    return page.locator(".map .canvas").screenshot(), f"{when}", shown, listed, day
+
+
 def home(page, base: str, date: str):
-    day = card(page, base, "new-york", date, "14:00")
-    night = card(page, base, "new-york", date, HOUR)
+    """The same part of Manhattan twice, in the same frame, at 14:00 and at 23:00."""
+    page.set_viewport_size({"width": 1100, "height": 800})
+    (day_png, day_time, day_n, listed, day), (night_png, night_time, night_n, _, _) = (
+        map_picture(page, base, date, "14:00"),
+        map_picture(page, base, date, HOUR),
+    )
+    page.set_viewport_size({"width": 1440, "height": 900})
 
     def half(png):
         return uri(crop(png))
 
     html = f"""{STYLE}<div class="p">
-<img src="{half(day)}" style="position:absolute;left:0;top:0;width:600px;height:490px;object-fit:cover">
-<img src="{half(night)}" style="position:absolute;left:600px;top:0;width:600px;height:490px;object-fit:cover">
-<div style="position:absolute;left:0;top:488px;width:1200px;height:2px;background:#131b24"></div>
-<span class="plain" style="position:absolute;left:24px;top:24px;font-weight:700;font-size:22px;background:#f4f6f3;padding:4px 10px">14:00</span>
-<span class="plain" style="position:absolute;left:624px;top:24px;font-weight:700;font-size:22px;background:#a6b9c8;padding:4px 10px">{HOUR}</span>
-<div style="position:absolute;left:56px;top:514px"><div style="font-weight:700;font-size:40px"><span class="mark"></span>Minutes to go</div>
-<div style="margin-top:6px;font-size:26px;width:1090px">Every street within ten minutes' walk of a toilet listed as open: New York at 14:00 and at 23:00.</div></div></div>"""
+<img src="{half(day_png)}" style="position:absolute;left:0;top:0;width:600px;height:476px">
+<img src="{half(night_png)}" style="position:absolute;left:600px;top:0;width:600px;height:476px">
+<div style="position:absolute;left:599px;top:0;width:2px;height:476px;background:#131b24"></div>
+<div style="position:absolute;left:0;top:474px;width:1200px;height:2px;background:#131b24"></div>
+<span class="plain" style="position:absolute;left:24px;top:24px;font-weight:700;font-size:22px;background:#f4f6f3;padding:4px 10px">{day_time}: {day_n} of {listed}</span>
+<span class="plain" style="position:absolute;left:624px;top:24px;font-weight:700;font-size:22px;background:#a6b9c8;padding:4px 10px">{night_time}: {night_n} of {listed}</span>
+<div style="position:absolute;left:56px;top:498px"><div style="font-weight:700;font-size:40px"><span class="mark"></span>Minutes to go</div>
+<div style="margin-top:6px;font-size:26px;width:1090px">Every street within ten minutes' walk of a toilet listed as open. New York, {day}.</div></div></div>"""
     compose(page, base, html, "home")
 
 
 def crop(png: bytes) -> bytes:
-    """The map half of a share picture."""
+    """The middle of a map picture, 600 by 476, at its own size."""
     out = io.BytesIO()
-    Image.open(io.BytesIO(png)).crop((600, 0, 1200, 630)).save(out, "PNG")
+    image = Image.open(io.BytesIO(png))
+    left, top = (image.width - 600) // 2, (image.height - 476) // 2
+    image.crop((left, top, left + 600, top + 476)).save(out, "PNG")
     return out.getvalue()
 
 
@@ -140,7 +166,7 @@ def how(page, base: str):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    date = next_wednesday(datetime.date.today())
+    date = reference_day()
     print("the pictures are for", date, HOUR)
     cities = json.loads((ROOT / "data/streets/cities.json").read_text())
     with preview(PORT) as base, sync_playwright() as p:

@@ -1,4 +1,5 @@
 import type { State } from "../core/types.ts";
+import type { Size } from "./layout.ts";
 
 export interface FrontToilet {
   name: string;
@@ -16,8 +17,10 @@ export interface FrontProps {
   dark: number;
   /** What a screen reader hears instead of the picture. */
   label: string;
-  /** Window height in CSS pixels: one of the steps in `HEIGHTS`. The front is as high as that needs. */
-  size: number;
+  /** The size of every window, in device pixels (`sizeOf`). */
+  size: Size;
+  /** Windows in a row: the house is as wide and as high as its windows need. */
+  cols: number;
   /** Tapping or pressing enter on a window: the index into `toilets`. */
   onPick?(toilet: number): void;
 }

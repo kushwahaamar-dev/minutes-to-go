@@ -11,6 +11,23 @@
   flex-wrap: wrap;
 }
 
+/* The buttons that choose the shape and the ones that send stay whole whatever the sheet is scrolled to. */
+.share .sizes,
+.share .actions {
+  position: sticky;
+  z-index: 2;
+  background: var(--ground);
+  padding: var(--s2) 0;
+}
+
+.share .sizes {
+  top: 0;
+}
+
+.share .actions {
+  bottom: 0;
+}
+
 .share .preview canvas {
   display: block;
   max-width: 100%;

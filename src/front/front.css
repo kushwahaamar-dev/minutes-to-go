@@ -1,11 +1,9 @@
 .front-box {
   position: relative;
-  width: 100%;
 }
 
 .front {
   display: block;
-  width: 100%;
   cursor: default;
 }
 
@@ -14,8 +12,8 @@
 }
 
 .front-tip {
-  position: absolute;
-  z-index: 3;
+  position: fixed;
+  z-index: 30;
   pointer-events: none;
   display: flex;
   flex-direction: column;

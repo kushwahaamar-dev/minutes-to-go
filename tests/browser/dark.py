@@ -28,13 +28,13 @@ def minute(page):
 
 def white_windows(page, city_index):
     """Pixels of pure white on one city's front: open windows, as nothing else on the page is that white."""
-    png = page.locator(".city canvas").nth(city_index).screenshot()
+    png = page.locator(".house canvas").nth(city_index).screenshot()
     pixels = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
     return int((pixels.min(axis=2) == 255).sum())
 
 
 def city_row(page, name):
-    return [i for i, t in enumerate(page.locator(".city h2").all_inner_texts()) if t == name][0]
+    return [i for i, t in enumerate(page.locator(".house h2").all_inner_texts()) if t == name][0]
 
 
 def main():
@@ -47,7 +47,7 @@ def main():
         page.on("request", lambda r: requests.append(r.url))
 
         page.goto(base + "/after-dark")
-        page.wait_for_selector(".city canvas")
+        page.wait_for_selector(".house canvas")
         page.wait_for_timeout(500)
         assert minute(page) == 840, f"it starts at 14:00, not {minute(page)}"
         assert paper(page) == WHITE_PAPER, paper(page)
@@ -63,7 +63,10 @@ def main():
         page.wait_for_timeout(500)
         after_run = len(requests)
 
-        names = page.locator(".city h2").all_inner_texts()
+        # one street: every house stands on its ground line, all fourteen and the clock on the first screen
+        assert all(page.locator(".house").nth(i).bounding_box()["y"] + page.locator(".house").nth(i).bounding_box()["height"] <= 900 for i in range(14)), "all fourteen houses on the first screen of a laptop"
+        assert page.locator(".band").bounding_box()["y"] + 40 < 900
+        names = page.locator(".house h2").all_inner_texts()
         assert names[0] == "New York" and len(names) == 14, names
         body = page.inner_text("body")
         assert body.count("Hong Kong") == 1 and "Hong Kong" in page.inner_text(".off"), "Hong Kong stands only in its one sentence"
@@ -71,7 +74,7 @@ def main():
         assert note.evaluate("e => getComputedStyle(e).textAlign") in ("left", "start"), "notes are flush left"
 
         ny = city_row(page, "New York")
-        night = " ".join(page.locator(".city .tally").nth(ny).inner_text().split())
+        night = " ".join(page.locator(".house .tally").nth(ny).inner_text().split())
         assert night.startswith("15 of 1,097"), night
         white_night = white_windows(page, ny)
 
@@ -82,7 +85,7 @@ def main():
             page.keyboard.press("PageUp")
         page.wait_for_timeout(600)
         assert minute(page) == 840 and paper(page) == WHITE_PAPER
-        day = " ".join(page.locator(".city .tally").nth(ny).inner_text().split())
+        day = " ".join(page.locator(".house .tally").nth(ny).inner_text().split())
         assert day.split(" ")[0].isdigit() and int(day.split(" ")[0]) > 700 and "of 1,097" in day, day
         assert white_windows(page, ny) > white_night * 10, "by day many more windows are white"
         page.keyboard.press("End")
@@ -95,7 +98,7 @@ def main():
         for _ in range(14):
             page.keyboard.press("PageUp")
         page.wait_for_timeout(500)
-        canvas = page.locator(".city canvas").nth(ny)
+        canvas = page.locator(".house canvas").nth(ny)
         canvas.scroll_into_view_if_needed()
         box = canvas.bounding_box()
         page.mouse.move(box["x"] + 12, box["y"] + 8)
@@ -109,7 +112,7 @@ def main():
         assert "t=14:00" in page.url and "at=" in page.url, page.url
         assert page.evaluate("window.kept === true"), "the page was loaded again"
         page.go_back()
-        page.wait_for_selector(".city canvas")
+        page.wait_for_selector(".house canvas")
 
         # the files
         with page.expect_download() as d:
@@ -146,21 +149,44 @@ def main():
             near = (np.abs(pixels - np.array(SEAL)).sum(axis=2) < 60).sum()
             assert near == 0, f"the {shape} picture has {near} pixels of the colour of a chosen corner"
 
+        # the share sheet at small sizes: the buttons are whole whether the sheet is scrolled or not
+        for width, height in ((360, 740), (390, 844), (320, 568)):
+            small = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=2).new_page()
+            small.goto(base + "/new-york#t=23:00")
+            small.wait_for_selector(".count .figure")
+            small.wait_for_timeout(3000)
+            small.click("[aria-label=Menu]")
+            small.click(".menu >> text=Share")
+            small.wait_for_selector(".share .preview canvas")
+            small.click(".share .sizes >> text=Tall")
+            small.wait_for_timeout(800)
+            for scroll in (0, 60, 100000):
+                small.evaluate(f"document.querySelector('.sheet-body').scrollTop = {scroll}")
+                small.wait_for_timeout(200)
+                sheet_top = small.locator(".sheet-body").bounding_box()["y"]
+                for name in (".share .sizes", ".share .actions"):
+                    box = small.locator(name).bounding_box()
+                    assert box["y"] >= sheet_top - 1 and box["y"] + box["height"] <= height + 1, f"{name} is cut at {width}x{height}, scrolled {scroll}: {box}"
+            small.context.close()
+
         # reduced motion: it stands at 23:00
         quiet = browser.new_context(viewport={"width": 1000, "height": 800}, reduced_motion="reduce").new_page()
         quiet.goto(base + "/after-dark")
-        quiet.wait_for_selector(".city canvas")
+        quiet.wait_for_selector(".house canvas")
         quiet.wait_for_timeout(800)
         assert minute(quiet) == 1380 and paper(quiet) == BLUE_PAPER
+        assert "no motion" in quiet.inner_text(".still") and "Play" in quiet.inner_text(".still")
+        quiet.wait_for_timeout(1500)
+        assert minute(quiet) == 1380, "with reduced motion nothing plays by itself"
 
         # a phone: nothing sticks out sideways, the hour stays in reach while scrolling
         phone = browser.new_context(viewport={"width": 360, "height": 740}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
         phone.goto(base + "/after-dark")
-        phone.wait_for_selector(".city canvas")
+        phone.wait_for_selector(".house canvas")
         phone.wait_for_timeout(1500)
         assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), "sideways scroll on a phone"
-        first = phone.locator(".city canvas").first.bounding_box()
-        assert first["y"] + 200 < 740, f"New York's front should start on the first screen, it starts at {first['y']}"
+        seen = [i for i in range(14) if phone.locator(".house").nth(i).bounding_box()["y"] + phone.locator(".house").nth(i).bounding_box()["height"] <= 740]
+        assert 0 in seen and len(seen) >= 4, f"New York and three more should be on the first screen of a phone, {seen}"
         phone.evaluate("window.scrollTo(0, 1500)")
         phone.wait_for_timeout(400)
         top = phone.locator(".band").bounding_box()["y"]

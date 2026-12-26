@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Skyline } from "../clock/Skyline.tsx";
 import type { State } from "../core/types.ts";
-import { fitSize } from "../front/index.ts";
-import { Front, type FrontToilet } from "../front/index.ts";
+import { Front, fitStreet, type FrontToilet } from "../front/index.ts";
 import { state } from "../hours/index.ts";
 import { darkness, sunTimes, type Sun } from "../light/index.ts";
 import { drawCompare, Share, type SharePicture } from "../share/index.ts";
@@ -16,10 +15,13 @@ const START = 14 * 60;
 const END = 23 * 60;
 /** Minutes of the clock for each second of the first run. */
 const RATE = 60;
-/** The gap between cities and the narrowest a city's column goes. */
-const GAP = 32;
-const NARROWEST = 300;
-const TALLEST = 520;
+/** Between two houses on a line, under a ground line for the name and the figure, and between lines, in CSS pixels. */
+const GAP = 20;
+const LABEL = 46;
+const BETWEEN = 22;
+/** Below this width a screen has room for a few houses, not for all fourteen. */
+const WIDE = 760;
+const FEW = 4;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** From 14:00, after a second, to 23:00 once; then it belongs to the visitor. With reduced motion it stands at 23:00. */
@@ -56,18 +58,28 @@ function useClock(ready: boolean) {
   };
 }
 
-/** The width of the box, kept up to date. */
-function useWidth() {
+/** The width of the box, and the height of the screen from the top of the box down, kept up to date. */
+function useRoom() {
   const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [room, setRoom] = useState({ width: 0, height: 0 });
   useEffect(() => {
-    const observer = new ResizeObserver(([e]) =>
-      setWidth(Math.floor(e!.contentRect.width)),
-    );
+    const measure = () => {
+      const rect = box.current!.getBoundingClientRect();
+      setRoom((r) => {
+        const width = Math.floor(rect.width);
+        const height = Math.floor(window.innerHeight - (rect.top + window.scrollY));
+        return r.width === width && Math.abs(r.height - height) < 2
+          ? r
+          : { width, height };
+      });
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(box.current!);
+    observer.observe(document.documentElement);
+    void document.fonts.ready.then(measure);
     return () => observer.disconnect();
   }, []);
-  return [box, width] as const;
+  return [box, room] as const;
 }
 
 /** Goes to one of our own pages the way a click on a link does, so that the page does not load again. */
@@ -84,7 +96,7 @@ const average = (a: number, b: number) => Math.round((a + b) / 2);
 export function Dark(p: DarkProps) {
   const { w, f } = useSpeech();
   const clock = useClock(!!p.cities && !!p.numbers);
-  const [box, width] = useWidth();
+  const [box, room] = useRoom();
   const day = p.numbers?.days.wednesday ?? "";
 
   const rows = useMemo(() => {
@@ -150,15 +162,37 @@ export function Dark(p: DarkProps) {
   );
   const opens = states.map((s) => s.filter((x) => x === "open").length);
   const hour = Math.floor(clock.minute / 60);
+  const calm = reduced();
   const time = f.time(clock.minute);
 
-  const cols = Math.max(
-    1,
-    Math.min(rows.length || 1, Math.floor((width + GAP) / (NARROWEST + GAP))),
-  );
-  const column = (width - (cols - 1) * GAP) / cols;
-  const tall = Math.min(TALLEST, Math.max(240, Math.round(window.innerHeight * 0.42)));
   const dpr = window.devicePixelRatio || 1;
+  const counts = rows.map((c) => c.front.length);
+  const street = useMemo(
+    () =>
+      room.width
+        ? fitStreet(
+            counts,
+            rows.map((c) =>
+              Math.ceil(
+                Math.max(
+                  c.name.length * 9,
+                  f.number(c.front.length).length * 2 * 8.2 + 40,
+                ) * dpr,
+              ),
+            ),
+            {
+              width: Math.floor(room.width * dpr),
+              gap: Math.round(GAP * dpr),
+              label: Math.round(LABEL * dpr),
+              between: Math.round(BETWEEN * dpr),
+            },
+            dpr,
+            Math.max(0, room.height - 16) * dpr,
+            room.width >= WIDE ? rows.length : Math.min(FEW, rows.length),
+          )
+        : null,
+    [rows, room, dpr, f],
+  );
 
   const files = useMemo(() => {
     if (!p.numbers) return null;
@@ -214,18 +248,6 @@ export function Dark(p: DarkProps) {
         <p class="lead">
           {p.cities && day ? w.dark.intro(f.count(rows.length)) : w.dark.loading}
         </p>
-        <p class="key fact">
-          <span class="lead">
-            {day && `${w.dark.when(fullDay)} `}
-            {w.dark.key.lead}
-          </span>
-          {(["open", "unsure", "shut"] as const).map((kind) => (
-            <span class="item" key={kind}>
-              <i class={`glyph ${kind}`} aria-hidden="true" />
-              {w.dark.key[kind]}
-            </span>
-          ))}
-        </p>
       </header>
 
       <div class="band clock">
@@ -249,42 +271,93 @@ export function Dark(p: DarkProps) {
         >
           {clock.running ? w.dark.stop : w.dark.play}
         </button>
+        <p class="key fact">
+          <span class="lead">
+            {day && `${w.dark.when(fullDay)} `}
+            {w.dark.key.lead}
+          </span>
+          {(["open", "unsure", "shut"] as const).map((kind) => (
+            <span class="item" key={kind}>
+              <i class={`glyph ${kind}`} aria-hidden="true" />
+              {w.dark.key[kind]}
+            </span>
+          ))}
+        </p>
       </div>
+      {calm && <p class="still">{w.dark.still}</p>}
 
-      <div class="cities-box" ref={box}>
-        <ul class="fronts" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
-          {rows.map((c, i) => {
-            const share = p.numbers ? shareWithinTen(p.numbers, c.id, hour) : undefined;
+      <div
+        class="street"
+        ref={box}
+        style={{ height: `${(street?.height ?? 0) / dpr}px` }}
+      >
+        {street?.lines.map((l) => (
+          <div
+            key={l.ground}
+            class="ground"
+            aria-hidden="true"
+            style={{ top: `${l.ground / dpr}px` }}
+          />
+        ))}
+        <ul class="houses">
+          {street?.houses.map((h) => {
+            const c = rows[h.index]!;
+            const line = street.lines[h.line]!;
             return (
-              <li key={c.id} class="city">
-                <h2>{c.name}</h2>
-                <p class="tally fact">
-                  <b>{f.count(opens[i]!)}</b>
-                  {` ${w.dark.ofListed(f.number(c.front.length))}`}
-                </p>
-                <Front
-                  toilets={c.front}
-                  states={states[i]!}
-                  dark={dark}
-                  size={fitSize(c.front.length, column, tall, dpr)}
-                  label={w.front.label(f, opens[i]!, c.front.length, time)}
-                  onPick={(t) => {
-                    follow(p.addressOf(c.id, c.front[t]!, clock.minute));
+              <li
+                key={c.id}
+                class="house"
+                style={{
+                  left: `${h.x / dpr}px`,
+                  top: `${line.top / dpr}px`,
+                  width: `${h.slot / dpr}px`,
+                  height: `${(line.ground - line.top) / dpr}px`,
+                }}
+              >
+                <div
+                  class="block"
+                  style={{
+                    marginTop: `${(h.top - line.top) / dpr}px`,
+                    height: `${h.height / dpr}px`,
                   }}
-                />
-                {share !== undefined && (
-                  <p class="streets">
-                    {w.dark.streets(f.percent(share), f.time(hour * 60))}
-                  </p>
-                )}
-                {w.dark.nights[c.id] && <p class="night">{w.dark.nights[c.id]}</p>}
+                >
+                  <Front
+                    toilets={c.front}
+                    states={states[h.index]!}
+                    dark={dark}
+                    size={street.size}
+                    cols={h.cols}
+                    label={w.front.label(f, opens[h.index]!, c.front.length, time)}
+                    onPick={(t) => {
+                      follow(p.addressOf(c.id, c.front[t]!, clock.minute));
+                    }}
+                  />
+                </div>
+                <h2>{c.name}</h2>
+                <p class="tally fact">{w.dark.of(f, opens[h.index]!, c.front.length)}</p>
               </li>
             );
           })}
         </ul>
-        <p class="mute hint">{w.front.hint}</p>
-        <p class="off">{w.dark.off}</p>
       </div>
+      <p class="mute hint">{w.front.hint}</p>
+
+      <ul class="notes">
+        {rows.map((c) => {
+          const share = p.numbers ? shareWithinTen(p.numbers, c.id, hour) : undefined;
+          const night = w.dark.nights[c.id];
+          return (
+            <li key={c.id}>
+              <h3>{c.name}</h3>
+              {share !== undefined && (
+                <p>{w.dark.streets(f.percent(share), f.time(hour * 60))}</p>
+              )}
+              {night && <p class="night">{night}</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <p class="off">{w.dark.off}</p>
 
       {p.cities && p.numbers && (
         <>

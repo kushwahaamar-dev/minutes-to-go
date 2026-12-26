@@ -2,11 +2,11 @@
 
 /** Window heights in CSS pixels, the steps a front can be drawn at. */
 export const HEIGHTS = [
-  3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 34, 40, 48, 56, 64,
+  2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 34, 40, 48, 56, 64,
 ];
 
-/** Below this many device pixels a window has no frame: it is a solid cell. */
-export const SOLID_BELOW = 6;
+/** No window is drawn smaller than this many device pixels high: a frame and a pane still show. */
+export const LEAST = 6;
 
 export interface Size {
   w: number;
@@ -14,17 +14,13 @@ export interface Size {
   /** Frame thickness, and the cross bars when there is room for them. */
   line: number;
   bars: boolean;
-  /** Under `SOLID_BELOW` device pixels: a square cell with no frame and no gap. */
-  solid: boolean;
   gx: number;
   gy: number;
 }
 
 /** A window 5 wide and 7 high, with panes of whole pixels on both sides of the bars. */
 export function sizeOf(cssHeight: number, dpr: number): Size {
-  const h0 = Math.max(3, Math.round(cssHeight * dpr));
-  if (h0 < SOLID_BELOW)
-    return { w: h0, h: h0, line: 1, bars: false, solid: true, gx: 0, gy: 0 };
+  const h0 = Math.max(LEAST, Math.round(cssHeight * dpr));
   const line = Math.max(1, Math.round(h0 / 14));
   const bars = h0 >= 11;
   if (!bars) {
@@ -34,8 +30,7 @@ export function sizeOf(cssHeight: number, dpr: number): Size {
       h: h0,
       line,
       bars,
-      solid: false,
-      gx: Math.max(1, Math.round(w * 0.5)),
+      gx: Math.max(1, Math.round(w * 0.3)),
       gy: 1,
     };
   }
@@ -48,7 +43,6 @@ export function sizeOf(cssHeight: number, dpr: number): Size {
     h,
     line,
     bars,
-    solid: false,
     gx: Math.max(1, Math.round(w * 0.4)),
     gy: Math.max(1, Math.round(h * 0.35)),
   };

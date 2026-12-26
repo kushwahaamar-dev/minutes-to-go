@@ -7,9 +7,10 @@ import {
   sizeOf,
   westToEast,
 } from "../front/index.ts";
-import type { FrontToilet } from "../front/index.ts";
+import type { FrontToilet, Size as WindowSize } from "../front/index.ts";
 import { TYPE, paletteAt, type Palette } from "../look/index.ts";
 import type { Words } from "../words/index.ts";
+import { drawKey } from "./key.ts";
 import { drawMark } from "./mark.ts";
 import type { Size } from "./props.ts";
 import { fonts, lines } from "./text.ts";
@@ -19,7 +20,7 @@ export interface Card {
   /** The map as it is now, drawn at this size. */
   map(width: number, height: number): HTMLCanvasElement;
   city: string;
-  /** "Wed 23 Dec" and the hour, as the page says them. */
+  /** The short day and the hour, as the page says them. */
   day: string;
   time: string;
   /** The figures, already formatted. */
@@ -37,22 +38,55 @@ export interface Card {
 /** The tallest window of a house front on the picture of one city, so that a small city does not get giant ones. */
 const MOST = 28;
 
-/** Draws a house front into a box of the picture, at the largest window size up to `most` that fits. */
+/** One house: the windows of a city in `cols` columns, its top left at x, y. */
+export function paintHouse(
+  g: CanvasRenderingContext2D,
+  toilets: readonly FrontToilet[],
+  states: readonly State[],
+  palette: Palette,
+  size: WindowSize,
+  cols: number,
+  x: number,
+  y: number,
+) {
+  const layout = layoutOf(
+    toilets.length,
+    { width: cols * (size.w + size.gx) - size.gx },
+    size,
+  );
+  const placed = arrange(toilets, westToEast(toilets), layout.rows);
+  g.save();
+  g.translate(x, y);
+  drawFront(g, layout, placed, states, palette);
+  g.restore();
+}
+
+/**
+ * Draws a house front into a box of the picture, at the largest window size up to `most` that fits,
+ * in the middle of the box from side to side. Returns the bottom of the house.
+ */
 export function paintFront(
   g: CanvasRenderingContext2D,
   toilets: readonly FrontToilet[],
   states: readonly State[],
   palette: Palette,
   box: { x: number; y: number; width: number; height: number },
-  { most = MOST, centred = false } = {},
-) {
+  { most = MOST } = {},
+): number {
   const css = Math.min(most, fitSize(toilets.length, box.width, box.height, 1));
-  const layout = layoutOf(toilets.length, { width: box.width }, sizeOf(css, 1));
-  const placed = arrange(toilets, westToEast(toilets), layout.rows);
-  g.save();
-  g.translate(box.x + (centred ? Math.floor((box.width - layout.width) / 2) : 0), box.y);
-  drawFront(g, layout, placed, states, palette);
-  g.restore();
+  const size = sizeOf(css, 1);
+  const layout = layoutOf(toilets.length, { width: box.width }, size);
+  paintHouse(
+    g,
+    toilets,
+    states,
+    palette,
+    size,
+    layout.used,
+    box.x + Math.floor((box.width - layout.width) / 2),
+    box.y,
+  );
+  return box.y + layout.height;
 }
 
 function wordmark(
@@ -110,15 +144,16 @@ export function drawCard(c: Card, size: Size, w: Words): HTMLCanvasElement {
     lines(g, streets, pad, 346, inner + 16, 30);
     paintFront(g, c.toilets, c.states, p, {
       x: pad,
-      y: 388,
+      y: 392,
       width: inner,
-      height: height - 388 - pad + 8,
+      height: 150,
     });
+    drawKey(g, pad, 568, inner, w, p, 15);
     return out;
   }
 
-  const mapTop = 520;
-  const mapHeight = 470;
+  const mapTop = 548;
+  const mapHeight = 492;
   g.drawImage(c.map(width, mapHeight), 0, mapTop);
   g.fillStyle = p.ink;
   g.fillRect(0, mapTop - 2, width, 2);
@@ -139,9 +174,10 @@ export function drawCard(c: Card, size: Size, w: Words): HTMLCanvasElement {
   lines(g, streets, pad, 470, width - pad * 2, 42);
   paintFront(g, c.toilets, c.states, p, {
     x: pad,
-    y: mapTop + mapHeight + 32,
+    y: mapTop + mapHeight + 40,
     width: width - pad * 2,
-    height: height - (mapTop + mapHeight + 32) - pad,
+    height: 150,
   });
+  drawKey(g, pad, height - 82, width - pad * 2, w, p, 24);
   return out;
 }
