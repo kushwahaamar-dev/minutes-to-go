@@ -15,6 +15,12 @@ export const app = {
     missing: "Your city is not here",
   },
   language: "Language",
+  /** In the menu: what this device keeps, and the way to make it forget. */
+  memory: {
+    kept: "This device remembers your last city, minutes and filters, never a position or an hour.",
+    forget: "Forget them",
+    forgotten: "Nothing is remembered on this device.",
+  },
   languages: {
     en: "English",
     fr: "Français",

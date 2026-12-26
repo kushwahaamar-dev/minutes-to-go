@@ -8,6 +8,12 @@ export const find = {
     "Your position is asked for only when you press this button. It stays in this page and is not sent anywhere.",
   looking: "Looking for your position.",
   loading: "The city is still loading.",
+  /** The position is in another city that the page has. The button opens it, keeping the hour and the settings. */
+  youAreIn: (city: string) => `You are in ${city}.`,
+  openCity: (city: string) => `Open ${city}`,
+  /** The position is in none of the cities. */
+  outsideAll: (city: string, distance: string) =>
+    `Your position is outside every city here. The nearest is ${city}, ${distance} away.`,
   none: (city: string) => `No place of that name in ${city}.`,
   found: (n: number) => `${n} ${n === 1 ? "place" : "places"} found.`,
   refused: {

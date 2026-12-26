@@ -1,10 +1,11 @@
 import { loadWords } from "../words/languages.ts";
 import type { Coarse } from "../city/index.ts";
 import { metresPerUnit } from "../city/geometry.ts";
-import type { Engine, Lang, Moment, Network } from "../core/types.ts";
+import type { Engine, Lang, Moment, Network, Streets } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
+import { silentFilters, type Filter as FilterKey } from "../filters/counts.ts";
 import { LoadProblem } from "../load/fetch.ts";
 import type { Address } from "./address.ts";
 import type { Loaded } from "./files.ts";
@@ -38,7 +39,7 @@ export interface Deps {
   moment(city: string): Moment;
 }
 
-export type Filter = "stepFree" | "free" | "baby";
+export type Filter = FilterKey;
 
 export interface Store {
   get(): State;
@@ -81,6 +82,7 @@ function choices(deps: Deps, address: Address, city: string) {
     stepFree: address.stepFree ?? false,
     free: address.free ?? false,
     baby: address.baby ?? false,
+    dropped: [] as Filter[],
     lang: address.lang ?? ("en" as const),
     follow: address.date === undefined && address.minute === undefined,
     date: address.date ?? present.date,
@@ -117,6 +119,30 @@ export function initialState(deps: Deps, address: Address, city: string): State 
     hereFor: null,
     path: null,
   };
+}
+
+/** A filter that the city's list says nothing about is not asked for. What was left out is named, so that the page says so once. */
+function withoutSilent(
+  network: Network,
+  s: Pick<State, Filter>,
+): Pick<State, Filter | "dropped"> {
+  const dropped = silentFilters(network.toilets).filter((f) => s[f]);
+  const off = Object.fromEntries(dropped.map((f) => [f, false]));
+  return { stepFree: s.stepFree, free: s.free, baby: s.baby, ...off, dropped };
+}
+
+/** How far from a street a corner of a link may be and still be taken: a corner in the sea is dropped. */
+const STREET_METRES = 300;
+
+function farFromStreets(streets: Streets, c: Corner): boolean {
+  const { x, y } = streets.joints ?? {};
+  if (!x || !y || x.length === 0) return false;
+  let nearest = Infinity;
+  for (let i = 0; i < x.length; i++) {
+    const d = Math.hypot(x[i]! - c.x, y[i]! - c.y);
+    if (d < nearest) nearest = d;
+  }
+  return nearest * metresPerUnit(c.y) > STREET_METRES;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -224,7 +250,21 @@ export function createStore(deps: Deps, first: State): Store {
       );
       if (run !== cityRun) return;
       loading = null;
+      const lost =
+        state.corner !== null &&
+        !state.corner.located &&
+        farFromStreets(streets, state.corner);
       update({
+        ...(lost
+          ? {
+              corner: null,
+              toilet: null,
+              here: null,
+              hereFor: null,
+              path: null,
+              sheet: null,
+            }
+          : {}),
         streets,
         list,
         network,
@@ -233,6 +273,7 @@ export function createStore(deps: Deps, first: State): Store {
         status: "ready",
         error: null,
         problem: null,
+        ...withoutSilent(network, state),
         ...foundToilet(network, state.want, state.corner),
       });
     } catch (e) {
@@ -358,7 +399,10 @@ export function createStore(deps: Deps, first: State): Store {
         ...next,
         ...(moved ? gone() : { here: null, hereFor: null, path: null }),
         ...(!moved && state.network
-          ? foundToilet(state.network, next.want, next.corner)
+          ? {
+              ...withoutSilent(state.network, next),
+              ...foundToilet(state.network, next.want, next.corner),
+            }
           : {}),
       });
     },
@@ -396,7 +440,11 @@ export function createStore(deps: Deps, first: State): Store {
       if ((MINUTES as readonly number[]).includes(minutes)) update({ minutes });
     },
     setSlow: (slow) => update({ pace: slow ? PACE.slow : PACE.normal }),
-    setFilter: (filter, on) => update({ [filter]: on }),
+    setFilter(filter, on) {
+      const silent =
+        on && !!state.network && silentFilters(state.network.toilets).includes(filter);
+      if (!silent) update({ [filter]: on, dropped: [] });
+    },
 
     setDate(date) {
       if (inWindow(date, state.city)) update({ date, follow: false });
@@ -461,6 +509,7 @@ export function createStore(deps: Deps, first: State): Store {
 
 /** The answers that belong to the city that was left. */
 const gone = (): Partial<State> => ({
+  dropped: [],
   status: "loading",
   error: null,
   problem: null,

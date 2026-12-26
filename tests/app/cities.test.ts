@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestCity, datesFrom } from "../../src/app/cities.ts";
+import { closestCity, datesFrom, homeCity } from "../../src/app/cities.ts";
 import type { CityInfo } from "../../src/app/state.ts";
 
 const city = (id: string, first = true): CityInfo => ({
@@ -67,5 +67,49 @@ describe("the dates", () => {
     expect(d).toHaveLength(14);
     expect(d[0]).toBe("2026-12-23");
     expect(d[13]).toBe("2027-01-05");
+  });
+});
+
+describe("the city of the visitor's time zone", () => {
+  const all = [
+    "newyork",
+    "sanfrancisco",
+    "paris",
+    "lyon",
+    "strasbourg",
+    "berlin",
+    "munich",
+    "cologne",
+    "vienna",
+    "bologna",
+    "brisbane",
+    "wellington",
+  ].map((id) => city(id, false));
+
+  it.each([
+    ["Europe/Berlin", "berlin"],
+    ["Europe/Vienna", "vienna"],
+    ["Europe/Rome", "bologna"],
+    ["Europe/Paris", "paris"],
+    ["America/Los_Angeles", "sanfrancisco"],
+    ["America/New_York", "newyork"],
+    ["Pacific/Auckland", "wellington"],
+    ["Australia/Brisbane", "brisbane"],
+  ])("%s opens %s, whether or not its picture is a good first one", (zone, id) => {
+    expect(homeCity(all, zone).id).toBe(id);
+  });
+
+  it("opens on the nearest clock for every other zone", () => {
+    const some = [city("newyork"), city("paris"), city("brisbane")];
+    expect(homeCity(some, "Asia/Tokyo").id).toBe("brisbane");
+    expect(homeCity(some, "Europe/London").id).toBe("paris");
+    expect(homeCity(some, undefined).id).toBeTruthy();
+  });
+
+  it("does not open on a city the site does not have", () => {
+    expect(homeCity([city("paris"), city("newyork")], "Europe/Rome").id).toBe("paris");
+    expect(homeCity([city("paris"), city("newyork")], "Asia/Hong_Kong").id).not.toBe(
+      "hongkong",
+    );
   });
 });

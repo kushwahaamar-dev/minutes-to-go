@@ -53,6 +53,7 @@ export function cities() {
             streets: `streets/${file}`,
             list: `lists/${id}.json`,
             first: first.has(id),
+            bbox,
             lon: (bbox[0]! + bbox[2]!) / 2,
             lat: (bbox[1]! + bbox[3]!) / 2,
           }

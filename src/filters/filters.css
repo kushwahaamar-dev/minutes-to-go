@@ -26,9 +26,51 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.filters .wide {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "box label"
+    ". count";
+  row-gap: 0;
+  padding-block: var(--s1);
+}
+
+.filters .wide input {
+  grid-area: box;
+}
+
+.filters .wide .label {
+  grid-area: label;
+}
+
 .filters .wide .count {
-  grid-column: 2 / 4;
+  grid-area: count;
   text-align: left;
+  padding-bottom: var(--s1);
+}
+
+/* A filter the list cannot answer is plain to see and cannot be ticked. */
+.filters .check[data-silent] {
+  cursor: default;
+}
+
+.filters .check[data-silent] .label {
+  color: var(--mute);
+}
+
+.filters .walk summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-family: var(--plain);
+  font-size: var(--t-small);
+}
+
+.filters .walk .note {
+  margin-top: 0;
 }
 
 .filters .count {
@@ -55,6 +97,7 @@
 }
 
 .link {
+  position: relative;
   appearance: none;
   background: none;
   border: 0;
@@ -63,4 +106,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.link::before {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
 }

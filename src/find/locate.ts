@@ -35,13 +35,25 @@ export function placeInCity(
   return { x, y };
 }
 
+/** Where the device says it is. It stays in the page. */
+export interface Fix {
+  lat: number;
+  lon: number;
+  /** Metres. */
+  accuracy: number;
+}
+
 /** Asks the browser where the visitor is. The answer stays in the page. */
-export function locate(streets: Streets): Promise<Located> {
+export function position(): Promise<Fix | Refused> {
   return new Promise((resolve) => {
     if (!("geolocation" in navigator)) return resolve("unavailable");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) =>
-        resolve(placeInCity(streets, coords.latitude, coords.longitude, coords.accuracy)),
+        resolve({
+          lat: coords.latitude,
+          lon: coords.longitude,
+          accuracy: coords.accuracy,
+        }),
       (e) =>
         resolve(
           e.code === e.PERMISSION_DENIED

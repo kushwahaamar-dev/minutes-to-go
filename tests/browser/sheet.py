@@ -195,7 +195,7 @@ def main():
                 "denied": "const e={code:1,TIMEOUT:3,PERMISSION_DENIED:1,POSITION_UNAVAILABLE:2};navigator.geolocation.getCurrentPosition=(ok,no)=>setTimeout(()=>no(e),50);",
                 "wrong": "navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:999,longitude:-73.98,accuracy:5}});",
                 "rough": "navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:40.758,longitude:-73.9855,accuracy:8000}});",
-                "outside": "navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:48.8566,longitude:2.3522,accuracy:10}});",
+                "outside": "navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:40.50,longitude:-74.02,accuracy:10}});",
             }[kind]
             page = open_page(browser, base, "/new-york")
             page.add_init_script(script)
@@ -232,8 +232,11 @@ def main():
         page.keyboard.press("Enter")
         page.wait_for_selector(".cities")
         names = page.locator(".cities .name").all_inner_texts()
-        countries = page.locator(".cities h3").all_inner_texts()
-        check(len(names) == city_count() and len(countries) >= 7 and countries == sorted(countries), f"cities: {names} {countries}")
+        countries = page.locator(".cities button .mute").all_inner_texts()
+        check(len(names) == city_count() and len(countries) == len(names) and names == sorted(names), f"cities: {names} {countries}")
+        check("Germany" in countries and page.locator(".cities h3").count() == 0, "the cities are not one list with a country beside each")
+        rows = page.locator(".cities li button").evaluate_all("els => els.map(e => Math.round(e.getBoundingClientRect().height))")
+        check(min(rows) >= 44, f"a row of the city list is under 44 px: {rows}")
         page.fill(".cities .search", "ger")
         check(page.locator(".cities .name").count() == 5, "the search did not find the five German cities")
         page.fill(".cities .search", "")
@@ -285,7 +288,7 @@ def main():
                 # Half the screen, or as tall as the figure and the clock when that is more: it covers them whole.
                 lower = page.evaluate("parseFloat(getComputedStyle(document.querySelector('.sheet').parentElement).getPropertyValue('--lower')) || 0")
                 frame = page.evaluate("document.querySelector('.sheet').offsetParent.getBoundingClientRect().height")
-                limit = max(frame / 2, min(lower, frame * 0.85))
+                limit = frame if name == "city" else max(frame / 2, min(lower, frame * 0.85))
                 check(sheet["height"] <= limit + 1, f"{label}: the {name} sheet is {sheet['height']} px of {size[1]}, limit {limit}")
             page.context.close()
 

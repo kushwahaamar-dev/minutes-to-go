@@ -5,7 +5,7 @@ import { indexFor } from "./search.ts";
 import "./find.css";
 
 export function Find(p: FindProps) {
-  const { w } = useSpeech();
+  const { w, f } = useSpeech();
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLUListElement>(null);
@@ -16,8 +16,11 @@ export function Find(p: FindProps) {
   );
 
   const refused = p.message && p.message !== "looking" ? w.find.refused[p.message] : null;
-  const position =
-    p.message === "looking"
+  const position = p.beyond
+    ? p.beyond.kind === "in"
+      ? w.find.youAreIn(p.beyond.city)
+      : w.find.outsideAll(p.beyond.city, f.distance(p.beyond.metres))
+    : p.message === "looking"
       ? w.find.looking
       : typeof refused === "function"
         ? refused(p.city)
@@ -70,6 +73,11 @@ export function Find(p: FindProps) {
       <p class="position" role="status">
         {position}
       </p>
+      {p.beyond?.kind === "in" && (
+        <button class="btn" type="button" onClick={p.beyond.onOpen}>
+          {w.find.openCity(p.beyond.city)}
+        </button>
+      )}
       <p class="status mute" role="status">
         {status}
       </p>

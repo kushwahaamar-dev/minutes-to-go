@@ -1,18 +1,24 @@
 import { useSpeech } from "../words/context.ts";
 import type { Filter } from "./counts.ts";
-import type { ActiveFiltersProps, FiltersProps } from "./props.ts";
+import type { ActiveFiltersProps, DroppedProps, FiltersProps } from "./props.ts";
 import "./filters.css";
 
 export function Filters(p: FiltersProps) {
   const { w, f } = useSpeech();
   const row = (key: Filter, label: string, on: boolean, set: (on: boolean) => void) => {
+    const silent = p.silent.includes(key);
     const count = p.counts?.[key];
-    const text = count ? w.filters.count(f.number(count.on), f.number(count.off)) : "";
+    const text = silent
+      ? w.filters.notInList
+      : count
+        ? w.filters.count(f.number(count.on), f.number(count.off))
+        : "";
     return (
-      <label class="check">
+      <label class="check" data-silent={silent || undefined}>
         <input
           type="checkbox"
-          checked={on}
+          checked={on && !silent}
+          disabled={silent}
           onChange={(e) => set(e.currentTarget.checked)}
         />
         <span class="label">{label}</span>
@@ -44,7 +50,10 @@ export function Filters(p: FiltersProps) {
           )}
         </span>
       </label>
-      <p class="mute note">{w.filters.walking}</p>
+      <details class="walk">
+        <summary>{w.filters.walkingLink}</summary>
+        <p class="mute note">{w.filters.walking(f, p.speed.normal, p.speed.slow)}</p>
+      </details>
     </fieldset>
   );
 }
@@ -64,11 +73,25 @@ export function ActiveFilters(p: ActiveFiltersProps) {
     <p class="active-filters">
       <span>
         {needs.length > 0 && `${a.lead} ${list}. `}
-        {p.slow && a.slow}
+        {p.slow && a.slow(f, p.slowSpeed)}
       </span>{" "}
       <button class="link" type="button" onClick={p.onChange}>
         {a.change}
       </button>
+    </p>
+  );
+}
+
+/** Said once: what a link or this device asked for that the city's list could not answer, and was left out. */
+export function DroppedFilters(p: DroppedProps) {
+  const { w, f } = useSpeech();
+  if (p.dropped.length === 0) return null;
+  const what = new Intl.ListFormat(f.locale, { type: "conjunction" }).format(
+    p.dropped.map((d) => w.filters.dropped[d]),
+  );
+  return (
+    <p class="active-filters" role="status">
+      {w.filters.dropped.said(what, p.dropped.length)}
     </p>
   );
 }

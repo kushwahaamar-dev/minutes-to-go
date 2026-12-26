@@ -42,6 +42,7 @@ const STEPS: Step[] = [
   { name: "clock", command: browser("clock") },
   { name: "addresses", command: browser("address") },
   { name: "back and forward", command: browser("history") },
+  { name: "the first minute", command: browser("arrive") },
   { name: "ways in, three browsers", command: browser("ways") },
   { name: "every way in, walked", command: browser("walk") },
   { name: "broken answers, three browsers", command: browser("broken") },

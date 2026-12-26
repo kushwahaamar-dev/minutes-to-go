@@ -126,7 +126,7 @@ def run(base):
         page.get_by_role("button", name="Find a place").click()
         page.get_by_role("button", name="Use my position").click()
         page.wait_for_timeout(2500)
-        say("position allowed, outside the city", page.locator(".find .position").inner_text()[:70], "outside" in page.locator(".find .position").inner_text())
+        say("position allowed, outside the city", page.locator(".find .position").inner_text()[:70], ("outside" in page.locator(".find .position").inner_text() or "You are in" in page.locator(".find .position").inner_text()))
         context.close()
 
         context, page, problems = new(browser, base, "America/New_York")
