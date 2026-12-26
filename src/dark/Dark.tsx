@@ -4,6 +4,8 @@ import type { State } from "../core/types.ts";
 import { fitSize } from "../front/index.ts";
 import { Front, type FrontToilet } from "../front/index.ts";
 import { state } from "../hours/index.ts";
+import { accountAt, aroundTheClock, checkCounts, hoursWeCanRead } from "../know/facts.ts";
+import { kindsSentence } from "../know/kinds.ts";
 import { darkness, sunTimes, type Sun } from "../light/index.ts";
 import { drawCompare, Share, type SharePicture } from "../share/index.ts";
 import { useSpeech } from "../words/context.ts";
@@ -111,7 +113,10 @@ export function Dark(p: DarkProps) {
         listed,
         front,
         profile,
-        known: profile.readable / (listed.length || 1),
+        known: (() => {
+          const { could, readable } = hoursWeCanRead(c.list);
+          return could ? readable / could : 0;
+        })(),
       };
     });
     const order = orderByChange(made.map((c) => c.profile)).map((c) => c.id);
@@ -214,6 +219,7 @@ export function Dark(p: DarkProps) {
         <p class="lead">
           {p.cities && day ? w.dark.intro(f.count(rows.length)) : w.dark.loading}
         </p>
+        <p class="lead">{w.dark.lists}</p>
         <p class="key fact">
           <span class="lead">
             {day && `${w.dark.when(fullDay)} `}
@@ -255,6 +261,12 @@ export function Dark(p: DarkProps) {
         <ul class="fronts" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
           {rows.map((c, i) => {
             const share = p.numbers ? shareWithinTen(p.numbers, c.id, hour) : undefined;
+            const kinds = kindsSentence(
+              f,
+              w,
+              c.listed.filter((_, j) => states[i]![j] === "open"),
+              false,
+            );
             return (
               <li key={c.id} class="city">
                 <h2>{c.name}</h2>
@@ -277,7 +289,17 @@ export function Dark(p: DarkProps) {
                     {w.dark.streets(f.percent(share), f.time(hour * 60))}
                   </p>
                 )}
-                {w.dark.nights[c.id] && <p class="night">{w.dark.nights[c.id]}</p>}
+                {kinds && <p class="night">{kinds}</p>}
+                {w.dark.nights[c.id] && (
+                  <p class="night">
+                    {w.dark.nights[c.id]}
+                    {checkCounts(c.list).checked > 0 &&
+                      ` ${w.dark.checked(f, checkCounts(c.list))}`}
+                    {c.id === "paris" && ` ${w.dark.around(f, aroundTheClock(c.list))}`}
+                    {c.id === "newyork" &&
+                      ` ${w.know.city.account(f, accountAt(c.list, day, END), f.time(END))}`}
+                  </p>
+                )}
               </li>
             );
           })}

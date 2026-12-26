@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import type { CityList, Lang } from "../src/core/types.ts";
+import { readStreets } from "../src/city/index.ts";
 import type { Numbers } from "../src/app/files.ts";
 import {
   afterDarkPage,
@@ -10,6 +11,8 @@ import {
   homePage,
   howPage,
   languageLinks,
+  NearStreets,
+  referenceDay,
   robots,
   sitemap,
   SITE,
@@ -92,6 +95,27 @@ export async function pages(langs: readonly Lang[] = LANGUAGES): Promise<Page[]>
     readFileSync(join(ROOT, "docs/numbers.json"), "utf8"),
   );
   const lists = known.map((c) => ({ ...c, list: list(c.id) }));
+  const date = numbers.days.wednesday!;
+  if (referenceDay(TODAY) !== date)
+    console.warn(
+      `docs/numbers.json is for ${date} and the day for today's build is ${referenceDay(TODAY)}: run node scripts/numbers.ts`,
+    );
+  const near = new Map<string, NearStreets>();
+  const nearOf = async (c: City): Promise<NearStreets | null> => {
+    const file = siteCities().find((x) => x.id === c.id)?.streets;
+    if (!file) return null;
+    if (!near.has(c.id))
+      near.set(
+        c.id,
+        new NearStreets(
+          await readStreets(new Uint8Array(readFileSync(join(ROOT, "public", file)))),
+        ),
+      );
+    return near.get(c.id)!;
+  };
+  const streets = new Map(
+    await Promise.all(known.map(async (c) => [c.id, await nearOf(c)] as const)),
+  );
   const latest = lists
     .map((c) => c.list.list.fetched)
     .sort()
@@ -102,7 +126,8 @@ export async function pages(langs: readonly Lang[] = LANGUAGES): Promise<Page[]>
       ...lists.map((c) => ({
         path: `/${c.slug}`,
         changed: c.list.list.fetched,
-        content: (l: Lang) => cityPage(c.id, c.list, TODAY, speech(l, c.id)),
+        content: (l: Lang) =>
+          cityPage(c.id, c.list, date, speech(l, c.id), streets.get(c.id) ?? null),
       })),
       {
         path: "/after-dark",

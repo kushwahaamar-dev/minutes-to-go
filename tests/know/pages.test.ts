@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   cityPage,
   howPage,
-  nextWednesday,
+  referenceDay,
   robots,
   sitemap,
 } from "../../src/know/index.ts";
@@ -14,26 +14,40 @@ import { CITIES, factsOf, listOf, numbers, say } from "./helpers.ts";
 
 const TODAY = "2026-12-30";
 
-describe("the next Wednesday", () => {
+describe("the reference day", () => {
   it("is a Wednesday after today", () => {
     for (const today of ["2026-12-26", "2026-12-29", "2026-12-30", "2027-03-01"]) {
-      const date = nextWednesday("paris", today);
+      const date = referenceDay(today);
       expect(weekday(dayNumber(date))).toBe(2);
       expect(date > today).toBe(true);
     }
   });
 
-  it("skips a public holiday", () => {
+  it("is 30 December from 26 December 2026", () => {
+    expect(referenceDay("2026-12-26")).toBe("2026-12-30");
+  });
+
+  it("skips a day that is a public holiday in any one of the cities", () => {
     expect(holidayOn("paris", dayNumber("2030-12-25"))).not.toBeNull();
-    expect(nextWednesday("paris", "2030-12-18")).not.toBe("2030-12-25");
+    expect(referenceDay("2030-12-18")).not.toBe("2030-12-25");
+    // 6 January 2027 is a Wednesday and Epiphany in Vienna and Munich only.
+    expect(holidayOn("paris", dayNumber("2027-01-06"))).toBeNull();
+    expect(holidayOn("vienna", dayNumber("2027-01-06"))).not.toBeNull();
+    expect(referenceDay("2027-01-01")).toBe("2027-01-13");
+  });
+
+  it("is the day docs/numbers.json is for", () => {
+    expect(weekday(dayNumber(numbers.days.wednesday!))).toBe(2);
+    expect(weekday(dayNumber(numbers.days.saturday!))).toBe(5);
+    expect(weekday(dayNumber(numbers.days.sunday!))).toBe(6);
   });
 });
 
 describe("the page of a city", () => {
   for (const id of CITIES) {
     const list = listOf(id);
-    const page = cityPage(id, list, TODAY, say);
-    const date = nextWednesday(list.city, TODAY);
+    const page = cityPage(id, list, referenceDay(TODAY), say);
+    const date = referenceDay(TODAY);
 
     it(`${id}: a title, a description, 24 hours`, () => {
       expect(page.title).toMatch(/^Public toilets listed as open late in /);
@@ -65,7 +79,7 @@ describe("the page of a city", () => {
 
   it("never says that a toilet is open", () => {
     for (const id of CITIES) {
-      const page = cityPage(id, listOf(id), TODAY, say);
+      const page = cityPage(id, listOf(id), referenceDay(TODAY), say);
       expect(
         page.title + page.description + page.body.replace(/<[^>]*>/g, " "),
       ).not.toMatch(/\b(is|are) open\b/i);

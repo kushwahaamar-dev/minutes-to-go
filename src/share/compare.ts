@@ -105,7 +105,7 @@ export function drawCompare(
   g.fillRect(0, 0, width, height);
   const wide = width > height;
   const pad = wide ? 48 : 64;
-  const head = wide ? 128 : 290;
+  const head = wide ? 150 : 322;
   const foot = wide ? 44 : 56;
 
   drawMark(g, pad, wide ? 24 : 52, wide ? 20 : 26, p);
@@ -120,6 +120,8 @@ export function drawCompare(
   g.textAlign = wide ? "right" : "left";
   g.fillText(`${c.day}, ${c.time}`, wide ? width - pad : pad, wide ? 104 : 248);
   g.textAlign = "left";
+  g.font = fonts.plain(TYPE.plain.plain, wide ? 18 : 24);
+  g.fillText(w.dark.listsShort, pad, head - (wide ? 22 : 30));
 
   const area = { width: width - pad * 2, height: height - head - pad - foot };
   const label = wide ? 54 : 62;

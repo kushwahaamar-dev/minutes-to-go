@@ -138,6 +138,7 @@ export function howPage(
   const cities = [...facts].sort((a, b) => collator.compare(a.name, b.name));
   const first = cities[0]!;
   const share = (n: number, of: number) => k.rules.share(n, of, f);
+  const small = cities.filter((c) => c.readable < SHORT_LIST);
   const days = numbers.days as Record<"wednesday" | "saturday" | "sunday", string>;
   const section_ = (id: (typeof SECTIONS)[number], inner: string) =>
     section(k.sections, id, inner);
@@ -212,7 +213,15 @@ export function howPage(
         tag("h3", esc(k.night.nightTitle)) +
         table(
           k.night.nightColumns,
-          cities.map((c) => [c.name, f.number(c.openAt23), f.number(c.openAt4)]),
+          cities.map((c) => [
+            c.name,
+            f.number(c.night.named),
+            f.number(c.night.open),
+            f.number(c.night.confirmed),
+            f.number(c.night.contradicted),
+            f.number(c.night.asked),
+            f.number(c.night.other),
+          ]),
         ) +
         p(k.night.nightCaption(f.dayLong(days.wednesday))) +
         ul(k.night.limits),
@@ -254,6 +263,14 @@ export function howPage(
             .join(""),
         ) +
         p(k.missing.none) +
+        (small.length
+          ? p(
+              k.missing.small(
+                small.map((c) => `${c.name} (${f.number(c.readable)})`).join(", "),
+                f.number(SHORT_LIST),
+              ),
+            )
+          : "") +
         tag("h3", esc(k.missing.leftTitle)) +
         p(k.missing.leftDate) +
         ul(k.missing.left) +

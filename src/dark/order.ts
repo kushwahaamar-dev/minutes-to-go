@@ -1,5 +1,6 @@
 import type { CityList, State } from "../core/types.ts";
 import { state } from "../hours/index.ts";
+import { couldLight } from "../know/facts.ts";
 
 export const BEFORE = 14 * 60;
 export const AFTER = 23 * 60;
@@ -11,7 +12,7 @@ export interface Profile {
   id: string;
   /** Entries on the list, urinals left out. */
   listed: number;
-  /** Of those, the ones whose hours we can read. */
+  /** Of the entries that could light a street, the ones whose hours we can read: the same count as on /how. */
   readable: number;
   /** Readable entries whose state at 14:00 is not their state at 23:00. */
   changed: number;
@@ -28,7 +29,7 @@ export function profileOf(id: string, list: CityList, date: string): Profile {
   let changed = 0;
   entries.forEach((t, i) => {
     if (t.hours.read !== "read") return;
-    readable++;
+    if (couldLight(t)) readable++;
     if (before[i] !== after[i]) changed++;
   });
   return {
