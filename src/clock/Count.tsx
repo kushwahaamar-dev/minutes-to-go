@@ -1,6 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
 import { useSpeech } from "../words/context.ts";
-import { dateLabel } from "../words/index.ts";
 import type { CountProps } from "./props.ts";
 import "./clock.css";
 
@@ -31,9 +30,9 @@ export function Count(p: CountProps) {
   const { metres } = p.reach ?? {};
   const share =
     metres && metres.all > 0 ? Math.round((metres.open / metres.all) * 100) : 0;
-  const time = f.time(p.minute).replace(/^(\d+) (am|pm)$/, "$1:00 $2");
+  const time = f.time(p.minute);
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}, ${dateLabel(p.date)}. ${share}% ${w.clock.shareRest(p.minutes)}`,
+    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${time}. ${share}% ${w.clock.shareRest(p.minutes)}`,
   );
   return (
     <div class="count">
@@ -43,7 +42,7 @@ export function Count(p: CountProps) {
         </b>
         <span>
           {w.clock.countRest(f, open, p.listed)} <b>{time}</b>
-          {`, ${dateLabel(p.date)}. `}
+          {". "}
           <b class="share">{share}%</b> {w.clock.shareRest(p.minutes)}
         </span>
       </p>

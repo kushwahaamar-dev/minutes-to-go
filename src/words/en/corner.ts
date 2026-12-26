@@ -8,6 +8,9 @@ const untilText = (f: Format, until: number) =>
       ? `tomorrow ${f.time(until)}`
       : f.time(until);
 
+/** How far a toilet is, in the corner's list and on the toilet's own card. */
+const walk = (minutes: number, distance: string) => `${minutes} min, ${distance}`;
+
 export const corner = {
   title: "This corner",
   /** "Rue Rambuteau at Boulevard de Sébastopol", or one street. */
@@ -32,7 +35,7 @@ export const corner = {
   dayAll: "all day",
   span: (from: string, to: string) => `from ${from} to ${to}`,
   list: "Nearest toilets",
-  walk: (minutes: number, distance: string) => `${minutes} min, ${distance}`,
+  walk,
   way: "The way is drawn on the map.",
   wayWithSteps: "The way is drawn on the map. It has steps.",
   state: {
@@ -78,7 +81,7 @@ export const toilet = {
   unknown: "The list does not say",
   free: "Free",
   notFree: "Not free",
-  walk: (minutes: number, distance: string) => `${minutes} min, ${distance}`,
+  walk,
   access: { public: "Anyone", ask: "Ask a member of staff", customers: "Customers only" },
   takeMe: {
     label: "Take me there",
