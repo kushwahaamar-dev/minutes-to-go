@@ -33,7 +33,7 @@ describe("what the page does with your position", () => {
     expect(fetcher).not.toMatch(/https?:\/\//);
   });
 
-  it("keeps nothing on the device", () => {
+  it("stores nothing of the visitor on the device", () => {
     expect(
       using(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.open/),
     ).toEqual([]);

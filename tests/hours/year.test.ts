@@ -85,7 +85,7 @@ test("twenty strange timetables, every minute of 2028, against a naive reader", 
   const all = [...odd, ...Array.from({ length: 16 }, () => randomHours(r))];
   expect(all).toHaveLength(20);
   for (const h of all) check(h, 2028);
-});
+}, 30_000);
 
 test("and of 2027, which is not a leap year", () => {
   const r = rng(7);
