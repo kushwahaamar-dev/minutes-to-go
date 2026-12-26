@@ -48,6 +48,7 @@ const STEPS: Step[] = [
   { name: "an update of the app", command: browser("update") },
   { name: "the layout while the hour moves", command: browser("layout") },
   { name: "the sheets", command: browser("sheet") },
+  { name: "the corner's words and focus", command: browser("corner") },
   { name: "the clock and the calendar", command: browser("clockui") },
   { name: "after dark", command: browser("dark") },
   { name: "by hand", command: browser("hand") },
