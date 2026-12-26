@@ -64,8 +64,8 @@ test("the window of a given size is the same shape wherever on the screen it sta
   for (const ratio of RATIOS) {
     const shape = (cx: number, cy: number) => {
       const { outer, panes } = windowAt(cx, cy, 13.4, ratio, true);
-      return [outer.w, outer.h, panes[0]!.w, panes[0]!.h, panes[1]!.y - outer.y].map((v) =>
-        Math.round(v * ratio),
+      return [outer.w, outer.h, panes[0]!.w, panes[0]!.h, panes[1]!.y - outer.y].map(
+        (v) => Math.round(v * ratio),
       );
     };
     const first = shape(10, 10);

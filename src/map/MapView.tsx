@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { themeAt } from "../look/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { around, holding } from "./framing.ts";
+import { around } from "./framing.ts";
 import { create, type Box, type CityMap, type Nothing } from "./index.ts";
 import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
@@ -127,7 +127,8 @@ export function MapView(p: MapViewProps) {
     m.choose(choice);
   }, [p.corner, p.toilet, p.path, p.network]);
 
-  // The corner, the toilet and the way between them stay in the part of the map the sheet leaves free.
+  // The corner, the toilet and the way between them are shown whole and large enough to follow, in the
+  // part of the map the sheet leaves free. Until the toilet is known there is only a place to show.
   useEffect(() => {
     const m = map.current;
     if (!m || !p.network) return;
@@ -138,7 +139,7 @@ export function MapView(p: MapViewProps) {
     if (p.path)
       for (let i = 0; i < p.path.points.length; i += 2)
         points.push({ x: p.path.points[i]!, y: p.path.points[i + 1]! });
-    if (points.length) m.reveal(points, holding(points, 500), 80);
+    m.showWay(points, !!p.corner && !!t);
   }, [p.corner, p.toilet, p.path, p.network, p.insets.top, p.insets.bottom]);
 
   const toggleWhole = () => {

@@ -2,7 +2,7 @@ import type { Need, Network, Reach, Streets } from "../core/types.ts";
 import type { Coarse } from "../city/index.ts";
 import { WORLD } from "../core/types.ts";
 import { moveTo } from "./camera.ts";
-import { allVisible, holding, viewFor, withView, type Frame } from "./framing.ts";
+import { holding, viewFor, wayView, withView, type Frame } from "./framing.ts";
 import { coarseNetwork } from "./coarse.ts";
 import { emptiness, type Nothing } from "./empty.ts";
 import { createHost, type Insets } from "./host.ts";
@@ -76,8 +76,12 @@ export interface CityMap {
   keepClear(boxes: Box[]): void;
   /** Shows these bounds (world units), or the whole city. */
   fit(bounds?: Bounds, padding?: number): void;
-  /** Moves only if some of these points are not in the part of the map nothing covers; then shows `bounds`. */
-  reveal(points: { x: number; y: number }[], bounds: Bounds, padding?: number): void;
+  /**
+   * Brings the corner, the toilet and the way between them into the part of the map nothing covers, large
+   * enough to follow (see `wayView`). `way` is false when there is only a place, not yet a way to it.
+   * Does nothing when the map shows that already.
+   */
+  showWay(points: { x: number; y: number }[], way: boolean): void;
   /** The map as it is now, without the corner, on a canvas of any size the card allows. */
   picture(width: number, height: number, view: View): HTMLCanvasElement;
   stats(): MapStats;
@@ -290,9 +294,9 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap {
       if (ones.length) moveTo(host, viewFor(holding(ones, 300), frame(), 56), reduced());
     },
 
-    reveal(points, box, padding = 56) {
-      if (allVisible(host.camera(), frame(), points, padding / 2)) return;
-      moveTo(host, viewFor(box, frame(), padding), reduced());
+    showWay(points, way) {
+      const view = wayView(host.camera(), frame(), points, way);
+      if (view) moveTo(host, view, reduced());
     },
 
     picture(width, height, view) {

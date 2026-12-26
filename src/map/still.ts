@@ -1,7 +1,7 @@
 import { emptiness } from "./empty.ts";
 import { LINE_KINDS, WORLD } from "../core/types.ts";
 import type { Need, Network, Reach, Streets } from "../core/types.ts";
-import { allInSight, holding, viewFor, withView, type Frame } from "./framing.ts";
+import { holding, viewFor, wayView, withView, type Frame } from "./framing.ts";
 import type { Insets } from "./host.ts";
 import type { CityMap, MapStats, Tap } from "./index.ts";
 import type { Box } from "./labels.ts";
@@ -310,9 +310,14 @@ export function createStill(element: HTMLElement, theme: MapTheme): CityMap {
       const ones = furniture.marks.openOnes();
       if (ones.length) go(viewFor(holding(ones, 300), frame(), 56));
     },
-    reveal(points, box, padding = 56) {
-      if (!allInSight(view, frame(), points, padding / 2))
-        go(viewFor(box, frame(), padding));
+    showWay(points, way) {
+      const next = wayView(
+        cameraOf(view, frame().width, frame().height),
+        frame(),
+        points,
+        way,
+      );
+      if (next) go(next);
     },
     picture(width, height, shown) {
       const out = document.createElement("canvas");
