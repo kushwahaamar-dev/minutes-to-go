@@ -1,5 +1,5 @@
 import { expect, test, describe } from "vitest";
-import { nextChange, state } from "../../src/hours/index.ts";
+import { listAgeDays, nextChange, state } from "../../src/hours/index.ts";
 import { everyDay, hours, list, season, toilet, week, withDay } from "../helpers.ts";
 
 const L = list("berlin"); // Berlin: holidays are known, 2026-12-20 is the fetch date
@@ -207,5 +207,14 @@ describe("when it changes next", () => {
   test("a night over midnight", () => {
     const n = toilet(hours([season(withDay(week(), 2, [1200, 1560]))]));
     expect(nextChange(n, at("2026-12-23", 22), L)).toBe(1560);
+  });
+});
+
+describe("how old a list is", () => {
+  test("in days on the date asked about, so a list ages while someone looks ahead", () => {
+    const old = list("berlin", [], "2026-11-01");
+    expect(listAgeDays(old, "2026-12-16")).toBe(45);
+    expect(listAgeDays(old, "2026-12-26")).toBe(55);
+    expect(listAgeDays(old, "2026-11-01")).toBe(0);
   });
 });
