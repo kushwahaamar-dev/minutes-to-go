@@ -152,11 +152,20 @@ export function Frame() {
     document.documentElement.style.cssText = paper;
   }, [paper]);
 
+  const drawn = s.coarse !== null || s.streets !== null;
   useEffect(() => {
-    // Ready before anybody opens the search, but not before the first picture.
+    // Fetched once the rough city is up, so that using the map afterwards asks for nothing.
+    if (drawn) {
+      void import("../find/Find.tsx");
+      void import("../corner/card.ts");
+    }
+  }, [drawn]);
+
+  useEffect(() => {
+    // The search index is built in steps, but not before the first picture.
     if (s.streets && s.reach) {
       const streets = s.streets;
-      void import("../find/search.ts").then((m) => m.warmIndex(streets));
+      void import("../find/search.ts").then((search) => search.warmIndex(streets));
     }
   }, [s.streets, s.reach !== null]);
 
