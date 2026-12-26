@@ -16,7 +16,9 @@ const MAX_READ_DROP = 0.1;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function serialise(list: CityList): string {
-  const toilets = [...list.toilets].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const toilets = [...list.toilets].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
   const lines = toilets.map((t) => JSON.stringify(t));
   return (
     `{"city":${JSON.stringify(list.city)},"list":${JSON.stringify(list.list)},"toilets":[\n` +
@@ -27,14 +29,22 @@ export function serialise(list: CityList): string {
 
 export function readRate(list: CityList): number {
   const withWords = list.toilets.filter((t) => t.hours.read !== "none");
-  return withWords.length === 0 ? 1 : withWords.filter((t) => t.hours.read === "read").length / withWords.length;
+  return withWords.length === 0
+    ? 1
+    : withWords.filter((t) => t.hours.read === "read").length / withWords.length;
 }
 
 /** What is wrong with the new list, or null when it can replace the old one. */
-export function problem(adapter: Adapter, next: CityList, prev: CityList | null): string | null {
+export function problem(
+  adapter: Adapter,
+  next: CityList,
+  prev: CityList | null,
+): string | null {
   if (next.toilets.length === 0) return "no toilets";
   const [w, s, e, n] = adapter.box;
-  const outside = next.toilets.filter((t) => t.lon < w || t.lon > e || t.lat < s || t.lat > n);
+  const outside = next.toilets.filter(
+    (t) => t.lon < w || t.lon > e || t.lat < s || t.lat > n,
+  );
   if (outside.length / next.toilets.length > MAX_OUTSIDE) {
     return `${outside.length} of ${next.toilets.length} toilets are outside the city`;
   }
@@ -57,32 +67,61 @@ export interface Outcome {
 
 export async function refreshCity(
   adapter: Adapter,
-  options: { dir: string; today: string; get: (url: string) => Promise<string>; force?: boolean },
+  options: {
+    dir: string;
+    today: string;
+    get: (url: string) => Promise<string>;
+    force?: boolean;
+  },
 ): Promise<Outcome> {
   const file = join(options.dir, `${adapter.city}.json`);
   try {
     const parsed = adapter.parse(await adapter.fetch(options.get));
     const [w, s, e, n] = adapter.box;
-    const toilets = parsed.toilets.filter((t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n);
+    const toilets = parsed.toilets.filter(
+      (t) => t.lon >= w && t.lon <= e && t.lat >= s && t.lat <= n,
+    );
     const next: CityList = {
       city: adapter.city,
       list: { ...adapter.info, fetched: options.today, changed: parsed.changed },
       toilets,
     };
-    const prev = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as CityList) : null;
-    const wrong = problem(adapter, { ...next, toilets: parsed.toilets }, options.force ? null : prev);
+    const prev = existsSync(file)
+      ? (JSON.parse(readFileSync(file, "utf8")) as CityList)
+      : null;
+    const wrong = problem(
+      adapter,
+      { ...next, toilets: parsed.toilets },
+      options.force ? null : prev,
+    );
     if (wrong) return { city: adapter.city, status: "failed", message: wrong };
     const text = serialise(next);
     if (prev) {
-      const same = serialise({ ...next, list: { ...next.list, fetched: prev.list.fetched } });
-      if (same === serialise(prev)) return { city: adapter.city, status: "unchanged", message: `${toilets.length} toilets` };
+      const same = serialise({
+        ...next,
+        list: { ...next.list, fetched: prev.list.fetched },
+      });
+      if (same === serialise(prev))
+        return {
+          city: adapter.city,
+          status: "unchanged",
+          message: `${toilets.length} toilets`,
+        };
     }
     mkdirSync(options.dir, { recursive: true });
     writeFileSync(`${file}.tmp`, text);
     renameSync(`${file}.tmp`, file);
-    return { city: adapter.city, status: "written", message: `${toilets.length} toilets` };
+    return {
+      city: adapter.city,
+      status: "written",
+      message: `${toilets.length} toilets`,
+    };
   } catch (e) {
-    return { city: adapter.city, status: "failed", message: e instanceof Error ? e.message : String(e) };
+    return {
+      city: adapter.city,
+      status: "failed",
+      message: e instanceof Error ? e.message : String(e),
+    };
   }
 }
 
@@ -99,7 +138,12 @@ async function main(args: string[]) {
   const today = new Date().toISOString().slice(0, 10);
   let failed = 0;
   for (const city of chosen) {
-    const out = await refreshCity(ADAPTERS[city]!, { dir: join(ROOT, "lists"), today, get, force });
+    const out = await refreshCity(ADAPTERS[city]!, {
+      dir: join(ROOT, "lists"),
+      today,
+      get,
+      force,
+    });
     console.log(`${out.city}: ${out.status}, ${out.message}`);
     if (out.status === "failed") failed++;
   }

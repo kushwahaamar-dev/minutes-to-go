@@ -3,7 +3,8 @@ import type { Adapter } from "../adapter.ts";
 import { expectColumns, idFor, yesNo } from "../common.ts";
 import { readHours } from "../hours.ts";
 
-const BASE = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/sanisettesparis";
+const BASE =
+  "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/sanisettesparis";
 
 /**
  * The 2016 description of this list says: "Il existe actuellement 3 types d'horaires
@@ -22,7 +23,8 @@ export function parisHours(raw: string | null): Hours {
   const day = season.week[0]!;
   const only = day.length === 1 ? day[0]! : null;
   if (!only || (only[0] === 0 && only[1] === 1440)) return hours;
-  const standard = (only[0] === 360 && only[1] === 1320) || (only[0] === 360 && only[1] === 1500);
+  const standard =
+    (only[0] === 360 && only[1] === 1320) || (only[0] === 360 && only[1] === 1500);
   const plausible = only[1] - only[0] >= 120 && only[0] >= 300;
   return standard || plausible ? hours : { ...hours, read: "unread", seasons: [] };
 }
@@ -56,7 +58,8 @@ export const paris: Adapter = {
     url: "https://opendata.paris.fr/explore/dataset/sanisettesparis/",
     licence: "Open Database License (ODbL) 1.0",
     licenceUrl: "https://opendatacommons.org/licenses/odbl/1-0/",
-    credit: "Source : Ville de Paris, Toilettes publiques (opendata.paris.fr), licence ODbL.",
+    credit:
+      "Source : Ville de Paris, Toilettes publiques (opendata.paris.fr), licence ODbL.",
     report: "https://teleservices.paris.fr/dansmarue/",
   },
   async fetch(get) {
@@ -77,7 +80,9 @@ export const paris: Adapter = {
     const meta = JSON.parse(raw.meta!) as { metas: { default: { modified?: string } } };
     const taken = new Set<string>();
     const toilets: Toilet[] = rows.map((r) => {
-      const address = r.adresse ? r.adresse.charAt(0).toUpperCase() + r.adresse.slice(1) : null;
+      const address = r.adresse
+        ? r.adresse.charAt(0).toUpperCase() + r.adresse.slice(1)
+        : null;
       const { lon, lat } = r.geo_point_2d;
       const working = r.statut === "En service";
       const urinal = r.type.startsWith("Urinoir");

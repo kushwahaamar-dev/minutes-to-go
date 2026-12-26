@@ -30,22 +30,35 @@ interface Props {
   INFORMATION: string | null;
 }
 
-export function viennaHours(p: Pick<Props, "OEFFNUNGSZEIT" | "EINSCHRAENKUNGEN" | "PERSONALBETREUUNG">): Hours {
+export function viennaHours(
+  p: Pick<Props, "OEFFNUNGSZEIT" | "EINSCHRAENKUNGEN" | "PERSONALBETREUUNG">,
+): Hours {
   const limit = p.EINSCHRAENKUNGEN ?? "";
   const staff = p.PERSONALBETREUUNG ?? "";
+  const night = /Nacht/.test(staff) ? staff : null;
   const raw =
-    [p.OEFFNUNGSZEIT, limit === "ganzjährig ohne Einschränkungen" ? null : limit].filter(Boolean).join("; ") ||
-    null;
+    [p.OEFFNUNGSZEIT, limit === "ganzjährig ohne Einschränkungen" ? null : limit, night]
+      .filter(Boolean)
+      .join("; ") || null;
   const unread: Hours = { raw, read: "unread", seasons: [], holidays: null };
   // The night toilet is a different cabin with its own hours.
   if (/vorübergehend geschlossen|Nacht/i.test(`${limit} ${staff}`)) return unread;
-  const hours = readHours(p.OEFFNUNGSZEIT === "siehe Personalbetreuung" ? staff : p.OEFFNUNGSZEIT, "de");
+  const hours = readHours(
+    p.OEFFNUNGSZEIT === "siehe Personalbetreuung" ? staff : p.OEFFNUNGSZEIT,
+    "de",
+  );
   const holidays = /Sonn- und Feiertag geschlossen/.test(limit) ? "shut" : hours.holidays;
   if (hours.read !== "read") return { ...hours, raw, holidays };
   if (limit !== "Wintersperre") return { ...hours, raw, holidays };
-  const only = hours.seasons.length === 1 && !hours.seasons[0]!.from ? hours.seasons[0]! : null;
+  const only =
+    hours.seasons.length === 1 && !hours.seasons[0]!.from ? hours.seasons[0]! : null;
   if (!only) return unread;
-  return { ...hours, raw, holidays, seasons: [{ ...only, from: WINTER_TO_NEXT, to: WINTER_FROM_PREV }] };
+  return {
+    ...hours,
+    raw,
+    holidays,
+    seasons: [{ ...only, from: WINTER_TO_NEXT, to: WINTER_FROM_PREV }],
+  };
 }
 
 export const vienna: Adapter = {
@@ -65,20 +78,42 @@ export const vienna: Adapter = {
   },
   parse(raw) {
     const features = (
-      JSON.parse(raw.data!) as { features: { geometry: { coordinates: number[] }; properties: Props }[] }
+      JSON.parse(raw.data!) as {
+        features: { geometry: { coordinates: number[] }; properties: Props }[];
+      }
     ).features;
     expectColumns(
       features.map((f) => f.properties as unknown as Record<string, unknown>),
-      ["WC_ID", "STRASSE", "ORTSANGABE", "AKTIV_TXT", "OEFFNUNGSZEIT", "EINSCHRAENKUNGEN", "PERSONALBETREUUNG", "KATEGORIE", "AUSSTATTUNG", "ABTEILUNG"],
+      [
+        "WC_ID",
+        "STRASSE",
+        "ORTSANGABE",
+        "AKTIV_TXT",
+        "OEFFNUNGSZEIT",
+        "EINSCHRAENKUNGEN",
+        "PERSONALBETREUUNG",
+        "KATEGORIE",
+        "AUSSTATTUNG",
+        "ABTEILUNG",
+      ],
     );
     const toilets: Toilet[] = features.map(({ geometry, properties: p }) => {
       const [lon, lat] = geometry.coordinates as [number, number];
-      const parts = (p.KATEGORIE ?? "").toLowerCase().split(";").map((s) => s.trim().replace(/\s*\d+$/, ""));
-      const urinalOnly = parts.length > 0 && parts.every((s) => s === "pissoir" || s === "pissior");
+      const parts = (p.KATEGORIE ?? "")
+        .toLowerCase()
+        .split(";")
+        .map((s) => s.trim().replace(/\s*\d+$/, ""));
+      const urinalOnly =
+        parts.length > 0 && parts.every((s) => s === "pissoir" || s === "pissior");
       const staff = p.PERSONALBETREUUNG ?? "";
       const paid = /^(?:nein|ja) - ([\d,]+) €$/.exec(staff);
       const free = /^(?:nein|ja) - gratis$/.test(staff) ? true : paid ? false : null;
-      const kind: ToiletKind = p.ABTEILUNG === "Wr. Linien" ? "station" : p.ABTEILUNG === "MA 45" ? "park" : "street";
+      const kind: ToiletKind =
+        p.ABTEILUNG === "Wr. Linien"
+          ? "station"
+          : p.ABTEILUNG === "MA 45"
+            ? "park"
+            : "street";
       return {
         id: p.WC_ID,
         from: "list",

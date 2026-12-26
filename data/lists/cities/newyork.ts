@@ -37,7 +37,8 @@ export function newYorkHours(raw: string | null, open: string | null): Hours {
   }
   const hours = readHours(raw, "en");
   // A season the list names without saying when cannot be read.
-  if (open === "Seasonal" && hours.read === "read") return { ...hours, read: "unread", seasons: [] };
+  if (open === "Seasonal" && hours.read === "read")
+    return { ...hours, read: "unread", seasons: [] };
   return hours;
 }
 
@@ -73,7 +74,8 @@ export const newyork: Adapter = {
     url: "https://data.cityofnewyork.us/City-Government/Public-Restrooms/i7jb-7jku",
     licence: "NYC Open Data Terms of Use (Local Law 11 of 2012, section 23-502)",
     licenceUrl: "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/",
-    credit: "Public Restrooms, NYC Open Data, City of New York. Hours and places are shown as the list gives them.",
+    credit:
+      "Public Restrooms, NYC Open Data, City of New York. Hours and places are shown as the list gives them.",
     report: "https://portal.311.nyc.gov/",
   },
   async fetch(get) {
@@ -103,7 +105,8 @@ export const newyork: Adapter = {
       const note = r.additional_notes ?? "";
       const staffOnly = /maintenance staff only/i.test(note);
       const working = r.status === "Operational" && r.open !== "Future" && !staffOnly;
-      const website = typeof r.website === "string" ? r.website : (r.website?.url ?? null);
+      const website =
+        typeof r.website === "string" ? r.website : (r.website?.url ?? null);
       const access = /key is needed/i.test(note) ? "ask" : "public";
       toilets.push({
         id: idFor("nyc", r.facility_name, lon, lat, taken),
@@ -114,7 +117,13 @@ export const newyork: Adapter = {
         lat,
         kind: KINDS[r.location_type ?? ""] ?? "other",
         working,
-        note: working ? null : staffOnly ? "Maintenance staff only" : r.open === "Future" ? "Planned" : (r.status ?? null),
+        note: working
+          ? null
+          : staffOnly
+            ? "Maintenance staff only"
+            : r.open === "Future"
+              ? "Planned"
+              : (r.status ?? null),
         hours: newYorkHours(r.hours_of_operation ?? null, r.open ?? null),
         access,
         urinalOnly: false,

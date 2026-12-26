@@ -5,7 +5,8 @@ import { readHours } from "../hours.ts";
 
 const WFS =
   "https://gdi.berlin.de/services/wfs/toiletten?service=WFS&version=2.0.0&request=GetFeature&typeNames=toiletten:toiletten&outputFormat=application/json&srsName=EPSG:4326";
-const RECORD = "https://gdi.berlin.de/geonetwork/srv/api/records/d2c21f9d-3bdf-44d5-bc6e-5edf4b305fbe";
+const RECORD =
+  "https://gdi.berlin.de/geonetwork/srv/api/records/d2c21f9d-3bdf-44d5-bc6e-5edf4b305fbe";
 
 /**
  * The list's own description (Oeffentliche_Toiletten.pdf, gdi.berlin.de) names the groups:
@@ -27,7 +28,11 @@ const KINDS: Record<string, ToiletKind> = {
   Forsten: "park",
   Veranstaltungstoilette: "other",
 };
-const ASK = new Set(["Kooperationstoilette", "Gastronomie/Einzelhandel", "Veranstaltungstoilette"]);
+const ASK = new Set([
+  "Kooperationstoilette",
+  "Gastronomie/Einzelhandel",
+  "Veranstaltungstoilette",
+]);
 
 interface Props {
   fid: number;
@@ -51,21 +56,39 @@ export const berlin: Adapter = {
     url: "https://daten.berlin.de/datensaetze/offentliche-toiletten-wfs-ad2c0c24",
     licence: "Datenlizenz Deutschland Zero 2.0",
     licenceUrl: "https://www.govdata.de/dl-de/zero-2-0",
-    credit: "Öffentliche Toiletten, Land Berlin (Datenlizenz Deutschland Zero 2.0), gdi.berlin.de.",
-    report: "https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/infrastruktur/oeffentliche-toiletten/",
+    credit:
+      "Öffentliche Toiletten, Land Berlin (Datenlizenz Deutschland Zero 2.0), gdi.berlin.de.",
+    report:
+      "https://www.berlin.de/sen/uvk/mobilitaet-und-verkehr/infrastruktur/oeffentliche-toiletten/",
   },
   async fetch(get) {
     return { data: await get(WFS), meta: await get(RECORD) };
   },
   parse(raw) {
     const features = (
-      JSON.parse(raw.data!) as { features: { geometry: { coordinates: number[] }; properties: Props }[] }
+      JSON.parse(raw.data!) as {
+        features: { geometry: { coordinates: number[] }; properties: Props }[];
+      }
     ).features;
     expectColumns(
       features.map((f) => f.properties as unknown as Record<string, unknown>),
-      ["fid", "standort", "kategorie", "betreiber", "modelltyp", "oeffnungszeiten", "nutzungsentgelt", "barrierefrei", "wickeltisch", "raucherlokal"],
+      [
+        "fid",
+        "standort",
+        "kategorie",
+        "betreiber",
+        "modelltyp",
+        "oeffnungszeiten",
+        "nutzungsentgelt",
+        "barrierefrei",
+        "wickeltisch",
+        "raucherlokal",
+      ],
     );
-    const revision = /"#text": "(\d{4}-\d\d-\d\d)"\s*\}\s*\},?\s*"gmd:dateType":\s*\{[^}]*\{[^}]*"@codeListValue": "revision"/s.exec(raw.meta!);
+    const revision =
+      /"#text": "(\d{4}-\d\d-\d\d)"\s*\}\s*\},?\s*"gmd:dateType":\s*\{[^}]*\{[^}]*"@codeListValue": "revision"/s.exec(
+        raw.meta!,
+      );
     const toilets: Toilet[] = features.map(({ geometry, properties: p }) => {
       const [lon, lat] = geometry.coordinates as [number, number];
       const category = p.kategorie ?? "";
@@ -74,7 +97,10 @@ export const berlin: Adapter = {
       return {
         id: `berlin-${p.fid}`,
         from: "list",
-        name: category === "Kooperationstoilette" && p.betreiber ? `${p.betreiber}, ${p.standort}` : p.standort,
+        name:
+          category === "Kooperationstoilette" && p.betreiber
+            ? `${p.betreiber}, ${p.standort}`
+            : p.standort,
         where: p.standort,
         lon,
         lat,

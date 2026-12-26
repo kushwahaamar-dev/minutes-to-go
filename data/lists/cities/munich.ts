@@ -38,7 +38,8 @@ export const munich: Adapter = {
     url: "https://opendata.muenchen.de/dataset/wc_finder",
     licence: "Datenlizenz Deutschland Namensnennung 2.0",
     licenceUrl: "https://www.govdata.de/dl-de/by-2-0",
-    credit: "Datenquelle: Landeshauptstadt München, WC-Standorte (Datenlizenz Deutschland Namensnennung 2.0).",
+    credit:
+      "Datenquelle: Landeshauptstadt München, WC-Standorte (Datenlizenz Deutschland Namensnennung 2.0).",
     report: "https://opendata.muenchen.de/dataset/wc_finder",
   },
   async fetch(get) {
@@ -46,22 +47,45 @@ export const munich: Adapter = {
   },
   parse(raw) {
     const features = (
-      JSON.parse(raw.data!) as { features: { id: string; geometry: { coordinates: number[] }; properties: Props }[] }
+      JSON.parse(raw.data!) as {
+        features: {
+          id: string;
+          geometry: { coordinates: number[] };
+          properties: Props;
+        }[];
+      }
     ).features.filter((f) => !f.properties.stadt || f.properties.stadt === "München");
     expectColumns(
       features.map((f) => f.properties as unknown as Record<string, unknown>),
-      ["name", "kategorie", "strasse", "oeffnungszeiten", "preis", "zustand", "wickeln", "din_18040_1", "erzeugt_bearbeitet"],
+      [
+        "name",
+        "kategorie",
+        "strasse",
+        "oeffnungszeiten",
+        "preis",
+        "zustand",
+        "wickeln",
+        "din_18040_1",
+        "erzeugt_bearbeitet",
+      ],
     );
     const sites = new Map<string, { first: (typeof features)[number]; rooms: Props[] }>();
     for (const f of features) {
       const [lon, lat] = f.geometry.coordinates as [number, number];
-      const key = [lon.toFixed(4), lat.toFixed(4), f.properties.oeffnungszeiten, f.properties.preis].join("|");
+      const key = [
+        lon.toFixed(4),
+        lat.toFixed(4),
+        f.properties.oeffnungszeiten,
+        f.properties.preis,
+      ].join("|");
       const site = sites.get(key);
       if (site) site.rooms.push(f.properties);
       else sites.set(key, { first: f, rooms: [f.properties] });
     }
     const toilets: Toilet[] = [...sites.values()].map(({ first, rooms }) => {
-      const p = (rooms.find((r) => !/^(?:männlich|weiblich)$/.test(r.kategorie ?? "")) ?? first.properties);
+      const p =
+        rooms.find((r) => !/^(?:männlich|weiblich)$/.test(r.kategorie ?? "")) ??
+        first.properties;
       const [lon, lat] = first.geometry.coordinates as [number, number];
       const broken = rooms.every((r) => r.zustand === "defekt oder nicht zugänglich");
       const edits = rooms
@@ -69,10 +93,16 @@ export const munich: Adapter = {
         .filter((s) => /^\d\d\.\d\d\.\d{4}$/.test(s))
         .map(isoDate)
         .sort();
-      const accessible = rooms.some((r) => r.din_18040_1 === 1 || /barrierefrei/.test(r.kategorie ?? ""));
+      const accessible = rooms.some(
+        (r) => r.din_18040_1 === 1 || /barrierefrei/.test(r.kategorie ?? ""),
+      );
       const notAccessible = rooms.some((r) => r.din_18040_1 === 0);
       const address = [p.strasse, p.hausnr].filter(Boolean).join(" ");
-      const baby = rooms.some((r) => r.wickeln === 1) ? true : rooms.some((r) => r.wickeln === 0) ? false : null;
+      const baby = rooms.some((r) => r.wickeln === 1)
+        ? true
+        : rooms.some((r) => r.wickeln === 0)
+          ? false
+          : null;
       return {
         id: `munich-${first.id}`,
         from: "list",

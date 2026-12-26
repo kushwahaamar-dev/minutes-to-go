@@ -18,7 +18,13 @@ export function expectColumns(rows: Record<string, unknown>[], columns: string[]
 export const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 /** Ids from the source where it has them; otherwise name and place, numbered when they repeat. */
-export function idFor(prefix: string, name: string, lon: number, lat: number, taken: Set<string>): string {
+export function idFor(
+  prefix: string,
+  name: string,
+  lon: number,
+  lat: number,
+  taken: Set<string>,
+): string {
   const slug = name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")

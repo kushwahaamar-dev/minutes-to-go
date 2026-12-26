@@ -72,7 +72,7 @@ const LANGS: Record<HoursLang, { days: string[][]; months: string[][] }> = {
     months: [
       ["januar", "jänner", "jan"],
       ["februar", "feb"],
-      ["märz", "maerz", "mär", "mrz"],
+      ["märz", "maerz", "mär", "mrz", "mar"],
       ["april", "apr"],
       ["mai"],
       ["juni", "jun"],
@@ -118,6 +118,7 @@ const DAY_GROUPS: Record<HoursLang, [string, number[]][]> = {
   en: [
     ["everyday", EVERY_DAY],
     ["every day", EVERY_DAY],
+    ["all days", EVERY_DAY],
     ["daily", EVERY_DAY],
     ["weekdays", [0, 1, 2, 3, 4]],
     ["weekends", [5, 6]],
@@ -133,13 +134,7 @@ const DAY_GROUPS: Record<HoursLang, [string, number[]][]> = {
     ["täglich", EVERY_DAY],
     ["taeglich", EVERY_DAY],
     ["wochentags", [0, 1, 2, 3, 4]],
-    ["samstags", [5]],
-    ["sonntags", [6]],
-    ["montags", [0]],
-    ["dienstags", [1]],
-    ["mittwochs", [2]],
-    ["donnerstags", [3]],
-    ["freitags", [4]],
+    ["tgl", EVERY_DAY],
     ["wochenende", [5, 6]],
     ["we", [5, 6]],
   ],
@@ -149,14 +144,15 @@ const DAY_GROUPS: Record<HoursLang, [string, number[]][]> = {
   ],
 };
 
-const HOLIDAY = /(?:feiertage?|feiertags|public holidays?|bank holidays?|holidays?|jours? fériés?|feestdagen)/;
+const HOLIDAY =
+  /(?:feiertage?|feiertags|ft|fenstertag|public holidays?|bank holidays?|holidays?|jours? fériés?|feestdagen)/;
 const CLOSED = /(?:closed|geschlossen|gesperrt|fermé|ferme|gesloten)/;
 const ALL_DAY =
   /(?:24\s*\/\s*24\s*h?|24\s*h\s*\/\s*24|24\s*\/\s*7|7\s*j\s*\/\s*7|24\s*(?:h|hours?|stunden|uur)(?![\p{L}\d])|rund um die uhr|durchgehend|ganztägig|ganztaegig|all day|round the clock|day and night|tag und nacht)/u;
 const SEASON_NAME = /(?:frühling|herbst|sommer|winter|spring|fall|summer|autumn)/;
 /** Words that change nothing about the hours. */
 const FILLER =
-  /(?:uhr|open|opens|opening|hours|from|and|on|at|et|und|en|en|de|du|des|le|les|ouvert|geöffnet|geöffnet|von|um|ganzjährig|ganzjaehrig|all year|year round|öffnungszeiten|horaires|openingstijden|et|ca)/;
+  /(?:uhr|open|opens|opening|hours|from|and|on|at|et|und|en|de|du|des|le|les|ouvert|geöffnet|von|um|ganzjährig|ganzjaehrig|all year|year round|öffnungszeiten|horaires|openingstijden)/;
 
 const word = (alt: string, flags = "uy") =>
   new RegExp(`(?<![\\p{L}\\d])(?:${alt})(?![\\p{L}\\d])`, flags);
@@ -170,7 +166,7 @@ function altOf(words: string[][]): string {
 }
 
 const TIME = String.raw`(?:(\d{1,2})(?:[:.h]\s?(\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?(?:\s?(?:uhr|h|u)(?![\p{L}\d]))?|(noon|midnight|mitternacht|midi|minuit))`;
-const SEP = String.raw`\s*(?:-|to|until|till|bis|à|au|tot|t/m|\/)\s*`;
+const SEP = String.raw`\s*(?:-|to|until|till|bis|à|au|tot|t/m)\s*`;
 const RANGE = new RegExp(`${TIME}${SEP}${TIME}`, "uy");
 const LONE_TIME = new RegExp(TIME, "uy");
 
@@ -186,7 +182,12 @@ type Token =
   | { t: "season" }
   | { t: "bad"; why: string };
 
-function clock(h: string | undefined, m: string | undefined, ap: string | undefined, w: string | undefined) {
+function clock(
+  h: string | undefined,
+  m: string | undefined,
+  ap: string | undefined,
+  w: string | undefined,
+) {
   if (w) return w === "noon" || w === "midi" ? 720 : 0;
   let hour = Number(h);
   const min = m === undefined ? 0 : Number(m);
@@ -200,7 +201,9 @@ function clock(h: string | undefined, m: string | undefined, ap: string | undefi
 
 function tokenize(text: string, lang: HoursLang): Token[] {
   const tab = LANGS[lang];
-  const dayWord = word(altOf(tab.days) + "|" + altOf(tab.days.map((d) => d.map((x) => x + "s"))));
+  const dayWord = word(
+    altOf(tab.days) + "|" + altOf(tab.days.map((d) => d.map((x) => x + "s"))),
+  );
   const groupWords = DAY_GROUPS[lang];
   const groupRe = word(
     groupWords
@@ -209,7 +212,10 @@ function tokenize(text: string, lang: HoursLang): Token[] {
       .map((w) => w.replace(/[/.]/g, "\\$&"))
       .join("|"),
   );
-  const monthWord = word(altOf(tab.months) + "\\.?");
+  const monthWord = new RegExp(
+    `(?<![\\p{L}\\d])(?:${altOf(tab.months)})\\.?(?![\\p{L}\\d])`,
+    "uy",
+  );
   const dayOf = (w: string): number => {
     const bare = w.replace(/\.$/, "");
     for (let i = 0; i < 7; i++) {
@@ -222,7 +228,7 @@ function tokenize(text: string, lang: HoursLang): Token[] {
     return tab.months.findIndex((m) => m.includes(bare));
   };
   const tokens: Token[] = [];
-  const reAll = new RegExp(ALL_DAY.source, "uy");
+  const reAll = word(ALL_DAY.source);
   const reHoliday = word(HOLIDAY.source);
   const reClosed = word(CLOSED.source);
   const reWinter = word("wintersperre");
@@ -234,7 +240,7 @@ function tokenize(text: string, lang: HoursLang): Token[] {
   const reNum = /\d+(?:[:.]\d+)*/uy;
   const rangeOfDays = (a: number, b: number): number[] => {
     const out = [a];
-    for (let d = a; d !== b; ) {
+    for (let d = a; d !== b;) {
       d = (d + 1) % 7;
       out.push(d);
     }
@@ -252,10 +258,17 @@ function tokenize(text: string, lang: HoursLang): Token[] {
       continue;
     }
     if ((m = try_(RANGE))) {
-      const a = clock(m[1], m[2], m[3], m[4]);
+      let a = clock(m[1], m[2], m[3], m[4]);
       let b = clock(m[5], m[6], m[7], m[8]);
-      // "9am-5" style: a bare end hour takes the meridiem of the end only when written.
+      // "4:00-10:00pm": a start without am or pm takes the end's, unless that lands after it.
+      if (a !== null && b !== null && !m[3] && !m[4] && m[7]) {
+        const same = clock(m[1], m[2], m[7], undefined);
+        a = same !== null && same < b ? same : clock(m[1], m[2], "am", undefined);
+      }
+      const bare = !/[:.hu]|am|pm|noon|midnight|mitternacht|midi|minuit/.test(m[0]);
       if (a === null || b === null) tokens.push({ t: "bad", why: `time ${m[0]}` });
+      else if (b < a && (bare || b > 600))
+        tokens.push({ t: "bad", why: `night ${m[0]}` });
       else {
         if (b <= a) b += 1440;
         tokens.push({ t: "range", a, b });
@@ -309,13 +322,16 @@ function tokenize(text: string, lang: HoursLang): Token[] {
     if ((m = try_(monthWord))) {
       const a = monthOf(m[0]);
       i += m[0].length;
-      const tail = new RegExp(`\\s*(?:-|to|bis|à|au|through)\\s*(${monthWord.source})`, "uy");
+      const tail = new RegExp(
+        `\\s*(?:-|to|bis|à|au|through)\\s*(${monthWord.source})`,
+        "uy",
+      );
       tail.lastIndex = i;
       const r = tail.exec(text);
       const months: number[] = [a];
       if (r) {
         const b = monthOf(r[1]!);
-        for (let k = a; k !== b; ) {
+        for (let k = a; k !== b;) {
           k = (k + 1) % 12;
           months.push(k);
         }
@@ -384,7 +400,13 @@ function group(tokens: Token[]): Group[] | string {
     used = false;
   };
   const contentAfter = (k: number) =>
-    tokens.slice(k + 1).some((x) => x.t === "range" || x.t === "all" || x.t === "days" || x.t === "closed");
+    tokens
+      .slice(k + 1)
+      .some(
+        (x) => x.t === "range" || x.t === "all" || x.t === "days" || x.t === "closed",
+      );
+  const timesAfter = (k: number) =>
+    tokens.slice(k + 1).some((x) => x.t === "range" || x.t === "all");
   for (let k = 0; k < tokens.length; k++) {
     const t = tokens[k]!;
     if (t.t === "bad") return t.why;
@@ -412,8 +434,13 @@ function group(tokens: Token[]): Group[] | string {
       closureNext = true;
     } else {
       underMonths = true;
-      if (pendingSeason && (t.t === "range" || t.t === "all")) return "season without months";
-      if (t.t === "days" || t.t === "ph") {
+      if (pendingSeason && (t.t === "range" || t.t === "all"))
+        return "season without months";
+      if (t.t === "days" && g.times.length > 0 && g.days.length === 0 && !timesAfter(k)) {
+        // "6:00am-8:00pm Daily": the days belong to the hours before them.
+        g.days = t.days;
+        g.every = t.every;
+      } else if (t.t === "days" || t.t === "ph") {
         if (g.times.length > 0 || g.closed) flush();
         else if (g.every && t.t === "days") return "daily and then days";
         if (t.t === "ph") g.ph = true;
@@ -460,13 +487,20 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
   const none: Hours = { raw: null, read: "none", seasons: [], holidays: null };
   if (raw === null || raw === undefined || raw.trim() === "") return none;
   const unread: Hours = { raw, read: "unread", seasons: [], holidays: null };
-  const text = raw.toLowerCase().replace(/[\u00a0\r\t]/g, " ").replace(/[–—−‑]/g, "-");
+  const text = raw
+    .toLowerCase()
+    .replace(/[\u00a0\r\t]/g, " ")
+    .replace(/[–—−‑]/g, "-");
   const groups = group(tokenize(text, lang));
   if (typeof groups === "string" || groups.length === 0) return unread;
 
   // One cell per month and weekday. A second rule for the same cell must agree.
-  const cell: (Interval[] | null)[][] = Array.from({ length: 12 }, () => Array(7).fill(null));
-  const ex: (Interval[] | null)[][] = Array.from({ length: 12 }, () => Array(7).fill(null));
+  const cell: (Interval[] | null)[][] = Array.from({ length: 12 }, () =>
+    Array(7).fill(null),
+  );
+  const ex: (Interval[] | null)[][] = Array.from({ length: 12 }, () =>
+    Array(7).fill(null),
+  );
   let holidays: Hours["holidays"] = null;
   let later = false;
   for (const g of groups) {
@@ -506,21 +540,33 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
     seasons.push({ week: week(0), outside });
     return { raw, read: "read", seasons, holidays };
   }
-  const start = liveMonths.find((m) => !live((m + 11) % 12) || sig((m + 11) % 12) !== sig(m));
+  const start = liveMonths.find(
+    (m) => !live((m + 11) % 12) || sig((m + 11) % 12) !== sig(m),
+  );
   if (start === undefined) {
     seasons.push({ week: week(0), outside });
     return { raw, read: "read", seasons, holidays };
   }
-  for (let n = 0; n < 12; ) {
+  for (let n = 0; n < 12;) {
     const m = (start + n) % 12;
     if (!live(m)) {
       n++;
       continue;
     }
     let len = 1;
-    while (n + len < 12 && live((start + n + len) % 12) && sig((start + n + len) % 12) === sig(m)) len++;
+    while (
+      n + len < 12 &&
+      live((start + n + len) % 12) &&
+      sig((start + n + len) % 12) === sig(m)
+    )
+      len++;
     const last = (start + n + len - 1) % 12;
-    seasons.push({ from: `${mm(m)}-01`, to: `${mm(last)}-${LAST_DAY[last]}`, week: week(m), outside });
+    seasons.push({
+      from: `${mm(m)}-01`,
+      to: `${mm(last)}-${LAST_DAY[last]}`,
+      week: week(m),
+      outside,
+    });
     n += len;
   }
   return { raw, read: "read", seasons, holidays };
