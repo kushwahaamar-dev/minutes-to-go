@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import { dayNumber, holidayOn } from "../hours/index.ts";
 import { useSpeech } from "../words/context.ts";
-import { dayLabel } from "../words/index.ts";
+import { dateLabel, dayLabel } from "../words/index.ts";
 
 interface DaysProps {
   city: string;
@@ -53,7 +53,7 @@ export function Days(p: DaysProps) {
                 aria-current={d === p.date ? "date" : undefined}
                 onClick={() => p.onPick(d, null)}
               >
-                <span class="fact">{name ? `${name}, ${dayLabel(d)}` : dayLabel(d)}</span>
+                <span>{name ? `${name}, ${dateLabel(d)}` : dateLabel(d)}</span>
                 {holiday && <small>{holiday}</small>}
               </button>
               <span class="parts" role="group" aria-label={dayLabel(d)}>

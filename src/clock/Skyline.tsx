@@ -29,6 +29,17 @@ export const snap = (minute: number) =>
 /** "12 am" stays as it is, and on 24 hours the ticks are 0, 6, 12, 18 and 24. */
 const tick = (time: string, hour: number) => (/m$/.test(time) ? time : String(hour));
 
+/** Where larger text makes the hours run into each other, only every other one stays. */
+function hideCrowded(labels: HTMLElement[]) {
+  const boxes = () => labels.map((l) => l.getBoundingClientRect());
+  const crowded = (keep: number[]) =>
+    keep.some((k, n) => n > 0 && boxes()[keep[n - 1]!]!.right + 6 > boxes()[k]!.left);
+  const all = labels.map((_, i) => i);
+  const keep = [all, [0, 2, 4], [0, 4]].find((set) => !crowded(set)) ?? [0, 4];
+  for (const [i, l] of labels.entries())
+    l.style.visibility = keep.includes(i) ? "visible" : "hidden";
+}
+
 /** The clock: drag sideways or tap anywhere on it, or use the keys. */
 export function Skyline(p: SkyProps) {
   const { w, f } = useSpeech();
@@ -60,8 +71,12 @@ export function Skyline(p: SkyProps) {
       });
       grid.current = drawn.grid;
       setUnit(drawn.unit);
-      for (const [i, label] of [...ticks.current!.children].entries())
-        (label as HTMLElement).style.left = `${xOf(drawn.grid, i * 360) / dpr}px`;
+      const labels = [...ticks.current!.children] as HTMLElement[];
+      for (const [i, label] of labels.entries()) {
+        label.style.left = `${xOf(drawn.grid, i * 360) / dpr}px`;
+        label.style.visibility = "visible";
+      }
+      hideCrowded(labels);
     };
     paint();
     const observer = new ResizeObserver(paint);

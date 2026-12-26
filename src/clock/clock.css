@@ -59,7 +59,7 @@
   position: relative;
   height: 1.25em;
   font-family: var(--plain);
-  font-size: 0.75rem;
+  font-size: calc(var(--t-small) * 0.9);
   color: var(--mute);
 }
 
@@ -82,7 +82,7 @@
 
 .clock .unit {
   padding-inline: var(--bleed, var(--s4));
-  font-size: 0.6875rem;
+  font-size: calc(var(--t-small) * 0.85);
   line-height: 1.2;
 }
 
@@ -121,6 +121,13 @@
   border-top-color: currentColor;
   border-bottom-width: 0;
   vertical-align: middle;
+}
+
+@media (forced-colors: active) {
+  .clock .choose::after {
+    forced-color-adjust: none;
+    border-top-color: ButtonText;
+  }
 }
 
 @media (max-width: 380px) {
@@ -185,6 +192,7 @@
   justify-content: center;
   align-items: flex-start;
   text-align: left;
+  font-family: var(--plain);
   font-size: var(--t-small);
   cursor: pointer;
 }
