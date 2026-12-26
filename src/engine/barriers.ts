@@ -13,8 +13,11 @@ export class Barriers {
   private readonly closed: boolean[] = [];
   /** Per line, per chunk of edges: minx, miny, maxx, maxy. */
   private readonly boxes: Int32Array[] = [];
+  private readonly touch: number;
 
-  constructor(ground: Ground[], roads: Polylines) {
+  /** `touch`, in map units: a street that ends this close to a road is taken to be on it. */
+  constructor(ground: Ground[], roads: Polylines, touch: number) {
+    this.touch = touch;
     for (const g of ground) {
       if (g.kind !== "water") continue;
       for (const ring of g.rings) {
@@ -66,13 +69,15 @@ export class Barriers {
     return this.xs.length === 0;
   }
 
-  /** Whether the straight walk from one point to another crosses any of them. */
+  /** Whether the straight walk from one point to another crosses any of them, or ends on a road. */
   crosses(ax: number, ay: number, bx: number, by: number): boolean {
-    const minx = Math.min(ax, bx);
-    const maxx = Math.max(ax, bx);
-    const miny = Math.min(ay, by);
-    const maxy = Math.max(ay, by);
     for (let r = 0; r < this.xs.length; r++) {
+      // a walk that ends on a road, such as a path mapped as starting on a ramp, is across it
+      const slack = this.closed[r]! ? 0 : this.touch;
+      const minx = Math.min(ax, bx) - slack;
+      const maxx = Math.max(ax, bx) + slack;
+      const miny = Math.min(ay, by) - slack;
+      const maxy = Math.max(ay, by) + slack;
       const box = this.boxes[r]!;
       const x = this.xs[r]!;
       const y = this.ys[r]!;
@@ -90,11 +95,30 @@ export class Barriers {
         for (let i = from; i < Math.min(edges, from + CHUNK); i++) {
           const j = i + 1 === n ? 0 : i + 1;
           if (intersect(ax, ay, bx, by, x[i]!, y[i]!, x[j]!, y[j]!)) return true;
+          if (slack > 0 && near(bx, by, x[i]!, y[i]!, x[j]!, y[j]!, slack)) return true;
         }
       }
     }
     return false;
   }
+}
+
+/** Whether the point is within `d` of the segment c to d. */
+function near(
+  px: number,
+  py: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+  reach: number,
+): boolean {
+  const qx = dx - cx;
+  const qy = dy - cy;
+  const len2 = qx * qx + qy * qy;
+  const t =
+    len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - cx) * qx + (py - cy) * qy) / len2));
+  return Math.hypot(px - (cx + t * qx), py - (cy + t * qy)) <= reach;
 }
 
 /**

@@ -19,7 +19,7 @@ function circle(n: number, r: number): Int32Array {
 }
 
 test("a walk across a large ring crosses it, wherever the crossing edge is", () => {
-  const water = new Barriers([{ kind: "water", rings: [circle(200, 10_000)] }], none);
+  const water = new Barriers([{ kind: "water", rings: [circle(200, 10_000)] }], none, 0);
   for (let a = 0; a < 360; a += 7) {
     const rad = (a * Math.PI) / 180;
     const out = [Math.cos(rad) * 10_100, Math.sin(rad) * 10_100] as const;
@@ -37,6 +37,7 @@ test("land is not water, and touching the shore does not count", () => {
       { kind: "water", rings: [Int32Array.from([0, 0, 100, 0, 100, 100, 0, 100])] },
     ],
     none,
+    0,
   );
   expect(water.crosses(-50, 50, -10, 50)).toBe(false);
   expect(water.crosses(-50, 50, 0, 50)).toBe(false);
@@ -48,7 +49,7 @@ test("a road is an open line: its two ends are not joined, and a long one is fou
   const x = Int32Array.from({ length: n }, (_, i) => i * 10);
   const y = Int32Array.from({ length: n }, (_, i) => (i % 2) * 4);
   const road: Polylines = { first: Uint32Array.from([0, n]), x, y };
-  const barriers = new Barriers([], road);
+  const barriers = new Barriers([], road, 0);
   expect(barriers.empty).toBe(false);
   for (const at of [5, 345, 985]) expect(barriers.crosses(at, -20, at, 20)).toBe(true);
   // beyond either end, where a closing edge would run back from the last point to the first
@@ -62,7 +63,30 @@ test("a road shaped like a U has an open mouth", () => {
     x: Int32Array.from([0, 0, 100, 100]),
     y: Int32Array.from([0, 100, 100, 0]),
   };
-  const barriers = new Barriers([], u);
+  const barriers = new Barriers([], u, 0);
   expect(barriers.crosses(50, 90, 50, 120)).toBe(true);
   expect(barriers.crosses(50, -10, 50, 10)).toBe(false);
+});
+
+test("a walk that ends within a few units of a road counts as reaching across it", () => {
+  const road: Polylines = {
+    first: Uint32Array.from([0, 2]),
+    x: Int32Array.from([0, 1000]),
+    y: Int32Array.from([0, 0]),
+  };
+  const barriers = new Barriers([], road, 5);
+  expect(barriers.crosses(500, 100, 500, 3)).toBe(true);
+  expect(barriers.crosses(500, 100, 500, 6)).toBe(false);
+  // a walk that comes in alongside the road and stops next to it
+  expect(barriers.crosses(100, 40, 400, 4)).toBe(true);
+  expect(barriers.crosses(500, 100, 500, 0)).toBe(true);
+  // the toilet itself may stand next to the road: only the far end is extended
+  expect(barriers.crosses(500, 3, 500, 100)).toBe(false);
+  // and the shore of water is not extended
+  const lake = new Barriers(
+    [{ kind: "water", rings: [Int32Array.from([0, 0, 100, 0, 100, 100, 0, 100])] }],
+    none,
+    5,
+  );
+  expect(lake.crosses(-50, 50, -2, 50)).toBe(false);
 });

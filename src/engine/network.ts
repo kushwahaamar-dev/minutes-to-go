@@ -2,6 +2,8 @@ import type { CityList, Lines, Network, Streets, Toilet } from "../core/types.ts
 import { metresPerUnit, project } from "./geo.ts";
 import { Barriers } from "./barriers.ts";
 
+/** A street that ends this close to a road cars only is taken to be on it. */
+const TOUCH_METRES = 3;
 /** A toilet is joined to a street at most this far away. */
 export const SNAP_METRES = 60;
 /** An OpenStreetMap toilet this close to one on the city's list is the same toilet. */
@@ -142,7 +144,7 @@ export function buildNetwork(streets: Streets, list: CityList): Network {
   });
 
   const reach = SNAP_METRES / scale;
-  const barriers = new Barriers(streets.ground, streets.barriers);
+  const barriers = new Barriers(streets.ground, streets.barriers, TOUCH_METRES / scale);
   const hits = candidates(lines, tx, ty, reach);
   const chosen = new Array<Hit | undefined>(n);
   for (const [t, list] of hits) {
