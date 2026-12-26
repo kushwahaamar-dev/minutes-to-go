@@ -57,10 +57,26 @@
   outline-offset: 2px;
 }
 
-.sheet-bar .btn {
+.sheet-buttons {
   grid-area: close;
+  display: flex;
+  gap: var(--s2);
+}
+
+.sheet-bar .btn {
   min-height: 44px;
   cursor: pointer;
+}
+
+/* Lowered, the sheet is its bar, and the clock under it is in reach. */
+.sheet[data-low] .sheet-body {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .sheet-bar .lowering {
+    display: none;
+  }
 }
 
 .sheet-body {

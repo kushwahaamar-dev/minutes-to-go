@@ -399,6 +399,11 @@ export function Frame() {
             kind={sheet}
             title={titles[sheet ?? ""] ?? ""}
             closeLabel={sheet === "toilet" && s.corner ? w.app.back : w.app.close}
+            lowering={
+              sheet === "corner" || sheet === "toilet"
+                ? { lower: w.app.lower, raise: w.app.raise }
+                : undefined
+            }
             onClose={store.closeSheet}
             boxRef={sheetBox}
           >

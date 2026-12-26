@@ -1,5 +1,5 @@
 import type { ComponentChildren, Ref } from "preact";
-import { useEffect, useId, useRef } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
 import "./sheet.css";
 
 export interface SheetProps {
@@ -7,6 +7,8 @@ export interface SheetProps {
   kind: string | null;
   title: string;
   closeLabel: string;
+  /** On a phone the sheet covers the clock. With this, a button lowers it to its bar and raises it again. */
+  lowering?: { lower: string; raise: string } | undefined;
   onClose(): void;
   /** The element, for whoever needs to know how far it reaches into the map. */
   boxRef: Ref<HTMLElement>;
@@ -26,6 +28,8 @@ export function Sheet(p: SheetProps) {
   const close = useRef(p.onClose);
   close.current = p.onClose;
   const open = p.kind !== null;
+  const [low, setLow] = useState(false);
+  useEffect(() => setLow(false), [p.kind]);
   // Read while rendering: by the time effects run, a child may already have taken focus.
   if (open && opener.current === null) opener.current = document.activeElement;
 
@@ -69,6 +73,7 @@ export function Sheet(p: SheetProps) {
         else if (outer) outer.current = el;
       }}
       hidden={!open}
+      data-low={low || undefined}
       role="dialog"
       aria-modal="false"
       aria-labelledby={id}
@@ -106,9 +111,21 @@ export function Sheet(p: SheetProps) {
         <h2 id={id} ref={heading} tabIndex={-1}>
           {p.title}
         </h2>
-        <button class="btn" type="button" onClick={p.onClose}>
-          {p.closeLabel}
-        </button>
+        <div class="sheet-buttons">
+          {p.lowering && (
+            <button
+              class="btn lowering"
+              type="button"
+              aria-expanded={!low}
+              onClick={() => setLow(!low)}
+            >
+              {low ? p.lowering.raise : p.lowering.lower}
+            </button>
+          )}
+          <button class="btn" type="button" onClick={p.onClose}>
+            {p.closeLabel}
+          </button>
+        </div>
       </div>
       <div class="sheet-body">{p.children}</div>
     </div>

@@ -4,6 +4,9 @@ export const app = {
   find: "Find a place",
   close: "Close",
   back: "Back",
+  /** Lowers a sheet to its bar so that the clock under it can be moved, and raises it again. */
+  lower: "Clock",
+  raise: "Details",
   skip: "Read the figures as text",
   /** Items of the menu. */
   pages: {
