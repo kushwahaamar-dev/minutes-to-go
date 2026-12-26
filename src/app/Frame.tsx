@@ -261,6 +261,7 @@ export function Frame() {
           <div class="figures">
             <Count
               reach={s.reach}
+              day={s.day}
               listed={listed.length}
               date={s.date}
               minute={s.minute}
@@ -326,6 +327,10 @@ export function Frame() {
             follow={s.follow}
             dates={dates}
             dark={s.dark}
+            city={s.city}
+            cityName={cityName(s.city)}
+            listed={listed.length}
+            reach={s.reach}
             sun={s.sun}
             cornerDay={s.here?.day ?? null}
             onMinute={store.setMinute}

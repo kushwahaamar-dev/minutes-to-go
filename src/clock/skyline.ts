@@ -1,19 +1,22 @@
 import type { Day } from "../core/types.ts";
-import { darkness, type Sun } from "../light/index.ts";
-import { paletteAt, type Palette } from "../look/index.ts";
+import type { Change } from "./changes.ts";
+import type { Inks } from "./inks.ts";
 
 /** The flag on the time line says the time. */
 export interface Flag {
   text: string;
   font: string;
+  /** 1 at the usual text size, 2 at 200 percent. */
+  scale: number;
 }
 
 export interface Drawing {
   day: Day | null;
-  sun: Sun;
   minute: number;
   cornerDay: Uint8Array | null;
-  palette: Palette;
+  /** The night the clocks go forward: the hour that does not exist is left empty. */
+  change: Change | null;
+  inks: Inks;
   flag: Flag;
 }
 
@@ -74,11 +77,19 @@ export function unitFor(most: number, rows: number) {
 export const xOf = (grid: Grid, minute: number) =>
   grid.left + (minute / 1440) * (grid.right - grid.left);
 
+/** What the picture says, so that the page can say it too. */
+export interface Drawn {
+  grid: Grid;
+  /** How many toilets one square stands for. */
+  unit: number;
+}
+
 /**
  * The day of the city: squares of ink for the toilets listed as open in each quarter hour,
  * empty ones above them for those whose hours are not known, on the paper of that hour.
+ * The square that the count only part fills is framed, filled from the bottom.
  */
-export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing): Grid {
+export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing): Drawn {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -87,19 +98,22 @@ export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing): Grid {
     canvas.height = h;
   }
   const g = canvas.getContext("2d")!;
-  const p = d.palette;
+  const k = d.inks;
   const grid = dayGrid(w, dpr);
   const { pitch, gap, columns } = grid;
   const square = pitch - gap;
-  const flagH = Math.round(17 * dpr);
-  const strip = d.cornerDay ? Math.round(6 * dpr) : 0;
+  const wide = pitch * columns;
+  const flagH = Math.round(17 * dpr * d.flag.scale);
+  const strip = d.cornerDay ? Math.round(7 * dpr) : 0;
   const base = h - (strip ? strip + Math.round(3 * dpr) : 0);
+  const rows = Math.floor((base - flagH) / pitch) - 1;
+  let unit = 1;
 
   // the paper of each quarter hour, sunset and sunrise included
   for (let q = 0; q < QUARTERS; q++) {
-    g.fillStyle = paletteAt(darkness(q * 15 + 7.5, d.sun)).ground;
-    const from = q === 0 ? 0 : grid.left + q * pitch * columns;
-    const to = q === QUARTERS - 1 ? w : grid.left + (q + 1) * pitch * columns;
+    g.fillStyle = k.paper(q * 15 + 7.5);
+    const from = q === 0 ? 0 : grid.left + q * wide;
+    const to = q === QUARTERS - 1 ? w : grid.left + (q + 1) * wide;
     g.fillRect(from, 0, to - from, base);
   }
 
@@ -107,64 +121,78 @@ export function drawSkyline(canvas: HTMLCanvasElement, d: Drawing): Grid {
     const { open, unsure } = d.day;
     let most = 1;
     for (let q = 0; q < QUARTERS; q++) most = Math.max(most, open[q]! + unsure[q]!);
-    const unit = unitFor(most, Math.floor((base - flagH) / pitch));
+    unit = unitFor(most, rows);
     const line = Math.max(1, Math.floor(dpr / 1.5));
+    const frame = (x: number, y: number) => {
+      g.strokeStyle = k.hollow;
+      g.lineWidth = line;
+      g.strokeRect(x + line / 2, y + line / 2, square - line, square - line);
+    };
     for (let c = 0; c < QUARTERS * columns; c++) {
       const q = Math.floor(c / columns);
+      if (d.change?.kind === "forward" && inGap(q * 15, d.change)) continue;
       const x = grid.left + c * pitch;
       const lit = open[q]! / unit;
       const whole = Math.floor(lit);
-      g.fillStyle = p.lit;
+      g.fillStyle = k.ink;
       for (let r = 0; r < whole; r++)
         g.fillRect(x, base - (r + 1) * pitch + gap, square, square);
-      const part = lit > whole ? Math.max(1, Math.round((lit - whole) * square)) : 0;
-      if (part) g.fillRect(x, base - whole * pitch - part, square, part);
-      g.strokeStyle = p.unsure;
-      g.lineWidth = line;
-      const top = Math.round(lit + unsure[q]! / unit);
-      for (let r = Math.ceil(lit); r < top; r++)
-        g.strokeRect(
-          x + line / 2,
-          base - (r + 1) * pitch + gap + line / 2,
-          square - line,
-          square - line,
-        );
+      if (lit > whole) {
+        const part = Math.max(1, Math.round((lit - whole) * square));
+        frame(x, base - (whole + 1) * pitch + gap);
+        g.fillRect(x, base - whole * pitch - part, square, part);
+      }
+      const first = Math.ceil(lit);
+      const empty = unsure[q]! > 0 ? Math.max(1, Math.round(unsure[q]! / unit)) : 0;
+      for (let r = first; r < first + empty; r++) frame(x, base - (r + 1) * pitch + gap);
     }
   }
 
-  g.fillStyle = p.ink;
+  if (d.change?.kind === "forward") {
+    const from = xOf(grid, d.change.from);
+    const to = xOf(grid, d.change.to);
+    g.save();
+    g.beginPath();
+    g.rect(from, 0, to - from, base);
+    g.clip();
+    g.strokeStyle = k.hollow;
+    g.lineWidth = Math.max(1, Math.round(dpr));
+    const step = Math.round(7 * dpr);
+    for (let x = from - base; x < to; x += step) {
+      g.beginPath();
+      g.moveTo(x, base);
+      g.lineTo(x + base, 0);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  g.fillStyle = k.ink;
   g.fillRect(0, base, w, Math.max(1, Math.round(dpr)));
 
   if (d.cornerDay) {
     const top = h - strip;
     for (let q = 0; q < QUARTERS; q++) {
       const v = d.cornerDay[q]!;
-      if (!v) continue;
-      const a = grid.left + q * pitch * columns;
-      const wide = pitch * columns;
-      g.fillStyle = p.ink;
-      if (v === 2) g.fillRect(a, top, wide, strip);
-      else if (q % 2 === 0)
-        g.fillRect(
-          a,
-          top + Math.round(strip / 3),
-          wide,
-          Math.max(1, Math.round(strip / 3)),
-        );
+      if (v === 2 || (v === 1 && q % 2 === 0))
+        g.fillRect(grid.left + q * wide, top, wide, strip);
     }
   }
 
-  const line = Math.max(2, Math.round(2 * dpr));
+  const line = Math.max(2, Math.round(1.5 * dpr));
   const x = Math.round(xOf(grid, d.minute) - line / 2);
-  g.fillStyle = p.accent;
+  g.fillStyle = k.accent;
   g.fillRect(x, 0, line, base);
   g.font = d.flag.font;
   g.textBaseline = "middle";
   const pad = Math.round(5 * dpr);
   const flagW = Math.ceil(g.measureText(d.flag.text).width) + pad * 2;
-  const flagX = x + flagW > w ? x + line - flagW : x;
+  const flagX = Math.min(Math.max(0, x + flagW > w ? x + line - flagW : x), w - flagW);
   g.fillRect(flagX, 0, flagW, flagH);
-  g.fillStyle = p.onAccent;
+  g.fillStyle = k.onAccent;
   g.fillText(d.flag.text, flagX + pad, flagH / 2 + dpr * 0.5);
-  return grid;
+  return { grid, unit };
 }
+
+const inGap = (minute: number, change: Change) =>
+  minute >= change.from && minute < change.to;
