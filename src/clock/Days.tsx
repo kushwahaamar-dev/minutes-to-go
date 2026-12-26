@@ -19,7 +19,7 @@ export function Days(p: DaysProps) {
   const box = useRef<HTMLElement>(null);
   const holidays = p.dates.map((d) => {
     const name = holidayOn(p.city, dayNumber(d));
-    return name && w.clock.holidayName(name);
+    return name === null ? null : w.clock.holidayName(name);
   });
   const named = p.dates.flatMap((d, i) =>
     holidays[i] ? [w.clock.holidayOn(f.dayShort(d), holidays[i]!)] : [],

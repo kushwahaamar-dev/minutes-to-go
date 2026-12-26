@@ -149,7 +149,7 @@ export function ToiletCard(p: ToiletProps) {
           <h3>{t.second.title}</h3>
           <p>
             {t.second.checked(f, check.date)} {t.second.verdicts[check.verdict]}.{" "}
-            {check.words}
+            {t.second.note(check.words)}
           </p>
           {/^https?:/.test(check.source) && (
             <p>

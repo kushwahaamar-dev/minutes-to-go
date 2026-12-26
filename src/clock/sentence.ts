@@ -26,7 +26,7 @@ export function daySentence(
       ? w.forward(f, change.from, change.to)
       : w.back(f, change.from, change.to)
     : null;
-  return [day.holiday ? w.holiday(day.holiday) : null, main, note]
+  return [day.holiday ? w.holiday(w.holidayName(day.holiday)) : null, main, note]
     .filter(Boolean)
     .join(" ");
 }

@@ -3,7 +3,7 @@ import { pages, type Page } from "../../scripts/pages.ts";
 import { languageLinks, sitemap } from "../../src/know/index.ts";
 import { CITIES } from "./helpers.ts";
 
-const LANGS = ["en", "fr", "de", "es"] as const;
+const LANGS = ["en", "fr", "de", "es", "it"] as const;
 
 describe("every page in every language", () => {
   let all: Page[] = [];

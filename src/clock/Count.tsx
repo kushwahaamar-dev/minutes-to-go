@@ -28,10 +28,15 @@ export function Count(p: CountProps) {
   const { w, f } = useSpeech();
   const open = openAt(p);
   const { metres } = p.reach ?? {};
-  const share = f.percent(metres && metres.all > 0 ? metres.open / metres.all : 0);
+  // A language that has no word before the share starts its sentence with it.
+  const startsSentence = w.clock.shareFrom === "";
+  const share = f.percent(
+    metres && metres.all > 0 ? metres.open / metres.all : 0,
+    startsSentence,
+  );
   const time = f.time(p.minute);
   const spoken = useSettled(
-    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${w.clock.atTime(time)}. ${w.clock.shareFrom} ${share} ${w.clock.shareRest(p.minutes)}`,
+    `${f.number(open)} ${w.clock.countRest(f, open, p.listed)} ${w.clock.atTime(time)}. ${[w.clock.shareFrom, share, w.clock.shareRest(p.minutes)].filter(Boolean).join(" ")}`,
   );
   // The widest form it can take: the hour moves and the text beside the figure never needs more room than this.
   const text = (n: number, at: string, percent: string) => (
@@ -40,7 +45,8 @@ export function Count(p: CountProps) {
         {w.clock.countRest(f, n, p.listed)} <b>{w.clock.atTime(at)}</b>.
       </span>{" "}
       <span class="how-much">
-        {w.clock.shareFrom} <b class="reach">{percent}</b> {w.clock.shareRest(p.minutes)}
+        {w.clock.shareFrom && `${w.clock.shareFrom} `}
+        <b class="reach">{percent}</b> {w.clock.shareRest(p.minutes)}
       </span>
     </>
   );
@@ -69,7 +75,7 @@ export function Count(p: CountProps) {
         <span class="words" aria-hidden="true">
           <span class="live">{text(open, time, share)}</span>
           <span class="ghost" aria-hidden="true">
-            {text(p.listed, f.time(22 * 60 + 45), f.percent(0.005))}
+            {text(p.listed, f.time(22 * 60 + 45), f.percent(0.005, startsSentence))}
           </span>
         </span>
       </p>

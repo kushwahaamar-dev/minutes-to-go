@@ -39,7 +39,6 @@ export const clock = {
   closeDays: "Close",
   /** A square of the calendar, read out: the day, then its holiday if it has one. */
   square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
-  /** The line under the calendar, one for each holiday in the two weeks. */
   /** The name of a public holiday as the code has it, in English. A language gives the names it has and leaves the rest as they are. */
   holidayName: (name: string) => name,
   holidayOn: (day: string, name: string) => `${day}: ${name}.`,

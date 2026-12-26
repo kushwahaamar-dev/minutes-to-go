@@ -326,6 +326,14 @@ button.figure {
   border-top: 1px solid var(--quiet);
 }
 
+/* Italian needs about a fifth more room for the same three lines. */
+@media (min-width: 381px) and (max-width: 430px) {
+  :lang(it) .legend {
+    gap: 0 10px;
+    font-size: 0.66rem;
+  }
+}
+
 @media (max-width: 380px) {
   .legend {
     gap: 0 6px;

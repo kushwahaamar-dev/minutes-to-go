@@ -3,6 +3,7 @@ import { units as en } from "./en/units.ts";
 import { de } from "./de/units.ts";
 import { es } from "./es/units.ts";
 import { fr } from "./fr/units.ts";
+import { it } from "./it/units.ts";
 
 /** Figures, times, distances and plurals, said the way the language, the city and the reader say them. */
 export interface Format {
@@ -39,7 +40,7 @@ export interface Format {
 /** Every form Intl.PluralRules can name; `other` is always needed. */
 export type Forms = { other: string } & Partial<Record<Intl.LDMLPluralRule, string>>;
 
-const UNITS = { en, fr, de, es } as const;
+const UNITS = { en, fr, de, es, it } as const;
 
 const AMERICAN = new Set(["newyork", "sanfrancisco"]);
 const AUSTRALIAN = new Set(["brisbane"]);
@@ -69,11 +70,15 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const words = UNITS[lang];
   const twelve = lang === "en" && TWELVE_HOUR.has(city);
   const imperial = region ? region.toUpperCase() === "US" : AMERICAN.has(city);
-  // French leaves 1097 ungrouped by default; the newspapers write 1 097.
+  // French and Italian leave out the separator in four-figure numbers by default; a newspaper writes "1 097" and "1.097".
+  const grouping = lang === "fr" ? "always" : lang === "it" ? true : undefined;
   const numbers = new Intl.NumberFormat(locale, {
-    useGrouping: (lang === "fr" ? "always" : "auto") as unknown as boolean,
+    useGrouping: grouping as unknown as boolean | undefined,
   });
-  const tenths = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const tenths = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+    useGrouping: grouping as unknown as boolean | undefined,
+  });
   const percents = new Intl.NumberFormat(locale, { style: "percent" });
   const rules = new Intl.PluralRules(locale);
   const at = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`);

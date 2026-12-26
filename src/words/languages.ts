@@ -3,6 +3,7 @@ import { en } from "./en/index.ts";
 import { status as de } from "./de/status.ts";
 import { status as es } from "./es/status.ts";
 import { status as fr } from "./fr/status.ts";
+import { status as it } from "./it/status.ts";
 import { overlay, type Translation } from "./translation.ts";
 
 export type Words = typeof en;
@@ -20,12 +21,13 @@ const FILES: Record<Exclude<Lang, "en">, () => Promise<{ words: Translation }>> 
   fr: () => import("./fr/index.ts"),
   de: () => import("./de/index.ts"),
   es: () => import("./es/index.ts"),
+  it: () => import("./it/index.ts"),
 };
 
-const STATUS: Record<Exclude<Lang, "en">, Status> = { fr, de, es };
+const STATUS: Record<Exclude<Lang, "en">, Status> = { fr, de, es, it };
 
 /** Every language the code knows, finished or not. */
-export const ALL_LANGUAGES: readonly Lang[] = ["en", "fr", "de", "es"];
+export const ALL_LANGUAGES: readonly Lang[] = ["en", "fr", "de", "es", "it"];
 
 /** The languages that are offered: English and each language whose status says finished. */
 export const LANGUAGES: Lang[] = ALL_LANGUAGES.filter(

@@ -24,6 +24,7 @@ describe("the cities the site is built from", () => {
 
   it("each have a page and a line in the sitemap, and nothing else has one", async () => {
     const all = await pages();
+    // Each page is made once for every language that is offered, under the same path.
     const paths = all.filter((p) => p.lang === "en").map((p) => p.path);
     expect(all).toHaveLength(paths.length * LANGUAGES.length);
     for (const c of on) expect(paths).toContain(`/${c.slug}`);
