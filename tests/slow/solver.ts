@@ -152,19 +152,29 @@ export function solve(town: Town): Answer {
       }
     }
   }
-  const crossesWater = (ax: number, ay: number, bx: number, by: number) =>
-    waterEdges.some(([cx, cy, dx, dy]) => {
-      // solve a + t (b - a) = c + u (d - c)
-      const r1 = bx - ax;
-      const r2 = by - ay;
-      const q1 = dx - cx;
-      const q2 = dy - cy;
-      const det = r1 * q2 - r2 * q1;
-      if (det === 0) return false;
-      const t = ((cx - ax) * q2 - (cy - ay) * q1) / det;
-      const u = ((cx - ax) * r2 - (cy - ay) * r1) / det;
-      return t > 0 && t < 1 && u > 0 && u < 1;
+  const roadEdges: [number, number, number, number][] = [];
+  for (let l = 0; l < s.barriers.first.length - 1; l++)
+    for (let k = s.barriers.first[l]!; k < s.barriers.first[l + 1]! - 1; k++) {
+      const [x0, y0] = pos(s.barriers.x[k]!, s.barriers.y[k]!);
+      const [x1, y1] = pos(s.barriers.x[k + 1]!, s.barriers.y[k + 1]!);
+      roadEdges.push([x0, y0, x1, y1]);
+    }
+  /** Whether a street that ends at the point is on a road cars only, or the walk to it crosses one. */
+  const blockedByRoad = (ax: number, ay: number, bx: number, by: number) =>
+    roadEdges.some(([x0, y0, x1, y1]) => {
+      const len2 = (x1 - x0) ** 2 + (y1 - y0) ** 2;
+      const u =
+        len2 === 0
+          ? 0
+          : Math.max(
+              0,
+              Math.min(1, ((bx - x0) * (x1 - x0) + (by - y0) * (y1 - y0)) / len2),
+            );
+      if (Math.hypot(bx - x0 - u * (x1 - x0), by - y0 - u * (y1 - y0)) <= 3) return true;
+      return segmentsCross(ax, ay, bx, by, x0, y0, x1, y1);
     });
+  const crossesWater = (ax: number, ay: number, bx: number, by: number) =>
+    waterEdges.some(([cx, cy, dx, dy]) => segmentsCross(ax, ay, bx, by, cx, cy, dx, dy));
 
   const onWaterEdge = (px: number, py: number) =>
     waterEdges.some(([x0, y0, x1, y1]) => {
@@ -219,7 +229,7 @@ export function solve(town: Town): Answer {
     for (const o of options) {
       if (o.d > 60) return null;
       if (onWaterEdge(o.px, o.py)) ambiguous = true;
-      if (!crossesWater(tx, ty, o.px, o.py))
+      if (!crossesWater(tx, ty, o.px, o.py) && !blockedByRoad(tx, ty, o.px, o.py))
         return { line: o.line, along: o.along, spur: o.d };
     }
     return null;
@@ -337,4 +347,26 @@ export function solve(town: Town): Answer {
     spurs: doors.map((d) => d?.spur ?? -1),
     ambiguous,
   };
+}
+
+/** Whether a to b properly crosses c to d: solve a + t (b - a) = c + u (d - c). */
+function segmentsCross(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): boolean {
+  const r1 = bx - ax;
+  const r2 = by - ay;
+  const q1 = dx - cx;
+  const q2 = dy - cy;
+  const det = r1 * q2 - r2 * q1;
+  if (det === 0) return false;
+  const t = ((cx - ax) * q2 - (cy - ay) * q1) / det;
+  const u = ((cx - ax) * r2 - (cy - ay) * r1) / det;
+  return t > 0 && t < 1 && u > 0 && u < 1;
 }

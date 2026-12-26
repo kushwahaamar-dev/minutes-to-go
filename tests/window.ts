@@ -41,6 +41,23 @@ export function windowOf(
     }
   }
   first.push(px.length);
+  const B = streets.barriers;
+  const bfirst = [0];
+  const bx: number[] = [];
+  const by: number[] = [];
+  for (let l = 0; l < B.first.length - 1; l++) {
+    const lo = B.first[l]!;
+    const hi = B.first[l + 1]!;
+    const near = (k: number) =>
+      Math.abs(B.x[k]! - centre[0]) <= 2 * half &&
+      Math.abs(B.y[k]! - centre[1]) <= 2 * half;
+    if (!Array.from({ length: hi - lo }, (_, k) => lo + k).some(near)) continue;
+    for (let k = lo; k < hi; k++) {
+      bx.push(B.x[k]!);
+      by.push(B.y[k]!);
+    }
+    bfirst.push(bx.length);
+  }
   const within = (t: Toilet) => {
     const [x, y] = project(t.lon, t.lat);
     return inside(x, y);
@@ -60,6 +77,11 @@ export function windowOf(
         y: Int32Array.from(py),
       },
       ground: streets.ground.filter((g) => g.kind === "water"),
+      barriers: {
+        first: Uint32Array.from(bfirst),
+        x: Int32Array.from(bx),
+        y: Int32Array.from(by),
+      },
       mapped: streets.mapped.filter(within),
     },
     list: { ...list, toilets: list.toilets.filter(within) },
