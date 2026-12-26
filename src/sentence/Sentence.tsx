@@ -28,11 +28,11 @@ export function Sentence(p: SentenceProps) {
   const { w, f } = useSpeech();
   return (
     <header class="sentence">
-      <div class="top">
-        <a class="wordmark" href="/">
-          <Mark />
-          {w.app.wordmark}
-        </a>
+      <a class="wordmark" href="/">
+        <Mark />
+        {w.app.wordmark}
+      </a>
+      <div class="tools">
         <button
           class="btn square"
           type="button"

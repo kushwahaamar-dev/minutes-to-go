@@ -1,4 +1,4 @@
-import type { CityList, Engine, Moment, Streets } from "../core/types.ts";
+import type { CityList, Engine, Lang, Moment, Streets } from "../core/types.ts";
 import { Superseded } from "../engine/index.ts";
 import { darkness, sunTimes } from "../light/index.ts";
 import { dayNumber, addDays } from "../hours/index.ts";
@@ -33,6 +33,7 @@ export interface Store {
   /** Takes over everything an address says, as the back button does. A city it leaves open stays as it is. */
   restore(address: Address): void;
   setPage(page: Page): void;
+  setLang(lang: Lang): void;
   /** Tries the city's files again after they failed. */
   retry(): void;
   setCity(city: string): void;
@@ -290,6 +291,8 @@ export function createStore(deps: Deps, first: State): Store {
       update({ status: "loading", error: null });
       void ensureCity();
     },
+
+    setLang: (lang) => update({ lang }),
 
     setPage(page) {
       update({ page, sheet: null });

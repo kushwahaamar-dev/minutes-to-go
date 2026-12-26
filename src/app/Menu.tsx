@@ -3,7 +3,7 @@ import { useSpeech } from "../words/context.ts";
 import { LANGUAGES } from "../words/index.ts";
 
 /** The pages, and the language. Links are plain links: the page follows them without loading again. */
-export function Menu(p: { lang: Lang; onLang(lang: Lang): void }) {
+export function Menu(p: { lang: Lang; onLang(lang: Lang): void; onShare(): void }) {
   const { w } = useSpeech();
   return (
     <nav class="menu">
@@ -18,6 +18,9 @@ export function Menu(p: { lang: Lang; onLang(lang: Lang): void }) {
           <a href="/how#missing">{w.app.pages.missing}</a>
         </li>
       </ul>
+      <button class="btn" type="button" onClick={p.onShare}>
+        {w.share.title}
+      </button>
       {LANGUAGES.length > 1 && (
         <label>
           {w.app.language}{" "}

@@ -167,7 +167,14 @@ export function Frame() {
           onLocate={goTo}
         />
       );
-    if (sheet === "menu") return <Menu lang={s.lang} onLang={() => undefined} />;
+    if (sheet === "menu")
+      return (
+        <Menu
+          lang={s.lang}
+          onLang={store.setLang}
+          onShare={() => store.openSheet("share")}
+        />
+      );
     if (sheet === "filters") return filtersBlock;
     if (sheet === "share")
       return (

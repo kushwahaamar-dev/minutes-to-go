@@ -1,4 +1,4 @@
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useSpeech } from "../words/context.ts";
 import type { FindProps } from "./props.ts";
 import { search } from "./search.ts";
@@ -7,12 +7,15 @@ import "./find.css";
 export function Find(p: FindProps) {
   const { w } = useSpeech();
   const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
   const found = useMemo(() => search(p.spots, text), [p.spots, text]);
   return (
     <div class="find">
       <label>
         <span class="visually-hidden">{w.find.label}</span>
         <input
+          ref={input}
           type="search"
           placeholder={w.find.label}
           autocomplete="off"

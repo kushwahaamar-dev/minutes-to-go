@@ -51,7 +51,7 @@ html:not([data-page="map"]) #plain {
   grid-area: head;
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
+  gap: var(--s1);
   padding: var(--s2) var(--s4) var(--s2);
 }
 
@@ -188,6 +188,10 @@ html:not([data-page="map"]) #plain {
     gap: var(--s3);
     align-items: flex-start;
     padding: var(--s2) var(--s5) var(--s3);
+  }
+
+  .frame:not([data-sheet=""]) .inline-filters {
+    display: none;
   }
 
   .sheet {
