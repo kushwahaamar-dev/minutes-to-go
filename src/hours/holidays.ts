@@ -128,6 +128,9 @@ export const CITIES: Record<string, CityRules> = {
   berlin: { zone: "Europe/Berlin", holidays: berlin },
   vienna: { zone: "Europe/Vienna", holidays: vienna },
   munich: { zone: "Europe/Berlin", holidays: munich },
+  // Hong Kong's list says "24 hours" for every working entry, which a holiday never changes,
+  // and its holidays follow the lunar calendar, which nothing here has checked.
+  hongkong: { zone: "Asia/Hong_Kong", holidays: () => [] },
 };
 
 export function cityRules(city: string): CityRules {
