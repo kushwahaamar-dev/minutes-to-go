@@ -92,9 +92,10 @@ def main():
         page.get_by_role("button", name="Today").click()
         assert page.locator(".days [role=radio]").count() == 14
         assert page.locator(".days [role=radiogroup]").count() == 1
+        hour = time_of(page)
         page.get_by_role("radio", name="Saturday 26 December").click()
         page.wait_for_timeout(300)
-        assert "d=2026-12-26" in page.url and time_of(page) == 14 * 60, page.url
+        assert "d=2026-12-26" in page.url and time_of(page) == hour, page.url
         assert page.locator(".days").count() == 0
         page.close()
 

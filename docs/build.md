@@ -78,7 +78,7 @@ Sheets (`src/corner/Sheet.tsx`) add a history entry when they open (`{sheet: tru
 
 ## The layout
 
-Phone: sentence, map (at least 54 percent of 740 px, 59 percent of 844 px), count and clock (at most 250 px), in a grid. Laptop (900 px and wider): map left, a 380 px column right, the house front 72 px along the bottom. The sheet is an overlay on a phone (at most half the height) and fills the rest of the column on a laptop. `Frame.tsx` measures how far the sheet reaches into the map and calls `map.setInsets`, so `fit` and `flyTo` aim at what can be seen. Labels keep off marks and are at most 12 on a phone, 18 on a laptop.
+Phone: sentence (two lines for every city and number of minutes; the metres stand in the list of choices), map (at least 54 percent of 740 px), count and clock (at most 250 px), in a grid. Laptop (900 px and wider): map left, a 380 px column right with the large figure on its own line and its two sentences under it, the clock along the bottom. A phone on its side (landscape and under 480 px high) takes the laptop's order in small: the column 250 to 330 px wide, the day 64 px high with its buttons beside it, sheets filling the column. On a phone held upright a sheet is an overlay at most half the height, and always covers the figure and the clock whole (`--lower`, measured in `Frame.tsx`, is the height of both; the sheet is at least that tall). A lowered corner or toilet sheet stands on top of them, so the day and the filters can be changed while the corner stays. The text beside the figure has a hidden copy of its widest form under it, so the map does not change its height while the hour moves (`tests/browser/layout.py` drags the hour through the day in four cities at 360 and 390 px). The day is chosen in a calendar of two rows of seven squares (`src/clock/Days.tsx`, a radio group); one press sets the day and keeps the hour. `Frame.tsx` measures how far the sheet reaches into the map and calls `map.setInsets`, so `fit` and `flyTo` aim at what can be seen. Labels keep off marks and are at most 12 on a phone, 18 on a laptop.
 
 ## Add a string
 
@@ -90,7 +90,7 @@ A new language is a new `src/words/<lang>/` folder with the same shape as `en`, 
 
 ## Tests
 
-`tests/app` (address, store, cities), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the two browser checks above.
+`tests/app` (address, store, cities), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the browser checks above, and `layout.py` (map height while the hour moves, two lines of sentence, sheets and the figure).
 
 ## The house front, /after-dark, shared pictures, previews and the mark
 

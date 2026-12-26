@@ -183,6 +183,7 @@
 
 /* The days: a small calendar above the row, two rows of seven squares. */
 .days {
+  max-width: 26rem;
   position: absolute;
   left: 0;
   right: 0;
@@ -408,8 +409,7 @@
 
   .legend {
     gap: 0 6px;
-    font-size: 0.625rem;
-    flex-wrap: nowrap;
+    font-size: 0.5875rem;
   }
 
   .legend span {
