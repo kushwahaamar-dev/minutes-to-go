@@ -117,10 +117,20 @@ export function paintOverlay(
   furniture: Furniture,
   theme: MapTheme,
 ) {
-  furniture.labels.paint(ctx, cam, theme);
   const { choice, marks } = furniture;
-  if (choice.path) way(ctx, cam, choice.path, theme);
   const placed = marks.place(theme, cam);
+  furniture.labels.paint(
+    ctx,
+    cam,
+    theme,
+    placed.map((p) => [
+      p.px - p.size / 2,
+      p.py - p.size / 2,
+      p.px + p.size / 2,
+      p.py + p.size / 2,
+    ]),
+  );
+  if (choice.path) way(ctx, cam, choice.path, theme);
   // Small ones first, and open ones last, so the marks that matter most are never covered.
   placed.reverse().sort((a, b) => Number(b.small) - Number(a.small));
   for (const p of placed) {

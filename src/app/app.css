@@ -49,6 +49,9 @@ html:not([data-page="map"]) #plain {
 
 .head {
   grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
   padding: var(--s2) var(--s4) var(--s2);
 }
 

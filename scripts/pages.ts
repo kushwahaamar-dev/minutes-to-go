@@ -88,16 +88,19 @@ export function pagesPlugin(): Plugin {
       handler: (html) =>
         stamp(html.replace("<!--@tokens-->", `<style>${cssText()}</style>`), all[0]!),
     },
-    generateBundle(_options, bundle) {
-      const index = bundle["index.html"];
-      if (index?.type !== "asset") return;
-      const template = String(index.source);
-      for (const p of all.slice(1))
-        this.emitFile({
-          type: "asset",
-          fileName: `${p.path.slice(1)}/index.html`,
-          source: stamp(template, p),
-        });
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const index = bundle["index.html"];
+        if (index?.type !== "asset") throw new Error("no index.html in the bundle");
+        const template = String(index.source);
+        for (const p of all.slice(1))
+          this.emitFile({
+            type: "asset",
+            fileName: `${p.path.slice(1)}/index.html`,
+            source: stamp(template, p),
+          });
+      },
     },
   };
 }

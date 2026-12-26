@@ -53,6 +53,7 @@ export function Dark(p: DarkProps) {
       }),
     [p.cities],
   );
+  useEffect(() => p.onNight(night), [night]);
   const hour = Math.floor(minute / 60);
   const clock = f.time(minute);
 

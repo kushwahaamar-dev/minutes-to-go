@@ -1,7 +1,7 @@
 import type { RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
-import { Clock } from "../clock/index.ts";
+import { Clock, Legend } from "../clock/index.ts";
 import { Corner, ToiletCard } from "../corner/index.ts";
 import { Dark } from "../dark/index.ts";
 import { Filters } from "../filters/index.ts";
@@ -79,6 +79,7 @@ export function Frame() {
   const store = useStoreActions();
   const s = useStore((state) => state);
   const [mapHandle, setMapHandle] = useState<CityMap | null>(null);
+  const [darkPageNight, setDarkPageNight] = useState(false);
   const [message, setMessage] = useState<"outside" | "denied" | "looking" | null>(null);
   const mapBox = useRef<HTMLDivElement>(null);
   const sheetBox = useRef<HTMLElement>(null);
@@ -93,7 +94,7 @@ export function Frame() {
       s.page === "map" && s.dark >= 0.5 ? "1" : "0";
     document.documentElement.dataset.page = s.page;
     document.documentElement.lang = s.lang;
-  }, [s.dark >= 0.5, s.page, s.lang]);
+  }, [s.dark >= 0.5, s.page, s.lang, darkPageNight]);
 
   const bounds = useMemo(() => (s.streets ? cityBounds(s.streets) : null), [s.streets]);
   const listed = useMemo(() => (s.network ? listedIndexes(s.network) : []), [s.network]);
@@ -116,7 +117,12 @@ export function Frame() {
     return (
       <SpeechContext.Provider value={t}>
         <Back />
-        <Dark cities={compare.lists} numbers={compare.numbers} date={s.today} />
+        <Dark
+          cities={compare.lists}
+          numbers={compare.numbers}
+          date={s.today}
+          onNight={setDarkPageNight}
+        />
       </SpeechContext.Provider>
     );
   if (s.page === "how")
@@ -240,6 +246,7 @@ export function Frame() {
               onFind={() => store.openSheet("find")}
               onMenu={() => store.openSheet("menu")}
             />
+            <Legend />
           </div>
           <div class="bottom">
             <Clock

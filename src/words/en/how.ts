@@ -5,9 +5,9 @@ export const how = {
   rules: {
     title: "What listed as open means",
     items: [
-      "A toilet is listed as open when the city's own list has it, working, for anyone to use, and its listed hours for that date and minute say it is open.",
+      "A toilet is listed as open when the city's own list has it, working, for anyone to use, and its listed hours for that date include that minute.",
       "Hours not known covers a toilet with no hours, with hours we cannot read, a café or front desk where you ask, a customers-only toilet and every toilet that is only on OpenStreetMap. On a public holiday it covers everything except toilets listed around the clock, unless the list itself says something about holidays.",
-      "Listed as shut means the listed hours say it is closed at that moment.",
+      "Listed as shut means the listed hours leave that moment out.",
       "Nothing is listed as open is the dark part of the map. It does not mean there is no toilet.",
     ],
   },

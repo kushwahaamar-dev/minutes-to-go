@@ -4,7 +4,7 @@ export const know = {
   city: {
     title: (name: string) => `Public toilets listed as open late in ${name}`,
     description: (name: string) =>
-      `How many of ${name}'s public toilets the city's own list gives as open at each hour of a weekday, and which are listed as open at night.`,
+      `How many of ${name}'s public toilets the city's own list lists as open at each hour of a weekday, and which are listed as open at night.`,
     heading: (name: string) => `Public toilets listed as open late in ${name}`,
     intro: (name: string, owner: string, listed: number, f: Format) =>
       `${name}'s own list, kept by ${owner}, has ${f.number(listed)} public toilets. This is what it says for a weekday.`,
@@ -21,9 +21,9 @@ export const know = {
     title:
       "Minutes to go: where you can be and still have a toilet listed as open nearby",
     description:
-      "Pick a city, a time and a walk of a few minutes. The streets within reach of a toilet that the city's own list gives as open are lit.",
+      "Pick a city, a time and a walk of a few minutes. The streets within reach of a toilet that the city's own list lists as open are lit.",
     heading: "Minutes to go",
-    text: "Pick a city, an hour and a walk of a few minutes. The streets within that walk of a toilet the city's own list gives as open are lit.",
+    text: "Pick a city, an hour and a walk of a few minutes. The streets within that walk of a toilet the city's own list lists as open are lit.",
     cities: "Cities",
   },
   afterDark: {

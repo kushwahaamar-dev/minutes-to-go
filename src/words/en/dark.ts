@@ -9,7 +9,7 @@ export const dark = {
   of: (f: Format, open: number, listed: number) =>
     `${f.count(open)} of ${f.number(listed)}`,
   streets: (percent: number) =>
-    `${percent}% of its streets are within ten minutes' walk of one`,
+    `${percent}% of its streets are within ten minutes' walk of one, on an ordinary Wednesday.`,
   nothing: "Nothing is listed as open",
   table: "The same figures as a table",
   columns: {

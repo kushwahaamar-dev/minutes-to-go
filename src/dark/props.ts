@@ -7,4 +7,6 @@ export interface DarkProps {
   numbers: Numbers | null;
   /** The date all cities are shown on. */
   date: string;
+  /** Tells the page when the clock passes into night, so that the page around it can follow. */
+  onNight(night: boolean): void;
 }

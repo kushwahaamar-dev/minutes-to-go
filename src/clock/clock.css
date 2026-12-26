@@ -66,3 +66,37 @@
     display: none;
   }
 }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.legend .line {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+}
+
+.legend .open {
+  border-top: 4px solid var(--lit);
+}
+
+.legend .unsure {
+  border-top: 2px dashed var(--unsure);
+}
+
+.legend .rest {
+  border-top: 1px solid var(--quiet);
+}

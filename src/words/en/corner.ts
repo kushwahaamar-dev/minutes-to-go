@@ -28,7 +28,7 @@ export const corner = {
 export const toilet = {
   openUntil: (until: string) => `Listed as open until ${until}.`,
   openAlways: "Listed as open around the clock.",
-  shutUntil: (at: string) => `Listed as shut. The list gives it as open from ${at}.`,
+  shutUntil: (at: string) => `Listed as shut. It is listed as open from ${at}.`,
   shut: "Listed as shut.",
   out: "Listed as out of order.",
   unsure: "The list gives no hours we can read for this moment.",
