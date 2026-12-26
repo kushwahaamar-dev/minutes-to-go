@@ -88,10 +88,13 @@ describe("the made-up district", () => {
   test("a bridge and a tunnel do not touch the street they cross", () => {
     expect(joint(150, 0)).toBe(-1);
     expect(joint(250, 0)).toBe(-1);
+    // a bridge that shares a node with the street under it is still not joined to it
+    expect(joint(50, 0)).toBe(-1);
+    expect(walk([50, -60], [50, 60])).toBeCloseTo(120, -1);
     // over the bridge is 120 m; going round is far more
     expect(walk([150, -60], [150, 60])).toBeCloseTo(120, -1);
     expect(walk([250, -60], [250, 60])).toBeCloseTo(120, -1);
-    const bridge = points().filter((p) => p.kind === "bridge");
+    const bridge = points().filter((p) => p.kind === "bridge" && p.x > 100);
     expect(bridge.length).toBeGreaterThan(0);
     expect(bridge.every((p) => Math.abs(p.x - 150) < 1.5)).toBe(true);
   });

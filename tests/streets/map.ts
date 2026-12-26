@@ -62,9 +62,26 @@ export function hand(): { source: Source; nodes: number } {
       [0, 450],
       [0, 500],
     ),
-    street("Rue Haute", [0, 0], [100, 0], [200, 0], [300, 0], [350, 0], [400, 0]),
-    street("Rue Sud", [0, -60], [100, -60], [150, -60], [200, -60], [250, -60]),
-    street("Rue Nord", [0, 60], [150, 60], [250, 60]),
+    street(
+      "Rue Haute",
+      [0, 0],
+      [50, 0],
+      [100, 0],
+      [200, 0],
+      [300, 0],
+      [350, 0],
+      [400, 0],
+    ),
+    street(
+      "Rue Sud",
+      [0, -60],
+      [50, -60],
+      [100, -60],
+      [150, -60],
+      [200, -60],
+      [250, -60],
+    ),
+    street("Rue Nord", [0, 60], [50, 60], [150, 60], [250, 60]),
 
     // a bridge over Rue Haute and a tunnel under it: no node is shared with the street
     way(
@@ -78,6 +95,14 @@ export function hand(): { source: Source; nodes: number } {
       [250, -60],
       [250, 0],
       [250, 60],
+    ),
+
+    // a bridge that shares a node with the street below it, which is a mapping mistake
+    way(
+      { highway: "footway", bridge: "yes", layer: "1", name: "Pont Faux" },
+      [50, -60],
+      [50, 0],
+      [50, 60],
     ),
 
     // the square, reached from four sides, the west side through Rue Haute
