@@ -233,7 +233,7 @@ def main():
         check(page.locator(".cities .missing").inner_text() == "Your city is not here", "no way out for a missing city")
         check(page.evaluate("document.querySelector('.cities').lastElementChild.className") == "missing", "the missing city is not last")
         page.locator(".cities .missing").click()
-        page.wait_for_selector(".how")
+        page.wait_for_selector(".prose")
         check(page.url.endswith("/how"), f"the missing link: {page.url}")
         page.context.close()
 

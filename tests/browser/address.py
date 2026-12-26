@@ -75,7 +75,7 @@ def main():
             assert page.url == before and page.locator(".sheet .corner").count() == 1, "the corner did not come back"
 
             page.goto(base + "/how")
-            page.wait_for_selector(".how")
+            page.wait_for_selector(".prose")
             assert page.locator("text=What listed as open means").count() == 1
             page.goto(base + "/after-dark")
             page.wait_for_selector(".dark")

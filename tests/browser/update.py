@@ -64,7 +64,7 @@ def main():
         # the page that is open still works, and so does a part of the app it has not fetched yet
         old.get_by_role("button", name="Menu").click()
         old.locator(".menu").get_by_role("link", name="How we know").click()
-        old.wait_for_selector(".how", timeout=10000)
+        old.wait_for_selector(".prose", timeout=10000)
         old.go_back()
         ready(old)
         old.select_option('select[aria-label="City"]', "berlin")
