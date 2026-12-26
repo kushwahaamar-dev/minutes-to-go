@@ -1,4 +1,4 @@
-"""Serves dist/ for a test and stops only the server it started."""
+"""Serves dist/ with the headers of vercel.json for a test, and stops only the server it started."""
 import socket, subprocess, sys, time
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,8 +11,8 @@ def preview(port: int):
     if not (ROOT / "dist/index.html").exists():
         sys.exit("run npm run build first")
     server = subprocess.Popen(
-        [str(ROOT / "node_modules/.bin/vite"), "preview", "--port", str(port), "--strictPort"],
-        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ["node", str(ROOT / "scripts/serve.ts"), str(port)],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
     )
     try:
         for _ in range(150):
