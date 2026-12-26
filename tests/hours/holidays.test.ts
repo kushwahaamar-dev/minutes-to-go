@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import fixtures from "../fixtures/holidays.json";
 import { dateOf, dayNumber, holidayOn } from "../../src/hours/index.ts";
+import { weekday } from "../../src/hours/dates.ts";
 
 /**
  * The fixtures were read on 2026-12-26 from the official calendars named in each entry's url:
@@ -37,8 +38,15 @@ describe("against the official calendars", () => {
         const official = Object.keys(src.dates).filter((d) => d.startsWith(String(year)));
         let ours = rule(city, year);
         // The federal calendar has no Election Day; it is a city holiday.
-        if (key === "us-federal")
-          ours = ours.filter((d) => holidayOn(city, dayNumber(d)) !== "Election Day");
+        // Kept out because the official list has none of them: the federal calendar has no
+        // Election Day and gives a weekend holiday only as its weekday, and the city of Vienna
+        // does not list the two Sundays, which are holidays by Austrian law.
+        const extra = new Set(["Election Day", "Easter Sunday", "Whit Sunday"]);
+        ours = ours.filter((d) => {
+          const day = dayNumber(d);
+          if (extra.has(holidayOn(city, day)!)) return false;
+          return key !== "us-federal" || weekday(day) < 5 || official.includes(d);
+        });
         expect(ours).toEqual(official.sort());
         expect(official.length).toBeGreaterThan(0);
       });

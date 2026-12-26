@@ -51,6 +51,8 @@ const KINDS: Record<string, ToiletKind> = {
   EDC: "other",
 };
 
+const NEEDS_KEY = /key is (?:needed|required)|accessible by key|security will grant/i;
+
 interface Row {
   facility_name: string;
   location_type?: string;
@@ -107,7 +109,7 @@ export const newyork: Adapter = {
       const working = r.status === "Operational" && r.open !== "Future" && !staffOnly;
       const website =
         typeof r.website === "string" ? r.website : (r.website?.url ?? null);
-      const access = /key is needed/i.test(note) ? "ask" : "public";
+      const access = NEEDS_KEY.test(note) ? "ask" : "public";
       toilets.push({
         id: idFor("nyc", r.facility_name, lon, lat, taken),
         from: "list",

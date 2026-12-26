@@ -8,14 +8,22 @@ const THU = 3;
 
 const easterBased = (year: number, offset: number): number => easter(year) + offset;
 
-/** Fixed-date holiday moved to the nearest weekday: Saturday to Friday, Sunday to Monday. */
-function observedUs(day: number): number {
+/**
+ * A fixed-date holiday is off on the day itself and, when that is a weekend, on the weekday
+ * the government gives instead (Saturday to Friday, Sunday to Monday). Both days count:
+ * the weekend day is still the holiday for anyone who keeps the hours.
+ */
+function fixedUs(y: number, month: number, dayOfMonth: number, name: string) {
+  const day = fixed(y, month, dayOfMonth);
   const wd = weekday(day);
-  return wd === 5 ? day - 1 : wd === 6 ? day + 1 : day;
+  const observed = wd === 5 ? day - 1 : wd === 6 ? day + 1 : day;
+  return observed === day
+    ? [[day, name] as [number, string]]
+    : [[day, name] as [number, string], [observed, name] as [number, string]];
 }
 
 const newYorkCity: Rule = (y) => [
-  [observedUs(fixed(y, 1, 1)), "New Year's Day"],
+  ...fixedUs(y, 1, 1, "New Year's Day"),
   // When 1 January is a Saturday the Friday before, in the previous year, is the day off.
   ...(weekday(fixed(y + 1, 1, 1)) === 5
     ? [[fixed(y, 12, 31), "New Year's Day"] as [number, string]]
@@ -23,13 +31,13 @@ const newYorkCity: Rule = (y) => [
   [nthWeekday(y, 1, MON, 3), "Martin Luther King Jr. Day"],
   [nthWeekday(y, 2, MON, 3), "Washington's Birthday"],
   [nthWeekday(y, 5, MON, -1), "Memorial Day"],
-  [observedUs(fixed(y, 6, 19)), "Juneteenth"],
-  [observedUs(fixed(y, 7, 4)), "Independence Day"],
+  ...fixedUs(y, 6, 19, "Juneteenth"),
+  ...fixedUs(y, 7, 4, "Independence Day"),
   [nthWeekday(y, 9, MON, 1), "Labor Day"],
   [nthWeekday(y, 10, MON, 2), "Columbus Day"],
-  [observedUs(fixed(y, 11, 11)), "Veterans Day"],
+  ...fixedUs(y, 11, 11, "Veterans Day"),
   [nthWeekday(y, 11, THU, 4), "Thanksgiving Day"],
-  [observedUs(fixed(y, 12, 25)), "Christmas Day"],
+  ...fixedUs(y, 12, 25, "Christmas Day"),
   // First Tuesday after the first Monday: a city holiday.
   [nthWeekday(y, 11, MON, 1) + 1, "Election Day"],
 ];
@@ -80,7 +88,7 @@ const germanyCommon = (y: number): [number, string][] => [
   [easterBased(y, 50), "Whit Monday"],
   [fixed(y, 10, 3), "German Unity Day"],
   [fixed(y, 12, 25), "Christmas Day"],
-  [fixed(y, 12, 26), "Boxing Day"],
+  [fixed(y, 12, 26), "Second Christmas Day"],
 ];
 
 const berlin: Rule = (y) => [
@@ -100,9 +108,11 @@ const munich: Rule = (y) => [
 const vienna: Rule = (y) => [
   [fixed(y, 1, 1), "New Year's Day"],
   [fixed(y, 1, 6), "Epiphany"],
+  [easterBased(y, 0), "Easter Sunday"],
   [easterBased(y, 1), "Easter Monday"],
   [fixed(y, 5, 1), "State Holiday"],
   [easterBased(y, 39), "Ascension Day"],
+  [easterBased(y, 49), "Whit Sunday"],
   [easterBased(y, 50), "Whit Monday"],
   [easterBased(y, 60), "Corpus Christi"],
   [fixed(y, 8, 15), "Assumption"],
