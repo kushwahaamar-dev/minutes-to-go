@@ -69,13 +69,6 @@
     "bbox": [11.22, 44.42, 11.44, 44.56],
     "sea": [12.5, 44.3]
   },
-  "amsterdam": {
-    "name": "Amsterdam",
-    "pbf": "netherlands",
-    "boundary": [271110],
-    "bbox": [4.72, 52.27, 5.08, 52.44],
-    "sea": [4.3, 52.4]
-  },
   "sanfrancisco": {
     "name": "San Francisco",
     "pbf": "norcal",
@@ -89,12 +82,6 @@
     "boundary": [4266321],
     "bbox": [174.61, -41.37, 174.9, -41.14],
     "sea": [174.84, -41.28]
-  },
-  "edmonton": {
-    "name": "Edmonton",
-    "pbf": "alberta",
-    "boundary": [2564500],
-    "bbox": [-113.72, 53.34, -113.27, 53.72]
   },
   "brisbane": {
     "name": "Brisbane",

@@ -60,15 +60,24 @@ export interface Expected {
   read: Hours["read"];
   cells: Cells;
   later: boolean;
+  /** The words name months for every rule and leave some out: the others are hours not known. */
+  rest: boolean;
   holidays: Hours["holidays"];
 }
 
 /** "Apr-Oct Mo-Fr 08:00-12:00,13:00-18:00; Sa 09:00-13:00 |later |ph=same", or unread, none, off. */
 export function expected(text: string): Expected {
   const [body = "", ...flags] = text.split("|").map((s) => s.trim());
-  const out: Expected = { read: "read", cells: cells(), later: false, holidays: null };
+  const out: Expected = {
+    read: "read",
+    cells: cells(),
+    later: false,
+    rest: false,
+    holidays: null,
+  };
   for (const f of flags) {
     if (f === "later") out.later = true;
+    if (f === "rest") out.rest = true;
     if (f.startsWith("ph=")) out.holidays = f.slice(3) as "same" | "shut";
   }
   if (body === "unread" || body === "none") return { ...out, read: body };

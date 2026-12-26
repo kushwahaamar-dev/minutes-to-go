@@ -33,9 +33,12 @@ test.each([...CASES, ...INVENTED])("%s: %j", (_lang, row, answer) => {
 
 test("the seasonal toilet runs from 15 May to 15 October, both days included", () => {
   const h = freiburgHours("10:00", "21:00", "15.05. - 15.10.");
-  expect(h.seasons).toHaveLength(1);
+  expect(h.seasons).toHaveLength(2);
   expect(h.seasons[0]!.from).toBe("05-15");
   expect(h.seasons[0]!.to).toBe("10-15");
+  // The list says nothing about 16 October to 14 May: not known, never shut.
+  expect(h.seasons[1]).toMatchObject({ from: "10-16", to: "05-14", outside: "unsure" });
+  expect(h.seasons[1]!.week.every((d) => d.length === 0)).toBe(true);
   expect(h.raw).toBe("10:00-21:00, 15.05. - 15.10.");
 });
 

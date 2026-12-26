@@ -18,9 +18,11 @@ test.each(CASES)("%s: %j", (lang, raw, answer) => {
   }
   expect(actual(got)).toEqual(want.cells);
   expect(got.holidays).toBe(want.holidays);
-  expect(got.seasons.every((s) => s.outside === (want.later ? "unsure" : "shut"))).toBe(
-    true,
-  );
+  const empty = (x: (typeof got.seasons)[number]) => x.week.every((d) => d.length === 0);
+  const unknown = got.seasons.filter((x) => empty(x) && x.outside === "unsure");
+  expect(unknown.length > 0 && !want.later).toBe(want.rest);
+  for (const x of got.seasons.filter((y) => !unknown.includes(y)))
+    expect(x.outside).toBe(want.later ? "unsure" : "shut");
 });
 
 test("nothing at all is none, not unread", () => {

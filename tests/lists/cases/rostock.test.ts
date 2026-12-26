@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { rostock, rostockHours } from "../../../data/lists/cities/rostock.ts";
 import { readHours } from "../../../data/lists/hours.ts";
+import { state } from "../../../src/hours/index.ts";
+import { list } from "../../helpers.ts";
 import { actual, expected } from "../notation.ts";
 import { CASES } from "./rostock.ts";
 
@@ -48,14 +50,23 @@ test("the sample parses: every entry is on the list, public, with hours as writt
   const summer = by("6ed566dc-1356-11e5-bcd7-0050569b7e95");
   expect(summer.name).toBe("Toilette (TC-Anlage)");
   expect(summer.hours.read).toBe("read");
-  expect(summer.hours.seasons).toHaveLength(1);
-  expect(summer.hours.seasons[0]!.from).toBe("06-01");
+  const live = (h: typeof summer.hours) =>
+    h.seasons.filter((x) => x.week.some((d) => d.length > 0));
+  expect(live(summer.hours)).toHaveLength(1);
+  expect(live(summer.hours)[0]!.from).toBe("06-01");
+  // The list says nothing about the other months: not known, never shut.
+  const rest = summer.hours.seasons.filter((x) => !live(summer.hours).includes(x));
+  expect(rest.length).toBeGreaterThan(0);
+  expect(rest.every((x) => x.outside === "unsure")).toBe(true);
+  const at = (date: string) => state(summer, { date, minute: 14 * 60 }, list("rostock"));
+  expect(at("2026-12-23")).toBe("unsure");
+  expect(at("2027-07-14")).toBe("open");
   expect(summer.stepFree).toBeNull();
   expect(summer.baby).toBe(false);
 
   const accessible = by("6f1c1078-1356-11e5-bcec-0050569b7e95");
   expect(accessible.stepFree).toBe(true);
-  expect(accessible.hours.seasons).toHaveLength(2);
+  expect(live(accessible.hours)).toHaveLength(2);
 
   expect(toilets.filter((t) => t.hours.read === "none")).toHaveLength(11);
   expect(toilets.filter((t) => t.hours.read === "unread")).toHaveLength(3);

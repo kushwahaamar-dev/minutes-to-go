@@ -4,6 +4,10 @@ One entry per list. "Read" is the day the licence text or terms page was opened.
 
 Every `lists/<city>.json` carries the licence, the link and the credit in its `list` block, so the app can show them from the data.
 
+## The 60 percent rule
+
+A list is taken only when at least 60 percent of the entries that could light a street have hours the reader can read. Those entries are the working ones that are open to anyone and are not a urinal only: partner cafés, customers-only toilets and urinals are left out of both numbers. `tests/lists/cities.test.ts` counts it for every city and prints the figure in the test name. A list that says its own hours "may vary", "may change" or are "subject to" something we cannot see is not read, in every city. Where a list gives hours for some months and says nothing about the rest of the year, the rest is hours not known, never shut.
+
 ## New York
 
 - List: Public Restrooms, NYC Parks, https://data.cityofnewyork.us/resource/i7jb-7jku
@@ -101,16 +105,6 @@ Every `lists/<city>.json` carries the licence, the link and the credit in its `l
 - Read: 2026-12-26
 - Decision: taken. Kept by the city itself. Caveat: 13 of the 34 entries are urinals (never counted), and 9 of the 21 other entries have hours the reader cannot take apart, so 12 of 21 real toilets are readable (57 percent). The list passes the 60 percent rule only when the urinals are counted as working entries with readable hours (25 of 34, 74 percent). Whoever owns the product decides whether that counts.
 
-## Amsterdam
-
-- List: Openbare toiletten, Maps Data, Gemeente Amsterdam, layer OPENBARE_TOILETTEN. https://maps.amsterdam.nl/openbare_toiletten/ , file https://maps.amsterdam.nl/open_geodata/geojson_lnglat.php?KAARTLAAG=OPENBARE_TOILETTEN&THEMA=openbare_toiletten
-- Licence: Gebruiksvoorwaarden Maps Data of the Gemeente Amsterdam. https://maps.amsterdam.nl/open_geodata/terms.php (third parties call it CC BY 4.0; the city's own page does not, so we cite the city's page).
-- Permission: "De Gemeente Amsterdam (hierna de Gemeente) verleent u hierbij een licentie voor het gebruiken en hergebruiken van de gedownloade dataset voor elk wettig doel. U mag de dataset zowel voor niet-commerciële als commerciële doeleinden gebruiken."
-- Credit: "Bron: Gemeente Amsterdam, Maps Data, Openbare toiletten (maps.amsterdam.nl)." The terms say "bronvermelding is niet verplicht, al wordt dat wel op prijs gesteld".
-- Conditions that bind us: do not give the impression that the Gemeente endorses our work; no city logo or emblem without written permission; whoever passes the dataset on, original or changed, must say that the original is free for everyone from the Gemeente under these terms (so lists/amsterdam.json carries that sentence); the Gemeente gives no guarantee and may change or withdraw the dataset at any time without notice.
-- Read: 2026-12-26
-- Decision: taken, marginal (see section c). The licence is clear. The list has no date of change; it is a live city register (an entry has a photo named IMG_20260521, so it was edited in May 2026).
-
 ## San Francisco
 
 - List: San Francisco Public Bathrooms and Water Fountains, DataSF, https://data.sf.gov/d/wfq4-upmv (Socrata resource `wfq4-upmv`)
@@ -130,16 +124,6 @@ Every `lists/<city>.json` carries the licence, the link and the credit in its `l
 - Credit: "Source: Wellington City Council, WCC Public Toilets (CC BY 4.0)."
 - Changed: the item's last-modified date (2026-09-25). The item says the data is "Updated Weekly" and "compiled and maintained from Council asset records, GIS datasets, field verification, and information supplied by operational teams", so it is a live register and the item date only says when the saved layer was last edited.
 - Read: 2026-12-26. The council's own public toilets page (wellington.govt.nz) answered 403 to automated requests and was not read.
-- Decision: taken.
-
-## Edmonton
-
-- List: Public Washrooms, City of Edmonton Open Data Portal, https://data.edmonton.ca/Facilities-and-Structures/Public-Washrooms/fw8s-c5qn (Socrata id `fw8s-c5qn`).
-- Licence: City of Edmonton Open Data Terms of Use, version 2.1, January 2016 (the portal shows "See Terms of Use"). https://www.edmonton.ca/sites/default/files/public-files/assets/Web-version2.1-OpenDataAgreement.pdf
-- Permission: "The City of Edmonton (the City) grants you a worldwide, royalty-free, non-exclusive licence to use, modify, and distribute the datasets in all current and future media and formats for any lawful purpose, including for commercial purposes."
-- Credit: none required ("you are not required to credit the City for each use"). We give "Public Washrooms, City of Edmonton Open Data, available under the City of Edmonton Open Data Terms of Use" with the link.
-- Conditions that bind us: anyone we give the data to must get a copy of or the URL of these terms and be bound by them "without introducing any further restrictions" (so `lists/edmonton.json` carries the URL in its credit line); no implying the City endorses us; no use of the City's logo; the data is "as is".
-- Read: 2026-12-26.
 - Decision: taken.
 
 ## Brisbane
@@ -189,7 +173,12 @@ These did not pass the brief's rule. Cities whose servers did not answer are mar
 - Melbourne, Helsinki, Adelaide, Barcelona: no opening hours in the list.
 - London from the Great British map: it was taken first and removed on 2026-12-26. Of 1,919 working entries 638 (33.2%) have readable hours, which is under the 60% the brief asks for, and it is the same reason Edinburgh and York were left out. The list is CC BY 4.0 and would be fine otherwise: https://www.toiletmap.org.uk/dataset.
 - Edinburgh and York from the Great British map: hours for about a quarter of entries.
-- Zurich: CC0 in the record, changed 2026-12-22, about 80 entries with hours in an `oeffnungsz` column. The city's download and WFS servers (www.ogd.stadt-zuerich.ch, www.stadt-zuerich.ch) timed out on every try on 2026-12-26, over IPv4 and IPv6. Not downloaded, so not taken. Worth trying again from another network.
+- Zurich: the record on data.stadt-zuerich.ch answers (CC0, changed 2026-12-22), but www.stadt-zuerich.ch and www.ogd.stadt-zuerich.ch, where the files are, did not answer within 40 seconds on any try on 2026-12-26. Not downloaded, so not taken. Not tried again.
+- Amsterdam: city terms that allow reuse and a live register, but only 21 of the 43 entries that could light a street have readable hours (49 percent). The other 67 of 110 entries are urinals only. The remaining 22 have hours that depend on weather, a paddling pool or a park's own hours. Taken first, then removed under the rule.
+- Edmonton: removed for two reasons. 20 of the 99 entries read as hours say "Hours may vary" (or "may vary on holidays"), and an entry whose list says its hours may vary is not read; that leaves 79 of 135 entries that could light a street (58.5 percent, and 56.4 percent of all 140 working entries). And the city's own map view still says "Accurate as of March 22, 2018", so nothing shows the hours are kept up.
+- Toronto, Park Washroom Facilities (Open Government Licence Toronto, refreshed daily, 356 entries, looked at 2026-12-26): its Status field is live (217 open, 4 under repair, 135 closed, 121 of them "Closed for the Season"), which handles the winter closing. But the hours are the problem: 173 entries say "9 a.m. to 10 p.m." and 113 of those are closed today, about 158 only say "View centre hours", "View outdoor rink hours" or similar, and 15 say "None". Of the 221 working entries only 66 (29.9 percent) have hours, so it fails the rule in winter. Worth a second look in May, when the closed-for-the-season entries open again.
+- Ottawa, Public Washrooms (maps.ottawa.ca, layer PublicWashrooms/0): 1,502 rows for city buildings, 186 flagged as having public toilets, and all 186 have an open and a close time for each weekday (40 have free-text special hours, 79 are seasonal with month names). The newest row edit is 2026-10-08. Left out because the licence could not be read: the item points to "Open Data Licence Version 2.0" on ottawa.ca, which answers automated requests with 403, and open.ottawa.ca renders its terms with script. Not worked around. This list would probably pass once someone reads the licence in a browser.
+- Hamburg, Öffentliche Toiletten: transparenz.hamburg.de, suche.transparenz.hamburg.de and api.hamburg.de did not answer within 25 seconds, so I could not open the record and cannot say whether it has a field for hours, how many are filled or when it last changed. A web search found only hamburg.de's own app of public toilets, which shows hours per toilet but is not a data record. Not taken.
 - Vancouver: the list has hours for 13 of 162 entries (8%). No "dawn to dusk" wording appears in it.
 - Seoul and Busan: the national standard file can be had without an account, and about 80 to 88% of the entries have readable hours, but the newest row in the whole country is dated 2020-06-04. Not a live register.
 - Sydney and the National Public Toilet Map: data.gov.au answered 503 and its catalogue 403, and the only reachable copy (NSW Spatial Services) says "Licence Not Specified". Brisbane Council's republication of the same list, under CC BY 4.0, is taken instead.

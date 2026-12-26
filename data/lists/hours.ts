@@ -558,6 +558,31 @@ function overlap(list: Interval[]): boolean {
   return false;
 }
 
+/**
+ * Hours given for some months and not a word about the others: the others are hours not
+ * known, which is a season with no hours whose outside is unsure, never a shut toilet.
+ * Words that name months for every group and leave some months out are the only case;
+ * a group with no month at all speaks for the whole year.
+ */
+function restOfYear(groups: Group[]): Season[] {
+  if (groups.some((g) => g.months === null)) return [];
+  const said = new Set(groups.flatMap((g) => g.months ?? []));
+  const out: Season[] = [];
+  for (let m = 0; m < 12; m++) {
+    if (said.has(m)) continue;
+    let last = m;
+    while (last + 1 < 12 && !said.has(last + 1)) last++;
+    out.push({
+      from: `${mm(m)}-01`,
+      to: `${mm(last)}-${LAST_DAY[last]}`,
+      week: NO_WEEK(),
+      outside: "unsure",
+    });
+    m = last;
+  }
+  return out;
+}
+
 const LAST_DAY = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const mm = (m: number) => String(m + 1).padStart(2, "0");
 
@@ -623,17 +648,21 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
       : null;
 
   const seasons: Season[] = [];
-  if (liveMonths.length === 0) return { raw, read: "read", seasons, holidays };
+  const done = (): Hours => {
+    seasons.push(...restOfYear(groups));
+    return { raw, read: "read", seasons, holidays };
+  };
+  if (liveMonths.length === 0) return done();
   if (liveMonths.length === 12 && new Set(liveMonths.map(sig)).size === 1) {
     seasons.push({ week: week(0), outside });
-    return { raw, read: "read", seasons, holidays };
+    return done();
   }
   const start = liveMonths.find(
     (m) => !live((m + 11) % 12) || sig((m + 11) % 12) !== sig(m),
   );
   if (start === undefined) {
     seasons.push({ week: week(0), outside });
-    return { raw, read: "read", seasons, holidays };
+    return done();
   }
   for (let n = 0; n < 12;) {
     const m = (start + n) % 12;
@@ -657,5 +686,5 @@ export function readHours(raw: string | null | undefined, lang: HoursLang): Hour
     });
     n += len;
   }
-  return { raw, read: "read", seasons, holidays };
+  return done();
 }

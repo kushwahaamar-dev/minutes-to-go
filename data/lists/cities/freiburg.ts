@@ -35,6 +35,16 @@ const clock = (s: string | null): number | null => {
  * that is not a clock time, leaves the hours unread rather than guessed. The span applies
  * every day of the week; the list says nothing of public holidays.
  */
+/** "MM-DD" a day later or earlier; 29 February counts as a day. */
+function shiftDay(md: string, by: number): string {
+  const at = new Date(
+    Date.UTC(2024, Number(md.slice(0, 2)) - 1, Number(md.slice(3)) + by),
+  );
+  return at.toISOString().slice(5, 10);
+}
+const nextDay = (md: string) => shiftDay(md, 1);
+const previousDay = (md: string) => shiftDay(md, -1);
+
 export function freiburgHours(
   open: string | null,
   close: string | null,
@@ -54,16 +64,25 @@ export function freiburgHours(
   const span: Interval = [from, to];
   const week = Array.from({ length: 7 }, () => [span]) as Week;
   const text = (note ?? "").trim().toLowerCase();
-  let season: Season;
+  const seasons: Season[] = [];
   if (text === "ganzjährig") {
-    season = { week, outside: "shut" };
+    seasons.push({ week, outside: "shut" });
   } else {
     const range = /^(\d{2})\.(\d{2})\.\s*-\s*(\d{2})\.(\d{2})\.$/.exec(text);
     if (!range) return unread;
     const [, d1, m1, d2, m2] = range;
-    season = { from: `${m1}-${d1}`, to: `${m2}-${d2}`, week, outside: "shut" };
+    const first = `${m1}-${d1}`;
+    const last = `${m2}-${d2}`;
+    seasons.push({ from: first, to: last, week, outside: "shut" });
+    // The list says nothing about the rest of the year: not known, never shut.
+    seasons.push({
+      from: nextDay(last),
+      to: previousDay(first),
+      week: [[], [], [], [], [], [], []],
+      outside: "unsure",
+    });
   }
-  return { raw, read: "read", seasons: [season], holidays: null };
+  return { raw, read: "read", seasons, holidays: null };
 }
 
 export const freiburg: Adapter = {
