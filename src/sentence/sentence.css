@@ -1,0 +1,68 @@
+/* On a phone the sentence has the buttons at its right and the wordmark is left out, to leave the map its height. */
+.sentence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "sentence tools";
+  gap: var(--s2) var(--s3);
+  align-items: start;
+}
+
+.sentence .wordmark {
+  display: none;
+}
+
+.sentence .tools {
+  grid-area: tools;
+  display: flex;
+  gap: var(--s2);
+}
+
+.sentence .tools .btn.square {
+  width: 36px;
+  height: 36px;
+}
+
+.sentence h1 {
+  grid-area: sentence;
+  font-size: 1.125rem;
+  line-height: 1.28;
+  font-weight: var(--text-plain);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.sentence .mark {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+@media (min-width: 600px) {
+  .sentence h1 {
+    font-size: var(--t-lead);
+  }
+}
+
+@media (min-width: 900px) {
+  .sentence {
+    grid-template-areas:
+      "wordmark tools"
+      "sentence sentence";
+  }
+
+  .sentence .wordmark {
+    grid-area: wordmark;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    text-decoration: none;
+    font-size: var(--t-small);
+    font-weight: var(--text-strong);
+  }
+
+  .sentence h1 {
+    font-size: 1.375rem;
+  }
+}

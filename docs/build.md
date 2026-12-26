@@ -1,0 +1,89 @@
+# How the site is built
+
+One page for everybody who works on it. The contract between the data and the engine is `src/core/types.ts`; the rules for what a list may say are in `looks/START.md` and the brief.
+
+## Run it
+
+```
+npm install
+npm run dev                       # http://127.0.0.1:5173, any city address works
+npx vitest run                    # unit tests
+npx tsc -b && npx prettier --check .
+npm run build                     # dist/: one index.html for each page
+python3 tests/browser/clock.py    # needs the build; moves the clock, checks count, share and picture fall
+python3 tests/browser/address.py  # needs the build; addresses, city change, back button, corner kept
+node scripts/numbers.ts           # makes docs/numbers.json again from the files the site serves
+```
+
+The browser tests start `vite preview` on their own port and stop only that one. They use Python Playwright with cached Chromium (`--use-angle=metal`) and Pillow and numpy.
+
+## Pages
+
+`/` (becomes the city nearest the visitor's time zone), `/<city>` (`/new-york`, `/paris`, ...), `/after-dark`, `/how`. `scripts/pages.ts` writes one `index.html` for each at build time, with its own title, description and plain HTML from `src/know`. The same script bundle starts on all of them and reads `location`.
+
+## Folders and who owns them
+
+| Folder                                | Is                                                                                           | Owner            |
+| ------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------- |
+| `src/app`                             | the frame: store, address, history, layout, `Frame.tsx` that gives each part its props       | frame            |
+| `src/look`                            | colours by day and night, type, space: CSS variables and the map's two themes                | look             |
+| `src/light`                           | the sun at a city: sunrise, sunset, darkness from 0 to 1                                     | light            |
+| `src/words`                           | every visible string, `en/<part>.ts`, and `format.ts` for figures, times, distances, plurals | each part        |
+| `src/map`                             | the map, its themes, `MapView.tsx` (buttons, credit, camera)                                 | map              |
+| `src/clock`                           | the count, the skyline clock, the legend, the sentence about the day                         | clock            |
+| `src/sentence`                        | the sentence with its controls, the wordmark, find and menu buttons                          | sentence         |
+| `src/corner`                          | the sheet for a corner and the card for a toilet                                             | corner           |
+| `src/find`                            | place search, your position                                                                  | find             |
+| `src/filters`                         | step-free, free, changing table, slow walk                                                   | filters          |
+| `src/front`                           | the house front: one window for each toilet                                                  | front            |
+| `src/dark`                            | the page `/after-dark`                                                                       | dark             |
+| `src/share`                           | the picture to save and the link                                                             | share            |
+| `src/load`                            | what stands over the map while a city loads or fails                                         | load             |
+| `src/how`                             | the page `/how`                                                                              | how              |
+| `src/know`                            | the plain HTML, title and description of every page, made at build time                      | know             |
+| `src/engine`, `src/city`, `src/hours` | reach, the file format, what a list says about a moment                                      | not changed here |
+| `data/`, `lists/`, `public/streets/`  | making the city and list files                                                               | not changed here |
+
+A part is a folder with `index.ts` that exports its components and the type of their props (`props.ts`). The frame passes props from the store; a part never reads the store. If a part needs another figure, add it to the props type and say so, then the frame gives it. Words come from `useSpeech()` (`const { w, f } = useSpeech()`): `w` is `src/words/en/*`, `f` formats.
+
+## The store (`src/app/store.ts`, state in `state.ts`)
+
+The store is the only thing that talks to the engine. It asks for `reach` (the picture), `day` (the clock), `here` (a corner) and `path` (the way to a door) when what they depend on changes, keeps the newest answer of each kind, ignores `Superseded`, and drops any answer that arrives after a newer question or after the city changed (`tests/app/store.test.ts`).
+
+| Field                          | Changed by                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `page`                         | `setPage`, `restore` (links, back button)                                                                                                  |
+| `city`                         | `setCity`, `restore`; clears everything that belongs to the old city                                                                       |
+| `minutes`, `pace`              | `setMinutes`, `setSlow`                                                                                                                    |
+| `date`, `minute`, `follow`     | `setDate`, `setMinute` (both stop following), `now`, `tick` (every 30 s)                                                                   |
+| `stepFree`, `free`, `baby`     | `setFilter`                                                                                                                                |
+| `corner`, `toilet`, `sheet`    | `chooseCorner`, `chooseToilet`, `openSheet`, `closeSheet`; the nearest toilet is chosen when `here` arrives, unless the visitor picked one |
+| `lang`                         | `setLang`                                                                                                                                  |
+| `today`, `dark`, `sun`         | worked out: the city's date, and `src/light` for the city, date and minute                                                                 |
+| `status`, `error`              | city load and engine failures                                                                                                              |
+| `streets`, `list`, `network`   | the city's files, after `load`                                                                                                             |
+| `reach`, `day`, `here`, `path` | engine answers, see above                                                                                                                  |
+
+`dark` is the one number for how dark it is. It moves the paper from white to blue in 48 steps, for the page (`paperAt`, CSS variables on the root) and for the map (`themeAt`); ink, windows and the seal colour never change. Two typefaces: `--text` (Newsreader) for sentences, headings, names and running text, `--plain` (Schibsted Grotesk) for figures, times, controls, facts and map names; the class `fact` sets the second. Swap the simple version in `src/light/index.ts` for a better one: keep `sunTimes` and `darkness` as they are called.
+
+## The address (`src/app/address.ts`, `history.ts`)
+
+The city is the path. Everything else is after the `#`, which browsers do not send: `m` minutes, `d` date, `t` time, `stepfree`, `free`, `baby`, `slow`, `at=x,y` corner. A clock that follows the present leaves `d` and `t` out. Reading is defensive: junk, input over 600 characters, unknown cities, dates outside today and the next 13 days are left out. A change of city or page is `pushState`, so the back button works; every other change is `replaceState`. A click on a link to one of our own pages is followed without loading the page again.
+
+The page makes no request after it has loaded, except a city's two files when the city changes and the lists for `/how` and `/after-dark`. The content security policy is `connect-src 'self'`.
+
+## The layout
+
+Phone: sentence, map (at least 54 percent of 740 px, 59 percent of 844 px), count and clock (at most 250 px), in a grid. Laptop (900 px and wider): map left, a 380 px column right, the house front 72 px along the bottom. The sheet is an overlay on a phone (at most half the height) and fills the rest of the column on a laptop. `Frame.tsx` measures how far the sheet reaches into the map and calls `map.setInsets`, so `fit` and `flyTo` aim at what can be seen. Labels keep off marks and are at most 12 on a phone, 18 on a laptop.
+
+## Add a string
+
+1. Put it in `src/words/en/<part>.ts` as a string, or a small function for anything with a figure, time, distance or plural; take `f: Format` as the first argument and use `f.number`, `f.count`, `f.time`, `f.distance`, `f.plural`.
+2. Use it as `w.<part>.<name>` in the component.
+3. Words: sentence case, "listed as open" and never "is open", no exclamation marks, no dashes for effect.
+
+A new language is a new `src/words/<lang>/` folder with the same shape as `en`, then one line in `src/words/index.ts`. Times follow the language and the city (`format.ts`).
+
+## Tests
+
+`tests/app` (address, store, cities), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the two browser checks above.

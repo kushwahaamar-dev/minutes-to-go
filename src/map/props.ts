@@ -1,0 +1,25 @@
+import type { ListInfo, Need, Network, Path, Reach, Streets } from "../core/types.ts";
+import type { CityMap, Insets, Tap } from "./index.ts";
+
+export interface MapViewProps {
+  streets: Streets | null;
+  network: Network | null;
+  reach: Reach | null;
+  need: Need;
+  /** 0 in day, 1 in night. */
+  dark: number;
+  corner: { x: number; y: number } | null;
+  /** The chosen toilet, an index into `network.toilets`. */
+  toilet: number | null;
+  path: Path | null;
+  /** What covers the edges of the map: the sheet on a phone. */
+  insets: Insets;
+  /** The middle of the city, where the first view looks. */
+  centre: { lat: number; lon: number };
+  /** The list that lights the streets, for the credit. */
+  credit: ListInfo | null;
+  onTap(tap: Tap): void;
+  onLocate(): void;
+  /** Hands the map out so that the page can take a picture of it. */
+  onMap(map: CityMap | null): void;
+}

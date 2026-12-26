@@ -60,7 +60,10 @@ function setup(today = "2026-12-23", minute = 840) {
     },
     moment: () => ({ date: today, minute }),
   };
-  const store = createStore(deps, initialState(deps, "paris"));
+  const store = createStore(
+    deps,
+    initialState(deps, { page: "map", city: "paris" }, "paris"),
+  );
   return { store, reach, day, here, path, loads };
 }
 

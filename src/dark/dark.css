@@ -1,0 +1,100 @@
+.dark {
+  background: var(--ground);
+  color: var(--ink);
+  min-height: 100dvh;
+  padding: var(--s5) var(--s4) var(--s7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  transition: background-color 0.4s;
+}
+
+.dark h1 {
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.dark .intro {
+  max-width: 60ch;
+}
+
+.dark .controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  position: sticky;
+  top: 0;
+  padding: var(--s2) 0;
+  background: var(--ground);
+  z-index: 2;
+}
+
+.dark .controls label {
+  flex: 1;
+  display: flex;
+}
+
+.dark .controls input {
+  flex: 1;
+  accent-color: var(--accent);
+  min-height: 32px;
+}
+
+.dark .time {
+  font-size: var(--t-lead);
+  min-width: 5ch;
+  color: var(--accent);
+}
+
+.dark .cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--s5) var(--s5);
+}
+
+.dark .city {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.dark .city h2 {
+  font-size: var(--t-lead);
+}
+
+.dark .figures {
+  font-size: var(--t-lead);
+}
+
+.dark .figures b {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.dark .house {
+  height: 120px;
+}
+
+.dark table {
+  border-collapse: collapse;
+  max-width: 640px;
+  width: 100%;
+}
+
+.dark th,
+.dark td {
+  text-align: left;
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: var(--text-plain);
+}
+
+.dark thead th {
+  color: var(--mute);
+  font-size: var(--t-small);
+}
+
+.dark td {
+  text-align: right;
+}
