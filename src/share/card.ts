@@ -83,7 +83,9 @@ export function drawCard(c: Card, size: Size, w: Words): HTMLCanvasElement {
   const wide = width > height;
   const pad = wide ? 56 : 64;
   const rest = w.share.card.of(c.listed);
-  const streets = `${w.clock.shareFrom} ${c.streets} ${w.clock.shareRest(c.minutes)}`;
+  const streets = [w.clock.shareFrom, c.streets, w.clock.shareRest(c.minutes)]
+    .filter(Boolean)
+    .join(" ");
 
   if (wide) {
     const mapX = 600;

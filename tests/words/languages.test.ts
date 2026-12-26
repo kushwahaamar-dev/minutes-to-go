@@ -32,7 +32,7 @@ describe("every language against English", () => {
     expect(folders).toEqual(ALL_LANGUAGES.filter((l) => l !== "en").sort());
   });
 
-  for (const lang of folders as ("fr" | "de" | "es")[]) {
+  for (const lang of folders as ("fr" | "de" | "es" | "it")[]) {
     const { finished, same } = statusOf(lang);
 
     it(`${lang}: has no key English does not have, and every function takes the arguments English's takes`, async () => {

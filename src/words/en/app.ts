@@ -15,6 +15,12 @@ export const app = {
     missing: "Your city is not here",
   },
   language: "Language",
-  languages: { en: "English", fr: "Français", de: "Deutsch", es: "Español" },
+  languages: {
+    en: "English",
+    fr: "Français",
+    de: "Deutsch",
+    es: "Español",
+    it: "Italiano",
+  },
   noscript: "This map needs JavaScript. The figures for each city are written out below.",
 };

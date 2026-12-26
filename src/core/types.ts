@@ -7,7 +7,7 @@
  *   src/map       Network and Reach    -> the picture
  */
 
-export type Lang = "en" | "fr" | "de" | "es";
+export type Lang = "en" | "fr" | "de" | "es" | "it";
 
 // ---- hours ----
 

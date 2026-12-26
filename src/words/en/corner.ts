@@ -132,6 +132,8 @@ export const toilet = {
   second: {
     title: "A second source",
     checked: (f: Format, date: string) => `Looked at on ${f.date(date)}:`,
+    /** The note the check file carries, which is written in English: a language gives its own or none. */
+    note: (words: string) => words,
     verdicts: {
       confirmed: "confirmed the hours",
       contradicted: "gave other hours, so this toilet is not counted as listed as open",

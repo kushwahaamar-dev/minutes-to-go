@@ -207,7 +207,10 @@ export function Frame() {
       open: f.number(s.reach.count.open),
       listed: f.number(listed.length),
       minutes: s.minutes,
-      streets: f.percent(metres.all > 0 ? metres.open / metres.all : 0),
+      streets: f.percent(
+        metres.all > 0 ? metres.open / metres.all : 0,
+        w.clock.shareFrom === "",
+      ),
       dark: s.dark,
       toilets: front,
       states: listed.map((i) => s.reach!.states[i]!),

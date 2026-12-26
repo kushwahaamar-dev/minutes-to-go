@@ -40,6 +40,8 @@ export const clock = {
   /** The line under the calendar, one for each holiday in the two weeks. */
   holidayOn: (day: string, name: string) => `${day}: ${name}.`,
   holiday: (name: string) => `Public holiday: ${name}.`,
+  /** The code names holidays in English; a language gives the name its readers know. */
+  holidayName: (name: string) => name,
   /** One computed sentence about the day. */
   nothingAtAll: "Nothing is listed as open on this day.",
   flat: (f: Format, low: number, high: number) =>

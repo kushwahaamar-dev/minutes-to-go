@@ -17,7 +17,10 @@ const ROW = 7;
 export function Days(p: DaysProps) {
   const { w, f } = useSpeech();
   const box = useRef<HTMLElement>(null);
-  const holidays = p.dates.map((d) => holidayOn(p.city, dayNumber(d)));
+  const holidays = p.dates.map((d) => {
+    const name = holidayOn(p.city, dayNumber(d));
+    return name === null ? null : w.clock.holidayName(name);
+  });
   const named = p.dates.flatMap((d, i) =>
     holidays[i] ? [w.clock.holidayOn(f.dayShort(d), holidays[i]!)] : [],
   );
