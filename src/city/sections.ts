@@ -4,10 +4,18 @@
  * builder has to put every position on that grid first.
  */
 import type { Ground, Label, Lines, Spot, Streets, Toilet } from "../core/types.ts";
-import { CityFileError, Reader, Writer } from "./codec.ts";
+import {
+  CityFileError,
+  Reader,
+  riceRead,
+  riceWrite,
+  unzigzag,
+  Writer,
+  zigzag,
+} from "./codec.ts";
 import { polylineMetres } from "./geometry.ts";
 
-export const QUANTUM = 8;
+export const QUANTUM = 16;
 
 export interface Coarse {
   city: string;
@@ -55,33 +63,30 @@ function readStrings(r: Reader): string[] {
   return list;
 }
 
-function writeDeltas(
-  w: Writer,
-  x: ArrayLike<number>,
-  y: ArrayLike<number>,
-  from = 0,
-  to = x.length,
-): void {
+function writeDeltas(w: Writer, x: ArrayLike<number>, y: ArrayLike<number>): void {
+  const steps = new Float64Array(x.length * 2);
   let px = 0;
   let py = 0;
-  for (let i = from; i < to; i++) {
+  for (let i = 0; i < x.length; i++) {
     const gx = grid(x[i]!);
     const gy = grid(y[i]!);
-    w.signed(gx - px);
-    w.signed(gy - py);
+    steps[2 * i] = zigzag(gx - px);
+    steps[2 * i + 1] = zigzag(gy - py);
     px = gx;
     py = gy;
   }
+  riceWrite(w, steps);
 }
 
-function readDeltas(r: Reader, n: number, x: Int32Array, y: Int32Array, at = 0): void {
+function readDeltas(r: Reader, n: number, x: Int32Array, y: Int32Array): void {
+  const steps = riceRead(r, n * 2);
   let px = 0;
   let py = 0;
   for (let i = 0; i < n; i++) {
-    px += r.signed();
-    py += r.signed();
-    x[at + i] = px * QUANTUM;
-    y[at + i] = py * QUANTUM;
+    px += unzigzag(steps[2 * i]!);
+    py += unzigzag(steps[2 * i + 1]!);
+    x[i] = px * QUANTUM;
+    y[i] = py * QUANTUM;
   }
 }
 
@@ -112,7 +117,7 @@ function readGround(r: Reader): Ground[] {
     const rings: Int32Array[] = [];
     const m = r.count();
     for (let j = 0; j < m; j++) {
-      const k = r.count(2);
+      const k = r.count(0.25);
       const xs = new Int32Array(k);
       const ys = new Int32Array(k);
       readDeltas(r, k, xs, ys);
@@ -224,7 +229,7 @@ function readPolylines(r: Reader): { first: Uint32Array; x: Int32Array; y: Int32
   const first = new Uint32Array(n + 1);
   for (let i = 0; i < n; i++) first[i + 1] = first[i]! + r.varint();
   const total = first[n]!;
-  if (total > r.left) throw new CityFileError("malformed", "more points than bytes");
+  if (total > 8 * r.left) throw new CityFileError("malformed", "more points than bytes");
   const x = new Int32Array(total);
   const y = new Int32Array(total);
   readDeltas(r, total, x, y);
@@ -282,6 +287,7 @@ export function encodeCity(s: Streets): Uint8Array {
         Math.round(polylineMetres(L.x, L.y, L.first[i]!, L.first[i + 1]!) * 2),
     );
   for (let i = 0; i < nl; i++) w.varint(L.first[i + 1]! - L.first[i]! - 2);
+  const steps: number[] = [];
   for (let i = 0; i < nl; i++) {
     const lo = L.first[i]! + 1;
     const hi = L.first[i + 1]! - 1;
@@ -290,12 +296,12 @@ export function encodeCity(s: Streets): Uint8Array {
     for (let p = lo; p < hi; p++) {
       const gx = grid(L.x[p]!);
       const gy = grid(L.y[p]!);
-      w.signed(gx - px);
-      w.signed(gy - py);
+      steps.push(zigzag(gx - px), zigzag(gy - py));
       px = gx;
       py = gy;
     }
   }
+  riceWrite(w, steps);
   strings(w, s.names);
 
   writeGround(w, s.ground);
@@ -312,7 +318,7 @@ export function decodeCity(bytes: Uint8Array): Streets {
   const city = r.text();
   const made = r.text();
 
-  const nj = r.count(2);
+  const nj = r.count(0.25);
   const jx = new Int32Array(nj);
   const jy = new Int32Array(nj);
   readDeltas(r, nj, jx, jy);
@@ -343,16 +349,18 @@ export function decodeCity(bytes: Uint8Array): Streets {
       throw new CityFileError("malformed", "street name out of range");
     name[i] = pn;
   }
-  const metres = new Float32Array(nl);
   const residue = new Int32Array(nl);
   for (let i = 0; i < nl; i++) residue[i] = r.signed();
   const first = new Uint32Array(nl + 1);
   for (let i = 0; i < nl; i++) first[i + 1] = first[i]! + r.varint() + 2;
+  const metres = new Float32Array(nl);
   const total = first[nl]!;
-  if (total > 4 * r.left + 2 * nl)
-    throw new CityFileError("malformed", "more points than bytes");
+  const inner = total - 2 * nl;
+  if (inner > 8 * r.left) throw new CityFileError("malformed", "more points than bytes");
+  const steps = riceRead(r, inner * 2);
   const x = new Int32Array(total);
   const y = new Int32Array(total);
+  let at = 0;
   for (let i = 0; i < nl; i++) {
     const lo = first[i]!;
     const hi = first[i + 1]! - 1;
@@ -361,8 +369,8 @@ export function decodeCity(bytes: Uint8Array): Streets {
     let px = x[lo]! / QUANTUM;
     let py = y[lo]! / QUANTUM;
     for (let p = lo + 1; p < hi; p++) {
-      px += r.signed();
-      py += r.signed();
+      px += unzigzag(steps[at++]!);
+      py += unzigzag(steps[at++]!);
       x[p] = px * QUANTUM;
       y[p] = py * QUANTUM;
     }

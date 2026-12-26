@@ -138,3 +138,98 @@ export class Reader {
     return s;
   }
 }
+
+const ESCAPE = 24;
+const BLOCK = 256;
+
+/**
+ * Writes whole numbers that are mostly small with Rice codes: per block of 256, a
+ * shift k, then each number as its top part in unary and its low k bits. Close to
+ * the best a byte-oriented compressor can reach on steps between neighbours,
+ * and a good deal better than varints.
+ */
+export function riceWrite(out: Writer, values: ArrayLike<number>): void {
+  const bytes: number[] = [];
+  let cur = 0;
+  let have = 0;
+  const bit = (b: number) => {
+    cur = (cur << 1) | b;
+    if (++have === 8) {
+      bytes.push(cur);
+      cur = 0;
+      have = 0;
+    }
+  };
+  const bits = (v: number, n: number) => {
+    for (let i = n - 1; i >= 0; i--) bit(Math.floor(v / 2 ** i) % 2);
+  };
+  for (let from = 0; from < values.length; from += BLOCK) {
+    const to = Math.min(values.length, from + BLOCK);
+    let best = 0;
+    let cost = Infinity;
+    for (let k = 0; k <= 30; k++) {
+      let c = 0;
+      for (let i = from; i < to; i++)
+        c += Math.min(ESCAPE + 40, Math.floor(values[i]! / 2 ** k)) + 1 + k;
+      if (c < cost) {
+        cost = c;
+        best = k;
+      }
+    }
+    bits(best, 5);
+    for (let i = from; i < to; i++) {
+      const v = values[i]!;
+      if (!Number.isSafeInteger(v) || v < 0 || v >= 2 ** 40)
+        throw new RangeError(`cannot write ${v}`);
+      const q = Math.floor(v / 2 ** best);
+      if (q < ESCAPE) {
+        for (let j = 0; j < q; j++) bit(1);
+        bit(0);
+        bits(v - q * 2 ** best, best);
+      } else {
+        for (let j = 0; j < ESCAPE; j++) bit(1);
+        bits(v, 40);
+      }
+    }
+  }
+  while (have !== 0) bit(0);
+  out.varint(bytes.length);
+  out.raw(Uint8Array.from(bytes));
+}
+
+/** Reads `n` numbers written by riceWrite. */
+export function riceRead(r: Reader, n: number): Float64Array {
+  const size = r.count();
+  const data = r.bytes.subarray(r.at, r.at + size);
+  r.at += size;
+  const out = new Float64Array(n);
+  let at = 0;
+  let have = 0;
+  const bit = (): number => {
+    if (at >= data.length) throw new CityFileError("cut short", "ran out of bits");
+    const b = (data[at]! >> (7 - have)) & 1;
+    if (++have === 8) {
+      have = 0;
+      at++;
+    }
+    return b;
+  };
+  const bits = (m: number): number => {
+    let v = 0;
+    for (let i = 0; i < m; i++) v = v * 2 + bit();
+    return v;
+  };
+  for (let from = 0; from < n; from += BLOCK) {
+    const k = bits(5);
+    if (k > 30) throw new CityFileError("malformed", "shift out of range");
+    for (let i = from; i < Math.min(n, from + BLOCK); i++) {
+      let q = 0;
+      while (q < ESCAPE && bit() === 1) q++;
+      out[i] = q < ESCAPE ? q * 2 ** k + bits(k) : bits(40);
+    }
+  }
+  return out;
+}
+
+export const zigzag = (v: number): number => (v >= 0 ? v * 2 : -v * 2 - 1);
+export const unzigzag = (v: number): number => (v % 2 === 0 ? v / 2 : -(v + 1) / 2);

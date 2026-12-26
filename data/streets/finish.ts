@@ -38,9 +38,11 @@ export function dropIslands(g: Graph): { parts: number; metres: number } {
   return { parts: removed.size, metres };
 }
 
-const JOIN = 6;
-const CLUSTER = 12;
-const STUB = 15;
+const JOIN = 8;
+const CLUSTER = 14;
+const STUB = 12;
+/** Dead ends without a name, which are mostly drives and alleys, may be this long before they go. */
+const NAMELESS_STUB = 30;
 
 /**
  * Cleans up what mapping leaves behind: junctions drawn a few metres apart
@@ -108,7 +110,12 @@ export function tidy(g: Graph, mpu: number): { joined: number; stubs: number } {
       const list = inc[v]!;
       if (list.length !== 1) continue;
       const e = g.edges[list[0]!]!;
-      if (e.metres >= STUB || e.kind === "steps" || e.a === e.b) continue;
+      if (
+        e.metres >= (e.name ? STUB : NAMELESS_STUB) ||
+        e.kind === "steps" ||
+        e.a === e.b
+      )
+        continue;
       e.live = false;
       stubs++;
     }

@@ -9,7 +9,7 @@
  */
 import { CityFileError, crc32 } from "./codec.ts";
 
-export const VERSION = 2;
+export const VERSION = 3;
 export const PARTS = 2;
 const MAGIC = [0x4d, 0x54, 0x47, 0x43];
 const ENTRY = 12;

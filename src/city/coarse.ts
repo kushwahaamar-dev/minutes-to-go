@@ -2,9 +2,9 @@ import type { Streets } from "../core/types.ts";
 import { QUANTUM, type Coarse } from "./sections.ts";
 import { simplifyIndexes } from "./simplify.ts";
 
-/** In world units: about 20 m for the ground and 16 m for the roads. */
-const GROUND_TOLERANCE = 800;
-const ROAD_TOLERANCE = 700;
+/** In world units: about 30 m for both. */
+const GROUND_TOLERANCE = 1400;
+const ROAD_TOLERANCE = 1400;
 /** Ground whose outside is narrower than this (world units, about 300 m) is left out. */
 const GROUND_SMALLEST = 10000;
 const COARSE_RANK = 1;
