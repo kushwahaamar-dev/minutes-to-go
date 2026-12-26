@@ -2,8 +2,11 @@ import type { Format } from "../format.ts";
 
 export const dark = {
   title: "After dark",
-  intro: (cities: string, day: string) =>
-    `${cities} cities at the same local hour, on one clock. Every figure is for ${day}, from each city's own list.`,
+  /** Says the order too: the first city is the one with the most windows that change. */
+  intro: (cities: string) =>
+    `${cities} cities at the same local hour, on one clock. The one with the most windows that change between 14:00 and 23:00 comes first.`,
+  /** The day every figure is for, said once before the key. */
+  when: (day: string) => `${day}.`,
   /** The one line that says what a window is, in three parts. */
   key: {
     lead: "One window for each toilet on the list.",
@@ -23,8 +26,10 @@ export const dark = {
   stop: "Stop",
   clock: "Hour, the same in every city",
   of: (f: Format, open: number, listed: number) =>
-    `${f.count(open)} of ${f.number(listed)}`,
-  ofListed: (listed: string) => `of ${listed} listed as open`,
+    `${open === 0 ? "none" : f.count(open)} of ${f.number(listed)}`,
+  /** When none are listed as open the figure is a word that reads with "of 15". */
+  none: "None",
+  ofListed: (listed: string) => `of ${listed} are listed as open`,
   streets: (percent: number, time: string) =>
     `${percent}% of its streets are within ten minutes' walk of one at ${time}.`,
   loading: "Loading the lists.",
@@ -38,6 +43,9 @@ export const dark = {
     known: "Hours we can read",
     open: "Listed as open",
     streets: "Streets within 10 minutes",
+    change: "Windows that change, 14:00 to 23:00",
+    changed: (changed: string, readable: string, percent: number) =>
+      `${changed} of ${readable}, ${percent}%`,
   },
   files: {
     title: "The figures as files",
@@ -54,9 +62,12 @@ export const dark = {
       "The sentence under a city says only what we checked against a second source. Where we did not check, there is no sentence.",
   },
   ranking: {
-    title: "Why the cities are not ranked",
-    text: "The lists are not alike. Some name only the toilets the city runs, others add stations, parks and libraries, and the share of entries with hours we can read differs from city to city; the table gives it. A short list can make a city look dark, and a list that says 24 hours for everything can make it look lit. The cities stand in alphabetical order for that reason.",
+    title: "How the cities are ordered",
+    text: "A window changes when the list gives a toilet as open at one of the two hours and not at the other. Only entries whose hours we can read are counted, and the city with the most changed windows stands first. A long list changes more windows than a short one, so the table gives the share as well. The lists are not alike: some name only the toilets the city runs, others add stations, parks and libraries. A short list can make a city look dark, and a list that says 24 hours for everything can make it look lit.",
   },
+  /** Under the picture to save, when the page has more cities than the picture can hold. */
+  pictureRule: (shown: string, all: string) =>
+    `The picture shows ${shown} of the ${all} cities, the ones that look most unlike each other. It starts with the city whose windows change most. Each next one is the city whose shares of windows listed as open at 14:00 and at 23:00 are farthest from every city already chosen.`,
   /** What a city's list says about its nights, where we checked enough to say. */
   nights: {
     newyork:
@@ -70,8 +81,8 @@ export const dark = {
     munich:
       "A council report of October 2025 gives the toilets in the central U-Bahn stations as open 6:00 to 24:00, and says the operator refused 24-hour opening. Of 25 entries we checked, 2 had a second source.",
     lyon: "Of 25 entries we checked, 1 had a second source and 1 was contradicted: the tourist office gives Place Guichard 6:00 to 22:00 where the list says 6:00 to 2:00.",
-    hongkong:
-      "Nearly every entry on its list says 24 hours, so the picture hardly changes. We checked none against a second source.",
   } as Record<string, string>,
+  /** The one place the page speaks of a city it does not draw. */
+  off: "Hong Kong is not drawn here because of the terms of its open data; its hygiene department told the Legislative Council in December 2023 that all its public toilets are open 24 hours a day (paper CB(2)1125/2023(03)).",
   picture: "A picture of this hour",
 };

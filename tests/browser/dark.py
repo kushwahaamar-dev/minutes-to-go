@@ -63,6 +63,13 @@ def main():
         page.wait_for_timeout(500)
         after_run = len(requests)
 
+        names = page.locator(".city h2").all_inner_texts()
+        assert names[0] == "New York" and len(names) == 14, names
+        body = page.inner_text("body")
+        assert body.count("Hong Kong") == 1 and "Hong Kong" in page.inner_text(".off"), "Hong Kong stands only in its one sentence"
+        note = page.locator(".night").first
+        assert note.evaluate("e => getComputedStyle(e).textAlign") in ("left", "start"), "notes are flush left"
+
         ny = city_row(page, "New York")
         night = " ".join(page.locator(".city .tally").nth(ny).inner_text().split())
         assert night.startswith("Fifteen of 1,097"), night
@@ -108,7 +115,7 @@ def main():
         with page.expect_download() as d:
             page.click("text=CSV")
         rows = open(d.value.path()).read().strip().split("\n")
-        assert rows[0].startswith("city,hour,on_the_list,listed_as_open") and len(rows) == 1 + 7 * 24, len(rows)
+        assert rows[0].startswith("city,hour,on_the_list,listed_as_open") and len(rows) == 1 + 14 * 24, len(rows)
         with page.expect_download() as d:
             page.click("a:text-is('JSON')")
         assert open(d.value.path()).read().lstrip().startswith("["), "JSON file"
@@ -152,6 +159,8 @@ def main():
         phone.wait_for_selector(".city canvas")
         phone.wait_for_timeout(1500)
         assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), "sideways scroll on a phone"
+        first = phone.locator(".city canvas").first.bounding_box()
+        assert first["y"] + 200 < 740, f"New York's front should start on the first screen, it starts at {first['y']}"
         phone.evaluate("window.scrollTo(0, 1500)")
         phone.wait_for_timeout(400)
         top = phone.locator(".band").bounding_box()["y"]

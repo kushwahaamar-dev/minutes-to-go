@@ -9,6 +9,7 @@ import { drawCompare, Share, type SharePicture } from "../share/index.ts";
 import { useSpeech } from "../words/context.ts";
 import { capital, dateLabel } from "../words/index.ts";
 import { csvOf, figuresOf, jsonOf, streetsWithinTen } from "./figures.ts";
+import { changeShare, mostDifferent, orderByChange, profileOf } from "./order.ts";
 import type { DarkProps } from "./props.ts";
 import "./dark.css";
 
@@ -20,6 +21,8 @@ const RATE = 60;
 const GAP = 32;
 const NARROWEST = 300;
 const TALLEST = 520;
+/** Cities whose data the page does not publish. They are not drawn and not counted. */
+const NOT_DRAWN = new Set(["hongkong"]);
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -88,28 +91,39 @@ export function Dark(p: DarkProps) {
   const [box, width] = useWidth();
   const day = p.numbers?.days.wednesday ?? "";
 
-  const rows = useMemo(
-    () =>
-      [...(p.cities ?? [])]
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((c) => {
-          const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
-          const front: FrontToilet[] = listed.map((t) => ({
-            name: t.name,
-            where: t.where,
-            lon: t.lon,
-            lat: t.lat,
-          }));
-          const known = listed.filter((t) => t.hours.read === "read").length;
-          return {
-            ...c,
-            listed,
-            front,
-            known: Math.round((known / listed.length) * 100),
-          };
-        }),
-    [p.cities],
-  );
+  const rows = useMemo(() => {
+    const made = (p.cities ?? [])
+      .filter((c) => !NOT_DRAWN.has(c.id))
+      .map((c) => {
+        const listed = c.list.toilets.filter((t) => t.from === "list" && !t.urinalOnly);
+        const front: FrontToilet[] = listed.map((t) => ({
+          name: t.name,
+          where: t.where,
+          lon: t.lon,
+          lat: t.lat,
+        }));
+        const profile = day
+          ? profileOf(c.id, c.list, day)
+          : {
+              id: c.id,
+              listed: listed.length,
+              readable: 0,
+              changed: 0,
+              open14: 0,
+              open23: 0,
+            };
+        return {
+          ...c,
+          listed,
+          front,
+          profile,
+          known: Math.round((profile.readable / (listed.length || 1)) * 100),
+        };
+      });
+    const order = orderByChange(made.map((c) => c.profile)).map((c) => c.id);
+    return order.map((id) => made.find((c) => c.id === id)!);
+  }, [p.cities, day]);
+  const shown = useMemo(() => new Set(mostDifferent(rows.map((c) => c.profile))), [rows]);
 
   /** One sun for the page: the cities' own, averaged, so that the paper turns blue in the evening of the cities shown. */
   const sun: Sun = useMemo(() => {
@@ -144,13 +158,13 @@ export function Dark(p: DarkProps) {
   const hour = Math.floor(clock.minute / 60);
   const time = f.time(clock.minute);
 
-  const most = Math.max(1, ...rows.map((c) => c.front.length));
   const cols = Math.max(
     1,
     Math.min(rows.length || 1, Math.floor((width + GAP) / (NARROWEST + GAP))),
   );
   const column = (width - (cols - 1) * GAP) / cols;
-  const size = fitSize(most, column, TALLEST, window.devicePixelRatio || 1);
+  const tall = Math.min(TALLEST, Math.max(240, Math.round(window.innerHeight * 0.42)));
+  const dpr = window.devicePixelRatio || 1;
 
   const files = useMemo(() => {
     if (!p.numbers) return null;
@@ -172,6 +186,7 @@ export function Dark(p: DarkProps) {
     [files],
   );
 
+  const inPicture = rows.map((c, i) => ({ c, i })).filter(({ c }) => shown.has(c.id));
   const picture: SharePicture | null = rows.length
     ? {
         name: "minutes-to-go-after-dark",
@@ -182,7 +197,7 @@ export function Dark(p: DarkProps) {
               day: dateLabel(day),
               time,
               dark,
-              cities: rows.map((c, i) => ({
+              cities: inPicture.map(({ c, i }) => ({
                 name: c.name,
                 toilets: c.front,
                 states: states[i]!,
@@ -203,12 +218,13 @@ export function Dark(p: DarkProps) {
       <header class="top">
         <h1>{w.dark.title}</h1>
         <p class="lead">
-          {p.cities && day
-            ? w.dark.intro(capital(f.count(rows.length)), fullDay)
-            : w.dark.loading}
+          {p.cities && day ? w.dark.intro(capital(f.count(rows.length))) : w.dark.loading}
         </p>
         <p class="key fact">
-          <span class="lead">{w.dark.key.lead}</span>
+          <span class="lead">
+            {day && `${w.dark.when(fullDay)} `}
+            {w.dark.key.lead}
+          </span>
           {(["open", "unsure", "shut"] as const).map((kind) => (
             <span class="item" key={kind}>
               <i class={`glyph ${kind}`} aria-hidden="true" />
@@ -216,7 +232,6 @@ export function Dark(p: DarkProps) {
             </span>
           ))}
         </p>
-        <p class="mute hint">{w.front.hint}</p>
       </header>
 
       <div class="band clock">
@@ -243,21 +258,21 @@ export function Dark(p: DarkProps) {
       </div>
 
       <div class="cities-box" ref={box}>
-        <ul class="cities" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
+        <ul class="fronts" style={{ "--cols": cols, "--gap": `${GAP}px` }}>
           {rows.map((c, i) => {
             const share = p.numbers ? streetsWithinTen(p.numbers, c.id, hour) : undefined;
             return (
               <li key={c.id} class="city">
                 <h2>{c.name}</h2>
                 <p class="tally fact">
-                  <b>{capital(f.count(opens[i]!))}</b>
+                  <b>{opens[i]! === 0 ? w.dark.none : capital(f.count(opens[i]!))}</b>
                   {` ${w.dark.ofListed(f.number(c.front.length))}`}
                 </p>
                 <Front
                   toilets={c.front}
                   states={states[i]!}
                   dark={dark}
-                  size={size}
+                  size={fitSize(c.front.length, column, tall, dpr)}
                   label={w.front.label(f, opens[i]!, c.front.length, time)}
                   onPick={(t) => {
                     follow(p.addressOf(c.id, c.front[t]!, clock.minute));
@@ -266,11 +281,13 @@ export function Dark(p: DarkProps) {
                 {share !== undefined && (
                   <p class="streets">{w.dark.streets(share, f.time(hour * 60))}</p>
                 )}
-                {w.dark.nights[c.id] && <p class="night mute">{w.dark.nights[c.id]}</p>}
+                {w.dark.nights[c.id] && <p class="night">{w.dark.nights[c.id]}</p>}
               </li>
             );
           })}
         </ul>
+        <p class="mute hint">{w.front.hint}</p>
+        <p class="off">{w.dark.off}</p>
       </div>
 
       {p.cities && p.numbers && (
@@ -278,6 +295,11 @@ export function Dark(p: DarkProps) {
           <section class="share-block">
             <h2>{w.dark.picture}</h2>
             <Share picture={picture} link={p.link} />
+            {rows.length > shown.size && (
+              <p class="mute rule">
+                {w.dark.pictureRule(f.count(shown.size), f.count(rows.length))}
+              </p>
+            )}
           </section>
           <section class="table-block">
             <h2>{w.dark.table.title}</h2>
@@ -290,6 +312,7 @@ export function Dark(p: DarkProps) {
                     <th scope="col">{w.dark.table.listed}</th>
                     <th scope="col">{w.dark.table.known}</th>
                     <th scope="col">{w.dark.table.open}</th>
+                    <th scope="col">{w.dark.table.change}</th>
                     <th scope="col">{w.dark.table.streets}</th>
                   </tr>
                 </thead>
@@ -302,6 +325,13 @@ export function Dark(p: DarkProps) {
                         <td>{f.number(c.front.length)}</td>
                         <td>{c.known}%</td>
                         <td>{f.number(opens[i]!)}</td>
+                        <td>
+                          {w.dark.table.changed(
+                            f.number(c.profile.changed),
+                            f.number(c.profile.readable),
+                            Math.round(changeShare(c.profile) * 100),
+                          )}
+                        </td>
                         <td>{share === undefined ? "" : `${share}%`}</td>
                       </tr>
                     );

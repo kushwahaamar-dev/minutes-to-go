@@ -16,7 +16,7 @@
 }
 
 .dark h1 {
-  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-size: clamp(2rem, 6vw, 3.5rem);
   letter-spacing: -0.02em;
   line-height: 1.05;
   font-weight: var(--text-strong);
@@ -24,8 +24,14 @@
 
 .dark .lead {
   max-width: 62ch;
-  font-size: var(--t-lead);
+  font-size: 1.0625rem;
   line-height: 1.3;
+}
+
+@media (min-width: 640px) {
+  .dark .lead {
+    font-size: var(--t-lead);
+  }
 }
 
 .dark .key {
@@ -48,11 +54,6 @@
   flex-basis: 100%;
   max-width: none;
   font-size: inherit;
-}
-
-.dark .hint {
-  font-size: var(--t-small);
-  margin-top: calc(-1 * var(--s1));
 }
 
 .dark .fact {
@@ -103,11 +104,20 @@
   --sky-height: 40px;
 }
 
+/* The squares of a day are not drawn here, so their caption goes, and the band stays thin. */
+.dark .band .unit {
+  display: none;
+}
+
+.dark .band .skyline canvas {
+  height: 44px;
+}
+
 .dark .play {
   margin-top: calc(-1 * var(--s3));
 }
 
-.dark .cities {
+.dark .fronts {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -158,9 +168,33 @@
   line-height: 1.35;
 }
 
+/* Read like everything else: the text face, flush left, no more than 60 characters a line. */
+.dark .night,
+.dark .off,
+.dark .rule {
+  font-family: var(--text);
+  max-width: 60ch;
+  text-align: left;
+  line-height: 1.4;
+}
+
 .dark .night {
   font-size: var(--t-small);
-  line-height: 1.4;
+  color: var(--ink);
+}
+
+.dark .off {
+  margin-top: var(--s5);
+  font-size: var(--t-text);
+}
+
+.dark .hint {
+  margin-top: var(--s4);
+  font-size: var(--t-small);
+}
+
+.dark .rule {
+  font-size: var(--t-small);
 }
 
 .dark section h2 {
@@ -238,4 +272,28 @@
 .dark .share .preview canvas {
   max-height: none;
   max-width: 560px;
+}
+
+/* The smallest phones: the title, the hour and the first front share one screen. */
+@media (max-width: 400px) {
+  .dark {
+    gap: var(--s3);
+  }
+
+  .dark h1 {
+    font-size: 1.75rem;
+  }
+
+  .dark .lead {
+    font-size: 1rem;
+  }
+
+  .dark .key {
+    font-size: 0.75rem;
+  }
+
+  .dark .key .item {
+    margin-right: var(--s1);
+    gap: 4px;
+  }
 }
