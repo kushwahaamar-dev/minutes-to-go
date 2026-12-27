@@ -27,7 +27,8 @@ export const map = {
   showNearest: "Zeigen",
   showAll: (f: Format, count: number) => `Alle ${f.count(count)} zeigen`,
   region: "Karte der Stadt",
-  canvas: "Die Karte. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen.",
+  canvas:
+    "Die Karte. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen, mit der Eingabetaste die Straße in der Mitte wählen, die ein kleines Kreuz zeigt.",
   still:
     "Dieser Browser kann die bewegliche Karte nicht zeichnen, deshalb bleibt das Bild stehen und folgt der Uhrzeit.",
 };

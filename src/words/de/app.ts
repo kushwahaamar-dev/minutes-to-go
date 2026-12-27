@@ -12,8 +12,42 @@ export const app = {
     afterDark: "Nach Einbruch der Dunkelheit",
     missing: "Fehlt eine Stadt?",
   },
+  lost: {
+    place: (name: string, city: string) =>
+      `Für ${name} gibt es noch keine Seite. Das hier ist ${city}.`,
+    other: (city: string) => `Diese Seite gibt es nicht. Das hier ist ${city}.`,
+    names: {
+      london: "London",
+      hongkong: "Hongkong",
+      tokyo: "Tokio",
+      madrid: "Madrid",
+      rome: "Rom",
+      amsterdam: "Amsterdam",
+      barcelona: "Barcelona",
+      toronto: "Toronto",
+      sydney: "Sydney",
+      chicago: "Chicago",
+      losangeles: "Los Angeles",
+      boston: "Boston",
+      zurich: "Zürich",
+      prague: "Prag",
+      brussels: "Brüssel",
+      lisbon: "Lissabon",
+    } as Record<string, string>,
+  },
   language: "Sprache",
-  languages: { en: "English", fr: "Français", de: "Deutsch", es: "Español" },
+  memory: {
+    kept: "Dieses Gerät merkt sich die zuletzt gewählte Stadt, die Minuten und die Filter, nie einen Standort und nie eine Uhrzeit.",
+    forget: "Vergessen",
+    forgotten: "Auf diesem Gerät wird nichts gemerkt.",
+  },
+  languages: {
+    en: "English",
+    fr: "Français",
+    de: "Deutsch",
+    es: "Español",
+    it: "Italiano",
+  },
   noscript:
     "Diese Karte braucht JavaScript. Die Zahlen jeder Stadt stehen unten als Text.",
 };

@@ -12,6 +12,8 @@ export const dark = {
     shut: "laut\u00a0Liste geschlossen",
   },
   play: "Ab 14:00 Uhr abspielen",
+  still:
+    "Dieses Gerät wünscht keine Bewegung, deshalb bewegt sich nichts von selbst, und die Uhr steht auf 23:00 Uhr. Die Schaltfläche zum Abspielen lässt sie ab 14:00 Uhr laufen. Die Uhr lässt sich auch von Hand verschieben.",
   stop: "Stopp",
   clock: "Uhrzeit, in allen Städten gleich",
   of: (f: Format, open: number, listed: number) =>
@@ -43,7 +45,7 @@ export const dark = {
   how: {
     title: "So wurde gezählt",
     counted: (day: string) =>
-      `Wir zählen eine Toilette, wenn sie laut der Liste der Stadt in Betrieb ist, jeder sie benutzen darf, sie nicht nur ein Urinal ist und ihre Öffnungszeiten für ${day} die Minute einschließen. Einträge ohne Zeiten, Einträge mit Zeiten, die wir nicht lesen können, und Toiletten nur für Kundschaft zählen nicht mit. Der Anteil der Straßen bezieht sich auf die begehbare Straßenlänge aus OpenStreetMap: Es zählen die Straßen, von denen aus eine so gezählte Toilette bei 1,2 Metern pro Sekunde in höchstens 10 Minuten zu erreichen ist. Für Ampeln, Treppen und Warteschlangen wird nichts aufgeschlagen.`,
+      `Wir zählen eine Toilette, wenn sie laut der Liste der Stadt in Betrieb ist, die Liste nicht sagt, sie sei nur für Kundschaft da, sie nicht nur ein Urinal ist und ihre Öffnungszeiten für ${day} die Minute einschließen. Einträge ohne Zeiten, Einträge mit Zeiten, die wir nicht lesen können, und Toiletten nur für Kundschaft zählen nicht mit. Der Anteil der Straßen bezieht sich auf die begehbare Straßenlänge aus OpenStreetMap: Es zählen die Straßen, von denen aus eine so gezählte Toilette bei 1,2 Metern pro Sekunde in höchstens 10 Minuten zu erreichen ist. Für Ampeln, Treppen und Warteschlangen wird nichts aufgeschlagen.`,
     sentences:
       "Der Satz unter einer Stadt sagt nur, was wir mit einer zweiten Quelle geprüft haben. Wo wir nicht geprüft haben, steht kein Satz.",
   },
@@ -53,19 +55,30 @@ export const dark = {
   },
   pictureRule: (shown: string, all: string) =>
     `Das Bild zeigt ${shown} der ${all} Städte, und zwar die, die einander am wenigsten ähneln. Es beginnt mit der Stadt, in der sich die meisten Fenster ändern. Als Nächstes kommt jeweils die Stadt, deren Anteile an Fenstern, die laut\u00a0Liste um 14:00 und um 23:00 Uhr geöffnet sind, von allen schon gewählten am weitesten entfernt liegen.`,
+  lists:
+    "Diese Seite vergleicht Listen, nicht Städte. Die Liste von New York führt Toiletten in Parks, in Bibliotheken und an Tankstellen. Die von Paris führt die Straßentoiletten. Jede Stadt ist aus dem gezeichnet, was ihre eigene Liste führt.",
+  listsShort:
+    "Jede Stadt ist aus ihrer eigenen Liste gezeichnet, und die Listen unterscheiden sich.",
   nights: {
     newyork:
-      "Die Liste besteht zum größten Teil aus Toiletten der Parkverwaltung, eingetragen von 8 bis 16 Uhr. Von den 26 Einträgen, deren Zeiten an einem Mittwoch im Dezember 23 Uhr einschließen, hat eine zweite Quelle 12 bestätigt und 8 widerlegt.",
+      "Die Liste besteht zum größten Teil aus Toiletten der Parkverwaltung, eingetragen von 8 bis 16 Uhr.",
     paris:
-      "Die Liste führt 156 Sanisettes, die laut\u00a0Liste rund um die Uhr geöffnet sind. Das Tourismusbüro nennt etwa 150 von rund 400 als rund um die Uhr geöffnet. Keine einzige davon konnten wir prüfen.",
+      "Das Tourismusbüro nennt etwa 150 von rund 400 Sanisettes als rund um die Uhr geöffnet. Keine einzige davon konnten wir prüfen.",
     berlin:
       "Außer der Stadt selbst nennt keine Seite Öffnungszeiten für eine einzelne Toilette. In der Datei der Stadt steht, dass einige 24-Stunden-Toiletten bei strengem Frost schließen.",
     vienna:
-      "Von 25 geprüften Einträgen wurden 2 widerlegt. Die Toilette auf der Donauinsel ist im Datensatz der Stadt selbst als im Winter gesperrt vermerkt, und am Stephansplatz ist nur bis 23:00 Uhr Personal vor Ort.",
+      "Die Toilette auf der Donauinsel ist im Datensatz der Stadt selbst als im Winter gesperrt vermerkt, und am Stephansplatz ist nur bis 23:00 Uhr Personal vor Ort.",
     munich:
-      "Ein Bericht des Stadtrats vom Oktober 2025 nennt für die Toiletten in den zentralen U-Bahnhöfen Öffnungszeiten von 6:00 bis 24:00 Uhr und hält fest, der Betreiber habe einen 24-Stunden-Betrieb abgelehnt. Von 25 geprüften Einträgen hatten 2 eine zweite Quelle.",
-    lyon: "Von 25 geprüften Einträgen hatte 1 eine zweite Quelle und 1 wurde widerlegt: Das Tourismusbüro nennt für die Place Guichard 6:00 bis 22:00 Uhr, die Liste dagegen 6:00 bis 2:00 Uhr.",
+      "Ein Bericht des Stadtrats vom Oktober 2025 nennt für die Toiletten in den zentralen U-Bahnhöfen Öffnungszeiten von 6:00 bis 24:00 Uhr und hält fest, der Betreiber habe einen 24-Stunden-Betrieb abgelehnt.",
+    lyon: "Ein Verzeichnis des Tourismusbüros nennt für die Place Guichard 6:00 bis 22:00 Uhr, die Liste dagegen 6:00 bis 2:00 Uhr.",
   } as Record<string, string>,
-  off: "Hongkong ist hier nicht gezeichnet, weil die Nutzungsbedingungen seiner offenen Daten das nicht zulassen. Das Hygieneamt hat dem Legislativrat im Dezember 2023 mitgeteilt, alle öffentlichen Toiletten der Stadt seien rund um die Uhr geöffnet (Dokument CB(2)1125/2023(03)).",
+  around: (f: Format, n: number) =>
+    `Die Liste führt ${f.number(n)} ${n === 1 ? "Eintrag" : "Einträge"} als rund um die Uhr geöffnet.`,
+  checked: (
+    f: Format,
+    c: { checked: number; confirmed: number; contradicted: number; nothing: number },
+  ) =>
+    `Für ${f.number(c.checked)} ihrer Einträge haben wir nach einer zweiten Quelle gesucht: ${f.number(c.confirmed)} bestätigt, ${f.number(c.contradicted)} widerlegt, bei ${f.number(c.nothing)} nichts gefunden.`,
+  off: "Hongkong ist hier nicht gezeichnet, wegen der Nutzungsbedingungen seiner offenen Daten. In einem Papier vom 18. Dezember 2023 (CB(2)1125/2023(03)) hat das Amt für Lebensmittel- und Umwelthygiene (Food and Environmental Hygiene Department) dem Legislativrat mitgeteilt, alle öffentlichen Toiletten, die es verwaltet, seien täglich 24 Stunden kostenlos für die Öffentlichkeit geöffnet.",
   picture: "Ein Bild dieser Stunde",
 };

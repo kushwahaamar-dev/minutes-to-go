@@ -6,6 +6,10 @@ export const find = {
     "Der Standort wird nur abgefragt, wenn diese Schaltfläche gedrückt wird. Er bleibt auf dieser Seite und wird nirgendwohin gesendet.",
   looking: "Der Standort wird gesucht.",
   loading: "Die Stadt wird noch geladen.",
+  youAreIn: (city: string) => `Der Standort liegt in ${city}.`,
+  openCity: (city: string) => `${city} öffnen`,
+  outsideAll: (city: string, distance: string) =>
+    `Der Standort liegt in keiner der Städte dieser Karte. Am nächsten ist ${city}, ${distance} entfernt.`,
   none: (city: string) => `Kein Ort mit diesem Namen in ${city}.`,
   found: (n: number) => `${n} ${n === 1 ? "Ort" : "Orte"} gefunden.`,
   refused: {

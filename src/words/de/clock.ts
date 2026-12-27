@@ -72,9 +72,9 @@ export const clock = {
     unsure: "Zeiten unbekannt",
     rest: "laut\u00a0Liste nichts geöffnet",
   },
-  age: (days: number) => `Die Liste ist ${days} Tage alt.`,
+  age: (days: number) => `Die Liste ist ${days.toLocaleString("de")} Tage alt.`,
   dead: (days: number) =>
-    `Die Liste ist ${days} Tage alt, deshalb ist keine Straße hervorgehoben.`,
+    `Die Liste ist ${days.toLocaleString("de")} Tage alt, deshalb ist keine Straße hervorgehoben.`,
   slider: "Uhrzeit",
   sliderValue: (f: Format, time: string, open: number, listed: number) =>
     `${time}\u00a0Uhr, ${f.number(open)} von ${toilets(f, listed)} laut\u00a0Liste geöffnet`,
