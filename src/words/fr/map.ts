@@ -16,9 +16,9 @@ export const map = {
   wholeCity: "Toute la ville",
   heart: "Le centre de la ville",
   credit: "Données cartographiques : contributeurs d’OpenStreetMap",
-  creditMore: "Rues, eau et parcs",
-  creditList: "Toilettes",
-  creditLicence: "Licence",
+  creditMore: "Rues, eau et parcs\u00a0",
+  creditList: "Toilettes\u00a0",
+  creditLicence: "Licence\u00a0",
   osm: "OpenStreetMap contributors, Open Database Licence",
   nothing: (time: string) => `À ${time}, rien ici n’est indiqué comme ouvert.`,
   none: (f: Format, nearest: string, metres: number, octant: number) =>

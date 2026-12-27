@@ -39,9 +39,7 @@ export const corner = {
   day: (minutes: number, spans: string) =>
     `Ce jour-là, des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes à pied d’ici ${spans}.`,
   span: (f: Format, from: number, to: number) =>
-    from === 0 && to === 1440
-      ? "jour et nuit"
-      : `de ${f.time(from)} à ${endText(f, to)}`,
+    from === 0 && to === 1440 ? "jour et nuit" : `de ${f.time(from)} à ${endText(f, to)}`,
   list: "Toilettes les plus proches",
   walk,
   way: "Le trajet est tracé sur la carte.",
@@ -186,7 +184,7 @@ export const toilet = {
   },
   hours: {
     title: "Horaires",
-    cityWords: "Ce qu’écrit la ville",
+    cityWords: "Ce qu’écrit la ville\u00a0",
     ourReading: "Tels que nous les lisons",
     none: "La liste ne donne pas d’horaires.",
     unread: "Nous n’avons pas pu lire ces horaires, ils ne sont donc pas utilisés.",

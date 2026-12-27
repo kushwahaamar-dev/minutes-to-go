@@ -68,7 +68,7 @@ export const know = {
     ) => {
       const set = [
         a.contradicted &&
-          `${f.number(a.contradicted)} ${a.contradicted === 1 ? "ne l’est pas, parce qu’une seconde source que nous avons consultée la dit fermée à ce moment-là ou pas telle que la liste la décrit" : "ne le sont pas, parce qu’une seconde source que nous avons consultée les dit fermées à ce moment-là ou pas telles que la liste les décrit"}`,
+          `${f.number(a.contradicted)} ${a.contradicted === 1 ? "ne l’est pas, parce qu’une seconde source que nous avons consultée dit qu’elle est fermée à ce moment-là ou qu’elle n’est pas ce que dit la liste" : "ne le sont pas, parce qu’une seconde source que nous avons consultée dit qu’elles sont fermées à ce moment-là ou qu’elles ne sont pas ce que dit la liste"}`,
         a.asked &&
           `${f.number(a.asked)} ${a.asked === 1 ? "ne l’est pas, parce que la liste dit qu’il faut demander ou qu’elle est réservée aux clients" : "ne le sont pas, parce que la liste dit qu’il faut demander ou qu’elles sont réservées aux clients"}`,
         a.other &&

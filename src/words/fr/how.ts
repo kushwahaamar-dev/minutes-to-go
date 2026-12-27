@@ -98,7 +98,7 @@ export const how = {
     leftOut: [
       "Les feux et l’attente aux passages piétons.",
       "Les files d’attente à la porte.",
-      "Les escaliers et les pentes. Les marches que OpenStreetMap a cartographiées sont utilisées, sans temps ajouté.",
+      "Les escaliers et les pentes. Les marches qu’OpenStreetMap a cartographiées sont utilisées, sans temps ajouté.",
       "Le fait que le chemin lui-même soit de plain-pied. Le filtre « de plain-pied » concerne les toilettes, telles que la liste les décrit. La marche évite ensuite les marches qu’OpenStreetMap connaît. Elle ne sait rien des bordures de trottoir, des fortes pentes ni d’un ascenseur en panne : des toilettes sans marche peuvent donc avoir un chemin qui en comporte.",
       "La météo, l’heure dans la rue, et le fait qu’une rue paraisse sûre ou non.",
     ],
@@ -201,7 +201,7 @@ export const how = {
     method: [
       "À New York, nous avons examiné chaque entrée indiquée comme ouverte à 23:00 ou à 04:00 un mercredi de décembre, ainsi qu’un échantillon de toilettes des Parks indiquées de 8 h à 16 h. Dans les autres villes, nous avons tiré 25 entrées au hasard parmi les entrées actives, avec une graine fixe : le tirage peut donc être refait. Le fichier des verdicts de Vienne compte 22 entrées et non 25. Nous n’avons pas gardé trace de ce qu’il est advenu des trois autres : le tableau en compte donc 22.",
       "Une seconde source est une page écrite par celui qui exploite les toilettes, ou par le lieu qui donne les horaires auxquels un visiteur peut y accéder : l’association du parc, le terminal, la municipalité qui gère les toilettes de rue. Un annuaire de lieux, une page sur le magasin d’à côté et une page qui ne dit rien des toilettes ne comptent pas, quels que soient les horaires que donne la gare ou le lieu. Nous avons noté l’adresse, la date et quelques mots.",
-      "Un verdict est « confirmé » quand une telle page donne des horaires qui comprennent le moment. Il est « contredit » quand elle dit que les toilettes sont fermées à ce moment-là, ou que l’entrée n’est pas ce que dit la liste. Il est « rien trouvé » quand il n’y a pas de telle page, ou que les pages se contredisent. Un office de tourisme ou un annuaire de lieux qui n’est pas d’accord avec une liste n’est pas une seconde source ; quand cela arrive, nous le disons sous « Erreurs ou manques connus ».",
+      "Un verdict est « confirmé » quand une telle page donne des horaires qui comprennent le moment. Il est « contredit » quand elle dit que les toilettes sont fermées à ce moment-là, ou que l’entrée n’est pas ce que dit la liste. Il est « rien trouvé » quand il n’y a pas de telle page, ou que les pages se contredisent. Un office de tourisme ou un annuaire de lieux qui contredit une liste n’est pas une seconde source ; quand cela arrive, nous le disons sous « Erreurs ou manques connus ».",
       "OpenStreetMap n’a pas servi de seconde source. Les cartes de toilettes qui recopient les données ouvertes de la ville n’ont pas été comptées non plus.",
     ],
     tableTitle: "Ce que cela a donné",
@@ -213,7 +213,7 @@ export const how = {
       "Affichées comme indiquées ouvertes",
       "Dont confirmées par une seconde source",
       "Écartées : une seconde source les contredit",
-      "Écartées : la liste dit de demander, ou réservées aux clients",
+      "Écartées : la liste dit de demander ou les réserve aux clients",
       "Écartées : autre raison",
     ],
     nightCaption: (date: string) =>
@@ -262,7 +262,7 @@ export const how = {
       "Elle a été modifiée au cours de la dernière année, ou c’est un registre tenu à jour en continu.",
       "Elle est tenue par la ville ou par celui qui gère les toilettes, et non par des bénévoles.",
     ],
-    none: "Il n’y a pas de mode pour le reste du monde. Sans liste, pas de ville.",
+    none: "Il n’y a pas de solution de repli pour le reste du monde. Sans liste, pas de ville.",
     small: (items: string, most: string) =>
       `La première de ces règles n’est pas remplie par toutes les listes que nous avons retenues. ${items} sont des listes courtes, avec moins de ${most} toilettes pouvant éclairer une rue (le nombre figure entre parenthèses). Nous les avons retenues pour les toilettes qu’elles donnent, et chacune dit dans sa ligne et sur sa page que ce n’est pas une carte de la ville. Sur la carte, seules ces toilettes et les rues qui les entourent sont dessinées.`,
     leftTitle: "Villes examinées et écartées",
