@@ -101,7 +101,7 @@ A new language is the folder `src/words/<lang>/` with the same shape as `en`, lo
 
 ## Tests
 
-`tests/app` (address, store, cities, toilet in the address), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the browser checks above, and `layout.py` (map height while the hour moves, two lines of sentence, sheets and the figure). Tests that measure time scale their limit with `busyFactor()` (`tests/busy.ts`), and `vitest.config.ts` gives every test 30 s, because the machine is shared.
+`tests/app` (address, store, cities, toilet in the address), `tests/look.test.ts` (contrast of both palettes, theme blending), `tests/light.test.ts`, `tests/words.test.ts`, `tests/clock.test.ts`, and the older tests of the engine, hours, lists and street files. `tests/browser` are the browser checks above, `languages.py LANG` (walks two cities of one language at three sizes by day and night, and the /how and /after-dark pages: pictures, cut-off text, English left behind; not part of `npm run check`), and `layout.py` (map height while the hour moves, two lines of sentence, sheets and the figure). Tests that measure time scale their limit with `busyFactor()` (`tests/busy.ts`), and `vitest.config.ts` gives every test 30 s, because the machine is shared.
 
 ## The house front, /after-dark, shared pictures, previews and the mark
 
