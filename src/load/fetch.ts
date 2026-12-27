@@ -48,6 +48,14 @@ function takeEarly(url: string): Promise<Response | void> | undefined {
   return started;
 }
 
+/** Never answers, and fails when the signal aborts: for a fetch the page started and cannot stop. */
+function silence(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    if (signal.aborted) reject(signal.reason);
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+}
+
 /** A file's bytes, or a `LoadProblem`. Stops quietly with the signal's reason when the signal aborts. */
 export async function getBytes(url: string, options: Options): Promise<Fetched> {
   const stalled = new AbortController();
@@ -68,7 +76,9 @@ export async function getBytes(url: string, options: Options): Promise<Fetched> 
   try {
     const early = takeEarly(url);
     const response = await (
-      early?.then((r) => r ?? fetch(url, { signal })) ?? fetch(url, { signal })
+      early
+        ? Promise.race([early, silence(signal)]).then((r) => r ?? fetch(url, { signal }))
+        : fetch(url, { signal })
     ).catch((e) => fail(e, false));
     if (response.status === 404 || response.status === 410)
       throw new LoadProblem("missing", `${response.status} for ${url}`);

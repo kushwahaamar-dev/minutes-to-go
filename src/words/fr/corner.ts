@@ -22,6 +22,8 @@ export const corner = {
   leaveBy: (time: string) => `Partez au plus tard à ${time} pour arriver à temps.`,
   nearerUnsure: (walk: number, name: string) =>
     `Des toilettes plus proches, à ${minutesOf(walk)} à pied, ont des horaires inconnus : ${name}.`,
+  nearerSilent: (walk: number, what: string, name: string) =>
+    `Des toilettes plus proches, à ${minutesOf(walk)} à pied, sont indiquées comme ouvertes, mais la liste ne dit rien sur ${what} : ${name}.`,
   nearest: (walk: number, name: string) =>
     `Les toilettes les plus proches indiquées comme ouvertes sont à ${minutesOf(walk)} à pied : ${name}.`,
   nothingNear:
@@ -111,6 +113,7 @@ export const corner = {
     shut: "Selon la liste, fermé",
     out: "Selon la liste, hors service",
   } satisfies Record<State, string | ((until: string | null) => string)>,
+  silent: (what: string) => `Selon la liste, ouvert. Rien sur ${what}`,
   openLate: (until: string) =>
     `Selon la liste, ouvert jusqu’à ${until}, donc avant votre arrivée`,
   untilText,

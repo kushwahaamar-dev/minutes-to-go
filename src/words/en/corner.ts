@@ -26,6 +26,9 @@ export const corner = {
   /** When a toilet whose hours are not known is much nearer than the nearest one listed as open. */
   nearerUnsure: (walk: number, name: string) =>
     `A nearer one, ${walk} ${walk === 1 ? "minute" : "minutes"} away, has hours that are not known: ${name}.`,
+  /** When a toilet listed as open is much nearer, but its list says nothing about a filter that is on. `what` is the filter's subject: "step-free access". */
+  nearerSilent: (walk: number, what: string, name: string) =>
+    `A nearer one, ${walk} ${walk === 1 ? "minute" : "minutes"} away, is listed as open, but the list says nothing about ${what}: ${name}.`,
   nothingNear: "No toilet listed as open can be reached on foot from here in time.",
   /** When a filter leaves nothing within reach and the toilet there is without it. `filter` is the filter's own name, as on its button. */
   withoutFilter: (filter: string, far: number, walk: number, name: string) =>
@@ -117,6 +120,8 @@ export const corner = {
     out: "Listed as out of order",
   } satisfies Record<State, string | ((until: string | null) => string)>,
   /** In the list, for one that shuts while you are on the way. */
+  /** In a row, for a toilet with known hours when the list says nothing about a filter that is on. */
+  silent: (what: string) => `Listed as open. Nothing about ${what}`,
   openLate: (until: string) => `Listed as open until ${until}, before you could be there`,
   untilText,
   nextDay: "tomorrow",

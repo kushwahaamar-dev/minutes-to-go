@@ -143,8 +143,14 @@ export function connectHistory(
     if (stepping) {
       stepping = false;
       sync();
-    } else if (open && !onSheet() && !linked) {
+    } else if (
+      open &&
+      !onSheet() &&
+      !linked &&
+      writeAddress(store.get(), cities).path === location.pathname
+    ) {
       // Back from the entry of a sheet: close it, and keep the entry if another sheet is under it.
+      // (An entry on another page is Forward from a corner that was left: it is followed below.)
       store.closeSheet();
       sync();
     } else if (!open && onSheet() && !history.state.left) {

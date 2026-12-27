@@ -27,6 +27,8 @@ export const corner = {
     `Das ist mehr als die eingestellten ${minutes}\u00a0Minuten.`,
   nearerUnsure: (walk: number, name: string) =>
     `Eine nähere Toilette, ${minutesOf(walk)} entfernt, hat unbekannte Öffnungszeiten: ${name}.`,
+  nearerSilent: (walk: number, what: string, name: string) =>
+    `Eine nähere Toilette, ${minutesOf(walk)} entfernt, ist laut\u00a0Liste geöffnet, aber über ${what} sagt die Liste nichts: ${name}.`,
   nothingNear:
     "Von hier aus ist keine laut\u00a0Liste geöffnete Toilette rechtzeitig zu Fuß zu erreichen.",
   withoutFilter: (filter: string, far: number, walk: number, name: string) =>
@@ -117,6 +119,7 @@ export const corner = {
     shut: "Laut\u00a0Liste geschlossen",
     out: "Laut\u00a0Liste außer Betrieb",
   },
+  silent: (what: string) => `Laut\u00a0Liste geöffnet. Nichts über ${what}`,
   openLate: (until: string) =>
     `Laut\u00a0Liste geöffnet bis ${until}, das reicht nicht bis zur Ankunft`,
   untilText,

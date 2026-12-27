@@ -26,7 +26,7 @@ export function inksAt(dark: number, sun: Sun): Inks {
   };
 }
 
-/** In forced colours the canvas is not recoloured for us, so it is drawn in the system's own. */
+/** In forced colours the canvas is not recoloured for us, so it is drawn in the system's own. The empty squares stay outlines, in the text colour: GrayText is a red in some browsers. */
 export function forcedInks(): Inks | null {
   if (!matchMedia("(forced-colors: active)").matches) return null;
   const probe = document.body.appendChild(document.createElement("i"));
@@ -37,7 +37,7 @@ export function forcedInks(): Inks | null {
   const paper = read("Canvas");
   const inks: Inks = {
     ink: read("CanvasText"),
-    hollow: read("GrayText"),
+    hollow: read("CanvasText"),
     accent: read("Highlight"),
     onAccent: read("HighlightText"),
     paper: () => paper,

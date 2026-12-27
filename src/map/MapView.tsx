@@ -7,6 +7,7 @@ import type { MapViewProps } from "./props.ts";
 import { mercatorX, mercatorY } from "./view.ts";
 import { WORLD } from "../core/types.ts";
 import "./map.css";
+import { observeSize } from "../app/observe.ts";
 
 /** Names the frame in which something first reached the screen, for tests/browser/first.py. */
 const drawn = (name: string) =>
@@ -79,7 +80,7 @@ export function MapView(p: MapViewProps) {
       map.current?.keepClear(boxes);
     };
     measure();
-    const watch = new ResizeObserver(measure);
+    const watch = observeSize(measure);
     watch.observe(view);
     view.querySelectorAll("[data-clear]").forEach((e) => watch.observe(e));
     view.addEventListener("toggle", measure, true);
@@ -175,44 +176,48 @@ export function MapView(p: MapViewProps) {
           <path class="over" d="M12 2v20M2 12h20" />
         </svg>
       )}
-      {!live && (
-        <p class="still-note" data-clear>
-          {w.map.still}
-        </p>
-      )}
-      {empty && (
-        <div class="nothing" role="status" data-clear>
-          {empty.nearest && nearest ? (
-            <>
-              <p>
-                {w.map.none(
-                  f,
-                  nearest.name || nearest.where || "",
-                  empty.nearest.metres,
-                  empty.nearest.octant,
-                )}
-              </p>
-              <div class="row">
-                <button
-                  class="btn"
-                  type="button"
-                  onClick={() => map.current?.showWithView(empty.nearest!.toilet)}
-                >
-                  {w.map.showNearest}
-                </button>
-                {empty.count > 1 && (
-                  <button
-                    class="btn"
-                    type="button"
-                    onClick={() => map.current?.showOpen()}
-                  >
-                    {w.map.showAll(f, empty.count)}
-                  </button>
-                )}
-              </div>
-            </>
-          ) : (
-            <p>{p.nothing}</p>
+      {(!live || empty) && (
+        <div class="notes">
+          {!live && (
+            <p class="still-note" data-clear>
+              {w.map.still}
+            </p>
+          )}
+          {empty && (
+            <div class="nothing" role="status" data-clear>
+              {empty.nearest && nearest ? (
+                <>
+                  <p>
+                    {w.map.none(
+                      f,
+                      nearest.name || nearest.where || "",
+                      empty.nearest.metres,
+                      empty.nearest.octant,
+                    )}
+                  </p>
+                  <div class="row">
+                    <button
+                      class="btn"
+                      type="button"
+                      onClick={() => map.current?.showWithView(empty.nearest!.toilet)}
+                    >
+                      {w.map.showNearest}
+                    </button>
+                    {empty.count > 1 && (
+                      <button
+                        class="btn"
+                        type="button"
+                        onClick={() => map.current?.showOpen()}
+                      >
+                        {w.map.showAll(f, empty.count)}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p>{p.nothing}</p>
+              )}
+            </div>
           )}
         </div>
       )}

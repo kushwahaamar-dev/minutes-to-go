@@ -79,12 +79,26 @@
   stroke-width: 2;
 }
 
-.mapview .still-note {
+/* What the map has to say about itself, one above the other. */
+.mapview .notes {
   position: absolute;
   left: 0;
   top: 0;
-  max-width: calc(100% - 64px);
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  max-width: calc(100% - 72px);
+  pointer-events: none;
+}
+
+.mapview .notes > * {
+  pointer-events: auto;
+}
+
+.mapview .still-note {
+  max-width: 100%;
   font-size: var(--t-small);
   line-height: 1.35;
   background: color-mix(in srgb, var(--ground) 90%, transparent);
@@ -93,16 +107,17 @@
 
 /* An empty view says so, in the colour of the text and on the paper, never in alarm colours. */
 .mapview .nothing {
-  position: absolute;
-  left: var(--s2);
-  top: var(--s2);
-  z-index: 2;
-  max-width: calc(100% - 72px - 2 * var(--s2));
+  margin: 0 0 0 var(--s2);
+  max-width: calc(100% - var(--s2));
   font-family: var(--text);
   font-size: var(--t-small);
   line-height: 1.35;
   background: color-mix(in srgb, var(--ground) 94%, transparent);
   padding: var(--s2) var(--s3);
+}
+
+.mapview .nothing:first-child {
+  margin-top: var(--s2);
 }
 
 .mapview .nothing .row {

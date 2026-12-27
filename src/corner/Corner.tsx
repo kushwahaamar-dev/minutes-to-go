@@ -60,7 +60,17 @@ export function Corner(p: CornerProps) {
       : null;
   const guess =
     a.unsure && a.unsure.toilet !== without?.toilet
-      ? say((name) => c.nearerUnsure(a.unsure!.minutes, name!), [named(a.unsure.toilet)])
+      ? say(
+          (name) =>
+            a.unsure!.silent
+              ? c.nearerSilent(
+                  a.unsure!.minutes,
+                  w.filters.dropped[a.unsure!.silent],
+                  name!,
+                )
+              : c.nearerUnsure(a.unsure!.minutes, name!),
+          [named(a.unsure.toilet)],
+        )
       : null;
 
   const whole = a.spans.length === 1 && a.spans[0]![0] === 0 && a.spans[0]![1] === 1440;
@@ -141,9 +151,11 @@ export function Corner(p: CornerProps) {
                       <span>
                         {n.late
                           ? c.openLate(c.untilText(f, n.until!))
-                          : typeof s === "function"
-                            ? s(n.until === null ? null : c.untilText(f, n.until))
-                            : s}
+                          : n.silent
+                            ? c.silent(w.filters.dropped[n.silent])
+                            : typeof s === "function"
+                              ? s(n.until === null ? null : c.untilText(f, n.until))
+                              : s}
                       </span>
                       <span class="walk">
                         {c.walk(walkMinutes(n.metres, pace), f.distance(n.metres))}

@@ -5,6 +5,7 @@ import { land, type Change } from "./changes.ts";
 import { forcedInks, inksAt } from "./inks.ts";
 import type { ClockProps } from "./props.ts";
 import { drawSkyline, xOf, type Grid } from "./skyline.ts";
+import { observeSize } from "../app/observe.ts";
 
 type SkyProps = Pick<
   ClockProps,
@@ -84,7 +85,7 @@ export function Skyline(p: SkyProps) {
       hideCrowded(labels);
     };
     paint();
-    const observer = new ResizeObserver(paint);
+    const observer = observeSize(paint);
     observer.observe(el);
     return () => observer.disconnect();
   });

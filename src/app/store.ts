@@ -135,7 +135,7 @@ function withoutSilent(
 }
 
 /** How far from a street a corner of a link may be and still be taken: a corner in the sea is dropped. */
-const STREET_METRES = 300;
+const STREET_METRES = 1000;
 
 function farFromStreets(streets: Streets, c: Corner): boolean {
   const { x, y } = streets.joints ?? {};
@@ -146,6 +146,20 @@ function farFromStreets(streets: Streets, c: Corner): boolean {
     if (d < nearest) nearest = d;
   }
   return nearest * metresPerUnit(c.y) > STREET_METRES;
+}
+
+/** A corner of a link that is nowhere near a street is dropped, with its sheet. */
+function withoutLostCorner(streets: Streets, s: State): Partial<State> {
+  if (s.corner === null || s.corner.located || !farFromStreets(streets, s.corner))
+    return {};
+  return {
+    corner: null,
+    toilet: null,
+    here: null,
+    hereFor: null,
+    path: null,
+    sheet: null,
+  };
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -255,21 +269,8 @@ export function createStore(deps: Deps, first: State): Store {
       );
       if (run !== cityRun) return;
       loading = null;
-      const lost =
-        state.corner !== null &&
-        !state.corner.located &&
-        farFromStreets(streets, state.corner);
       update({
-        ...(lost
-          ? {
-              corner: null,
-              toilet: null,
-              here: null,
-              hereFor: null,
-              path: null,
-              sheet: null,
-            }
-          : {}),
+        ...withoutLostCorner(streets, state),
         streets,
         list,
         network,
@@ -409,13 +410,22 @@ export function createStore(deps: Deps, first: State): Store {
       pinned = address.toilet !== undefined;
       if (moved) leaveCity();
       const next = choices(deps, address, city);
+      const lost =
+        !moved && state.streets
+          ? withoutLostCorner(state.streets, { ...state, ...next })
+          : {};
       update({
         ...next,
+        ...lost,
         ...(moved ? gone() : { here: null, hereFor: null, path: null }),
         ...(!moved && state.network
           ? {
               ...withoutSilent(state.network, next),
-              ...foundToilet(state.network, next.want, next.corner),
+              ...foundToilet(
+                state.network,
+                next.want,
+                "corner" in lost ? null : next.corner,
+              ),
             }
           : {}),
       });

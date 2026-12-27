@@ -37,6 +37,7 @@ import { MINUTES, PACE, needOf, type CityInfo } from "./state.ts";
 import { useStore, useStoreActions } from "./useStore.ts";
 import { WORLD, type CityList } from "../core/types.ts";
 import "./app.css";
+import { observeSize } from "./observe.ts";
 
 const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -59,7 +60,7 @@ function useCovered(
       });
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = observeSize(measure);
     if (map.current) observer.observe(map.current);
     if (sheet.current) observer.observe(sheet.current);
     return () => observer.disconnect();
@@ -81,7 +82,7 @@ function useLower(
       if (f) el.style.setProperty("--lower", `${Math.round(box.bottom - f.top)}px`);
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = observeSize(measure);
     observer.observe(el);
     if (figures.current) observer.observe(figures.current);
     const bottom = el.querySelector(".bottom");

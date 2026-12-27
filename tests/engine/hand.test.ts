@@ -213,6 +213,21 @@ describe("reach", () => {
     expect(r.unsure[3]).toBe(0);
   });
 
+  test("a corner says that the list is silent about steps, not that the hours are", async () => {
+    const { engine } = await load(street(), [
+      door("a", 100, 0, { stepFree: null }),
+      door("b", 300, 0, { stepFree: true }),
+    ]);
+    const h = await engine.here(...at(0, 0), moment, {
+      ...need,
+      minutes: 10,
+      stepFree: true,
+    });
+    const a = h.near.find((n) => n.state === "unsure");
+    expect(a?.silent).toBe("stepFree");
+    expect(h.near.find((n) => n.state === "open")?.silent).toBeUndefined();
+  });
+
   test("a toilet that shuts soon lights only what gets there in time", async () => {
     const until18 = hours([season(everyDay(8, 18))]);
     const { engine } = await load(street(), [door("a", 0, 0, { hours: until18 })]);

@@ -7,6 +7,7 @@ import { afterFirstPicture, afterLit } from "../load/idle.ts";
 import { loadCity } from "./files.ts";
 import { connectHistory, firstAddress } from "./history.ts";
 import { keepChoices } from "./remember.ts";
+import { keepTitle } from "./title.ts";
 import { createStore, initialState, type Deps } from "./store.ts";
 import { fromBrowser } from "../words/choose.ts";
 import { loadWords } from "../words/languages.ts";
@@ -30,6 +31,7 @@ await loadWords(lang);
 const store = createStore(deps, initialState(deps, { ...first.address, lang }, city));
 connectHistory(store, cities, today);
 keepChoices(store);
+keepTitle(store);
 setInterval(store.tick, 30_000);
 
 /** The first picture is up: the streets are lit, or there will be none. */

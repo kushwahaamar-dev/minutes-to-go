@@ -1,4 +1,5 @@
 import type { Size } from "./camera.ts";
+import { observeSize } from "../../app/observe.ts";
 
 /** A phone gains nothing from more than three card pixels to a CSS pixel, nor a big screen from more than this many in all. */
 const MOST_RATIO = 3;
@@ -42,7 +43,7 @@ export class Surface {
       on.card(gl);
       on.resized();
     });
-    this.observer = new ResizeObserver(() => this.fit(true));
+    this.observer = observeSize(() => this.fit(true));
     this.observer.observe(element);
     this.watchRatio();
     element.appendChild(canvas);

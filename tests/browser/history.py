@@ -110,6 +110,23 @@ def main():
         page.go_back()
         ready(page)
         check(page.locator(".sheet .corner").count() == 0 and path_of(page) == "new-york", f"Back once more closes the sheet and stays in the city: {page.url}")
+
+        # Forward from a corner that was left goes to the city it was left for, and adds no entry
+        length = page.evaluate("history.length")
+        page.go_forward()
+        ready(page)
+        check(path_of(page) == "new-york" and page.locator(".sheet .corner").count() == 1, f"Forward once comes to the corner again: {page.url}")
+        page.go_forward()
+        ready(page)
+        check(path_of(page) == "paris", f"Forward past the corner lands on Paris: {page.url}")
+        check(page.evaluate("history.length") == length, f"Forward added no entry: {length} then {page.evaluate('history.length')}")
+
+        # a damaged corner typed into the address of an open tab is dropped, as it is on a cold load
+        page.goto(base + "/new-york#d=2026-12-23&t=14:00")
+        ready(page)
+        page.goto(base + "/new-york#at=0,0")
+        page.wait_for_timeout(1200)
+        check("at=" not in page.url and not page.locator(".sheet .corner").is_visible(), f"a corner nowhere near a street is dropped when the address is edited: {page.url}")
         browser.close()
     sys.exit(1 if failures else 0)
 

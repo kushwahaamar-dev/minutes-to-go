@@ -302,6 +302,8 @@ export interface Near {
   until: number | null;
   /** Listed as open now, and no longer by the time somebody who sets out now is there. */
   late: boolean;
+  /** Hours are known and listed as open, but the list says nothing about this filter, which was asked for. */
+  silent?: "stepFree" | "free" | "baby";
 }
 
 /** A filter that can leave nothing to reach, and the nearest one listed as open that there is without it. */

@@ -185,6 +185,13 @@ html:not([data-page="map"]) #plain {
   }
 }
 
+/* A laptop that is not tall: the column would be cut mid-line, so the filters go behind their button, as on a phone. */
+@media (min-width: 900px) and (max-height: 939px) {
+  .inline-filters {
+    display: none;
+  }
+}
+
 /* Until the city is in, the figures would say "0 of 0", which nobody has found out. */
 .frame:not([data-status="ready"]) .count {
   visibility: hidden;

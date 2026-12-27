@@ -19,6 +19,8 @@ export const corner = {
   beyond: (minutes: number) => `È oltre i ${minutes} minuti che hai scelto.`,
   nearerUnsure: (walk: number, name: string) =>
     `Uno più vicino, a ${minuti(walk)} a piedi, ha orari non noti: ${name}.`,
+  nearerSilent: (walk: number, what: string, name: string) =>
+    `Uno più vicino, a ${minuti(walk)} a piedi, è indicato come aperto, ma l'elenco non dice nulla su ${what}: ${name}.`,
   nothingNear: "Da qui nessun bagno indicato come aperto si raggiunge a piedi in tempo.",
   withoutFilter: (filter: string, far: number, walk: number, name: string) =>
     `Con «${filter}» attivo, entro ${minuti(far)} da qui nessun bagno è indicato come aperto. Senza, il più vicino è a ${minuti(walk)} a piedi: ${name}.`,
@@ -105,6 +107,7 @@ export const corner = {
     shut: "Indicato come chiuso",
     out: "Indicato come fuori servizio",
   } satisfies Record<State, string | ((until: string | null) => string)>,
+  silent: (what: string) => `Indicato come aperto. Niente su ${what}`,
   openLate: (until: string) =>
     `Indicato come aperto ${fino(until)}, cioè prima che tu possa arrivare`,
   untilText,

@@ -12,6 +12,7 @@ import { csvOf, figuresOf, jsonOf, shareWithinTen } from "./figures.ts";
 import { changeShare, mostDifferent, orderByChange, profileOf } from "./order.ts";
 import type { DarkProps } from "./props.ts";
 import "./dark.css";
+import { observeSize } from "../app/observe.ts";
 
 const START = 14 * 60;
 const END = 23 * 60;
@@ -75,7 +76,7 @@ function useRoom() {
           : { width, height };
       });
     };
-    const observer = new ResizeObserver(measure);
+    const observer = observeSize(measure);
     observer.observe(box.current!);
     observer.observe(document.documentElement);
     void document.fonts.ready.then(measure);

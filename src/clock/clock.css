@@ -274,7 +274,7 @@ button.figure {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 940px) {
   .clock .filters-button {
     display: none;
   }

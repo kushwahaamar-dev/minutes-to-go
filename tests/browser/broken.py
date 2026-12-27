@@ -72,6 +72,17 @@ def run(engine, base):
             assert not problems, problems
             context.close()
 
+        # a street file that never answers gives up after the stall limit, even though the page started it
+        context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+        page = context.new_page()
+        context.clock.install()
+        page.route(FILE, lambda route: None)
+        page.goto(base + "/lyon")
+        context.clock.run_for(16000)
+        page.locator(".load button").wait_for(timeout=15000)
+        assert page.inner_text(".load p") == SENTENCES["unreachable"], page.inner_text(".load p")
+        context.close()
+
         # a slow answer for the city that was left
         context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
         page = context.new_page()

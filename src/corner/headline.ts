@@ -1,4 +1,4 @@
-import type { Here, Interval } from "../core/types.ts";
+import type { Here, Interval, Near } from "../core/types.ts";
 import { walkMinutes } from "../core/walk.ts";
 import { runs } from "./hours.ts";
 
@@ -12,7 +12,11 @@ export interface Answer {
   /** Something is listed as open within the minutes now, and no longer when you get there. */
   late: boolean;
   /** A toilet whose hours are not known and that is much nearer than the nearest one listed as open (or any, when there is none). */
-  unsure: { toilet: number; minutes: number } | null;
+  unsure: {
+    toilet: number;
+    minutes: number;
+    silent?: NonNullable<Near["silent"]>;
+  } | null;
   /** The whole day at this corner: when something is listed as open within the minutes. */
   spans: Interval[];
 }
@@ -58,7 +62,11 @@ export function answer(
     (!nearest ||
       (guessMinutes <= nearest.minutes - MUCH_NEARER &&
         guessMinutes * 2 <= nearest.minutes))
-      ? { toilet: guess.toilet, minutes: guessMinutes }
+      ? {
+          toilet: guess.toilet,
+          minutes: guessMinutes,
+          ...(guess.silent ? { silent: guess.silent } : {}),
+        }
       : null;
   return { nearest, inTime, leaveBy, late, unsure, spans: runs(here.day, 2) };
 }

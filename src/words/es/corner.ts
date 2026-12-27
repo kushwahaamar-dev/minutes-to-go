@@ -29,6 +29,8 @@ export const corner = {
     `Queda más lejos de los ${minutes} minutos que has elegido.`,
   nearerUnsure: (walk: number, name: string) =>
     `Uno más cercano, a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie, tiene un horario desconocido: ${name}.`,
+  nearerSilent: (walk: number, what: string, name: string) =>
+    `Uno más cercano, a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie, figura como abierto, pero la lista no dice nada sobre ${what}: ${name}.`,
   nothingNear:
     "Desde aquí no se llega a tiempo a pie a ningún baño que figure como abierto.",
   withoutFilter: (filter: string, far: number, walk: number, name: string) =>
@@ -120,6 +122,7 @@ export const corner = {
     shut: "Figura como cerrado",
     out: "Figura como fuera de servicio",
   } satisfies Record<State, string | ((until: string | null) => string)>,
+  silent: (what: string) => `Figura como abierto. Nada sobre ${what}`,
   openLate: (until: string) =>
     `Figura como abierto hasta ${until}, pero no llegarías a tiempo`,
   untilText,

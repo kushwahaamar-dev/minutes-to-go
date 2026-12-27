@@ -76,6 +76,12 @@ function view(t: Toilet, s: State, need: Need): State | null {
   return result;
 }
 
+/** The filter that makes a toilet with known hours "unsure": its list says nothing about it. */
+function silentOn(t: Toilet, s: State, need: Need): Found["silent"] {
+  if (s !== "open") return undefined;
+  return (["stepFree", "free", "baby"] as const).find((f) => need[f] && t[f] === null);
+}
+
 /** Decimetres walked in this many minutes. */
 const walked = (minutes: number, need: Need) => Math.round(minutes * 60 * need.pace * 10);
 
@@ -124,6 +130,7 @@ interface Found {
   state: State;
   until: number | null;
   late: boolean;
+  silent?: "stepFree" | "free" | "baby";
 }
 
 /** How far from the place asked about another street may be and still be tried, in metres. */
@@ -187,7 +194,16 @@ function scan(
       const until = nextChange(net.toilets[t]!, moment, l.list);
       const late =
         v === "open" && until !== null && total > walked(until - moment.minute, need);
-      const found = { toilet: t, dm: total, state: v, until, late };
+      const silent =
+        v === "unsure" ? silentOn(net.toilets[t]!, states[t]!, need) : undefined;
+      const found: Found = {
+        toilet: t,
+        dm: total,
+        state: v,
+        until,
+        late,
+        ...(silent ? { silent } : {}),
+      };
       if (v === "open" && !late) {
         opens.push(found);
         if (opens.length >= want) {
