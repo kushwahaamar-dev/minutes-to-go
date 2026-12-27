@@ -8,6 +8,10 @@ export const find = {
     "La tua posizione viene chiesta solo quando premi questo pulsante. Resta in questa pagina e non viene inviata da nessuna parte.",
   looking: "Cerco la tua posizione.",
   loading: "La città si sta ancora caricando.",
+  youAreIn: (city: string) => `Sei a ${city}.`,
+  openCity: (city: string) => `Apri ${city}`,
+  outsideAll: (city: string, distance: string) =>
+    `La tua posizione è fuori da tutte le città di questa pagina. La più vicina è ${city}, a ${distance}.`,
   none: (city: string) => `Nessun luogo con questo nome a ${city}.`,
   found: (n: number) => `${n} ${n === 1 ? "luogo trovato" : "luoghi trovati"}.`,
   refused: {
