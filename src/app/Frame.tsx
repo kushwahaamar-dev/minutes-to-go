@@ -1,5 +1,5 @@
 import type { ComponentChildren, RefObject } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import cities from "virtual:cities";
 import { Clock, Count, Legend } from "../clock/index.ts";
 import { CornerTitle, Sheet, ToiletName, streetsAt, tongueOf } from "../corner/index.ts";
@@ -91,6 +91,39 @@ function useLower(
   }, []);
 }
 
+/** How the filters can stand in the laptop's column: whole, close together, or behind their button. */
+const FILTER_ROOMS = ["whole", "close", "button"];
+
+/** The sentences above the filters can grow by a line with the hour. This much and the empty space under the last row take it. */
+const SPARE_PX = 12;
+
+/** Gives the filters the first form that the column does not cut. */
+function useFilterRoom(
+  frame: RefObject<HTMLElement | null>,
+  changes: readonly unknown[],
+) {
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const column = el?.querySelector<HTMLElement>(".column");
+    const filters = el?.querySelector<HTMLElement>(".inline-filters");
+    if (!el || !column || !filters) return;
+    const fit = () => {
+      // an open sheet stands in their place, so there is nothing to measure
+      if (el.dataset.sheet) return;
+      for (const room of FILTER_ROOMS) {
+        el.dataset.filters = room;
+        if (filters.offsetTop + filters.offsetHeight + SPARE_PX <= column.clientHeight)
+          break;
+      }
+    };
+    fit();
+    void document.fonts.ready.then(fit);
+    const observer = observeSize(fit);
+    observer.observe(column);
+    return () => observer.disconnect();
+  }, changes);
+}
+
 function useLists(on: boolean) {
   const [lists, setLists] = useState<
     { id: string; name: string; lat: number; lon: number; list: CityList }[] | null
@@ -135,6 +168,7 @@ export function Frame() {
   const { w, f } = t;
   const insets = useCovered(mapBox, sheetBox, s.sheet);
   useLower(frameBox, figuresBox);
+  useFilterRoom(frameBox, [t, s.sheet]);
   const lists = useLists(s.page !== "map");
   const compare = useMemo(
     () => ({

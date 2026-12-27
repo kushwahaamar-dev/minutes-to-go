@@ -180,14 +180,34 @@ html:not([data-page="map"]) #plain {
     padding: var(--s2) var(--s5) var(--s3);
   }
 
-  .frame:not([data-sheet=""]) .inline-filters {
+  .frame:not([data-sheet=""]) .inline-filters,
+  .frame[data-filters="button"] .inline-filters {
     display: none;
   }
-}
 
-/* A laptop that is not tall: the column would be cut mid-line, so the filters go behind their button, as on a phone. */
-@media (min-width: 900px) and (max-height: 939px) {
-  .inline-filters {
+  .frame:not([data-filters="button"]) .filters-button {
+    display: none;
+  }
+
+  /* Ticks that stand open in the column need no line that says them again. */
+  .frame[data-sheet=""]:not([data-filters="button"]) .active-filters:not([role]) {
+    display: none;
+  }
+
+  /* Closer together, and without the small print. */
+  .frame[data-filters="close"] .inline-filters {
+    padding-top: 0;
+  }
+
+  .frame[data-filters="close"] .inline-filters .filters {
+    gap: 0;
+  }
+
+  .frame[data-filters="close"] .inline-filters legend {
+    margin-bottom: 0;
+  }
+
+  .frame[data-filters="close"] .inline-filters :is(.note, .walk, .wide .count) {
     display: none;
   }
 }

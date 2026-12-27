@@ -274,12 +274,6 @@ button.figure {
   }
 }
 
-@media (min-width: 900px) and (min-height: 940px) {
-  .clock .filters-button {
-    display: none;
-  }
-}
-
 /* With the figure beside the map, not under it, the days stand above the row of buttons. */
 @media (min-width: 900px),
   (orientation: landscape) and (max-height: 480px) and (min-width: 520px) {
