@@ -25,7 +25,8 @@ export const corner = {
   leaveBy: (time: string) => `Sal antes de ${time} para llegar a tiempo.`,
   nearest: (walk: number, name: string) =>
     `El baño más cercano que figura como abierto está a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie: ${name}.`,
-  beyond: (minutes: number) => `Queda más lejos de los ${minutes} minutos que has elegido.`,
+  beyond: (minutes: number) =>
+    `Queda más lejos de los ${minutes} minutos que has elegido.`,
   nearerUnsure: (walk: number, name: string) =>
     `Uno más cercano, a ${walk} ${walk === 1 ? "minuto" : "minutos"} a pie, tiene un horario desconocido: ${name}.`,
   nothingNear:

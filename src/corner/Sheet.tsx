@@ -5,6 +5,8 @@ import "./sheet.css";
 export interface SheetProps {
   /** What is in the sheet, or null when it is closed. Focus moves in when this changes. */
   kind: string | null;
+  /** What the sheet is about. When it changes under an open sheet (another toilet, another corner) the body starts again at its top. */
+  about?: string | undefined;
   title: ComponentChildren;
   closeLabel: string;
   /** On a phone the sheet covers the clock. With this, a button lowers it to its bar and raises it again. */
@@ -47,6 +49,7 @@ export function Sheet(p: SheetProps) {
   const id = useId();
   const box = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const close = useRef(p.onClose);
   close.current = p.onClose;
@@ -56,6 +59,8 @@ export function Sheet(p: SheetProps) {
   useEffect(() => setLow(false), [p.kind]);
   // Read while rendering: by the time effects run, a child may already have taken focus.
   if (open && opener.current === null) opener.current = document.activeElement;
+
+  useEffect(() => body.current?.scrollTo(0, 0), [p.kind, p.about]);
 
   useEffect(() => {
     if (open && !box.current?.contains(document.activeElement))
@@ -184,7 +189,9 @@ export function Sheet(p: SheetProps) {
           </button>
         </div>
       </div>
-      <div class="sheet-body">{p.children}</div>
+      <div class="sheet-body" ref={body}>
+        {p.children}
+      </div>
     </div>
   );
 }

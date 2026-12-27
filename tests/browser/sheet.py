@@ -112,8 +112,12 @@ def main():
         find_corner(page)
         check(sheet_open(page) and page.locator(".sheet .corner").count() == 1, "no corner sheet")
         check(not page.url.endswith("/new-york"), "the corner is not in the address")
+        # A toilet opens at its top, however far the corner's sheet had been scrolled.
+        page.evaluate("document.querySelector('.sheet .sheet-body').scrollTop = 60")
         page.click(".near-row >> nth=0")
         page.wait_for_selector(".sheet .toilet")
+        page.wait_for_timeout(300)
+        check(page.evaluate("document.querySelector('.sheet .sheet-body').scrollTop") == 0, "a toilet opened scrolled")
         page.go_back()
         page.wait_for_timeout(400)
         check(page.locator(".sheet .corner").count() == 1 and sheet_open(page), "back from a toilet did not land on the corner")

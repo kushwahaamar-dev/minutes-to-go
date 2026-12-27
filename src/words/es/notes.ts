@@ -6,20 +6,20 @@ export const NOTES: Record<string, string> = {
     "La página de Parks repite la misma línea de 8:00 a 16:00 con la que se construye la lista. No hemos encontrado ninguna página del parque, noticia ni reseña sobre este baño en invierno.",
   "The same council report says the city toilets in the main U-Bahn stations are open 6 am to midnight, and that the operator refused 24-hour opening. It names other stations, not this one.":
     "El mismo informe del ayuntamiento dice que los baños municipales de las principales estaciones de U-Bahn abren de 6:00 a medianoche, y que el operador se negó a abrirlos las 24 horas. Nombra otras estaciones, no esta.",
-  "The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles de 10:00 a 19:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
-  "The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles de 10:00 a 18:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
+  'The library page shows Wednesday 10 am to 7 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles de 10:00 a 19:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
+  'The library page shows Wednesday 10 am to 6 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles de 10:00 a 18:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
   "No page about this unit. The tourist office says about 150 of the 400 sanisettes are open around the clock, which fits the count in the list, but it does not name this one.":
     "Ninguna página sobre esta unidad. La oficina de turismo dice que unas 150 de las 400 sanisettes están abiertas las 24 horas, lo que concuerda con el recuento de la lista, pero no nombra esta.",
-  "The library page shows Wednesday 11 am to 7 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles de 11:00 a 19:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
+  'The library page shows Wednesday 11 am to 7 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles de 11:00 a 19:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
   "A council report of October 2025 gives Marienplatz Prunkhof as staffed Monday to Friday 8 am to 9 pm, Saturday 9 am to 8 pm. That agrees with the list. Council report, not the open-data file.":
     "Un informe del ayuntamiento de octubre de 2025 da el Prunkhof de Marienplatz con personal de lunes a viernes de 8:00 a 21:00 y los sábados de 9:00 a 20:00. Concuerda con la lista. Es un informe del ayuntamiento, no el archivo de datos abiertos.",
   "Parks lists the concession but gives no hours. No station page found.":
     "Parks da la concesión pero no da horario. No hemos encontrado ninguna página de la estación.",
-  "The library page shows Wednesday 10 am to 8 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles de 10:00 a 20:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
+  'The library page shows Wednesday 10 am to 8 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles de 10:00 a 20:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
   "The city's own data marks this one Seasonal (open only part of the year). That is the same city data, so it is not counted. No independent page found.":
     "Los propios datos de la ciudad marcan este baño como estacional (abierto solo una parte del año). Son los mismos datos de la ciudad, así que no se cuenta. No hemos encontrado ninguna página independiente.",
   "Parks says its beaches are open from Memorial Day weekend. Nothing found that says whether this boardwalk comfort station is open in December.":
@@ -66,7 +66,7 @@ export const NOTES: Record<string, string> = {
     "Parks da la concesión de Shore Parkway pero no da horario. No hemos encontrado ninguna página de la estación.",
   "Parks lists a Wendy's as the concession in Keltch Park. No page with its hours or restroom access.":
     "Parks da un Wendy's como concesión en Keltch Park. Ninguna página con su horario ni con el acceso a los baños.",
-  "The City Planning record says only \"restricted hours\" for 575 Fifth Avenue. No building page found.":
+  'The City Planning record says only "restricted hours" for 575 Fifth Avenue. No building page found.':
     "El registro de City Planning dice solo «restricted hours» (horario restringido) para el 575 de Fifth Avenue. No hemos encontrado ninguna página del edificio.",
   "The golf center's own page gives its hours, 6 am to 12 am every day, and says nothing about a restroom. It is a customer venue, so this is not counted as a second source.":
     "La propia página del centro de golf da su horario, de 6:00 a medianoche todos los días, y no dice nada de un baño. Es un local para clientes, así que no cuenta como segunda fuente.",
@@ -80,13 +80,13 @@ export const NOTES: Record<string, string> = {
     "Un documento de 2021 de la Port Authority dice que la terminal funciona las 24 horas y que el ala sur cierra de 1:00 a 5:30. No dice nada de los baños ni nombra esta planta, así que no cuenta como segunda fuente.",
   "The Port Authority's page for the station says the Bus Pavilion has public restrooms but gives no hours. The hours 5 am to 1 am come only from a second-hand page, which is not counted.":
     "La página de la Port Authority para la estación dice que el Bus Pavilion tiene baños públicos, pero no da horario. El horario de 5:00 a 1:00 viene solo de una página de segunda mano, que no se cuenta.",
-  "The library page shows Wednesday 10:30 am to 6 pm. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles de 10:30 a 18:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
-  "The library page shows Wednesday closed for renovation until 4 January. The city list prints a Tuesday or Wednesday start of \"10:00 pm\" or \"10:30 pm\", a typo for am, which reads as open through the night.":
-    "La página de la biblioteca da para el miércoles cerrado por obras hasta el 4 de enero. La lista de la ciudad escribe para el martes o el miércoles una apertura a las \"10:00 pm\" o a las \"10:30 pm\", un error por am, que se lee como abierto toda la noche.",
+  'The library page shows Wednesday 10:30 am to 6 pm. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles de 10:30 a 18:00. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
+  'The library page shows Wednesday closed for renovation until 4 January. The city list prints a Tuesday or Wednesday start of "10:00 pm" or "10:30 pm", a typo for am, which reads as open through the night.':
+    'La página de la biblioteca da para el miércoles cerrado por obras hasta el 4 de enero. La lista de la ciudad escribe para el martes o el miércoles una apertura a las "10:00 pm" o a las "10:30 pm", un error por am, que se lee como abierto toda la noche.',
   "Bryant Park Corporation lists the 40th Street restroom November to December Monday to Wednesday 7 am to 10 pm and Thursday to Sunday 7 am to midnight. The city list says 8 am to 4 pm.":
     "Bryant Park Corporation da el baño de la calle 40 de noviembre a diciembre de lunes a miércoles de 7:00 a 22:00 y de jueves a domingo de 7:00 a medianoche. La lista de la ciudad dice de 8:00 a 16:00.",
-  "The city's own record (M45_FWC02) has \"Wintersperre\" in its restrictions column, which the list reader dropped. The MA 45 Danube Island map also marks some toilets closed in winter. Same city data, a column the list ignored.":
+  'The city\'s own record (M45_FWC02) has "Wintersperre" in its restrictions column, which the list reader dropped. The MA 45 Danube Island map also marks some toilets closed in winter. Same city data, a column the list ignored.':
     "El propio registro de la ciudad (M45_FWC02) tiene «Wintersperre» (cierre invernal) en su columna de restricciones, que el lector de la lista descartó. El mapa de la isla del Danubio de MA 45 también marca algunos baños como cerrados en invierno. Son los mismos datos de la ciudad, en una columna que la lista no leía.",
   "Wiener Linien says the attended toilet is open 6 am to 11 pm. After that only the accessible cabin is open as a night toilet, with a Euro key. The city data gives attended hours of 8 am to 8 pm. 2019 release.":
     "Wiener Linien dice que el baño con personal abre de 6:00 a 23:00. Después solo queda abierta, como baño nocturno, la cabina accesible, con llave Euro. Los datos de la ciudad dan un horario con personal de 8:00 a 20:00. Edición de 2019.",

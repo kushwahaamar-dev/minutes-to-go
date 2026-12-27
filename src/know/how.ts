@@ -169,7 +169,10 @@ export function howPage(
         tag("h3", esc(k.rules.unknownTitle)) +
         p(k.rules.unknownLead) +
         ul(k.rules.unknown(RULES)) +
-        p(`${esc(k.rules.newYork)} ${link(NEW_YORK_SEASON, k.rules.newYorkSource)}.`) +
+        tag(
+          "p",
+          `${esc(k.rules.newYork)} ${link(NEW_YORK_SEASON, k.rules.newYorkSource)}.`,
+        ) +
         p(k.rules.dark) +
         tag("h3", esc(k.rules.tableTitle)) +
         table(

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { allCities } from "../data/streets/switch.ts";
 import { pages } from "../scripts/pages.ts";
 import { cities } from "../scripts/site-files.ts";
+import { languageLinks, SITE } from "../src/know/index.ts";
+import { withLanguage } from "../src/words/choose.ts";
 import { LANGUAGES } from "../src/words/languages.ts";
 
 const lists = readdirSync(new URL("../lists/", import.meta.url))
@@ -30,6 +32,41 @@ describe("the cities the site is built from", () => {
     for (const c of on) expect(paths).toContain(`/${c.slug}`);
     expect(paths).not.toContain("/hong-kong");
     expect(paths).toHaveLength(on.length + 3);
+  });
+
+  it("every page in every language has its own title, description, canonical address and a link to each language", async () => {
+    const all = await pages();
+    const english = new Map(all.filter((p) => p.lang === "en").map((p) => [p.path, p]));
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const p of all) {
+      const at = `${p.lang} ${p.path}`;
+      expect(p.content.title.trim().length, at).toBeGreaterThan(10);
+      expect(p.content.description.trim().length, at).toBeGreaterThan(30);
+      expect(titles.has(p.content.title), `${at}: title`).toBe(false);
+      expect(descriptions.has(p.content.description), `${at}: description`).toBe(false);
+      titles.add(p.content.title);
+      descriptions.add(p.content.description);
+      if (p.lang !== "en") {
+        expect(p.content.title, at).not.toBe(english.get(p.path)!.content.title);
+        expect(p.content.description, at).not.toBe(
+          english.get(p.path)!.content.description,
+        );
+      }
+      const links = languageLinks(p.path, p.lang, LANGUAGES).join("\n");
+      expect(links, at).toContain(`rel="canonical" href="${SITE}${p.address}"`);
+      for (const l of LANGUAGES)
+        expect(links, at).toContain(
+          `hreflang="${l}" href="${SITE}${withLanguage(l, p.path)}"`,
+        );
+      expect(links, at).toContain(
+        `hreflang="x-default" href="${SITE}${p.path === "/" ? "/" : p.path}"`,
+      );
+      expect(
+        p.others.map((o) => o.lang),
+        at,
+      ).toEqual([...LANGUAGES]);
+    }
   });
 
   it("mark a good first picture by the figures: a long list and a lit share by day", () => {

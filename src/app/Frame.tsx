@@ -111,6 +111,9 @@ function useLists(on: boolean) {
   return { lists, numbers };
 }
 
+/** The language the plain HTML of this page was written in. */
+const builtIn = document.documentElement.lang;
+
 export function Frame() {
   const store = useStoreActions();
   const s = useStore((state) => state);
@@ -157,6 +160,9 @@ export function Frame() {
   useEffect(() => {
     document.documentElement.dataset.page = s.page;
     document.documentElement.lang = s.lang;
+    // The plain text under the frame is written in the language the page was built in; in another one it would be read out wrongly.
+    const plain = document.getElementById("plain");
+    if (plain) plain.hidden = s.lang !== builtIn;
   }, [s.page, s.lang]);
 
   const paper = paperAt(
@@ -544,6 +550,7 @@ export function Frame() {
           <div class="inline-filters">{filtersBlock}</div>
           <Sheet
             kind={sheet}
+            about={`${s.toilet ?? ""}/${s.corner ? `${s.corner.x},${s.corner.y}` : ""}`}
             title={titles[sheet ?? ""] ?? ""}
             closeLabel={sheet === "toilet" && s.corner ? w.app.back : w.app.close}
             lowering={

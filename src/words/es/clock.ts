@@ -39,8 +39,7 @@ export const clock = {
   today: "Hoy",
   tomorrow: "Mañana",
   closeDays: "Cerrar",
-  square: (day: string, holiday: string | null) =>
-    holiday ? `${day}, ${holiday}` : day,
+  square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
   holidayName,
   holidayOn: (day: string, name: string) => `${day}: ${name}.`,
   holiday: (name: string) => `Día festivo: ${name}.`,

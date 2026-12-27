@@ -14,6 +14,17 @@ describe("format", () => {
     expect(formatFor("de", "berlin").number(1097)).toBe("1.097");
   });
 
+  it("writes the first of the month 1er in French and 1° in Italian, and 1 097 with a whole no-break space", () => {
+    expect(formatFor("fr", "paris").date("2026-12-01")).toBe(
+      "1er\u00a0décembre\u00a02026",
+    );
+    expect(formatFor("it", "bologna").date("2026-12-01")).toBe("1\u00b0 dicembre 2026");
+    expect(formatFor("it", "bologna").date("2026-12-11")).toBe("11 dicembre 2026");
+    expect(formatFor("fr", "paris").number(1097)).toBe("1\u00a0097");
+    expect(formatFor("es", "newyork").number(1097)).toBe("1.097");
+    expect(formatFor("it", "bologna").number(1097)).toBe("1.097");
+  });
+
   it("writes every count as figures, whatever the size", () => {
     for (const n of [0, 1, 7, 15, 19, 20, 1097]) {
       for (const f of [paris, york, formatFor("de", "berlin")])

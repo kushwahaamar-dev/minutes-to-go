@@ -70,8 +70,9 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const words = UNITS[lang];
   const twelve = lang === "en" && TWELVE_HOUR.has(city);
   const imperial = region ? region.toUpperCase() === "US" : AMERICAN.has(city);
-  // French and Italian leave out the separator in four-figure numbers by default; a newspaper writes "1 097" and "1.097".
-  const grouping = lang === "fr" ? "always" : lang === "it" ? true : undefined;
+  // French, Spanish and Italian leave out the separator in four-figure numbers by default; the other languages and the tables write it, so these do too: "1 097", "1.097".
+  const grouping =
+    lang === "fr" || lang === "es" ? "always" : lang === "it" ? true : undefined;
   const numbers = new Intl.NumberFormat(locale, {
     useGrouping: grouping as unknown as boolean | undefined,
   });
@@ -90,7 +91,8 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const full = dates({ weekday: "long", day: "numeric", month: "long" });
   const days = dates({ weekday: "short" });
 
-  const number = (n: number) => numbers.format(n);
+  // Intl's French mark is a narrow no-break space, which is a hair wide in the small figures: use the ordinary no-break one.
+  const number = (n: number) => numbers.format(n).replace(/\u202f/g, "\u00a0");
   const gap = lang === "fr" ? "\u00a0" : " ";
   const space = (n: number, unit: string) => `${number(n)}${gap}${unit}`;
   // en-GB writes "Wed 23 Dec" and "Wednesday 23 December" with no commas, and so does Spanish; Intl puts them in.
@@ -104,6 +106,10 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
           .replace(/ (\d{4})$/, "\u00a0$1")
           .replace(/\b1\u00a0/, "1er\u00a0")
       : s;
+
+  // Italian writes the first of the month "1°".
+  const italian = (s: string) =>
+    lang === "it" ? s.replace(/\b1 (?=\p{L})/u, "1\u00b0 ") : s;
 
   return {
     locale,
@@ -143,10 +149,10 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
       imperial
         ? space(Math.round((metres * FOOT) / 10) * 10, words.foot)
         : space(Math.round(metres / 10) * 10, words.metre),
-    date: (iso) => french(long.format(at(iso))),
-    dayShort: (iso) => french(plainDay(short.format(at(iso)))),
-    dayLong: (iso) => french(plainDay(full.format(at(iso)))),
-    monthDay: (md) => french(monthDay.format(new Date(`2001-${md}T12:00:00Z`))),
+    date: (iso) => italian(french(long.format(at(iso)))),
+    dayShort: (iso) => italian(french(plainDay(short.format(at(iso))))),
+    dayLong: (iso) => italian(french(plainDay(full.format(at(iso))))),
+    monthDay: (md) => italian(french(monthDay.format(new Date(`2001-${md}T12:00:00Z`)))),
     // 1 January 2001 was a Monday.
     weekday: (day) => days.format(new Date(Date.UTC(2001, 0, 1 + day, 12))),
     plural: (n, forms) => forms[rules.select(n)] ?? forms.other,
