@@ -26,7 +26,8 @@ export const map = {
   showNearest: "L’afficher",
   showAll: (f: Format, count: number) => `Afficher les ${f.count(count)}`,
   region: "Carte de la ville",
-  canvas: "La carte. Les flèches la déplacent, plus et moins zooment.",
+  canvas:
+    "La carte. Les flèches la déplacent, plus et moins zooment, Entrée choisit la rue du milieu, que marque une petite croix.",
   still:
     "Ce navigateur ne peut pas dessiner la carte animée : l’image reste fixe et suit l’heure.",
 };

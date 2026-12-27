@@ -1,6 +1,6 @@
-import { toilet as english } from "../en/corner.ts";
-import type { State, ToiletKind } from "../../core/types.ts";
+import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
+import { note } from "./notes.ts";
 
 const endText = (f: Format, end: number) => (end === 1440 ? "minuit" : f.time(end));
 
@@ -17,20 +17,93 @@ export const corner = {
     second ? `${first}, au croisement avec ${second}` : first,
   late: (minutes: number) =>
     `Rien à moins de ${minutes} minutes à pied d’ici n’est encore indiqué comme ouvert à votre arrivée.`,
+  beyond: (minutes: number) =>
+    `C’est plus loin que les ${minutes} minutes que vous avez choisies.`,
   leaveBy: (time: string) => `Partez au plus tard à ${time} pour arriver à temps.`,
+  nearerUnsure: (walk: number, name: string) =>
+    `Des toilettes plus proches, à ${minutesOf(walk)} à pied, ont des horaires inconnus : ${name}.`,
   nearest: (walk: number, name: string) =>
     `Les toilettes les plus proches indiquées comme ouvertes sont à ${minutesOf(walk)} à pied : ${name}.`,
   nothingNear:
     "D’ici, aucune toilette indiquée comme ouverte n’est atteignable à pied à temps.",
+  withoutFilter: (filter: string, far: number, walk: number, name: string) =>
+    `Le filtre « ${filter} » est activé : aucune toilette n’est indiquée comme ouverte à moins de ${far} minutes d’ici. Sans lui, les plus proches sont à ${minutesOf(walk)} à pied : ${name}.`,
+  startsAway: (distance: string) =>
+    `La marche commence dans la rue la plus proche, à ${distance} de l’endroit que vous avez choisi.`,
+  startsAwaySteps: (distance: string) =>
+    `Avec « de plain-pied » activé, les rues de l’endroit choisi ne mènent nulle part. La marche commence à ${distance}, dans la rue la plus proche qui mène quelque part.`,
+  startsAwayIsland: (distance: string) =>
+    `La rue de l’endroit choisi est coupée des autres. La marche commence à ${distance}, dans la rue la plus proche qui est reliée au reste.`,
   noStreet: "Nous ne connaissons aucune rue près de cet endroit.",
   working: "Calcul en cours pour cet endroit.",
   day: (minutes: number, spans: string) =>
     `Ce jour-là, des toilettes sont indiquées comme ouvertes à moins de ${minutes} minutes à pied d’ici ${spans}.`,
-  span: (f: Format, from: number, to: number) => `de ${f.time(from)} à ${endText(f, to)}`,
+  span: (f: Format, from: number, to: number) =>
+    from === 0 && to === 1440
+      ? "jour et nuit"
+      : `de ${f.time(from)} à ${endText(f, to)}`,
   list: "Toilettes les plus proches",
   walk,
   way: "Le trajet est tracé sur la carte.",
   wayWithSteps: "Le trajet est tracé sur la carte. Il comporte des escaliers.",
+  ways: {
+    title: "Le trajet en mots",
+    titleTo: (name: string) => `Le trajet vers ${name}, en mots`,
+    compass: [
+      "vers le nord",
+      "vers le nord-est",
+      "vers l’est",
+      "vers le sud-est",
+      "vers le sud",
+      "vers le sud-ouest",
+      "vers l’ouest",
+      "vers le nord-ouest",
+    ],
+    on: (name: string) => `sur ${name}`,
+    onKind: {
+      street: "dans une rue sans nom",
+      main: "sur une grande route sans nom",
+      path: "sur un chemin",
+      steps: "par un escalier",
+      square: "à travers une place",
+      bridge: "sur un pont",
+    } satisfies Record<LineKind, string>,
+    into: (name: string) => `sur ${name}`,
+    intoKind: {
+      street: "dans une rue sans nom",
+      main: "sur une grande route sans nom",
+      path: "sur un chemin",
+      steps: "dans un escalier",
+      square: "sur une place",
+      bridge: "sur un pont",
+    } satisfies Record<LineKind, string>,
+    start: (direction: string, where: string, distance: string) =>
+      `Marchez ${direction} ${where} pendant ${distance}.`,
+    turns: {
+      straight: "Continuez tout droit",
+      slightLeft: "Prenez légèrement à gauche",
+      slightRight: "Prenez légèrement à droite",
+      left: "Tournez à gauche",
+      right: "Tournez à droite",
+      sharpLeft: "Tournez nettement à gauche",
+      sharpRight: "Tournez nettement à droite",
+      back: "Faites demi-tour",
+    },
+    then: (turn: string, where: string | null, distance: string) =>
+      where ? `${turn} ${where}, ${distance}.` : `${turn}, ${distance}.`,
+    steps: (turn: string | null, name: string | null, distance: string) =>
+      `${turn ? `${turn}, puis prenez` : "Prenez"} l’escalier${name ? ` sur ${name}` : ""}, ${distance}.`,
+    side: { left: "à gauche", right: "à droite", ahead: "droit devant" },
+    arrive: {
+      left: "C’est à gauche.",
+      right: "C’est à droite.",
+      ahead: "C’est droit devant.",
+      here: "Vous y êtes.",
+    },
+    door: (distance: string, side: string) =>
+      `La porte est ${distance} plus loin, ${side}.`,
+    close: (distance: string, side: string) => `C’est à ${distance} d’ici, ${side}.`,
+  },
   state: {
     open: (until: string | null) =>
       until
@@ -49,7 +122,6 @@ export const corner = {
 
 export const toilet = {
   kinds: {
-    ...english.kinds, // English until translated
     street: "Toilettes de rue",
     park: "Parc",
     library: "Bibliothèque",
@@ -57,8 +129,18 @@ export const toilet = {
     market: "Marché",
     cemetery: "Cimetière",
     building: "Bâtiment",
+    petrol: "Station-service",
+    snackbar: "Snack ou kiosque",
+    cafe: "Café ou restaurant",
+    bus: "Gare routière",
+    plaza: "Esplanade privée",
+    sports: "Équipement sportif",
     other: "Toilettes",
   } satisfies Record<ToiletKind, string>,
+  kindWith: (kind: string, term: string) => `${kind} (${term})`,
+  kindNote: {
+    plaza: "Un espace public situé dans un immeuble privé.",
+  } as Partial<Record<ToiletKind, string>>,
   openUntil: (until: string) => `Selon la liste, ouvert jusqu’à ${until}.`,
   openLate: (until: string) =>
     `Selon la liste, ouvert jusqu’à ${until}, donc avant que vous puissiez y arriver depuis cet endroit.`,
@@ -69,7 +151,7 @@ export const toilet = {
   out: "Selon la liste, hors service.",
   unsure: "La liste ne donne pas d’horaires lisibles pour ce moment.",
   onlyMapped:
-    "Présent uniquement sur OpenStreetMap, pas sur la liste de la ville. Aucun horaire n’est donné.",
+    "Présent uniquement sur OpenStreetMap, pas sur la liste de la ville. Ses horaires sont inconnus.",
   facts: {
     walk: "Marche depuis cet endroit",
     price: "Tarif",
@@ -80,6 +162,9 @@ export const toilet = {
   yes: "Oui",
   no: "Non",
   unknown: "La liste ne le dit pas",
+  listSays: { yes: "Oui, selon la liste", no: "Non, selon la liste" },
+  noList:
+    "Aucune liste ne dit si des toilettes demandent une clé ou sont hors service aujourd’hui, et nous non plus.",
   free: "Gratuit",
   notFree: "Payant",
   walk,
@@ -88,6 +173,7 @@ export const toilet = {
     ask: "Demander au personnel",
     customers: "Réservé aux clients",
   },
+  accessUnsaid: "La liste ne dit pas qui peut y aller.",
   takeMe: {
     label: "Y aller",
     says: {
@@ -109,7 +195,9 @@ export const toilet = {
     days: (f: Format, from: number, to: number) =>
       from === to ? f.weekday(from) : `du ${f.weekday(from)} au ${f.weekday(to)}`,
     span: (f: Format, from: number, to: number) =>
-      `de ${f.time(from)} à ${to > 1440 ? `${f.time(to)} le lendemain` : endText(f, to)}`,
+      from === 0 && to === 1440
+        ? "Jour et nuit"
+        : `de ${f.time(from)} à ${to > 1440 ? `${f.time(to)} le lendemain` : endText(f, to)}`,
     season: (f: Format, from: string, to: string) =>
       `du ${f.monthDay(from)} au ${f.monthDay(to)}`,
     outsideShut:
@@ -133,6 +221,7 @@ export const toilet = {
     `Cette entrée a été modifiée pour la dernière fois le ${f.date(date)}.`,
   second: {
     title: "Une seconde source",
+    note,
     checked: (f: Format, date: string) => `Consultée le ${f.date(date)} :`,
     verdicts: {
       confirmed: "a confirmé les horaires",
@@ -146,7 +235,7 @@ export const toilet = {
     differs: (hours: string) =>
       `OpenStreetMap donne d’autres horaires pour ce lieu : ${hours}. La carte suit la liste de la ville.`,
     same: (hours: string) =>
-      `OpenStreetMap donne les mêmes horaires pour ce lieu : ${hours}.`,
+      `OpenStreetMap donne les mêmes horaires pour ce lieu : ${hours}. Tout le monde peut la modifier : elle ne compte donc pas comme seconde source.`,
     unread: (hours: string) =>
       `OpenStreetMap donne ces horaires pour ce lieu : ${hours}. Nous n’avons pas pu les comparer à la liste.`,
     link: "Voir sur OpenStreetMap",
@@ -154,6 +243,6 @@ export const toilet = {
   listPage: "La page de la liste pour cette entrée",
   report: "Signaler une erreur à la ville",
   noReport:
-    "Cette liste n’a pas de page pour les corrections. Écrivez au service de la ville qui la tient.",
+    "Nous n’avons trouvé aucune page qui atteigne celui qui tient cette liste. La page de la liste elle-même :",
   back: "Retour à cet endroit",
 };

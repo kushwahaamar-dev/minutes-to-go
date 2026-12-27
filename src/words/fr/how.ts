@@ -2,8 +2,32 @@ import type { Format } from "../format.ts";
 import type { CityFacts } from "../../know/facts.ts";
 import type { Rules } from "../en/how.ts";
 
+const ADDED: [RegExp, string][] = [
+  [
+    /Data changed: opening hours read into another format, entries at one spot merged\./,
+    "Données modifiées : horaires lus dans un autre format, entrées d’un même lieu fusionnées.",
+  ],
+  [
+    /This adapted list is made available under the ODbL\./,
+    "Cette liste adaptée est mise à disposition sous licence ODbL.",
+  ],
+  [
+    /The City does not warrant that the data are complete or accurate, and the dataset page says it may not reflect real-time conditions\./,
+    "La Ville ne garantit pas que les données sont complètes ou exactes, et la page du jeu de données dit qu’elles peuvent ne pas refléter la situation en temps réel.",
+  ],
+  [
+    /Hours and places are shown as the list gives them\./,
+    "Les horaires et les lieux sont montrés tels que la liste les donne.",
+  ],
+  [/The licence asks for no credit\./, "La licence n’exige aucune mention."],
+];
+
+/** The credit line as the licence words it, with the sentences we added put into French. */
+const creditText = (text: string) =>
+  ADDED.reduce((out, [from, to]) => out.replace(from, to), text);
+
 const rule = (r: Rules, f: Format) =>
-  `Une ville n’est retenue que si au moins ${f.number(Math.round(r.minReadable * 100))} % des toilettes de sa liste que tout le monde peut utiliser, qui fonctionnent et qui sont autre chose qu’un urinoir ont des horaires que nous savons lire.`;
+  `Une ville n’est retenue que si au moins ${f.number(Math.round(r.minReadable * 100))} % des toilettes de sa liste qui fonctionnent, que la liste ne marque ni comme réservées aux clients ni comme un endroit où l’on demande, et qui sont autre chose qu’un urinoir ont des horaires que nous savons lire.`;
 
 export const how = {
   title: "Sources et méthode",
@@ -27,7 +51,7 @@ export const how = {
     all: [
       "Elles figurent sur la liste de la ville elle-même, et pas seulement sur OpenStreetMap.",
       "La liste ne les donne pas comme fermées ou hors service.",
-      "Tout le monde peut les utiliser. Elles ne sont pas réservées aux clients, et il ne faut pas demander à quelqu’un pour y entrer.",
+      "La liste ne dit pas qu’elles sont réservées aux clients ni qu’il faut demander pour y entrer. Quand la liste ne dit rien de qui peut les utiliser, nous les comptons, et la fiche précise que la liste ne le dit pas. Certaines de ces toilettes se trouvent dans des lieux qui servent des clients, comme des stations-service, des snacks ou des équipements sportifs. Elles figurent sur la liste de la ville elle-même : elles restent donc dans le chiffre, et la fiche dit de quel genre de lieu il s’agit.",
       "Ce n’est pas un simple urinoir.",
       "Les horaires de la liste, pour cette date et cette minute, les comprennent.",
       "Aucune seconde source que nous avons consultée ne dit le contraire.",
@@ -40,14 +64,15 @@ export const how = {
     unknown: (r: Rules) => [
       "La liste ne donne aucun horaire pour elles.",
       "La liste donne des horaires en des termes que nous ne savons pas lire. Nous les comptons dans le tableau ci-dessous.",
-      "C’est un café, un comptoir d’accueil ou un autre endroit où l’on demande, ou des toilettes pour les clients.",
+      "La liste dit que c’est un café, un comptoir d’accueil ou un autre endroit où l’on demande, ou des toilettes pour les clients.",
       "Elles sont sur OpenStreetMap et pas sur la liste de la ville.",
       "La date est un jour férié dans cette ville. Les toilettes que la liste donne ouvertes jour et nuit restent indiquées comme ouvertes, de même que celles pour lesquelles la liste dit ce qui se passe les jours fériés. Tout le reste est en horaires inconnus.",
-      `La liste a plus de ${r.staleDays} jours à cette date. Au-delà de ${r.deadDays} jours, rien n’est éclairé et toutes les toilettes sont en horaires inconnus.`,
+      `La liste a plus de ${r.staleDays} jours à cette date, comptés depuis le jour où nous l’avons lue et non depuis la dernière modification par son propriétaire. Au-delà de ${r.deadDays} jours, rien n’est éclairé et toutes les toilettes sont en horaires inconnus.`,
       "Un filtre est activé (de plain-pied, gratuites ou table à langer) et la liste ne dit rien. Des toilettes dont la liste dit qu’elles n’ont pas cet équipement sortent du décompte.",
     ],
     newYork:
-      "Une règle de New York demande une phrase à part. La liste des Parks donne la plupart des toilettes comme « 8am-4pm, Open later seasonally ». Du 1er avril au 31 octobre, nous traitons les heures en dehors de 8 h à 16 h comme des horaires inconnus. Du 1er novembre au 31 mars, nous les traitons comme indiquées fermées. La coupure suit la définition que le Parks Department donne lui-même de ses toilettes de saison.",
+      "Une règle de New York demande une phrase à part. La liste des Parks donne la plupart des toilettes comme « 8am-4pm, Open later seasonally » et ne nomme aucun mois. Les définitions d’indicateurs du Parks Department, dans le Mayor’s Management Report, comptent les toilettes en service « from April 1st to October 31st », et les pages des Parks n’en disent pas plus que « open later seasonally ». Du 1er avril au 31 octobre, nous traitons donc les heures en dehors de 8 h à 16 h comme des horaires inconnus, et du 1er novembre au 31 mars comme indiquées fermées. Les mois sont les nôtres, tirés de ce rapport.",
+    newYorkSource: "Les définitions d’indicateurs du Parks Department",
     dark: "La partie sombre de la carte veut dire que rien n’est indiqué comme ouvert dans les minutes que vous avez choisies. Cela ne veut pas dire qu’il n’y a pas de toilettes. Les urinoirs figurent aussi dans les listes, et ils ne sont jamais comptés.",
     tableTitle: "Ce que contient chaque liste",
     columns: [
@@ -59,7 +84,7 @@ export const how = {
     ],
     rule,
     caption: (r: Rules, f: Format) =>
-      `Les entrées qui ne sont que des urinoirs sont exclues de toutes les colonnes. « Hors service » compte les entrées que la liste donne pour fermées ou hors service. « Peuvent éclairer une rue » compte les entrées qui fonctionnent et que tout le monde peut utiliser : les cafés partenaires et les toilettes réservées aux clients n’en font pas partie. « Horaires lisibles » est la part de ces entrées dont nous savons lire les horaires. ${rule(r, f)}`,
+      `Les entrées qui ne sont que des urinoirs sont exclues de toutes les colonnes. « Hors service » compte les entrées que la liste donne pour fermées ou hors service. « Peuvent éclairer une rue » compte les entrées qui fonctionnent et que la liste ne marque ni comme réservées aux clients ni comme un endroit où l’on demande : les cafés partenaires et les toilettes réservées aux clients n’en font pas partie. « Horaires lisibles » est la part de ces entrées dont nous savons lire les horaires. ${rule(r, f)}`,
     share: (n: number, of: number, f: Format) => f.percent(of > 0 ? n / of : 0),
   },
   walk: {
@@ -119,17 +144,20 @@ export const how = {
           : `, et ${f.number(atNight)} ${atNight === 1 ? "est indiquée comme ouverte" : "sont indiquées comme ouvertes"} à ${time}`
       }. Ce que la carte montre ici, ce sont ces toilettes et les rues qui les entourent. Ce n’est pas une carte de la ville.`,
     kept: (owner: string) => `, tenue par ${owner}. Licence : `,
+    creditText,
     credit: (text: string) => `Mention à citer : ${text}`,
     taken: (fetched: string, changed: string | null) =>
       changed
         ? `Nous l’avons récupérée le ${fetched}. Son propriétaire l’a modifiée pour la dernière fois le ${changed}.`
         : `Nous l’avons récupérée le ${fetched}. La liste ne porte pas de date de modification : nous ne pouvons donc pas montrer que son propriétaire l’a modifiée au cours de la dernière année.`,
-    old: (days: number) => `Cette liste a ${days} jours au moment de la lecture.`,
+    old: (days: number) =>
+      `Cette liste a ${days.toLocaleString("fr")} jours au moment de la lecture.`,
     counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
       `${f.number(c.listed)} entrées. Pour le ${day}, elle en donne ${f.number(c.openAt23)} comme ouvertes à ${late} et ${f.number(c.openAt4)} à ${early}.`,
     wrongTitle: "Erreurs ou manques connus",
     report: "Signaler au propriétaire qu’une entrée est fausse :",
-    noReport: "La liste ne donne pas d’adresse pour les signalements. Sa page :",
+    noReport:
+      "Nous n’avons trouvé aucune adresse qui atteigne celui qui tient cette liste. La page de la liste elle-même :",
     known: {
       newyork: (c: CityFacts, f: Format) => [
         `${f.number(c.contradictedLibraries)} bibliothèques publiques impriment leurs horaires du mardi et du jeudi « 10:00 pm - 7:00 pm » là où il fallait lire 10:00 am. Nous avons ouvert chacune de ces pages : elles ferment entre 18 h et 20 h un mercredi. Notre lecteur refuse une telle plage, et chacune de ces entrées est marquée comme contredite.`,
@@ -137,6 +165,7 @@ export const how = {
         "La plupart des toilettes des Parks portent « 8am-4pm, Open later seasonally ». Aucune page autre que celle de la ville ne dit qu’elles sont fermées après 16 h en hiver. La page de Bryant Park donne des horaires plus tardifs : la liste y est donc fausse.",
         "Grand Central Terminal et Moynihan Train Hall ont des toilettes publiques que cette liste ne porte pas avec des horaires.",
         "Les installations de tennis et de golf sont des lieux pour clients. Un inconnu peut devoir payer, ou se voir refuser l’entrée.",
+        "Des toilettes que la liste marque « Seasonal » et pour lesquelles elle donne des horaires simples sont comptées en horaires inconnus, parce que la liste nomme une saison sans dire quand elle a lieu.",
       ],
       paris: () => [
         "Dans un échantillon d’entrées, 2 portent une plage de remplissage : « 00h00 - 01h00 » et « 06h00 - 06h02 ».",
@@ -148,12 +177,17 @@ export const how = {
       vienna: () => [
         "Des toilettes de la Donauinsel sont indiquées jour et nuit, et le registre de la ville les marque « Wintersperre » dans une colonne que nous ne lisons pas.",
         "Les toilettes avec personnel de la Stephansplatz sont indiquées jour et nuit. Wiener Linien dit que les heures de présence s’arrêtent plus tôt, et que la nuit seule une cabine accessible avec une clé Euro reste en service.",
+        "La liste marque de nombreuses toilettes « Wintersperre » sans donner de mois. Le service des toilettes de la ville dit que la fermeture va d’environ novembre à fin février (MA 48, cité par meinbezirk.at le 6 janvier 2026). Nous indiquons ces toilettes comme fermées de décembre à février, comme ouvertes de juin à août, et en horaires inconnus les mois intermédiaires.",
       ],
       munich: () => [
         "L’exploitant a refusé l’ouverture 24 h sur 24 des toilettes des stations de U-Bahn du centre. Un rapport du conseil municipal donne leurs horaires de 6 h à minuit, sans nommer celles de notre échantillon.",
+        "La liste donne les salles pour hommes et pour femmes d’un même endroit comme des lignes séparées. Nous les comptons comme une seule toilette quand leur position, leurs horaires et leur prix sont les mêmes : la liste a donc plus de lignes que la carte n’a de toilettes.",
       ],
       lyon: () => [
         "La place Guichard est indiquée de 6 h à 2 h. L’office de tourisme donne de 6 h à 22 h.",
+      ],
+      cologne: () => [
+        "La dernière modification de cette liste par son propriétaire date du 27 novembre 2025. La liste est servie en direct : nous en déduisons que rien n’a changé depuis, et la règle d’âge compte à partir du jour où nous l’avons récupérée.",
       ],
       hongkong: () => [
         "Toutes les entrées avec horaires disent « 24 hours ». Le département a dit au Conseil législatif en décembre 2023 que ses toilettes publiques sont en service 24 heures sur 24 et gratuites. La liste n’a pas de prix : « gratuit » repose donc sur ce document.",
@@ -165,17 +199,25 @@ export const how = {
   night: {
     lead: "Une rue éclairée à 23:00 repose sur une seule ligne d’une liste. Le 26 décembre 2026, nous avons cherché une seconde source pour les toilettes que les listes donnent ouvertes tard.",
     method: [
-      "À New York, nous avons examiné chaque entrée indiquée comme ouverte à 23:00 ou à 04:00 un mercredi de décembre, ainsi qu’un échantillon de toilettes des Parks indiquées de 8 h à 16 h. Dans les autres villes, nous avons tiré 25 entrées au hasard parmi les entrées actives, avec une graine fixe : le tirage peut donc être refait.",
-      "Pour chaque entrée, nous avons cherché une page écrite par quelqu’un d’autre que le propriétaire de la liste : l’exploitant, le parc ou la gare, une page de la municipalité, un article de presse ou un annuaire de lieux avec des horaires. Nous avons noté l’adresse, la date et quelques mots.",
-      "Un verdict est « confirmé » quand une seconde source donne des horaires qui comprennent le moment. Il est « contredit » quand une seconde source dit que c’est fermé à ce moment-là, ou que l’entrée n’est pas ce que dit la liste. Il est « rien trouvé » quand il n’y a pas de page utilisable, ou que les pages se contredisent.",
+      "À New York, nous avons examiné chaque entrée indiquée comme ouverte à 23:00 ou à 04:00 un mercredi de décembre, ainsi qu’un échantillon de toilettes des Parks indiquées de 8 h à 16 h. Dans les autres villes, nous avons tiré 25 entrées au hasard parmi les entrées actives, avec une graine fixe : le tirage peut donc être refait. Le fichier des verdicts de Vienne compte 22 entrées et non 25. Nous n’avons pas gardé trace de ce qu’il est advenu des trois autres : le tableau en compte donc 22.",
+      "Une seconde source est une page écrite par celui qui exploite les toilettes, ou par le lieu qui donne les horaires auxquels un visiteur peut y accéder : l’association du parc, le terminal, la municipalité qui gère les toilettes de rue. Un annuaire de lieux, une page sur le magasin d’à côté et une page qui ne dit rien des toilettes ne comptent pas, quels que soient les horaires que donne la gare ou le lieu. Nous avons noté l’adresse, la date et quelques mots.",
+      "Un verdict est « confirmé » quand une telle page donne des horaires qui comprennent le moment. Il est « contredit » quand elle dit que les toilettes sont fermées à ce moment-là, ou que l’entrée n’est pas ce que dit la liste. Il est « rien trouvé » quand il n’y a pas de telle page, ou que les pages se contredisent. Un office de tourisme ou un annuaire de lieux qui n’est pas d’accord avec une liste n’est pas une seconde source ; quand cela arrive, nous le disons sous « Erreurs ou manques connus ».",
       "OpenStreetMap n’a pas servi de seconde source. Les cartes de toilettes qui recopient les données ouvertes de la ville n’ont pas été comptées non plus.",
     ],
     tableTitle: "Ce que cela a donné",
     columns: ["Ville", "Entrées vérifiées", "Confirmées", "Contredites", "Rien trouvé"],
     nightTitle: "Indiquées comme ouvertes tard",
-    nightColumns: ["Ville", "À 23:00", "À 04:00"],
+    nightColumns: [
+      "Ville",
+      "Entrées dont les horaires comprennent 23:00",
+      "Affichées comme indiquées ouvertes",
+      "Dont confirmées par une seconde source",
+      "Écartées : une seconde source les contredit",
+      "Écartées : la liste dit de demander, ou réservées aux clients",
+      "Écartées : autre raison",
+    ],
     nightCaption: (date: string) =>
-      `Toilettes indiquées comme ouvertes le ${date}, une fois écartées les entrées contredites.`,
+      `Pour le ${date}. Dans chaque ligne, la deuxième colonne est la somme de la troisième, de la cinquième, de la sixième et de la septième. La quatrième fait partie de la troisième. Les chiffres viennent des listes, au moment où la page est construite.`,
     limits: [
       "Personne ne s’est rendu devant une porte. Un verdict dit ce qu’une page disait le 26 décembre.",
       "Beaucoup de lieux ont des horaires spéciaux entre le 24 décembre et le 1er janvier. Une page prévue pour ces jours n’a servi que si elle montrait un mercredi ordinaire.",
@@ -188,17 +230,18 @@ export const how = {
       "Elle ne demande votre position au navigateur que lorsque vous appuyez sur le bouton prévu, et le navigateur vous demande d’abord.",
       "Elle transforme la position en un endroit de la carte dans votre navigateur. Si vous êtes hors de la ville, elle le dit et ne fait rien d’autre.",
       "Elle n’envoie la position nulle part. Une fois la page chargée, elle ne demande que le fichier des rues et la liste d’une ville quand vous changez de ville, ainsi que les listes et numbers.json sur cette page et sur « Une fois la nuit tombée ». Tout le monde reçoit les mêmes fichiers. La politique de sécurité du contenu de la page n’autorise que les connexions à ce site.",
-      "Elle ne dépose aucun cookie et ne garde ni réglages, ni comptes, ni statistiques de visite. Le navigateur enregistre une copie des fichiers du site, ainsi que des villes et des listes que vous avez consultées, pour que la page s’ouvre sans réseau. Rien de tout cela ne vous concerne.",
+      "Elle ne dépose aucun cookie et n’a ni comptes ni statistiques de visite. Le navigateur enregistre une copie des fichiers du site, ainsi que des villes et des listes que vous avez consultées, pour que la page s’ouvre sans réseau. Rien de tout cela ne vous concerne.",
+      "Cet appareil retient la dernière ville que vous avez utilisée, avec ses minutes et ses filtres, dans l’espace de stockage du navigateur, pour que la page s’ouvre dessus et puisse figurer sur un écran d’accueil. Il ne garde jamais une position, un endroit ni une heure, et rien n’est envoyé. Le menu a un bouton qui les fait oublier, et une fenêtre privée ne garde rien.",
       "L’endroit que vous choisissez, en touchant la carte, en cherchant ou par votre position, est écrit dans l’adresse après le #, avec les minutes, l’heure et les filtres. Les navigateurs n’envoient pas ce qui suit le #. Un lien que vous copiez porte cet endroit avec lui : n’envoyez le lien que si vous acceptez d’envoyer ce lieu.",
       "Les images que vous pouvez enregistrer montrent la ville, l’heure et le nombre. Elles ne montrent jamais une position.",
     ],
   },
   wrong: {
-    text: "Chaque toilette de la carte a un lien vers la page où son propriétaire reçoit les signalements. Le propriétaire de chaque liste est nommé plus haut, avec cette adresse quand elle existe. Ce site ne reçoit aucun signalement et n’en garde aucun. Quand vous écrivez, donnez le nom des toilettes, le jour et l’heure, et ce que vous avez vu.",
+    text: "Chaque toilette de la carte a un lien vers la page où son propriétaire reçoit les signalements. Quand nous n’en avons trouvé aucune, le lien mène à la page de la liste elle-même, et la fiche le dit. Le propriétaire de chaque liste est nommé plus haut. Ce site ne reçoit aucun signalement et n’en garde aucun. Quand vous écrivez, donnez le nom des toilettes, le jour et l’heure, et ce que vous avez vu.",
   },
   numbers: {
-    text: (monday: string, saturday: string, sunday: string) =>
-      `Les décomptes et les parts de ce site sont dans un seul fichier, pour le ${monday}, le ${saturday} et le ${sunday}, heure par heure, avec et sans le filtre « de plain-pied ». Il est fait à partir des mêmes fichiers que ceux que sert le site.`,
+    text: (wednesday: string, saturday: string, sunday: string) =>
+      `Les décomptes et les parts de ce site sont dans un seul fichier, pour le ${wednesday}, le ${saturday} et le ${sunday}, heure par heure, avec et sans le filtre « de plain-pied ». Il est fait à partir des mêmes fichiers que ceux que sert le site. Tout tableau de ce site qui ne porte pas sur votre propre jour utilise le mercredi : le premier qui suit la construction du site et qui n’est un jour férié dans aucune des villes.`,
     link: "numbers.json",
   },
   credits: {
@@ -220,6 +263,8 @@ export const how = {
       "Elle est tenue par la ville ou par celui qui gère les toilettes, et non par des bénévoles.",
     ],
     none: "Il n’y a pas de mode pour le reste du monde. Sans liste, pas de ville.",
+    small: (items: string, most: string) =>
+      `La première de ces règles n’est pas remplie par toutes les listes que nous avons retenues. ${items} sont des listes courtes, avec moins de ${most} toilettes pouvant éclairer une rue (le nombre figure entre parenthèses). Nous les avons retenues pour les toilettes qu’elles donnent, et chacune dit dans sa ligne et sur sa page que ce n’est pas une carte de la ville. Sur la carte, seules ces toilettes et les rues qui les entourent sont dessinées.`,
     leftTitle: "Villes examinées et écartées",
     leftDate: "Au 26 décembre 2026 :",
     left: [
