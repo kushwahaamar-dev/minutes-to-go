@@ -56,7 +56,7 @@ export const dark = {
   pictureRule: (shown: string, all: string) =>
     `Das Bild zeigt ${shown} der ${all} Städte, und zwar die, die einander am wenigsten ähneln. Es beginnt mit der Stadt, in der sich die meisten Fenster ändern. Als Nächstes kommt jeweils die Stadt, deren Anteile an Fenstern, die laut\u00a0Liste um 14:00 und um 23:00 Uhr geöffnet sind, von allen schon gewählten am weitesten entfernt liegen.`,
   lists:
-    "Diese Seite vergleicht Listen, nicht Städte. Die Liste von New York führt Toiletten in Parks, in Bibliotheken und an Tankstellen. Die von Paris führt die Straßentoiletten. Jede Stadt ist aus dem gezeichnet, was ihre eigene Liste führt.",
+    "Diese Seite vergleicht Listen, nicht Städte. Die Liste von New York führt Toiletten in Parks, in Bibliotheken und an Tankstellen. Die von Paris führt die Straßentoiletten. Jede Stadt ist nach dem gezeichnet, was ihre eigene Liste führt.",
   listsShort:
     "Jede Stadt ist aus ihrer eigenen Liste gezeichnet, und die Listen unterscheiden sich.",
   nights: {

@@ -178,7 +178,7 @@ export const toilet = {
     ask: "Beim Personal nachfragen",
     customers: "Nur für Kundschaft",
   },
-  accessUnsaid: "Die Liste sagt nicht, wer sie benutzen darf.",
+  accessUnsaid: "Die Liste sagt nicht, wer sie nutzen darf.",
   takeMe: {
     label: "Route öffnen",
     says: {

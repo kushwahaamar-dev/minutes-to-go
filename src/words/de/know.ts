@@ -52,7 +52,7 @@ export const know = {
     kindCol: "Art des Ortes",
     whereCol: "Ort",
     near: (street: string) => `In der Nähe von ${street}`,
-    position: (lat: string, lon: string) => `Bei ${lat}, ${lon}`,
+    position: (lat: string, lon: string) => `Position ${lat}, ${lon}`,
     account: (
       f: Format,
       a: {

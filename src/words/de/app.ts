@@ -38,7 +38,7 @@ export const app = {
   language: "Sprache",
   memory: {
     kept: "Dieses Gerät merkt sich die zuletzt gewählte Stadt, die Minuten und die Filter, nie einen Standort und nie eine Uhrzeit.",
-    forget: "Vergessen",
+    forget: "Alles vergessen",
     forgotten: "Auf diesem Gerät wird nichts gemerkt.",
   },
   languages: {

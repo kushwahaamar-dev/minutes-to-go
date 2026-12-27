@@ -54,6 +54,19 @@ const HOLIDAYS: Record<string, string> = {
   "Australia Day": "Australia Day",
   "Day after Good Friday": "Karsamstag",
   "Royal Queensland Show Day (Brisbane)": "Royal Queensland Show (Brisbane)",
+  Capodanno: "Neujahr",
+  Epifania: "Heilige Drei Könige",
+  Pasqua: "Ostersonntag",
+  "Lunedì dell'Angelo": "Ostermontag",
+  "Anniversario della Liberazione": "Tag der Befreiung",
+  "Festa del Lavoro": "Tag der Arbeit",
+  "Festa della Repubblica": "Tag der Republik",
+  Assunzione: "Mariä Himmelfahrt",
+  "San Francesco d'Assisi e San Petronio": "Franz von Assisi und Petronius",
+  Ognissanti: "Allerheiligen",
+  "Immacolata Concezione": "Mariä Empfängnis",
+  Natale: "Weihnachten",
+  "Santo Stefano": "Stephanitag",
 };
 
 export const clock = {
