@@ -16,7 +16,6 @@ import {
   type Without,
 } from "../core/types.ts";
 import { addDays, holidayName, nextChange, state } from "../hours/index.ts";
-import { streetName } from "../core/streetName.ts";
 import { TOO_FAR, walkMinutes } from "../core/walk.ts";
 import { metresPerUnit, project } from "./geo.ts";
 import { Graph, STEPS, Walker } from "./graph.ts";
@@ -306,7 +305,7 @@ export function createEngine(): Engine {
         graph,
         walker: new Walker(graph),
         places: new Places(net),
-        names: streets.names.map(streetName),
+        names: streets.names,
         starts: [null, null],
         tables: [null, null],
         background: [null, null],

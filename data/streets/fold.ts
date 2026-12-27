@@ -1,12 +1,12 @@
 /**
  * Pavements and crossings mapped beside a street would draw it three times.
  * A pavement that runs along a street is taken out and everything that met it
- * is joined to the street instead. A crossing or a square line is taken out
- * only when the rest of the network already gets from its one end to its other
- * about as fast, so a crossing that is the only link stays.
+ * is joined to the street instead. A pavement, a crossing or a square line is
+ * taken out only when the rest of the network already gets from its one end to
+ * its other about as fast, so one that is the only link stays.
  */
 import { lengthMetres, SegmentGrid, toSegment } from "./geo.ts";
-import { incidence, Router, type Edge, type Graph } from "./graph.ts";
+import { cloneGraph, incidence, Router, type Edge, type Graph } from "./graph.ts";
 import type { Role } from "./rules.ts";
 
 /** A pavement is looked for this far from the street's own line. */
@@ -15,6 +15,9 @@ const PARALLEL = Math.cos((40 * Math.PI) / 180);
 const MATCHED = 0.85;
 /** Joints on a street closer than this are one joint. */
 const SNAP = 3;
+/** How much longer the walk along the streets may be than along a pavement that is taken out. */
+const LONGER = 1.2;
+const LONGER_METRES = 40;
 
 interface Hit {
   edge: number;
@@ -29,6 +32,8 @@ interface Hit {
 export interface FoldStats {
   pavements: number;
   pavementMetres: number;
+  /** Pavements along a street that stayed, because no street makes the same walk. */
+  links: number;
   moved: number;
 }
 
@@ -134,32 +139,50 @@ function runsAlong(
 }
 
 export function foldPavements(g: Graph, mpu: number): FoldStats {
-  const stats: FoldStats = { pavements: 0, pavementMetres: 0, moved: 0 };
-  const inc = incidence(g);
   const streets = new Streets(g, REACH / mpu);
   const step = 8 / mpu;
-
-  const attach = new Map<number, Hit>();
-  const gone: number[] = [];
+  /** Every pavement that runs along a street, and where its two ends fall on it. */
+  const beside = new Map<number, [Hit, Hit]>();
   g.edges.forEach((e, i) => {
     if (!e.live || e.role !== "sidewalk") return;
     const run = runsAlong(streets, e, step);
-    if (!run.ok) return;
-    gone.push(i);
-    if (!attach.has(e.a)) attach.set(e.a, run.hits[0]!);
-    if (!attach.has(e.b)) attach.set(e.b, run.hits[1]!);
+    if (run.ok) beside.set(i, [run.hits[0]!, run.hits[1]!]);
   });
-  for (const i of gone) {
+
+  // Join them all to their streets in a copy first: there it shows which of them is the only link.
+  const trial = cloneGraph(g);
+  joinToStreets(trial, beside, mpu);
+  const links = needed(trial, [...beside.keys()], LONGER, LONGER_METRES);
+  for (const i of links) beside.delete(i);
+
+  let metres = 0;
+  for (const i of beside.keys()) {
     g.edges[i]!.live = false;
-    stats.pavements++;
-    stats.pavementMetres += g.edges[i]!.metres;
+    metres += g.edges[i]!.metres;
+  }
+  return {
+    pavements: beside.size,
+    pavementMetres: metres,
+    links: links.length,
+    moved: joinToStreets(g, beside, mpu),
+  };
+}
+
+/** Joins whatever is live at the ends of these pavements to the street they run along. Returns how many ends moved. */
+function joinToStreets(g: Graph, beside: Map<number, [Hit, Hit]>, mpu: number): number {
+  const inc = incidence(g);
+  const attach = new Map<number, Hit>();
+  for (const [i, [a, b]] of beside) {
+    const e = g.edges[i]!;
+    if (!attach.has(e.a)) attach.set(e.a, a);
+    if (!attach.has(e.b)) attach.set(e.b, b);
   }
 
   // Where each pavement end lands on its street. A vertex that is already on a street stays.
   const cuts = new Map<number, { s: number; v: number }[]>();
   const target = new Map<number, number>();
   for (const [v, hit] of attach) {
-    const live = inc[v]!.filter((ei) => g.edges[ei]!.live);
+    const live = inc[v]!;
     if (live.length === 0) continue;
     if (live.some((ei) => g.edges[ei]!.role === "road")) continue;
     const road = g.edges[hit.edge]!;
@@ -194,6 +217,7 @@ export function foldPavements(g: Graph, mpu: number): FoldStats {
     splitEdge(g, ei, stops);
   }
 
+  let moved = 0;
   for (const e of g.edges) {
     if (!e.live) continue;
     for (const end of ["a", "b"] as const) {
@@ -213,10 +237,10 @@ export function foldPavements(g: Graph, mpu: number): FoldStats {
       }
       e[end] = q;
       e.metres = lengthMetres(e.x, e.y);
-      stats.moved++;
+      moved++;
     }
   }
-  return stats;
+  return moved;
 }
 
 function lengthUnits(e: Edge): number {
@@ -277,26 +301,29 @@ function push(
 }
 
 /**
- * Keeps only as many edges of the given roles as the rest of the network
- * needs. They are put back shortest first, and only where there is no other
- * way between their ends no longer than `stretch` times their length plus
- * `slack` metres. Every walk that used one of them is therefore at most that
- * much longer. Returns how many were left out.
+ * Takes the given edges out and puts back only as many as the rest of the
+ * network needs: shortest first, and only where there is no other way between
+ * their ends no longer than `stretch` times their length plus `slack` metres.
+ * Every walk that used one of them is therefore at most that much longer.
+ * Returns those that were put back.
  */
-export function thin(g: Graph, roles: Role[], stretch: number, slack: number): number {
-  const inc = incidence(g);
-  const router = new Router(g, inc);
-  const order = g.edges
+function needed(g: Graph, edges: number[], stretch: number, slack: number): number[] {
+  const router = new Router(g, incidence(g));
+  for (const i of edges) g.edges[i]!.live = false;
+  return [...edges]
+    .sort((p, q) => g.edges[p]!.metres - g.edges[q]!.metres)
+    .filter((i) => {
+      const e = g.edges[i]!;
+      const cap = stretch * e.metres + slack;
+      e.live = e.a !== e.b && router.between(e.a, e.b, cap) > cap;
+      return e.live;
+    });
+}
+
+/** Keeps only as many edges of the given roles as the rest of the network needs. */
+export function thin(g: Graph, roles: Role[], stretch: number, slack: number): void {
+  const edges = g.edges
     .map((_, i) => i)
     .filter((i) => g.edges[i]!.live && roles.includes(g.edges[i]!.role));
-  for (const i of order) g.edges[i]!.live = false;
-  order.sort((p, q) => g.edges[p]!.metres - g.edges[q]!.metres);
-  let left = 0;
-  for (const i of order) {
-    const e = g.edges[i]!;
-    const cap = stretch * e.metres + slack;
-    if (e.a !== e.b && router.between(e.a, e.b, cap) > cap) e.live = true;
-    else left++;
-  }
-  return left;
+  needed(g, edges, stretch, slack);
 }

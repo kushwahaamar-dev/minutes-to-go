@@ -133,6 +133,9 @@ export function solve(town: Town): Answer {
       a: L.a[l]!,
       b: L.b[l]!,
       steps: L.kind[l] === 3,
+      name: s.names[L.name[l]!] ?? "",
+      /** The street this was before anything was cut, or -1 for a path between two streets. */
+      was: l,
     };
   });
   const waterEdges: [number, number, number, number][] = [];
@@ -187,12 +190,19 @@ export function solve(town: Town): Answer {
     along: number;
     spur: number;
   }
+  interface Place extends Door {
+    /** The street's point before it. */
+    k: number;
+    px: number;
+    py: number;
+  }
   let ambiguous = false;
-  const doors: (Door | null)[] = all.map((t) => {
+  /** Every place on a street within 60 m of the toilet that it can be joined to, nearest first. */
+  const placesFor = (t: Toilet): Place[] => {
     const [tx, ty] = toiletPos(t);
-    const options: { line: number; along: number; d: number; px: number; py: number }[] =
-      [];
+    const options: Place[] = [];
     lines.forEach((ln, l) => {
+      if (ln.was < 0) return;
       let walked = 0;
       for (let k = 1; k < ln.pts.length; k++) {
         const [x0, y0] = ln.pts[k - 1]!;
@@ -213,22 +223,70 @@ export function solve(town: Town): Answer {
         options.push({
           line: l,
           along: ((walked + u * seg) / (ln.total || 1)) * ln.metres,
-          d: Math.hypot(tx - px, ty - py),
+          spur: Math.hypot(tx - px, ty - py),
+          k,
           px,
           py,
         });
         walked += seg;
       }
     });
-    options.sort((p, q) => p.d - q.d);
-    for (const o of options) {
-      if (o.d > 60) return null;
+    options.sort((p, q) => p.spur - q.spur);
+    return options.filter((o) => {
+      if (o.spur > 60) return false;
       if (onWaterEdge(o.px, o.py)) ambiguous = true;
-      if (!crossesWater(tx, ty, o.px, o.py) && !blockedByRoad(tx, ty, o.px, o.py))
-        return { line: o.line, along: o.along, spur: o.d };
-    }
-    return null;
-  });
+      return !crossesWater(tx, ty, o.px, o.py) && !blockedByRoad(tx, ty, o.px, o.py);
+    });
+  };
+
+  // A toilet that is also on a second street: cut both streets there and lay a path between the cuts.
+  let nJoints = s.joints.x.length;
+  const cutAt = (p: Place): number => {
+    const ln = lines[p.line]!;
+    if (p.along <= 0.3) return ln.a;
+    if (ln.metres - p.along <= 0.3) return ln.b;
+    const here: [number, number] = [p.px, p.py];
+    const share = p.along / ln.metres;
+    const joint = nJoints++;
+    lines.push({
+      ...ln,
+      pts: [here, ...ln.pts.slice(p.k)],
+      total: ln.total * (1 - share),
+      metres: ln.metres - p.along,
+      a: joint,
+    });
+    lines[p.line] = {
+      ...ln,
+      pts: [...ln.pts.slice(0, p.k), here],
+      total: ln.total * share,
+      metres: p.along,
+      b: joint,
+    };
+    return joint;
+  };
+  for (const t of all) {
+    if (!t.alsoOn) continue;
+    const second = placesFor(t).find((p) => lines[p.line]!.name === t.alsoOn);
+    if (!second || lines[second.line]!.was === lines[placesFor(t)[0]!.line]!.was)
+      continue;
+    const from = cutAt(second);
+    const first = placesFor(t)[0]!;
+    const metres = Math.hypot(second.px - first.px, second.py - first.py);
+    lines.push({
+      pts: [
+        [second.px, second.py],
+        [first.px, first.py],
+      ],
+      total: metres,
+      metres,
+      a: from,
+      b: cutAt(first),
+      steps: false,
+      name: "",
+      was: -1,
+    });
+  }
+  const doors: (Door | null)[] = all.map((t) => placesFor(t)[0] ?? null);
 
   const states = all.map((t) =>
     listedState(
@@ -293,7 +351,6 @@ export function solve(town: Town): Answer {
   const count = { open: 0, unsure: 0, shut: 0, out: 0 };
   for (const v of views) if (v) count[v]++;
 
-  const nJoints = s.joints.x.length;
   const walkable = (l: number) => !(need.stepFree && lines[l]!.steps);
   // A door just about 30 cm from the end of a flight of steps: whether it stands at the end depends on a rounding.
   for (const door of doors) {

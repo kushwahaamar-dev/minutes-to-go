@@ -7,9 +7,10 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CityList, Toilet, ToiletKind } from "../../src/core/types.ts";
+import type { CityList, Streets, Toilet, ToiletKind } from "../../src/core/types.ts";
 import { readStreets } from "../../src/city/index.ts";
 import { serialise } from "./common.ts";
+import { withSecondStreets } from "./street.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -177,14 +178,13 @@ export function finish(city: string, toilets: Toilet[], streetNames: string[]): 
   });
 }
 
-async function streetNamesOf(city: string, root: string): Promise<string[]> {
+async function streetsOf(city: string, root: string): Promise<Streets | null> {
   const folder = join(root, "public", "streets");
-  if (!existsSync(folder)) return [];
+  if (!existsSync(folder)) return null;
   const bin = readdirSync(folder).find(
     (f) => f.startsWith(`${city}.`) && f.endsWith(".bin"),
   );
-  if (!bin) return [];
-  return (await readStreets(new Uint8Array(readFileSync(join(folder, bin))))).names;
+  return bin ? readStreets(new Uint8Array(readFileSync(join(folder, bin)))) : null;
 }
 
 const DATED = / Dernière mise à jour du jeu de données : [\d-]+\.$/;
@@ -199,12 +199,14 @@ function credited(list: CityList): CityList["list"] {
   };
 }
 
-/** Applies `finish` to a list as it comes from an adapter. */
+/** Applies `finish` to a list as it comes from an adapter, and finds the toilets that are on two streets. */
 export async function finished(list: CityList, root = ROOT): Promise<CityList> {
+  const streets = await streetsOf(list.city, root);
+  const toilets = finish(list.city, list.toilets, streets?.names ?? []);
   return {
     ...list,
     list: credited(list),
-    toilets: finish(list.city, list.toilets, await streetNamesOf(list.city, root)),
+    toilets: streets ? withSecondStreets(toilets, streets) : toilets,
   };
 }
 

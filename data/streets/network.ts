@@ -11,6 +11,7 @@ export interface NetworkStats {
   squareLinesKept: number;
   pavements: number;
   pavementKm: number;
+  pavementLinks: number;
   endsMoved: number;
   crossings: number;
   crossingsKept: number;
@@ -55,6 +56,7 @@ export function buildNetwork(src: Source, mpu: number): Network {
       squareLinesKept,
       pavements: folded.pavements,
       pavementKm: Math.round(folded.pavementMetres / 100) / 10,
+      pavementLinks: folded.links,
       endsMoved: folded.moved,
       crossings,
       crossingsKept,

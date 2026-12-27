@@ -86,6 +86,11 @@ export interface Toilet {
   listName?: string;
   /** Street address or a short description of where it is. */
   where: string | null;
+  /**
+   * A second street the toilet is joined to, besides the nearest one: its address names it, it runs almost as near,
+   * and the two meet only a long way round. Worked out by data/lists/street.ts.
+   */
+  alsoOn?: string;
   lon: number;
   lat: number;
   kind: ToiletKind;

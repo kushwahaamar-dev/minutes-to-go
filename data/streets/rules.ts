@@ -1,5 +1,4 @@
 /** Which ways people may walk on, and what kind of line each one is. */
-import { streetName } from "../../src/core/streetName.ts";
 import type { Tags } from "./source.ts";
 
 export type Role = "road" | "path" | "steps" | "sidewalk" | "crossing" | "square";
@@ -78,6 +77,20 @@ export function layerOf(t: Tags): number {
   if (t.bridge && t.bridge !== "no") return 1;
   if (t.tunnel && t.tunnel !== "no" && t.tunnel !== "building_passage") return -1;
   return 0;
+}
+
+/** OpenStreetMap writes two names of one street as "A;B". The first is used. */
+export const streetName = (raw: string): string => raw.split(";")[0]!.trim();
+
+/** They bar cars. People walk round them, so their lock says nothing about people. */
+const BOOMS = new Set(["lift_gate", "swing_gate"]);
+
+/** A gate nobody on foot gets through. As with ways, what it says about people goes first. */
+export function closedGate(t: Tags): boolean {
+  if (t.foot !== undefined && FOOT_YES.has(t.foot)) return false;
+  if (t.foot !== undefined && NO_FOOT.has(t.foot)) return true;
+  if (t.access === "private" || t.access === "no") return true;
+  return t.locked === "yes" && !BOOMS.has(t.barrier ?? "");
 }
 
 export function isSquare(t: Tags): boolean {

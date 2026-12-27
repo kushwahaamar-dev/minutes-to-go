@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LINE_KINDS } from "../../src/core/types.ts";
-import { streetName } from "../../src/core/streetName.ts";
+import { streetName } from "../../data/streets/rules.ts";
+import { publishedCities } from "../../data/streets/switch.ts";
 import { streetsAt } from "../../src/corner/street.ts";
 import { createEngine } from "../../src/engine/engine.ts";
 import { realCity } from "../real.ts";
@@ -58,13 +59,10 @@ describe("the name of a street", () => {
     expect(streetName(" Hang Ah Alley ; Pagoda Alley")).toBe("Hang Ah Alley");
   });
 
-  it("is what a corner is called, also where the file has two", async () => {
-    const york = (await realCity("newyork"))!;
-    const net = await createEngine().load(york.streets, york.list);
-    const double = york.streets.names.findIndex((n) => n.includes(";"));
-    expect(double).toBeGreaterThan(0);
-    const line = net.lines.name.findIndex((n) => n === double);
-    const named = streetsAt(net, york.streets.names, net.lines.a[line]!);
-    expect(named.some((n) => n.includes(";"))).toBe(false);
+  it("is one name in every city file", async () => {
+    for (const id of Object.keys(publishedCities())) {
+      const { streets } = (await realCity(id))!;
+      expect(streets.names.filter((n) => n.includes(";"))).toEqual([]);
+    }
   });
 });

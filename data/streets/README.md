@@ -19,7 +19,7 @@ It reads the border, cuts land, water and green to it and simplifies them (2 to 
 ## What `build.ts` does
 
 1. `rules.ts` decides which ways are walkable. Private, indoor, cars-only and cycle-only ways are out. Steps, bridges and tunnels keep their own kind and level. A way whose only sign of being indoors is a `level` is left out, unless it meets the end of an underpass or a bridge: that is its ramp.
-2. `prepare.ts` cuts ways at the border and at closed gates and puts a joint where ways meet or end. Bridges and tunnels meet the ground only at their ends.
+2. `prepare.ts` cuts ways at the border and at closed gates (what a gate says about people goes before its lock and its `access`) and puts a joint where ways meet or end. Ways that share a node meet there, whatever level they are drawn on, except where all of them go on through it and none is a crossing: a bridge tied to the street under it by mistake looks like that.
 3. `squares.ts` crosses squares with straight lines between the places where ways enter, never through a hole.
 4. `fold.ts` takes out pavements that run along a street and joins whatever met them to the street. Crossings and square lines go only when the rest of the network already gets from one end to the other within 30 % (crossings) or 15 % (squares) plus a few metres. A crossing that is the only link stays.
 5. `finish.ts` removes parts under 1 km nobody can reach, merges chains of two-way joints that look alike, simplifies lines to 1 m and puts everything on an 8-unit grid (about 20 cm).

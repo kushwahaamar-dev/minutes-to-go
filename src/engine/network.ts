@@ -1,4 +1,11 @@
-import type { CityList, Lines, Network, Streets, Toilet } from "../core/types.ts";
+import {
+  LINE_KINDS,
+  type CityList,
+  type Lines,
+  type Network,
+  type Streets,
+  type Toilet,
+} from "../core/types.ts";
 import { metresPerUnit, project } from "./geo.ts";
 import { Barriers } from "./barriers.ts";
 
@@ -10,9 +17,10 @@ export const SNAP_METRES = 60;
 export const SAME_METRES = 40;
 /** A toilet this close to the end of a street is joined to that end rather than splitting the street. */
 const END_METRES = 0.3;
+const PATH = LINE_KINDS.indexOf("path");
 
 /** Where a toilet's door sits on the street it is joined to. */
-interface Hit {
+export interface Hit {
   line: number;
   /** Index of the point the segment starts at, into the line's x and y. */
   point: number;
@@ -116,6 +124,29 @@ function candidates(
   return found;
 }
 
+/**
+ * For doors at these places, a way to ask for the nearest street within 60 m that is neither across water nor
+ * across a road cars only, and that is a `wanted` one.
+ */
+export function nearestStreets(
+  streets: Streets,
+  tx: Int32Array,
+  ty: Int32Array,
+  scale: number,
+): (door: number, wanted?: (hit: Hit) => boolean) => Hit | undefined {
+  const barriers = new Barriers(streets.ground, streets.barriers, TOUCH_METRES / scale);
+  const hits = candidates(streets.lines, tx, ty, SNAP_METRES / scale);
+  for (const list of hits.values()) list.sort((p, q) => p.d2 - q.d2);
+  return (door, wanted) =>
+    hits
+      .get(door)
+      ?.find(
+        (h) =>
+          (!wanted || wanted(h)) &&
+          (barriers.empty || !barriers.crosses(tx[door]!, ty[door]!, h.x, h.y)),
+      );
+}
+
 /** A point where a street is cut: shared by every toilet that lands on it. */
 interface Cut {
   line: number;
@@ -129,6 +160,7 @@ interface Cut {
 /**
  * Joins every toilet to the nearest street within 60 m, never across water or a road cars
  * only, and cuts the street there. Joints that already exist keep their numbers; new ones follow them.
+ * A toilet that is also on a second street gets a short path from there to the first.
  */
 export function buildNetwork(streets: Streets, list: CityList): Network {
   const { lines } = streets;
@@ -143,17 +175,7 @@ export function buildNetwork(streets: Streets, list: CityList): Network {
     [tx[i], ty[i]] = project(t.lon, t.lat);
   });
 
-  const reach = SNAP_METRES / scale;
-  const barriers = new Barriers(streets.ground, streets.barriers, TOUCH_METRES / scale);
-  const hits = candidates(lines, tx, ty, reach);
-  const chosen = new Array<Hit | undefined>(n);
-  for (const [t, list] of hits) {
-    list.sort((p, q) => p.d2 - q.d2);
-    chosen[t] = list.find(
-      (h) => barriers.empty || !barriers.crosses(tx[t]!, ty[t]!, h.x, h.y),
-    );
-  }
-
+  const nearest = nearestStreets(streets, tx, ty, scale);
   const jointCount = streets.joints.x.length;
   const cutsByLine = new Map<number, Cut[]>();
   const newX: number[] = [];
@@ -161,37 +183,53 @@ export function buildNetwork(streets: Streets, list: CityList): Network {
   const joint = new Int32Array(n).fill(-1);
   const spur = new Float32Array(n);
   const endTol = END_METRES / scale;
-  for (let t = 0; t < n; t++) {
-    const h = chosen[t];
-    if (!h) continue;
-    spur[t] = Math.hypot(tx[t]! - h.x, ty[t]! - h.y) * scale;
+  /** The joint at a place on a street: the street's end if it is there, else a cut. */
+  const jointAt = (h: Hit): number => {
     const lo = lines.first[h.line]!;
     const hi = lines.first[h.line + 1]! - 1;
     const seg = Math.hypot(
       lines.x[h.point + 1]! - lines.x[h.point]!,
       lines.y[h.point + 1]! - lines.y[h.point]!,
     );
-    if (h.point === lo && h.u * seg <= endTol) joint[t] = lines.a[h.line]!;
-    else if (h.point === hi - 1 && (1 - h.u) * seg <= endTol) joint[t] = lines.b[h.line]!;
-    else {
-      let cuts = cutsByLine.get(h.line);
-      if (!cuts) cutsByLine.set(h.line, (cuts = []));
-      let cut = cuts.find((c) => c.x === h.x && c.y === h.y);
-      if (!cut) {
-        cut = {
-          line: h.line,
-          point: h.point,
-          u: h.u,
-          x: h.x,
-          y: h.y,
-          joint: jointCount + newX.length,
-        };
-        newX.push(h.x);
-        newY.push(h.y);
-        cuts.push(cut);
-      }
-      joint[t] = cut.joint;
+    if (h.point === lo && h.u * seg <= endTol) return lines.a[h.line]!;
+    if (h.point === hi - 1 && (1 - h.u) * seg <= endTol) return lines.b[h.line]!;
+    let cuts = cutsByLine.get(h.line);
+    if (!cuts) cutsByLine.set(h.line, (cuts = []));
+    let cut = cuts.find((c) => c.x === h.x && c.y === h.y);
+    if (!cut) {
+      cut = {
+        line: h.line,
+        point: h.point,
+        u: h.u,
+        x: h.x,
+        y: h.y,
+        joint: jointCount + newX.length,
+      };
+      newX.push(h.x);
+      newY.push(h.y);
+      cuts.push(cut);
     }
+    return cut.joint;
+  };
+
+  const links: Piece[] = [];
+  for (let t = 0; t < n; t++) {
+    const h = nearest(t);
+    if (!h) continue;
+    spur[t] = Math.hypot(tx[t]! - h.x, ty[t]! - h.y) * scale;
+    joint[t] = jointAt(h);
+    const street = toilets[t]!.alsoOn;
+    const second =
+      street && nearest(t, (o) => streets.names[lines.name[o.line]!] === street);
+    if (!second || second.line === h.line) continue;
+    links.push({
+      a: jointAt(second),
+      b: joint[t]!,
+      metres: Math.hypot(second.x - h.x, second.y - h.y) * scale,
+      kind: PATH,
+      name: 0,
+      pts: [second.x, second.y, h.x, h.y],
+    });
   }
 
   const joints = {
@@ -202,19 +240,20 @@ export function buildNetwork(streets: Streets, list: CityList): Network {
   joints.y.set(streets.joints.y);
   joints.x.set(newX, jointCount);
   joints.y.set(newY, jointCount);
-  return { joints, lines: cutLines(lines, cutsByLine), toilets, joint, spur };
+  return { joints, lines: cutLines(lines, cutsByLine, links), toilets, joint, spur };
 }
 
-/** The same streets, each cut line replaced by the pieces between its cuts. */
-function cutLines(lines: Lines, cutsByLine: Map<number, Cut[]>): Lines {
-  interface Piece {
-    a: number;
-    b: number;
-    metres: number;
-    kind: number;
-    name: number;
-    pts: number[];
-  }
+interface Piece {
+  a: number;
+  b: number;
+  metres: number;
+  kind: number;
+  name: number;
+  pts: number[];
+}
+
+/** The same streets, each cut line replaced by the pieces between its cuts, and the new paths after them. */
+function cutLines(lines: Lines, cutsByLine: Map<number, Cut[]>, links: Piece[]): Lines {
   const pieces = new Map<number, Piece[]>();
   for (const [l, cuts] of cutsByLine) {
     cuts.sort((p, q) => p.point - q.point || p.u - q.u);
@@ -269,8 +308,8 @@ function cutLines(lines: Lines, cutsByLine: Map<number, Cut[]>): Lines {
   }
 
   const count = lines.a.length;
-  let lineCount = count;
-  let pointCount = lines.x.length;
+  let lineCount = count + links.length;
+  let pointCount = lines.x.length + 2 * links.length;
   for (const [l, out] of pieces) {
     lineCount += out.length - 1;
     pointCount +=
@@ -298,6 +337,13 @@ function cutLines(lines: Lines, cutsByLine: Map<number, Cut[]>): Lines {
     res.first[at] = pt;
     at++;
   };
+  const piece = (p: Piece) => {
+    put(p.a, p.b, p.metres, p.kind, p.name);
+    for (let i = 0; i < p.pts.length; i += 2) {
+      res.x[pt] = p.pts[i]!;
+      res.y[pt++] = p.pts[i + 1]!;
+    }
+  };
   for (let l = 0; l < count; l++) {
     const out = pieces.get(l);
     if (!out) {
@@ -308,14 +354,9 @@ function cutLines(lines: Lines, cutsByLine: Map<number, Cut[]>): Lines {
       }
       continue;
     }
-    for (const p of out) {
-      put(p.a, p.b, p.metres, p.kind, p.name);
-      for (let i = 0; i < p.pts.length; i += 2) {
-        res.x[pt] = p.pts[i]!;
-        res.y[pt++] = p.pts[i + 1]!;
-      }
-    }
+    out.forEach(piece);
   }
+  links.forEach(piece);
   res.first[lineCount] = pt;
   return res;
 }

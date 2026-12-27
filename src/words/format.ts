@@ -19,7 +19,7 @@ export interface Format {
   percent(share: number, atStart?: boolean): string;
   /** Minutes after midnight: "23:00", or "11 pm" where English is written that way. Past 1440 is the next day. SUNRISE and SUNSET are named. */
   time(minute: number): string;
-  /** "720 m" and "0.7 km", or "700 ft" and "0.4 mi", rounded so that nothing looks more exact than it is. */
+  /** "720 m" and "0.7 km", or "700 ft" and "0.4 mi", rounded so that nothing looks more exact than it is, and never to nothing. */
   distance(metres: number): string;
   /** A length that was measured, as it is: "370 m" or "1,210 ft", rounded only to the nearest 10 of them. */
   measure(metres: number): string;
@@ -138,11 +138,11 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
       if (imperial) {
         const feet = metres * FOOT;
         return feet < 1000
-          ? space(Math.round(feet / 50) * 50, words.foot)
+          ? space(Math.max(1, Math.round(feet / 50)) * 50, words.foot)
           : `${tenths.format(metres / MILE)}${gap}${words.mile}`;
       }
       return metres < 300
-        ? space(Math.round(metres / 10) * 10, words.metre)
+        ? space(Math.max(1, Math.round(metres / 10)) * 10, words.metre)
         : `${tenths.format(metres / 1000)}${gap}${words.kilometre}`;
     },
     measure: (metres) =>

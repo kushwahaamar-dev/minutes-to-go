@@ -4,7 +4,14 @@
  */
 import { crossAt, lengthMetres, mercator, SegmentGrid } from "./geo.ts";
 import type { Graph } from "./graph.ts";
-import { classify, isDropped, isSquare, LEVEL_ONLY, type Walkable } from "./rules.ts";
+import {
+  classify,
+  closedGate,
+  isDropped,
+  isSquare,
+  LEVEL_ONLY,
+  type Walkable,
+} from "./rules.ts";
 import type { OsmPoint, OsmSquare, OsmWay } from "./source.ts";
 
 export interface Source {
@@ -164,22 +171,12 @@ function splitAtGates(c: Part, blocked: Set<number>): Part[] {
   return out.filter((p) => p.ids.length >= 2);
 }
 
-function blockedGate(t: Record<string, string>): boolean {
-  return (
-    t.access === "private" ||
-    t.access === "no" ||
-    t.foot === "no" ||
-    t.foot === "private" ||
-    t.locked === "yes"
-  );
-}
-
 const key = (node: number, layer: number): number => node * 16 + layer + 8;
 
 export function prepare(src: Source, mpu: number): Prepared {
   const dropped = new Map<string, number>();
   const border = src.border ? new Border(src.border, 500 / mpu) : null;
-  const blocked = new Set(src.gates.filter((g) => blockedGate(g.tags)).map((g) => g.id));
+  const blocked = new Set(src.gates.filter((g) => closedGate(g.tags)).map((g) => g.id));
 
   // 1. keep what people walk on, cut at the border and at closed gates
   const pieces: Piece[] = [];
@@ -225,14 +222,16 @@ export function prepare(src: Source, mpu: number): Prepared {
   // 2. which nodes are joints
   const ends = new Map<number, number>();
   const mids = new Map<number, number>();
-  const ground = new Set<number>();
-  for (const p of pieces) if (p.way.layer === 0) for (const n of p.ids) ground.add(n);
-  const keys = pieces.map((p) =>
-    p.ids.map((n, i) => {
-      const end = i === 0 || i === p.ids.length - 1;
-      return end && p.way.layer !== 0 && ground.has(n) ? key(n, 0) : key(n, p.way.layer);
-    }),
-  );
+  // Ways that share a node meet there, whatever level each is drawn on. Where all of them go on through it and
+  // none is a crossing, they stay on their levels: a bridge tied to the street under it by mistake looks like that.
+  const met = new Set<number>();
+  for (const p of pieces) {
+    const beside = p.way.role === "crossing" || p.way.role === "sidewalk";
+    p.ids.forEach((n, i) => {
+      if (beside || i === 0 || i === p.ids.length - 1) met.add(n);
+    });
+  }
+  const keys = pieces.map((p) => p.ids.map((n) => key(n, met.has(n) ? 0 : p.way.layer)));
   keys.forEach((ks) => {
     ks.forEach((k, i) => {
       const end = i === 0 || i === ks.length - 1;

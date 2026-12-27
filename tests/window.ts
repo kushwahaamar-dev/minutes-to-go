@@ -71,7 +71,7 @@ export function windowOf(
         b: Uint32Array.from(keep, (l) => renumber[L.b[l]!]!),
         metres: Float32Array.from(keep, (l) => L.metres[l]!),
         kind: Uint8Array.from(keep, (l) => L.kind[l]!),
-        name: new Uint16Array(keep.length),
+        name: Uint16Array.from(keep, (l) => L.name[l]!),
         first: Uint32Array.from(first),
         x: Int32Array.from(px),
         y: Int32Array.from(py),

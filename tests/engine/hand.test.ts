@@ -76,6 +76,33 @@ describe("joining toilets to streets", () => {
     expect(net.lines.a.length).toBe(3);
   });
 
+  test("a toilet that is also on a second street is reached from both", async () => {
+    // The street at y = 0, and 30 m north of it a quay that does not meet it.
+    const low = [0, 1, 2, 3].map((i) => at(i * 100, 0));
+    const high = [0, 1, 2, 3].map((i) => at(i * 100, 30));
+    const joints = [...low, ...high];
+    const lines = [0, 1, 2, 4, 5, 6].map((a) => ({
+      a,
+      b: a + 1,
+      kind: 0,
+      pts: [joints[a]!, joints[a + 1]!],
+      metres: 100,
+    }));
+    const streets = streetsOf(joints, lines, [], []);
+    streets.names = ["", "Quai Haut"];
+    streets.lines.name.fill(1, 3);
+    const one = await load(streets, [door("a", 150, 10)]);
+    const two = await load(streets, [door("a", 150, 10, { alsoOn: "Quai Haut" })]);
+    const from = async ({ engine }: typeof one, joint: number) =>
+      (await engine.reach(moment, need)).open[joint]! / 10;
+    expect(await from(one, 1)).toBeCloseTo(60, 0);
+    expect(await from(one, 5)).toBe(FAR / 10);
+    expect(await from(two, 1)).toBeCloseTo(60, 0);
+    // 50 m along the quay, 30 m down to the street, 10 m to the door
+    expect(await from(two, 5)).toBeCloseTo(90, 0);
+    expect(two.net.lines.a.length).toBe(6 + 2 + 1);
+  });
+
   test("two toilets at the same spot share one cut", async () => {
     const { net } = await load(street(), [door("a", 150, 10), door("b", 150, 10)]);
     expect(net.joint[0]).toBe(net.joint[1]);

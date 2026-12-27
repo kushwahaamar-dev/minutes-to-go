@@ -16,8 +16,9 @@ for (const name of ["paris", "newyork"]) {
     const r = rng(name.length * 1000 + 7);
     const bad: string[] = [];
     let compared = 0;
-    for (let w = 0; w < 14; w++) {
-      const t = pick(r, city.list.toilets);
+    const onTwoStreets = city.list.toilets.filter((t) => t.alsoOn);
+    for (let w = 0; w < 20; w++) {
+      const t = pick(r, w < 14 ? city.list.toilets : onTwoStreets);
       const centre = project(t.lon, t.lat);
       const piece = windowOf(city, centre, 600);
       for (let k = 0; k < 4; k++) {
@@ -52,7 +53,7 @@ for (const name of ["paris", "newyork"]) {
           ["open", got.open, want.open],
           ["unsure", got.unsure, want.unsure],
         ] as const) {
-          for (let j = 0; j < theirs.length; j++) {
+          for (let j = 0; j < town.streets.joints.x.length; j++) {
             const d = theirs[j]!;
             if (d <= lim - tol && (mine[j] === FAR || Math.abs(mine[j]! / 10 - d) > tol))
               note(`${label} joint ${j}: ${mine[j]! / 10} vs ${d}`);
