@@ -6,6 +6,7 @@ const few = (n: number) => n < 2;
 export const clock = {
   countRest: (f: Format, open: number, listed: number) =>
     `sur ${f.number(listed)} toilettes ${few(open) ? "est indiquée comme ouverte" : "sont indiquées comme ouvertes"} à`,
+  atTime: (time: string) => time,
   shareRest: (minutes: number) =>
     `des rues, on en atteint une à pied en moins de ${minutes} minutes.`,
   shareFrom: "Depuis",
@@ -18,8 +19,9 @@ export const clock = {
     unsure: "horaires inconnus",
     rest: "rien d’indiqué ouvert",
   },
-  age: (days: number) => `La liste a ${days} jours.`,
-  dead: (days: number) => `La liste a ${days} jours : aucune rue n’est éclairée.`,
+  age: (days: number) => `La liste a ${days.toLocaleString("fr")} jours.`,
+  dead: (days: number) =>
+    `La liste a ${days.toLocaleString("fr")} jours : aucune rue n’est éclairée.`,
   slider: "Heure de la journée",
   sliderValue: (f: Format, time: string, open: number, listed: number) =>
     `${time}, ${f.number(open)} sur ${f.number(listed)} toilettes indiquées comme ouvertes`,
@@ -38,10 +40,10 @@ export const clock = {
   today: "Aujourd’hui",
   tomorrow: "Demain",
   closeDays: "Fermer",
-  square: (day: string, holiday: string | null) =>
-    holiday ? `${day}, ${named(holiday)}` : day,
-  holidayOn: (day: string, name: string) => `${day} : ${named(name)}.`,
-  holiday: (name: string) => `Jour férié : ${named(name)}.`,
+  square: (day: string, holiday: string | null) => (holiday ? `${day}, ${holiday}` : day),
+  holidayName: named,
+  holidayOn: (day: string, name: string) => `${day} : ${name}.`,
+  holiday: (name: string) => `Jour férié : ${name}.`,
   nothingAtAll: "Rien n’est indiqué comme ouvert ce jour-là.",
   flat: (f: Format, low: number, high: number) =>
     low === high

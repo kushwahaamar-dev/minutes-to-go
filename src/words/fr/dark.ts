@@ -12,6 +12,8 @@ export const dark = {
     shut: "indiquées comme fermées",
   },
   play: "Lire à partir de 14:00",
+  still:
+    "Cet appareil demande qu’aucun mouvement ne se fasse tout seul : l’horloge reste donc à 23:00. Appuyez sur le bouton de lecture pour la faire courir depuis 14:00, ou déplacez l’horloge à la main.",
   stop: "Arrêter",
   clock: "Heure, la même dans toutes les villes",
   of: (f: Format, open: number, listed: number) =>
@@ -43,7 +45,7 @@ export const dark = {
   how: {
     title: "Comment ces chiffres ont été comptés",
     counted: (day: string) =>
-      `Nous comptons des toilettes lorsque la liste de la ville indique qu’elles fonctionnent, que tout le monde peut les utiliser, qu’elles ne sont pas seulement un urinoir, et que leurs horaires pour le ${day} comprennent la minute en question. Les entrées sans horaires, celles dont nous ne savons pas lire les horaires et les toilettes réservées aux clients ne sont pas dans ce décompte. La part de rues se calcule sur la longueur des rues praticables à pied d’après OpenStreetMap, à 1,2 mètre par seconde, à moins de 10 minutes de toilettes comptées ainsi. Rien n’est ajouté pour les feux, les escaliers ou les files d’attente.`,
+      `Nous comptons des toilettes quand la liste de la ville dit qu’elles fonctionnent sans dire qu’elles sont réservées aux clients, quand ce n’est pas seulement un urinoir, et quand leurs horaires pour le ${day} comprennent la minute en question. Les entrées sans horaires, celles dont nous ne savons pas lire les horaires et les toilettes réservées aux clients ne sont pas dans ce décompte. La part de rues se calcule sur la longueur des rues praticables à pied d’après OpenStreetMap, à 1,2 mètre par seconde, à moins de 10 minutes de toilettes comptées ainsi. Rien n’est ajouté pour les feux, les escaliers ou les files d’attente.`,
     sentences:
       "La phrase sous une ville ne dit que ce que nous avons vérifié auprès d’une seconde source. Là où nous n’avons pas vérifié, il n’y a pas de phrase.",
   },
@@ -53,19 +55,30 @@ export const dark = {
   },
   pictureRule: (shown: string, all: string) =>
     `L’image montre ${shown} des ${all} villes, celles qui se ressemblent le moins. Elle commence par la ville dont les fenêtres changent le plus. Chacune des suivantes est la ville dont les parts de fenêtres indiquées comme ouvertes à 14:00 et à 23:00 sont les plus éloignées de celles de toutes les villes déjà choisies.`,
+  lists:
+    "Cette page compare des listes, pas des villes. La liste de New York comprend des toilettes de parcs, de bibliothèques et de stations-service. Celle de Paris ne nomme que les toilettes de rue. Chaque ville est dessinée d’après ce que nomme sa propre liste.",
+  listsShort:
+    "Chaque ville est dessinée d’après sa propre liste, et les listes ne se ressemblent pas.",
   nights: {
     newyork:
-      "La liste est faite en grande partie de toilettes des parcs (Parks), indiquées de 8 h à 16 h. Sur les 26 entrées dont les horaires comprennent 23 h un mercredi de décembre, une seconde source en a confirmé 12 et contredit 8.",
+      "La liste est faite en grande partie de toilettes des parcs (Parks), indiquées de 8 h à 16 h.",
     paris:
-      "La liste compte 156 sanisettes indiquées comme ouvertes jour et nuit. L’office de tourisme en donne près de 150, sur quelque 400, comme ouvertes jour et nuit. Nous n’avons pu en vérifier aucune.",
+      "L’office de tourisme donne près de 150 des quelque 400 sanisettes comme ouvertes jour et nuit. Nous n’avons pu en vérifier aucune.",
     berlin:
       "Aucune page autre que celle de la ville ne donne les horaires de la moindre de ces toilettes. Son fichier précise que certaines toilettes ouvertes 24 h sur 24 ferment en cas de gel intense.",
     vienna:
-      "Sur 25 entrées vérifiées, 2 ont été contredites. Les toilettes de la Donauinsel sont marquées fermées pour l’hiver dans le registre de la ville, et celles de la Stephansplatz n’ont de personnel que jusqu’à 23 h.",
+      "Les toilettes de la Donauinsel sont marquées fermées pour l’hiver dans le registre de la ville, et celles de la Stephansplatz n’ont de personnel que jusqu’à 23 h.",
     munich:
-      "Un rapport du conseil municipal d’octobre 2025 donne les toilettes des stations de U-Bahn du centre comme ouvertes de 6 h à 24 h, et dit que l’exploitant a refusé une ouverture 24 h sur 24. Sur 25 entrées vérifiées, 2 avaient une seconde source.",
-    lyon: "Sur 25 entrées vérifiées, 1 avait une seconde source et 1 a été contredite : l’office de tourisme donne la place Guichard de 6 h à 22 h là où la liste dit de 6 h à 2 h.",
+      "Un rapport du conseil municipal d’octobre 2025 donne les toilettes des stations de U-Bahn du centre comme ouvertes de 6 h à 24 h, et dit que l’exploitant a refusé une ouverture 24 h sur 24.",
+    lyon: "Un annuaire de l’office de tourisme donne la place Guichard de 6 h à 22 h là où la liste dit de 6 h à 2 h.",
   } as Record<string, string>,
-  off: "Hong Kong n’est pas dessinée ici à cause des conditions d’utilisation de ses données ouvertes. Son département de l’hygiène a pourtant déclaré au Conseil législatif en décembre 2023 que toutes ses toilettes publiques sont ouvertes 24 heures sur 24 (document CB(2)1125/2023(03)).",
+  around: (f: Format, n: number) =>
+    `La liste compte ${f.number(n)} ${n === 1 ? "entrée indiquée comme ouverte" : "entrées indiquées comme ouvertes"} jour et nuit.`,
+  checked: (
+    f: Format,
+    c: { checked: number; confirmed: number; contradicted: number; nothing: number },
+  ) =>
+    `Nous avons cherché une seconde source pour ${f.number(c.checked)} de ses entrées : ${f.number(c.confirmed)} ${c.confirmed < 2 ? "confirmée" : "confirmées"}, ${f.number(c.contradicted)} ${c.contradicted < 2 ? "contredite" : "contredites"} et ${f.number(c.nothing)} sans rien trouvé.`,
+  off: "Hong Kong n’est pas dessinée ici, en raison des conditions d’utilisation de ses données ouvertes. Dans un document du 18 décembre 2023 (CB(2)1125/2023(03)), son département de l’hygiène alimentaire et de l’environnement (Food and Environmental Hygiene Department) a déclaré au Conseil législatif que toutes les toilettes publiques qu’il gère sont ouvertes 24 heures sur 24 à l’usage du public, gratuitement.",
   picture: "Une image de cette heure",
 };

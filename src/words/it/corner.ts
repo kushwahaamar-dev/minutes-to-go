@@ -1,5 +1,4 @@
-import { toilet as english } from "../en/corner.ts";
-import type { State, ToiletKind } from "../../core/types.ts";
+import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
 import { dalle, endText, entro, fino, untilText } from "./time.ts";
 
@@ -16,18 +15,89 @@ export const corner = {
     `Entro ${minuti(minutes)} a piedi da qui nessun bagno è ancora indicato come aperto quando ci arrivi.`,
   leaveBy: (time: string) => `Parti ${entro(time)} per arrivare in tempo.`,
   nearest: (walk: number, name: string) =>
-    `Il più vicino indicato come aperto è a ${minuti(walk)} a piedi: ${name}.`,
+    `Il bagno più vicino indicato come aperto è a ${minuti(walk)} a piedi: ${name}.`,
+  beyond: (minutes: number) => `È oltre i ${minutes} minuti che hai scelto.`,
+  nearerUnsure: (walk: number, name: string) =>
+    `Uno più vicino, a ${minuti(walk)} a piedi, ha orari non noti: ${name}.`,
   nothingNear: "Da qui nessun bagno indicato come aperto si raggiunge a piedi in tempo.",
+  withoutFilter: (filter: string, far: number, walk: number, name: string) =>
+    `Con «${filter}» attivo, entro ${minuti(far)} da qui nessun bagno è indicato come aperto. Senza, il più vicino è a ${minuti(walk)} a piedi: ${name}.`,
+  startsAway: (distance: string) =>
+    `Il percorso comincia sulla strada più vicina, a ${distance} dal punto che hai scelto.`,
+  startsAwaySteps: (distance: string) =>
+    `Con «senza gradini» attivo, le strade nel punto che hai scelto non portano da nessuna parte. Il percorso comincia a ${distance}, sulla strada più vicina che invece porta da qualche parte.`,
+  startsAwayIsland: (distance: string) =>
+    `La strada nel punto che hai scelto è isolata dalle altre. Il percorso comincia a ${distance}, sulla strada più vicina collegata al resto.`,
   noStreet: "Vicino a questo punto non conosciamo nessuna strada.",
   working: "Calcolo in corso.",
   day: (minutes: number, spans: string) =>
     `In questo giorno un bagno è indicato come aperto entro ${minuti(minutes)} a piedi da qui ${spans}.`,
   span: (f: Format, from: number, to: number) =>
-    `${dalle(f.time(from))} ${to === 1440 ? "a mezzanotte" : `alle ${f.time(to)}`}`,
+    from === 0 && to === 1440
+      ? "24 ore su 24"
+      : `${dalle(f.time(from))} ${to === 1440 ? "a mezzanotte" : `alle ${f.time(to)}`}`,
   list: "Bagni più vicini",
   walk,
   way: "Il percorso è tracciato sulla mappa.",
   wayWithSteps: "Il percorso è tracciato sulla mappa. Ci sono dei gradini.",
+  ways: {
+    title: "Il percorso a parole",
+    titleTo: (name: string) => `Il percorso verso ${name} a parole`,
+    compass: [
+      "nord",
+      "nord-est",
+      "est",
+      "sud-est",
+      "sud",
+      "sud-ovest",
+      "ovest",
+      "nord-ovest",
+    ],
+    on: (name: string) => `su ${name}`,
+    onKind: {
+      street: "su una strada senza nome",
+      main: "su una strada principale senza nome",
+      path: "su un sentiero",
+      steps: "sui gradini",
+      square: "attraverso una piazza",
+      bridge: "su un ponte",
+    } satisfies Record<LineKind, string>,
+    into: (name: string) => `su ${name}`,
+    intoKind: {
+      street: "su una strada senza nome",
+      main: "su una strada principale senza nome",
+      path: "su un sentiero",
+      steps: "sui gradini",
+      square: "in una piazza",
+      bridge: "su un ponte",
+    } satisfies Record<LineKind, string>,
+    start: (direction: string, where: string, distance: string) =>
+      `Vai verso ${direction} ${where} per ${distance}.`,
+    turns: {
+      straight: "Continua",
+      slightLeft: "Svolta leggermente a sinistra",
+      slightRight: "Svolta leggermente a destra",
+      left: "Gira a sinistra",
+      right: "Gira a destra",
+      sharpLeft: "Gira bruscamente a sinistra",
+      sharpRight: "Gira bruscamente a destra",
+      back: "Torna indietro",
+    },
+    then: (turn: string, where: string | null, distance: string) =>
+      where ? `${turn} ${where}, ${distance}.` : `${turn}, ${distance}.`,
+    steps: (turn: string | null, name: string | null, distance: string) =>
+      `${turn ? `${turn} e prendi` : "Prendi"} le scale${name ? ` su ${name}` : ""}, ${distance}.`,
+    side: { left: "a sinistra", right: "a destra", ahead: "davanti a te" },
+    arrive: {
+      left: "Si trova a sinistra.",
+      right: "Si trova a destra.",
+      ahead: "È davanti a te.",
+      here: "Sei sul posto.",
+    },
+    door: (distance: string, side: string) =>
+      `La porta è ${distance} più avanti, ${side}.`,
+    close: (distance: string, side: string) => `È a ${distance} da qui, ${side}.`,
+  },
   state: {
     open: (until: string | null) =>
       until ? `Indicato come aperto ${fino(until)}` : "Indicato come aperto 24 ore su 24",
@@ -44,7 +114,6 @@ export const corner = {
 
 export const toilet = {
   kinds: {
-    ...english.kinds, // English until translated
     street: "Bagno in strada",
     park: "Parco",
     library: "Biblioteca",
@@ -52,8 +121,18 @@ export const toilet = {
     market: "Mercato",
     cemetery: "Cimitero",
     building: "Edificio",
+    petrol: "Distributore di benzina",
+    snackbar: "Chiosco o snack bar",
+    cafe: "Bar o ristorante",
+    bus: "Autostazione o capolinea",
+    plaza: "Piazza privata",
+    sports: "Impianto sportivo",
     other: "Bagno pubblico",
   } satisfies Record<ToiletKind, string>,
+  kindWith: (kind: string, term: string) => `${kind} (${term})`,
+  kindNote: {
+    plaza: "Uno spazio pubblico dentro un edificio privato.",
+  } as Partial<Record<ToiletKind, string>>,
   openUntil: (until: string) => `Indicato come aperto ${fino(until)}.`,
   openLate: (until: string) =>
     `Indicato come aperto ${fino(until)}, quindi prima che tu possa arrivarci dall'angolo.`,
@@ -64,7 +143,7 @@ export const toilet = {
   out: "Indicato come fuori servizio.",
   unsure: "L'elenco non dà, per questo momento, orari che sappiamo leggere.",
   onlyMapped:
-    "Solo su OpenStreetMap, non nell'elenco della città. Nessun elenco dice quando sia indicato come aperto.",
+    "Solo su OpenStreetMap, non nell'elenco della città. I suoi orari non sono noti.",
   facts: {
     walk: "A piedi dall'angolo",
     price: "Prezzo",
@@ -75,6 +154,9 @@ export const toilet = {
   yes: "Sì",
   no: "No",
   unknown: "L'elenco non lo dice",
+  listSays: { yes: "Sì, dice l'elenco", no: "No, dice l'elenco" },
+  noList:
+    "Nessun elenco dice se un bagno richiede una chiave o se oggi è fuori servizio, e nemmeno noi.",
   free: "Gratuito",
   notFree: "A pagamento",
   walk,
@@ -83,6 +165,7 @@ export const toilet = {
     ask: "Chiedere al personale",
     customers: "Solo clienti",
   },
+  accessUnsaid: "L'elenco non dice chi può usarlo.",
   takeMe: {
     label: "Portami lì",
     says: {
@@ -149,7 +232,7 @@ export const toilet = {
     differs: (hours: string) =>
       `OpenStreetMap dà altri orari per questo luogo: ${hours}. La mappa segue l'elenco della città.`,
     same: (hours: string) =>
-      `OpenStreetMap dà gli stessi orari per questo luogo: ${hours}.`,
+      `OpenStreetMap dà gli stessi orari per questo luogo: ${hours}. Chiunque può modificare OpenStreetMap, quindi non conta come seconda fonte.`,
     unread: (hours: string) =>
       `OpenStreetMap dà questi orari per questo luogo: ${hours}. Non siamo riusciti a confrontarli con l'elenco.`,
     link: "Vedilo su OpenStreetMap",
@@ -157,7 +240,7 @@ export const toilet = {
   listPage: "La pagina dell'elenco per questa voce",
   report: "Segnala alla città che c'è un errore",
   noReport:
-    "Questo elenco non ha una pagina per le correzioni. Scrivi all'ufficio della città che lo cura.",
+    "Non abbiamo trovato nessuna pagina per scrivere a chi cura questo elenco. La pagina dell'elenco stesso:",
   back: "Torna all'angolo",
 };
 

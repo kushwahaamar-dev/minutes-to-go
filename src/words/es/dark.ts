@@ -13,6 +13,8 @@ export const dark = {
     shut: "figura como cerrado",
   },
   play: "Reproducir desde las 14:00",
+  still:
+    "Este dispositivo pide que no haya movimiento, así que nada se mueve solo y el reloj se queda en las 23:00. Pulsa Reproducir para verlo correr desde las 14:00, o mueve el reloj a mano.",
   stop: "Detener",
   clock: "Hora, la misma en todas las ciudades",
   of: (f: Format, open: number, listed: number) =>
@@ -44,7 +46,7 @@ export const dark = {
   how: {
     title: "Cómo se contó",
     counted: (day: string) =>
-      `Contamos un baño cuando la lista de la propia ciudad dice que funciona, que puede usarlo cualquiera, que no es solo un urinario y que su horario del ${day} incluye ese minuto. Las entradas sin horario, las que tienen un horario que no podemos leer y los baños solo para clientes quedan fuera de ese recuento. El porcentaje de calles se mide sobre la longitud de calles transitables a pie de OpenStreetMap, a 1,2 metros por segundo, a menos de 10 minutos de un baño contado de ese modo. No se añade nada por semáforos, escaleras ni colas.`,
+      `Contamos un baño cuando la lista de la propia ciudad dice que funciona, no dice que sea solo para clientes, que no es solo un urinario y que su horario del ${day} incluye ese minuto. Las entradas sin horario, las que tienen un horario que no podemos leer y los baños solo para clientes quedan fuera de ese recuento. El porcentaje de calles se mide sobre la longitud de calles transitables a pie de OpenStreetMap, a 1,2 metros por segundo, a menos de 10 minutos de un baño contado de ese modo. No se añade nada por semáforos, escaleras ni colas.`,
     sentences:
       "La frase que hay bajo cada ciudad dice solo lo que comprobamos con una segunda fuente. Donde no comprobamos nada, no hay frase.",
   },
@@ -54,19 +56,29 @@ export const dark = {
   },
   pictureRule: (shown: string, all: string) =>
     `La imagen muestra ${shown} de las ${all} ciudades, las que más se diferencian entre sí. Empieza por la ciudad cuyas ventanas más cambian. Cada una de las siguientes es la ciudad cuyos porcentajes de ventanas que figuran como abiertas a las 14:00 y a las 23:00 están más lejos de los de todas las ciudades ya elegidas.`,
+  lists:
+    "Esta página compara listas, no ciudades. La lista de Nueva York nombra baños de parques, bibliotecas y gasolineras. La de París nombra los baños de calle. Cada ciudad se dibuja con lo que nombra su propia lista.",
+  listsShort: "Cada ciudad se dibuja con su propia lista, y las listas no se parecen.",
   nights: {
     newyork:
-      "Casi toda la lista está formada por baños de parques (Parks) con horario de 8:00 a 16:00. De las 26 entradas cuyo horario incluye las 23:00 de un miércoles de diciembre, una segunda fuente confirmó 12 y contradijo 8.",
+      "Casi toda la lista está formada por baños de parques (Parks) con horario de 8:00 a 16:00.",
     paris:
-      "La lista tiene 156 sanisettes que figuran como abiertas las 24 horas. Según la oficina de turismo, unas 150 de unas 400 están abiertas las 24 horas. No pudimos comprobar ninguna de ellas una por una.",
+      "Según la oficina de turismo, unas 150 de unas 400 sanisettes están abiertas las 24 horas. No pudimos comprobar ninguna de ellas una por una.",
     berlin:
       "Ninguna página que no sea la de la propia ciudad da el horario de un solo baño. Su archivo dice que algunos baños de 24 horas cierran con heladas fuertes.",
     vienna:
-      "De 25 entradas que comprobamos, 2 fueron contradichas. El baño de Donauinsel figura cerrado en invierno en el registro de la propia ciudad, y el de Stephansplatz está atendido por personal solo hasta las 23:00.",
+      "El baño de Donauinsel figura cerrado en invierno en el registro de la propia ciudad, y el de Stephansplatz está atendido por personal solo hasta las 23:00.",
     munich:
-      "Un informe del ayuntamiento de octubre de 2025 da los baños de las estaciones principales de U-Bahn como abiertos de 6:00 a 24:00, y dice que el operador se negó a abrirlos las 24 horas. De 25 entradas que comprobamos, 2 tenían una segunda fuente.",
-    lyon: "De 25 entradas que comprobamos, 1 tenía una segunda fuente y 1 fue contradicha: la oficina de turismo indica de 6:00 a 22:00 para la Place Guichard, y la lista dice de 6:00 a 2:00.",
+      "Un informe del ayuntamiento de octubre de 2025 da los baños de las estaciones principales de U-Bahn como abiertos de 6:00 a 24:00, y dice que el operador se negó a abrirlos las 24 horas.",
+    lyon: "Un directorio de la oficina de turismo indica de 6:00 a 22:00 para la Place Guichard, y la lista dice de 6:00 a 2:00.",
   } as Record<string, string>,
-  off: "Hong Kong no se dibuja aquí por las condiciones de sus datos abiertos. Su departamento de higiene dijo al Consejo Legislativo en diciembre de 2023 que todos sus baños públicos están abiertos las 24 horas del día (documento CB(2)1125/2023(03)).",
+  around: (f: Format, n: number) =>
+    `La lista tiene ${f.number(n)} ${n === 1 ? "entrada que figura como abierta" : "entradas que figuran como abiertas"} las 24 horas.`,
+  checked: (
+    f: Format,
+    c: { checked: number; confirmed: number; contradicted: number; nothing: number },
+  ) =>
+    `Buscamos una segunda fuente para ${f.number(c.checked)} de sus entradas: ${f.number(c.confirmed)} ${c.confirmed === 1 ? "confirmada" : "confirmadas"}, ${f.number(c.contradicted)} ${c.contradicted === 1 ? "contradicha" : "contradichas"} y ${f.number(c.nothing)} sin que encontráramos nada.`,
+  off: "Hong Kong no se dibuja aquí por las condiciones de sus datos abiertos. En un documento del 18 de diciembre de 2023 (CB(2)1125/2023(03)), su Departamento de Higiene Alimentaria y Ambiental dijo al Consejo Legislativo que todos los baños públicos que gestiona están abiertos las 24 horas del día, para uso público y gratis.",
   picture: "Una imagen de esta hora",
 };

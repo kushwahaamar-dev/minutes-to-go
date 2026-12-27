@@ -12,8 +12,42 @@ export const app = {
     afterDark: "Une fois la nuit tombée",
     missing: "Votre ville n’y figure pas",
   },
+  lost: {
+    place: (name: string, city: string) =>
+      `Pas encore de page pour ${name}. Voici ${city}.`,
+    other: (city: string) => `Cette page n’existe pas. Voici ${city}.`,
+    names: {
+      london: "Londres",
+      hongkong: "Hong Kong",
+      tokyo: "Tokyo",
+      madrid: "Madrid",
+      rome: "Rome",
+      amsterdam: "Amsterdam",
+      barcelona: "Barcelone",
+      toronto: "Toronto",
+      sydney: "Sydney",
+      chicago: "Chicago",
+      losangeles: "Los Angeles",
+      boston: "Boston",
+      zurich: "Zurich",
+      prague: "Prague",
+      brussels: "Bruxelles",
+      lisbon: "Lisbonne",
+    } as Record<string, string>,
+  },
   language: "Langue",
-  languages: { en: "English", fr: "Français", de: "Deutsch", es: "Español" },
+  memory: {
+    kept: "Cet appareil retient votre dernière ville, les minutes et les filtres, jamais une position ni une heure.",
+    forget: "Les oublier",
+    forgotten: "Cet appareil ne retient rien.",
+  },
+  languages: {
+    en: "English",
+    fr: "Français",
+    de: "Deutsch",
+    es: "Español",
+    it: "Italiano",
+  },
   noscript:
     "Cette carte a besoin de JavaScript. Les chiffres de chaque ville sont écrits plus bas.",
 };

@@ -1,10 +1,13 @@
 import type { Format } from "../format.ts";
+import { alle } from "./time.ts";
 
 const bagni = (f: Format, n: number) => f.plural(n, { one: "bagno", other: "bagni" });
 
 export const clock = {
   countRest: (f: Format, open: number, listed: number) =>
-    `su ${f.number(listed)} ${bagni(f, listed)} ${open === 1 ? "è indicato come aperto" : "sono indicati come aperti"} alle`,
+    `su ${f.number(listed)} ${bagni(f, listed)} ${open === 1 ? "è indicato come aperto" : "sono indicati come aperti"}`,
+  // "alle" goes with the time, so that a line never ends on it.
+  atTime: (time: string) => alle(time).replace(" ", "\u00a0"),
   // Italian cannot put "dal" in front of "meno dell'1%", so the share opens its own sentence.
   shareRest: (minutes: number) =>
     `delle strade è a ${minutes} minuti a piedi o meno da uno.`,
@@ -18,9 +21,9 @@ export const clock = {
     unsure: "orari non noti",
     rest: "nessuno aperto in elenco",
   },
-  age: (days: number) => `L'elenco ha ${days} giorni.`,
+  age: (days: number) => `L'elenco ha ${days.toLocaleString("it")} giorni.`,
   dead: (days: number) =>
-    `L'elenco ha ${days} giorni, quindi nessuna strada viene evidenziata.`,
+    `L'elenco ha ${days.toLocaleString("it")} giorni, quindi nessuna strada viene evidenziata.`,
   slider: "Ora del giorno",
   sliderValue: (f: Format, time: string, open: number, listed: number) =>
     `${time}, ${f.number(open)} su ${f.number(listed)} ${bagni(f, listed)} indicati come aperti`,
