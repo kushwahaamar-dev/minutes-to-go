@@ -7,7 +7,8 @@ const toilets = (f: Format, n: number) =>
 
 export const clock = {
   countRest: (f: Format, open: number, listed: number) =>
-    `de ${toilets(f, listed)} ${open === 1 ? "figura como abierto" : "figuran como abiertos"}. Hora:`,
+    `de ${toilets(f, listed)} ${open === 1 ? "figura como abierto" : "figuran como abiertos"}`,
+  atTime: (time: string) => at(time),
   shareRest: (minutes: number) =>
     `de las calles, a menos de ${minutes} minutos a pie de un baño.`,
   shareFrom: "Alcance:",
@@ -19,9 +20,9 @@ export const clock = {
     rest: "ninguno figura como abierto",
   },
   age: (days: number) =>
-    `La lista tiene ${days} ${days === 1 ? "día" : "días"} de antigüedad.`,
+    `La lista tiene ${days.toLocaleString("es")} ${days === 1 ? "día" : "días"} de antigüedad.`,
   dead: (days: number) =>
-    `La lista tiene ${days} ${days === 1 ? "día" : "días"} de antigüedad, así que no se ilumina nada.`,
+    `La lista tiene ${days.toLocaleString("es")} ${days === 1 ? "día" : "días"} de antigüedad, así que no se ilumina nada.`,
   slider: "Hora del día",
   sliderValue: (f: Format, time: string, open: number, listed: number) =>
     `${time}, ${f.number(open)} de ${toilets(f, listed)} ${open === 1 ? "figura como abierto" : "figuran como abiertos"}`,
@@ -39,9 +40,10 @@ export const clock = {
   tomorrow: "Mañana",
   closeDays: "Cerrar",
   square: (day: string, holiday: string | null) =>
-    holiday ? `${day}, ${holidayName(holiday)}` : day,
-  holidayOn: (day: string, name: string) => `${day}: ${holidayName(name)}.`,
-  holiday: (name: string) => `Día festivo: ${holidayName(name)}.`,
+    holiday ? `${day}, ${holiday}` : day,
+  holidayName,
+  holidayOn: (day: string, name: string) => `${day}: ${name}.`,
+  holiday: (name: string) => `Día festivo: ${name}.`,
   nothingAtAll: "Ningún baño figura como abierto este día.",
   flat: (f: Format, low: number, high: number) =>
     low === high

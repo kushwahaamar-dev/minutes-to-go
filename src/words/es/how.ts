@@ -4,7 +4,16 @@ import type { Rules } from "../en/how.ts";
 import { at } from "./time.ts";
 
 const rule = (r: Rules, f: Format) =>
-  `Una ciudad entra solo cuando al menos el ${f.percent(r.minReadable)} de los baños de su lista que cualquiera puede usar, que funcionan y que son algo más que un urinario tienen un horario que podemos leer.`;
+  `Una ciudad entra solo cuando al menos el ${f.percent(r.minReadable)} de los baños de su lista que funcionan, que la lista no marca como solo para clientes ni como lugar donde hay que pedir el acceso, y que son algo más que un urinario tienen un horario que podemos leer.`;
+
+/** Sentences we added to some credit lines. What the licence asks for stays as it was written. */
+const ADDED: Record<string, string> = {
+  "The licence asks for no credit.": "La licencia no exige atribución.",
+  "Hours and places are shown as the list gives them.":
+    "Los horarios y los lugares se muestran tal como los da la lista.",
+  "Filtered to the Brisbane City Council area; hours are shown as the list gives them.":
+    "Limitada a la zona del Brisbane City Council; los horarios se muestran tal como los da la lista.",
+};
 
 export const how = {
   title: "Cómo lo sabemos",
@@ -28,7 +37,7 @@ export const how = {
     all: [
       "Está en la lista de la propia ciudad, y no solo en OpenStreetMap.",
       "La lista no lo da por cerrado ni por fuera de servicio.",
-      "Puede usarlo cualquiera. No es solo para clientes, ni un lugar donde haya que pedir el acceso.",
+      "La lista no dice que sea solo para clientes ni que haya que pedir el acceso. Cuando la lista no dice nada sobre quién puede usarlo, lo contamos, y la ficha dice que la lista no lo dice. Algunos de estos baños están en lugares que atienden a clientes, como gasolineras, bares y recintos deportivos. Están en la propia lista de la ciudad, así que siguen en la cifra, y la ficha dice qué tipo de lugar es cada uno.",
       "No es solo un urinario.",
       "El horario de la lista, para esa fecha y ese minuto, lo incluye.",
       "Ninguna segunda fuente que hayamos consultado dice lo contrario.",
@@ -41,14 +50,15 @@ export const how = {
     unknown: (r: Rules) => [
       "La lista no da ningún horario.",
       "La lista da un horario con palabras que no sabemos leer. En la tabla de más abajo se cuentan.",
-      "Es un café, un mostrador de recepción u otro lugar donde hay que pedir el acceso, o un baño para clientes.",
+      "La lista dice que es un café, un mostrador de recepción u otro lugar donde hay que pedir el acceso, o un baño para clientes.",
       "Está en OpenStreetMap y no en la lista de la ciudad.",
       "La fecha es un día festivo en esa ciudad. Los baños que la lista da como abiertos las 24 horas siguen figurando como abiertos, y también los de las listas que dicen qué pasa en los festivos. Todo lo demás tiene horario desconocido.",
-      `La lista tiene más de ${r.staleDays} días de antigüedad en esa fecha. Pasados ${r.deadDays} días no se ilumina nada y todos los baños tienen horario desconocido.`,
+      `La lista tiene más de ${r.staleDays} días de antigüedad en esa fecha, contados desde el día en que la leímos y no desde el último cambio de quien la mantiene. Pasados ${r.deadDays} días no se ilumina nada y todos los baños tienen horario desconocido.`,
       "Hay un filtro activado (sin escalones, gratis o con cambiador) y la lista no lo dice. Un baño que la lista dice que no cumple la condición queda fuera del recuento.",
     ],
     newYork:
-      'Nueva York tiene una regla propia. La lista de Parks da la mayoría de los baños como "8am-4pm, Open later seasonally". Del 1 de abril al 31 de octubre tratamos las horas fuera de 8:00 a 16:00 como horario desconocido. Del 1 de noviembre al 31 de marzo las damos por cerradas. La división sigue la definición que da el propio Parks Department de sus baños de temporada.',
+      'Nueva York tiene una regla propia. La lista de Parks da la mayoría de los baños como "8am-4pm, Open later seasonally" y no nombra ningún mes. Las definiciones de indicadores del Parks Department en el Mayor\'s Management Report cuentan los baños en servicio "from April 1st to October 31st", y las páginas de Parks no dicen más que "open later seasonally". Por eso, del 1 de abril al 31 de octubre tratamos las horas fuera de 8:00 a 16:00 como horario desconocido, y del 1 de noviembre al 31 de marzo las damos como cerradas. Los meses son nuestros, tomados de ese informe. Fuente:',
+    newYorkSource: "las definiciones de indicadores del Parks Department",
     dark: "La parte oscura del mapa significa que ningún baño figura como abierto a esa distancia a pie. No significa que allí no haya ningún baño. Las listas también incluyen urinarios, y nunca se cuentan.",
     tableTitle: "Qué contiene cada lista",
     columns: [
@@ -60,7 +70,7 @@ export const how = {
     ],
     rule,
     caption: (r: Rules, f: Format) =>
-      `Las entradas de solo urinario no cuentan en ninguna columna. «Fuera de servicio» cuenta las entradas que la lista da por cerradas o por fuera de servicio. «Pueden iluminar una calle» cuenta las entradas en funcionamiento que puede usar cualquiera: no entran los cafés colaboradores ni los baños solo para clientes. «Horario legible» es la parte de esas entradas cuyo horario podemos leer. ${rule(r, f)}`,
+      `Las entradas de solo urinario no cuentan en ninguna columna. «Fuera de servicio» cuenta las entradas que la lista da por cerradas o por fuera de servicio. «Pueden iluminar una calle» cuenta las entradas en funcionamiento que la lista no marca como solo para clientes ni como lugar donde hay que pedir el acceso: no entran los cafés colaboradores ni los baños solo para clientes. «Horario legible» es la parte de esas entradas cuyo horario podemos leer. ${rule(r, f)}`,
     share: (n: number, of: number, f: Format) => f.percent(of > 0 ? n / of : 0),
   },
   walk: {
@@ -120,18 +130,24 @@ export const how = {
           : `, y ${f.number(atNight)} de ellos ${atNight === 1 ? "figura como abierto" : "figuran como abiertos"} ${at(time)}`
       }. Lo que el mapa muestra aquí son esos baños y las calles que los rodean. No es un mapa de la ciudad.`,
     kept: (owner: string) => `, mantenida por ${owner}. Licencia: `,
+    creditText: (text: string) =>
+      Object.entries(ADDED).reduce(
+        (t, [english, spanish]) => t.replace(english, spanish),
+        text,
+      ),
     credit: (text: string) => `Texto de atribución: ${text}`,
     taken: (fetched: string, changed: string | null) =>
       changed
         ? `La descargamos el ${fetched}. Quien la mantiene la modificó por última vez el ${changed}.`
         : `La descargamos el ${fetched}. La lista no lleva fecha de modificación, así que no podemos demostrar que quien la mantiene la haya modificado en el último año.`,
     old: (days: number) =>
-      `Esta lista tenía ${days} días de antigüedad en el momento de leerla.`,
+      `Esta lista tenía ${days.toLocaleString("es")} días de antigüedad en el momento de leerla.`,
     counts: (f: Format, c: CityFacts, day: string, late: string, early: string) =>
       `${f.number(c.listed)} entradas. Para el ${day}, la lista da ${f.number(c.openAt23)} como abiertos ${at(late)} y ${f.number(c.openAt4)} ${at(early)}.`,
     wrongTitle: "Errores y omisiones conocidos",
     report: "Avisa a quien la mantiene de que una entrada es errónea:",
-    noReport: "La lista no da ninguna dirección de contacto para avisos. Su página:",
+    noReport:
+      "No hemos encontrado ninguna dirección que llegue a quien mantiene esta lista. La página de la propia lista:",
     known: {
       newyork: (c: CityFacts, f: Format) => [
         `${f.number(c.contradictedLibraries)} sucursales de bibliotecas públicas publican su horario de martes y jueves como "10:00 pm - 7:00 pm" donde quería decir 10:00 am. Consultamos todas esas páginas: cierran entre las 6 y las 8 de la tarde un miércoles. Nuestro programa de lectura rechaza un intervalo así y cada una de estas entradas queda marcada como contradicha.`,
@@ -139,6 +155,7 @@ export const how = {
         'La mayoría de los baños de Parks figuran con "8am-4pm, Open later seasonally". Ninguna página que no sea la de la propia ciudad dice que en invierno cierran después de las cuatro. La página de Bryant Park da horarios más tardíos, así que la lista se equivoca ahí.',
         "Grand Central Terminal y Moynihan Train Hall tienen baños públicos que esta lista no recoge con horario.",
         "Las canchas de tenis y los campos de golf son locales para clientes. A un desconocido pueden pedirle que pague o no dejarle entrar.",
+        'Un baño que la lista marca como "Seasonal" y para el que da un horario normal se cuenta como horario desconocido, porque la lista nombra una temporada y nunca dice cuándo es.',
       ],
       paris: () => [
         'En una muestra de entradas, 2 llevan un intervalo de relleno: "00h00 - 01h00" y "06h00 - 06h02".',
@@ -150,12 +167,17 @@ export const how = {
       vienna: () => [
         'Un baño de Donauinsel figura abierto las 24 horas, y el registro de la propia ciudad lo marca como "Wintersperre" (cierre invernal) en una columna que no leemos.',
         "El baño atendido por personal de Stephansplatz figura abierto las 24 horas. Wiener Linien dice que el horario con personal termina antes, y que de noche solo queda en uso una cabina accesible con llave Euro.",
+        'La lista marca muchos baños como "Wintersperre" y no da meses. El servicio municipal de baños dice que el cierre va más o menos de noviembre a finales de febrero (MA 48, citado por meinbezirk.at el 6 de enero de 2026). Esos baños los damos como cerrados de diciembre a febrero, como abiertos de junio a agosto y con horario desconocido en los meses intermedios.',
       ],
       munich: () => [
         "El operador se negó a abrir las 24 horas los baños de las estaciones principales de U-Bahn. Un informe del ayuntamiento da su horario de 6:00 a 24:00 y no nombra los que revisamos.",
+        "La lista da los baños de hombres y de mujeres de un mismo lugar como filas distintas. Los contamos como un solo baño cuando su posición, su horario y su precio coinciden, así que la lista tiene más filas que baños tiene el mapa.",
       ],
       lyon: () => [
         "La Place Guichard figura abierta de 6:00 a 2:00. La oficina de turismo da de 6:00 a 22:00.",
+      ],
+      cologne: () => [
+        "El cambio más reciente de quien mantiene esta lista es del 27 de noviembre de 2025. La lista se sirve en directo, así que lo leemos como que no ha cambiado nada desde entonces, y la regla de antigüedad cuenta desde el día en que la descargamos.",
       ],
       hongkong: () => [
         'Todas las entradas con horario dicen "24 hours". El departamento dijo al Consejo Legislativo en diciembre de 2023 que sus baños públicos están en uso las 24 horas del día y son gratuitos. La lista no tiene precio, así que «gratis» se apoya en ese documento.',
@@ -167,9 +189,9 @@ export const how = {
   night: {
     lead: "Una calle iluminada a las 23:00 se apoya en una sola línea de una lista. El 26 de diciembre de 2026 buscamos una segunda fuente para los baños que las listas dan como abiertos de noche.",
     method: [
-      "En Nueva York miramos todas las entradas que figuran como abiertas a las 23:00 o a las 04:00 un miércoles de diciembre, y una muestra de baños de Parks con horario de 8:00 a 16:00. En las demás ciudades sacamos 25 entradas al azar entre las activas, con una semilla fija, para que el sorteo se pueda repetir.",
-      "Para cada entrada buscamos una página escrita por alguien que no fuera quien mantiene la lista: el operador, el parque o la estación, una página del ayuntamiento, una noticia o un directorio de lugares con horario. Anotamos la dirección web, la fecha y unas palabras.",
-      "Un veredicto es «confirmada» cuando una segunda fuente da un horario que incluye ese momento. Es «contradicha» cuando una segunda fuente dice que está cerrado entonces, o que la entrada no es lo que dice la lista. Es «nada encontrado» cuando no hay ninguna página utilizable, o las páginas no coinciden.",
+      "En Nueva York miramos todas las entradas que figuran como abiertas a las 23:00 o a las 04:00 un miércoles de diciembre, y una muestra de baños de Parks con horario de 8:00 a 16:00. En las demás ciudades sacamos 25 entradas al azar entre las activas, con una semilla fija, para que el sorteo se pueda repetir. El archivo de veredictos de Viena tiene 22 entradas y no 25. No tenemos constancia de qué pasó con las otras tres, así que la tabla cuenta 22.",
+      "Una segunda fuente es una página escrita por quien gestiona el baño, o por el lugar que da el horario en que se puede llegar a él: el patronato del parque, la terminal, el ayuntamiento que gestiona los baños de calle. Un directorio de lugares, una página sobre la tienda de al lado y una página que no dice nada del baño no cuentan, sea cual sea el horario que den la estación o el local. Anotamos la dirección web, la fecha y unas palabras.",
+      "Un veredicto es «confirmada» cuando una página así da un horario que incluye ese momento. Es «contradicha» cuando dice que el baño está cerrado entonces, o que la entrada no es lo que dice la lista. Es «nada encontrado» cuando no hay ninguna página así, o las páginas no coinciden. Una oficina de turismo o un directorio de lugares que no coincide con una lista no es una segunda fuente, y cuando eso ocurre lo decimos en los errores conocidos.",
       "No usamos OpenStreetMap como segunda fuente. Tampoco contamos los mapas de baños que copian los datos abiertos de la ciudad.",
     ],
     tableTitle: "Qué resultó",
@@ -181,9 +203,17 @@ export const how = {
       "Nada encontrado",
     ],
     nightTitle: "Figuran como abiertos de noche",
-    nightColumns: ["Ciudad", "A las 23:00", "A las 04:00"],
+    nightColumns: [
+      "Ciudad",
+      "Entradas cuyo horario incluye las 23:00",
+      "Figuran como abiertas",
+      "De ellas, confirmadas por una segunda fuente",
+      "Descartadas: una segunda fuente las contradice",
+      "Descartadas: la lista dice que hay que pedirlo, o solo clientes",
+      "Descartadas: otro motivo",
+    ],
     nightCaption: (date: string) =>
-      `Baños que figuran como abiertos el ${date}, sin contar las entradas contradichas.`,
+      `Para el ${date}. En cada fila, la segunda columna es la suma de la tercera, la quinta, la sexta y la séptima. La cuarta forma parte de la tercera. Las cifras salen de las listas cuando se construye la página.`,
     limits: [
       "Nadie ha ido a comprobarlo en persona. Un veredicto dice lo que decía una página el 26 de diciembre.",
       "Muchos locales tienen un horario especial entre el 24 de diciembre y el 1 de enero. Solo usamos la página de esos días cuando mostraba un miércoles normal.",
@@ -196,17 +226,18 @@ export const how = {
       "Pide tu ubicación al navegador solo cuando pulsas el botón correspondiente, y el navegador te pregunta antes.",
       "Convierte la ubicación en un punto del mapa dentro de tu navegador. Si estás fuera de la ciudad, lo dice y no hace nada más.",
       "No envía la ubicación a ninguna parte. Una vez cargada la página, solo pide el archivo de calles y la lista de una ciudad cuando cambias de ciudad, y las listas y numbers.json en esta página y en Al caer la noche. Todo el mundo recibe los mismos archivos. La política de seguridad de contenido de la página solo permite conexiones con este sitio.",
-      "No pone cookies ni guarda ajustes, cuentas ni analítica. El navegador guarda una copia de los archivos del propio sitio y de las ciudades y listas que has mirado, para que la página se abra sin conexión. Nada de eso contiene datos sobre ti.",
+      "No pone cookies, no tiene cuentas ni analítica. El navegador guarda una copia de los archivos del propio sitio y de las ciudades y listas que has mirado, para que la página se abra sin conexión. Nada de eso contiene datos sobre ti.",
+      "Este dispositivo recuerda la última ciudad que usaste, con sus minutos y los filtros, en el almacenamiento propio del navegador, para que la página se abra con ellos y pueda quedar en la pantalla de inicio. Nunca guarda una ubicación, un punto ni una hora, y no se envía nada. El menú tiene un botón que los olvida, y una ventana privada no guarda nada.",
       "El punto que eliges, ya sea tocando el mapa, buscando un lugar o usando tu ubicación, se añade a la dirección de la página después del #, junto con los minutos, la hora y los filtros. Los navegadores no envían lo que viene después del #. Un enlace que copies incluye ese punto, así que envía el enlace solo si no te importa enviar ese lugar.",
       "Las imágenes que puedes guardar muestran la ciudad, la hora y el recuento. Nunca muestran una ubicación.",
     ],
   },
   wrong: {
-    text: "Cada baño del mapa tiene un enlace a la página donde quien lo mantiene recibe avisos. Más arriba se nombra a quien mantiene cada lista, con esa dirección donde existe. Este sitio no recibe avisos ni guarda ninguno. Cuando escribas, indica el nombre del baño, el día y la hora, y lo que viste.",
+    text: "Cada baño del mapa tiene un enlace a la página donde quien lo mantiene recibe avisos. Donde no encontramos ninguna, el enlace lleva a la página de la propia lista, y la ficha lo dice. Más arriba se nombra a quien mantiene cada lista. Este sitio no recibe avisos ni guarda ninguno. Cuando escribas, indica el nombre del baño, el día y la hora, y lo que viste.",
   },
   numbers: {
-    text: (monday: string, saturday: string, sunday: string) =>
-      `Los recuentos y porcentajes de este sitio están en un solo archivo, para el ${monday}, el ${saturday} y el ${sunday}, hora a hora, con el filtro «sin escalones» y sin él. Se genera a partir de los mismos archivos que sirve el sitio.`,
+    text: (wednesday: string, saturday: string, sunday: string) =>
+      `Los recuentos y porcentajes de este sitio están en un solo archivo, para el ${wednesday}, el ${saturday} y el ${sunday}, hora a hora, con el filtro «sin escalones» y sin él. Se genera a partir de los mismos archivos que sirve el sitio. Toda tabla de este sitio que no es de tu propio día usa ese miércoles: el próximo, a partir de la construcción del sitio, que no es festivo en ninguna de las ciudades.`,
     link: "numbers.json",
   },
   credits: {
@@ -228,6 +259,8 @@ export const how = {
       "La mantiene la ciudad o quien gestiona los baños, y no voluntarios.",
     ],
     none: "No hay un modo para el resto de lugares. Sin lista, no hay ciudad.",
+    small: (items: string, most: string) =>
+      `La primera de estas reglas no la cumple toda lista que tomamos. ${items} son listas cortas, con menos de ${most} baños que pueden iluminar una calle (el número va entre paréntesis). Las tomamos por los baños que sí recogen, y cada una dice en su fila y en su página que no es un mapa de la ciudad. En el mapa solo se dibujan esos baños y las calles que los rodean.`,
     leftTitle: "Ciudades que miramos y dejamos fuera",
     leftDate: "A 26 de diciembre de 2026:",
     left: [

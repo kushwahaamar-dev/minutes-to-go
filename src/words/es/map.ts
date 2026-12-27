@@ -27,7 +27,8 @@ export const map = {
   showNearest: "Mostrarlo",
   showAll: (f: Format, count: number) => `Mostrar los ${f.count(count)}`,
   region: "Mapa de la ciudad",
-  canvas: "El mapa. Las teclas de flecha lo mueven; más y menos acercan y alejan.",
+  canvas:
+    "El mapa. Las teclas de flecha lo mueven; más y menos acercan y alejan; Intro elige la calle del centro, que marca una pequeña cruz.",
   still:
     "Este navegador no puede dibujar el mapa en movimiento, así que la imagen se queda quieta y sigue la hora.",
 };
