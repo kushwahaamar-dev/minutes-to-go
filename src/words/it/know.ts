@@ -30,13 +30,12 @@ export const know = {
     rest: (parts: string) => `Gli altri: ${parts}.`,
   },
   city: {
-    title: (name: string) => `Bagni pubblici indicati come aperti a tarda ora a ${name}`,
+    title: (name: string) => `${name}: bagni pubblici indicati come aperti a tarda ora`,
     description: (name: string, count: string, time: string, day: string) =>
       `Secondo l'elenco della città stessa, a ${name} ${count} bagni sono indicati come aperti alle ${time} di ${day}. Il conteggio per ogni ora di quel giorno e ogni bagno con indirizzo e orari.`,
-    heading: (name: string) =>
-      `Bagni pubblici indicati come aperti a tarda ora a ${name}`,
+    heading: (name: string) => `${name}: bagni pubblici indicati come aperti a tarda ora`,
     intro: (name: string, owner: string, listed: string, day: string) =>
-      `L'elenco di ${name}, a cura di ${owner}, comprende ${listed} voci. Le tabelle qui sotto dicono che cosa indica per ${day}.`,
+      `L'elenco di ${name} comprende ${listed} voci. Lo cura: ${owner}. Le tabelle qui sotto dicono che cosa indica per ${day}.`,
     today: (day: string) =>
       `La mappa mostra il giorno che scegli, e per cominciare oggi. Le tabelle di questa pagina sono sempre per ${day}, il prossimo mercoledì che non sia un giorno festivo in nessuna delle città di questo sito.`,
     hoursRead: (read: string, could: string, share: string) =>

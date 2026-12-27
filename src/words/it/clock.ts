@@ -1,11 +1,13 @@
 import type { Format } from "../format.ts";
+import { alle } from "./time.ts";
 
 const bagni = (f: Format, n: number) => f.plural(n, { one: "bagno", other: "bagni" });
 
 export const clock = {
   countRest: (f: Format, open: number, listed: number) =>
-    `su ${f.number(listed)} ${bagni(f, listed)} ${open === 1 ? "è indicato come aperto" : "sono indicati come aperti"} alle`,
-  atTime: (time: string) => time,
+    `su ${f.number(listed)} ${bagni(f, listed)} ${open === 1 ? "è indicato come aperto" : "sono indicati come aperti"}`,
+  // "alle" goes with the time, so that a line never ends on it.
+  atTime: (time: string) => alle(time).replace(" ", "\u00a0"),
   // Italian cannot put "dal" in front of "meno dell'1%", so the share opens its own sentence.
   shareRest: (minutes: number) =>
     `delle strade è a ${minutes} minuti a piedi o meno da uno.`,

@@ -60,7 +60,7 @@ export const how = {
       "Nessuna seconda fonte tra quelle che abbiamo controllato dice il contrario.",
     ],
     shutTitle: "Indicato come chiuso e indicato come fuori servizio",
-    shut: "Un bagno è indicato come chiuso quando i suoi orari sono leggibili e escludono quel minuto. È indicato come fuori servizio quando l'elenco lo dà come chiuso o fuori servizio. Né l'uno né l'altro evidenzia una strada.",
+    shut: "Un bagno è indicato come chiuso quando i suoi orari sono leggibili ed escludono quel minuto. È indicato come fuori servizio quando l'elenco lo dà come chiuso o fuori servizio. Né l'uno né l'altro evidenzia una strada.",
     unknownTitle: "Orari non noti",
     unknownLead:
       "Un bagno è disegnato con orari non noti quando l'elenco non risolve la questione. Succede quando:",
@@ -145,7 +145,7 @@ export const how = {
           ? `, e nessuno è indicato come aperto alle ${time}`
           : `, e ${f.number(atNight)} ${atNight === 1 ? "è indicato come aperto" : "sono indicati come aperti"} alle ${time}`
       }. Quello che la mappa mostra qui sono questi bagni e le strade intorno. Non è una mappa della città.`,
-    kept: (owner: string) => `, a cura di ${owner}. Licenza: `,
+    kept: (owner: string) => `. Lo cura: ${owner}. Licenza: `,
     creditText: (text: string) =>
       Object.entries(CREDIT_SENTENCES).reduce(
         (done, [english, italian]) => done.replace(english, italian),
@@ -162,7 +162,8 @@ export const how = {
       `${f.number(c.listed)} voci. Per ${day} ne indica ${f.number(c.openAt23)} come aperte alle ${late} e ${f.number(c.openAt4)} alle ${early}.`,
     wrongTitle: "Errori e lacune note",
     report: "Segnala a chi cura l'elenco che una voce è sbagliata:",
-    noReport: "Non abbiamo trovato nessun indirizzo per scrivere a chi cura questo elenco. La pagina dell'elenco stesso:",
+    noReport:
+      "Non abbiamo trovato nessun indirizzo per scrivere a chi cura questo elenco. La pagina dell'elenco stesso:",
     known: {
       newyork: (c: CityFacts, f: Format) => [
         `${f.number(c.contradictedLibraries)} filiali delle biblioteche pubbliche stampano gli orari del martedì e del giovedì come "10:00 pm - 7:00 pm", dove si intendevano le 10:00 del mattino. Abbiamo aperto la pagina di ognuna: il mercoledì chiudono tra le 18 e le 20. Il nostro lettore rifiuta un intervallo così e ognuna di queste voci è segnata come smentita.`,
@@ -170,7 +171,7 @@ export const how = {
         'La maggior parte dei bagni dei parchi dice "8am-4pm, Open later seasonally" (dalle 8 alle 16, più tardi in alcune stagioni). Nessuna pagina diversa da quella della città dice che in inverno chiudono dopo le quattro. La pagina di Bryant Park dà orari più tardi, quindi lì l\'elenco sbaglia.',
         "Grand Central Terminal e Moynihan Train Hall hanno bagni pubblici che questo elenco non riporta con gli orari.",
         "I circoli di tennis e di golf sono luoghi per i clienti. A un estraneo possono chiedere di pagare o possono mandarlo via.",
-        'Un bagno che l\'elenco segna come "Seasonal" (stagionale) e per cui dà orari semplici è contato come orari non noti, perché l\'elenco nomina una stagione e non dice mai quando sia.',
+        "Un bagno che l'elenco segna come \"Seasonal\" (stagionale) e per cui dà orari semplici è contato come orari non noti, perché l'elenco nomina una stagione e non dice mai quando sia.",
       ],
       paris: () => [
         'In un campione di voci, 2 hanno un intervallo segnaposto: "00h00 - 01h00" e "06h00 - 06h02".',
@@ -268,7 +269,7 @@ export const how = {
       "È curato dalla città o da chi gestisce i bagni, e non da volontari.",
     ],
     small: (items: string, most: string) =>
-      `La prima di queste condizioni non è soddisfatta da tutti gli elenchi che abbiamo preso. ${items} sono elenchi brevi, con meno di ${most} bagni che possono evidenziare una strada (il numero è tra parentesi). Li abbiamo presi per i bagni che elencano, e ognuno dice nella sua riga e nella sua pagina che non è una mappa della città. Sulla mappa sono disegnati solo quei bagni e le strade intorno.`,
+      `La prima di queste condizioni non è soddisfatta da tutti gli elenchi che abbiamo preso. Quelli brevi, con meno di ${most} bagni che possono evidenziare una strada, sono: ${items} (il numero tra parentesi). Li abbiamo presi per i bagni che elencano, e ognuno dice nella sua riga e nella sua pagina che non è una mappa della città. Sulla mappa sono disegnati solo quei bagni e le strade intorno.`,
     none: "Non esiste una modalità per tutte le altre città. Senza un elenco non c'è una città.",
     leftTitle: "Città guardate e lasciate fuori",
     leftDate: "Al 26 dicembre 2026:",

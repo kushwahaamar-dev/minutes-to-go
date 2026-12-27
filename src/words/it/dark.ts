@@ -28,15 +28,15 @@ export const dark = {
   table: {
     title: "Gli stessi dati in una tabella",
     caption: (day: string, time: string) =>
-      `${day}, ${time}. Le strade sono contate all'ora piena.`,
+      `${day.charAt(0).toLocaleUpperCase("it")}${day.slice(1)}, ${time}. Le strade sono contate all'ora piena.`,
     city: "Città",
     listed: "Nell'elenco",
     known: "Orari leggibili",
     open: "Indicati come aperti",
-    streets: "Strade entro 10 minuti",
-    change: "Finestre che cambiano, dalle 14:00 alle 23:00",
+    streets: "Strade a 10 min",
+    change: "Finestre cambiate, 14:00-23:00",
     changed: (changed: string, readable: string, percent: string) =>
-      `${changed} su ${readable}, ${percent}`,
+      `${changed}\u00a0su\u00a0${readable}, ${percent}`,
   },
   files: {
     title: "I dati come file",
