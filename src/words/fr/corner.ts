@@ -79,8 +79,8 @@ export const corner = {
       `Marchez ${direction} ${where} pendant ${distance}.`,
     turns: {
       straight: "Continuez tout droit",
-      slightLeft: "Prenez légèrement à gauche",
-      slightRight: "Prenez légèrement à droite",
+      slightLeft: "Tournez légèrement à gauche",
+      slightRight: "Tournez légèrement à droite",
       left: "Tournez à gauche",
       right: "Tournez à droite",
       sharpLeft: "Tournez nettement à gauche",
@@ -220,12 +220,12 @@ export const toilet = {
   second: {
     title: "Une seconde source",
     note,
-    checked: (f: Format, date: string) => `Consultée le ${f.date(date)} :`,
+    checked: (f: Format, date: string) => `Vérifié le ${f.date(date)} :`,
     verdicts: {
-      confirmed: "a confirmé les horaires",
+      confirmed: "horaires confirmés",
       contradicted:
-        "donne d’autres horaires, donc ces toilettes ne sont pas comptées comme ouvertes selon la liste",
-      "nothing found": "n’a rien trouvé qui les confirme ou les contredise",
+        "d’autres horaires sont donnés, donc ces toilettes ne sont pas comptées parmi les toilettes indiquées comme ouvertes",
+      "nothing found": "rien trouvé qui confirme ou contredise les horaires",
     },
   },
   osm: {

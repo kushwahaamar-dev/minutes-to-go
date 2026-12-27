@@ -14,7 +14,7 @@ export const app = {
   },
   lost: {
     place: (name: string, city: string) =>
-      `Il n’y a pas encore de page pour ${name}. Voici ${city}.`,
+      `Pas encore de page pour ${name}. Voici ${city}.`,
     other: (city: string) => `Cette page n’existe pas. Voici ${city}.`,
     names: {
       london: "Londres",
