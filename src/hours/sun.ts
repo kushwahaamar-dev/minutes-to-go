@@ -27,6 +27,9 @@ export function zoneOffset(zone: string, date: string): number {
     .find((p) => p.type === "timeZoneName")!.value;
   const m = /GMT(?:([+-])(\d\d):(\d\d))?/.exec(part)!;
   o = m[1] ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+  // Node's ICU can lag the zone database. From 1 November 2026 Alberta stays on UTC-6
+  // (alberta.ca, Alberta Time). A runtime that still falls back to UTC-7 is an hour slow.
+  if (zone === "America/Edmonton" && date >= "2026-11-01") o = -360;
   if (offsets.size > 2000) offsets.clear();
   offsets.set(key, o);
   return o;

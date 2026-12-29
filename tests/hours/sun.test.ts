@@ -11,7 +11,8 @@ const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.sl
  * The fixtures are the US Naval Observatory's published rise and set table
  * (https://aa.usno.navy.mil/api/rstt/oneday), read on 2026-12-26 for the solstices and an
  * equinox or two of 2026 and 2027 in eight cities from 53 degrees north to 41 south. The
- * table gives whole minutes, so a minute either way is the rounding.
+ * table gives whole minutes, so a minute either way is the rounding. Edmonton on
+ * 2026-12-23 was read again on 2026-12-28 at UTC-6, after Alberta stayed on Alberta Time.
  */
 describe("sunrise and sunset against the published table", () => {
   for (const row of fixtures) {
