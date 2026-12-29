@@ -1,12 +1,15 @@
 import type { Format } from "../format.ts";
+import { beforeTime, laterDay } from "../later.ts";
 import { NOTES } from "./notes.ts";
 
 /** Das Ende einer Zeitspanne: der Tag endet um Mitternacht, nicht um "24:00 Uhr". */
 const endText = (f: Format, end: number) =>
   end === 1440 ? "Mitternacht" : `${f.time(end)}\u00a0Uhr`;
 
-const untilText = (f: Format, until: number) =>
-  until > 1440 ? `morgen ${f.time(until)}\u00a0Uhr` : endText(f, until);
+const untilText = (f: Format, until: number, today: string) =>
+  until > 1440
+    ? `${beforeTime(laterDay(f, until, today) ?? "morgen")} ${f.time(until)}\u00a0Uhr`
+    : endText(f, until);
 
 const walk = (minutes: number, distance: string) => `${minutes}\u00a0Min., ${distance}`;
 
@@ -123,7 +126,6 @@ export const corner = {
   openLate: (until: string) =>
     `Laut\u00a0Liste geöffnet bis ${until}, das reicht nicht bis zur Ankunft`,
   untilText,
-  nextDay: "morgen",
   onlyMapped: "Nur bei OpenStreetMap",
 };
 

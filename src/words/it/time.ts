@@ -1,4 +1,5 @@
 import type { Format } from "../format.ts";
+import { laterDay } from "../later.ts";
 
 /**
  * Italian puts a small word before a time and the word changes with it: "alle 22:00", "a
@@ -34,6 +35,8 @@ export const entro = (time: string) => put("by", time);
 export const endText = (f: Format, end: number) =>
   end === 1440 ? "mezzanotte" : f.time(end);
 
-/** A time, with "di domani" when it is past the end of the day. */
-export const untilText = (f: Format, until: number) =>
-  until > 1440 ? `${f.time(until)} di domani` : endText(f, until);
+/** A time, with "di domani" or "di venerdì" when it is past the end of the day. */
+export const untilText = (f: Format, until: number, today: string) =>
+  until > 1440
+    ? `${f.time(until)} di ${laterDay(f, until, today) ?? "domani"}`
+    : endText(f, until);

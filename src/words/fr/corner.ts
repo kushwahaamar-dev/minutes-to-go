@@ -1,11 +1,20 @@
 import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
+import { laterDay } from "../later.ts";
 import { note } from "./notes.ts";
 
 const endText = (f: Format, end: number) => (end === 1440 ? "minuit" : f.time(end));
 
-const untilText = (f: Format, until: number) =>
-  until > 1440 ? `demain à ${f.time(until)}` : endText(f, until);
+const untilText = (f: Format, until: number, today: string) =>
+  until > 1440
+    ? `${laterDay(f, until, today) ?? "demain"} à ${f.time(until)}`
+    : endText(f, until);
+
+/** « vendredi 8 janvier » prend l’article, « vendredi », « demain » et « 8:00 » non. */
+const dated = (when: string) => /^\p{L}+ \d/u.test(when);
+const jusqua = (when: string) => (dated(when) ? `jusqu’au ${when}` : `jusqu’à ${when}`);
+const apartir = (when: string) =>
+  dated(when) ? `à partir du ${when}` : `à partir de ${when}`;
 
 const walk = (minutes: number, distance: string) => `${minutes} min, ${distance}`;
 
@@ -107,7 +116,7 @@ export const corner = {
   state: {
     open: (until: string | null) =>
       until
-        ? `Selon la liste, ouvert jusqu’à ${until}`
+        ? `Selon la liste, ouvert ${jusqua(until)}`
         : "Selon la liste, ouvert jour et nuit",
     unsure: "Horaires inconnus",
     shut: "Selon la liste, fermé",
@@ -115,9 +124,8 @@ export const corner = {
   } satisfies Record<State, string | ((until: string | null) => string)>,
   silent: (what: string) => `Selon la liste, ouvert. Rien sur ${what}`,
   openLate: (until: string) =>
-    `Selon la liste, ouvert jusqu’à ${until}, donc avant votre arrivée`,
+    `Selon la liste, ouvert ${jusqua(until)}, donc avant votre arrivée`,
   untilText,
-  nextDay: "demain",
   onlyMapped: "Uniquement sur OpenStreetMap",
 };
 
@@ -142,12 +150,12 @@ export const toilet = {
   kindNote: {
     plaza: "Un espace public situé dans un immeuble privé.",
   } as Partial<Record<ToiletKind, string>>,
-  openUntil: (until: string) => `Selon la liste, ouvert jusqu’à ${until}.`,
+  openUntil: (until: string) => `Selon la liste, ouvert ${jusqua(until)}.`,
   openLate: (until: string) =>
-    `Selon la liste, ouvert jusqu’à ${until}, donc avant que vous puissiez y arriver depuis cet endroit.`,
+    `Selon la liste, ouvert ${jusqua(until)}, donc avant que vous puissiez y arriver depuis cet endroit.`,
   openAlways: "Selon la liste, ouvert jour et nuit.",
   shutUntil: (at: string) =>
-    `Selon la liste, fermé. L’ouverture est indiquée à partir de ${at}.`,
+    `Selon la liste, fermé. L’ouverture est indiquée ${apartir(at)}.`,
   shut: "Selon la liste, fermé.",
   out: "Selon la liste, hors service.",
   unsure: "La liste ne donne pas d’horaires lisibles pour ce moment.",

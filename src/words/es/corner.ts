@@ -1,5 +1,6 @@
 import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
+import { laterDay } from "../later.ts";
 import { NOTES } from "./notes.ts";
 import { hour } from "./time.ts";
 
@@ -7,9 +8,11 @@ import { hour } from "./time.ts";
 const endText = (f: Format, end: number) => (end === 1440 ? "medianoche" : f.time(end));
 
 /** A moment with its article, so that "hasta", "desde" and "antes de" can stand in front: "las 22:00", "la medianoche". */
-const untilText = (f: Format, until: number) =>
+const later = (day: string | null) => (day ? `del ${day}` : "de mañana");
+
+const untilText = (f: Format, until: number, today: string) =>
   until > 1440
-    ? `${hour(f.time(until))} de mañana`
+    ? `${hour(f.time(until))} ${later(laterDay(f, until, today))}`
     : until === 1440
       ? "la medianoche"
       : hour(f.time(until));
@@ -126,7 +129,6 @@ export const corner = {
   openLate: (until: string) =>
     `Figura como abierto hasta ${until}, pero no llegarías a tiempo`,
   untilText,
-  nextDay: "mañana",
   onlyMapped: "Solo en OpenStreetMap",
 };
 

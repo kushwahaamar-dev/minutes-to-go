@@ -1,11 +1,15 @@
 import type { LineKind, State, ToiletKind } from "../../core/types.ts";
 import type { Format } from "../format.ts";
+import { beforeTime, laterDay } from "../later.ts";
 
 /** The end of a stretch of hours: the end of the day is midnight, not "12 am". */
 const endText = (f: Format, end: number) => (end === 1440 ? "midnight" : f.time(end));
 
-const untilText = (f: Format, until: number) =>
-  until > 1440 ? `tomorrow ${f.time(until)}` : endText(f, until);
+/** "8 pm", "midnight", "tomorrow 8 am", "Friday 8 am", "Friday, January 8, 8 am". */
+const untilText = (f: Format, until: number, today: string) =>
+  until > 1440
+    ? `${beforeTime(laterDay(f, until, today) ?? "tomorrow")} ${f.time(until)}`
+    : endText(f, until);
 
 /** How far a toilet is, in the corner's list and on the toilet's own card. */
 const walk = (minutes: number, distance: string) => `${minutes} min, ${distance}`;
@@ -124,7 +128,6 @@ export const corner = {
   silent: (what: string) => `Listed as open. Nothing about ${what}`,
   openLate: (until: string) => `Listed as open until ${until}, before you could be there`,
   untilText,
-  nextDay: "tomorrow",
   onlyMapped: "Only on OpenStreetMap",
 };
 

@@ -14,7 +14,7 @@ import { addDays, dayNumber, weekday } from "./dates.ts";
 import { cityRules, holidayOn } from "./holidays.ts";
 import { sunTimes, type Sun } from "./sun.ts";
 
-/** How far ahead nextChange looks, in days. */
+/** How far ahead nextChange and nextOpening look, in days. */
 const LOOKAHEAD = 15;
 
 /** Minutes either side of sunrise or sunset in which nobody can say whether it is light enough to be open. */
@@ -226,18 +226,14 @@ function sunMarks(f: DayFacts): number[] {
   return [f.sun.rise, f.sun.set].flatMap((e) => [e - SUN_MARGIN, e, e + SUN_MARGIN]);
 }
 
-/**
- * Minutes after midnight of the moment's date at which the state next differs from the
- * current one (past 1440 means a later day), or null when it does not within these minutes,
- * 15 days unless told otherwise.
- */
-export function nextChange(
+/** The first minute after the moment at which the state is one that is wanted. */
+function firstTime(
   toilet: Toilet,
   moment: Moment,
   list: CityList,
-  within = LOOKAHEAD * 1440,
+  within: number,
+  wanted: (s: State) => boolean,
 ): number | null {
-  const now = state(toilet, moment, list);
   const last = moment.minute + within;
   const { marks, sun } = endpoints(toilet.hours);
   for (let k = 0; k < LOOKAHEAD; k++) {
@@ -248,8 +244,32 @@ export function nextChange(
       const at = 1440 * k + mark;
       if (at <= moment.minute) continue;
       if (at > last) return null;
-      if (stateOn(toilet, f, mark) !== now) return at;
+      if (wanted(stateOn(toilet, f, mark))) return at;
     }
   }
   return null;
 }
+
+/**
+ * Minutes after midnight of the moment's date at which the state next differs from the
+ * current one (past 1440 means a later day), or null when it does not within these minutes,
+ * 15 days unless told otherwise. What comes then may be any other state: after "shut" that is
+ * not always "open", see nextOpening.
+ */
+export function nextChange(
+  toilet: Toilet,
+  moment: Moment,
+  list: CityList,
+  within = LOOKAHEAD * 1440,
+): number | null {
+  const now = state(toilet, moment, list);
+  return firstTime(toilet, moment, list, within, (s) => s !== now);
+}
+
+/** The same count of minutes to when a toilet that is shut is next listed as open, or null when that is not within 15 days. */
+export const nextOpening = (
+  toilet: Toilet,
+  moment: Moment,
+  list: CityList,
+): number | null =>
+  firstTime(toilet, moment, list, LOOKAHEAD * 1440, (s) => s === "open");

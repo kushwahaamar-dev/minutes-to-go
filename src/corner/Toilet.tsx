@@ -1,4 +1,4 @@
-import { nextChange, state } from "../hours/index.ts";
+import { nextChange, nextOpening, state } from "../hours/index.ts";
 import { dayNumber, weekday } from "../hours/dates.ts";
 import { useSpeech } from "../words/context.ts";
 import { walkMinutes } from "./headline.ts";
@@ -15,6 +15,8 @@ export function ToiletCard(p: ToiletProps) {
   const toilet = p.toilet;
   const now = state(toilet, p.moment, p.list);
   const change = nextChange(toilet, p.moment, p.list);
+  const opens = nextOpening(toilet, p.moment, p.list);
+  const date = p.moment.date;
 
   const verdict = (v: boolean | null) => (v === null ? t.unknown : v ? t.yes : t.no);
   const line =
@@ -24,12 +26,12 @@ export function ToiletCard(p: ToiletProps) {
         ? change === null
           ? t.openAlways
           : p.near?.late
-            ? t.openLate(w.corner.untilText(f, change))
-            : t.openUntil(w.corner.untilText(f, change))
+            ? t.openLate(w.corner.untilText(f, change, date))
+            : t.openUntil(w.corner.untilText(f, change, date))
         : now === "shut"
-          ? change === null
+          ? opens === null
             ? t.shut
-            : t.shutUntil(w.corner.untilText(f, change))
+            : t.shutUntil(w.corner.untilText(f, opens, date))
           : now === "out"
             ? t.out
             : t.unsure;

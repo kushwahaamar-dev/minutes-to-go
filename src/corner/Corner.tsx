@@ -35,9 +35,9 @@ export function Corner(p: CornerProps) {
     lines.push(
       nearest.until === null
         ? w.toilet.openAlways
-        : w.toilet.openUntil(c.untilText(f, nearest.until)),
+        : w.toilet.openUntil(c.untilText(f, nearest.until, moment.date)),
     );
-    if (a.leaveBy !== null) lines.push(c.leaveBy(c.untilText(f, a.leaveBy)));
+    if (a.leaveBy !== null) lines.push(c.leaveBy(c.untilText(f, a.leaveBy, moment.date)));
   }
 
   const lead = nearest
@@ -150,11 +150,15 @@ export function Corner(p: CornerProps) {
                     <span class="line">
                       <span>
                         {n.late
-                          ? c.openLate(c.untilText(f, n.until!))
+                          ? c.openLate(c.untilText(f, n.until!, moment.date))
                           : n.silent
                             ? c.silent(w.filters.dropped[n.silent])
                             : typeof s === "function"
-                              ? s(n.until === null ? null : c.untilText(f, n.until))
+                              ? s(
+                                  n.until === null
+                                    ? null
+                                    : c.untilText(f, n.until, moment.date),
+                                )
                               : s}
                       </span>
                       <span class="walk">

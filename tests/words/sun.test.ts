@@ -19,7 +19,7 @@ describe("an interval that ends at sunrise or sunset", () => {
     expect(t.span(f, 8 * 60, SUNSET)).toBe("8 am to sunset");
     expect(t.span(f, SUNRISE, 18 * 60 + 15)).toBe("sunrise to 6:15 pm");
     expect(c.span(f, SUNRISE, SUNSET)).toBe("from sunrise to sunset");
-    expect(c.untilText(f, SUNSET)).toBe("sunset");
+    expect(c.untilText(f, SUNSET, "2026-12-30")).toBe("sunset");
   });
 
   it("reads right on every interval of every list", () => {

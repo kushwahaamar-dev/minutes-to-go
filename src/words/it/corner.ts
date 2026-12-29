@@ -111,7 +111,6 @@ export const corner = {
   openLate: (until: string) =>
     `Indicato come aperto ${fino(until)}, cioè prima che tu possa arrivare`,
   untilText,
-  nextDay: "domani",
   onlyMapped: "Solo su OpenStreetMap",
 };
 

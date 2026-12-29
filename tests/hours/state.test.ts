@@ -1,5 +1,5 @@
 import { expect, test, describe } from "vitest";
-import { listAgeDays, nextChange, state } from "../../src/hours/index.ts";
+import { listAgeDays, nextChange, nextOpening, state } from "../../src/hours/index.ts";
 import { everyDay, hours, list, season, toilet, week, withDay } from "../helpers.ts";
 
 const L = list("berlin"); // Berlin: holidays are known, 2026-12-20 is the fetch date
@@ -220,6 +220,30 @@ describe("when it changes next", () => {
   test("a night over midnight", () => {
     const n = toilet(hours([season(withDay(week(), 2, [1200, 1560]))]));
     expect(nextChange(n, at("2026-12-23", 22), L)).toBe(1560);
+  });
+});
+
+describe("when a shut toilet is next listed as open", () => {
+  const daily = (holidays: null | "same") =>
+    toilet({ ...hours([season(everyDay(8, 20))]), holidays });
+  test("on Saturday evening, Monday", () => {
+    const working = [0, 1, 2, 3, 4].map((d): [number, number, number] => [d, 8, 18]);
+    const t = toilet(hours([season(week(...working))]));
+    expect(nextOpening(t, at("2027-01-09", 19), L)).toBe(2 * 1440 + 8 * 60);
+  });
+  test("a holiday the list says nothing about is no opening", () => {
+    // Christmas Day and the day after are holidays, so the 27th is the next day it is listed as open.
+    expect(state(daily(null), at("2026-12-25", 12), L)).toBe("unsure");
+    expect(nextOpening(daily(null), at("2026-12-24", 21), L)).toBe(3 * 1440 + 8 * 60);
+    expect(nextOpening(daily("same"), at("2026-12-24", 21), L)).toBe(1440 + 8 * 60);
+  });
+  test("a winter closing has none within 15 days", () => {
+    const summer = toilet(
+      hours([{ ...season(everyDay(8, 20)), from: "04-01", to: "10-31" }]),
+    );
+    expect(state(summer, at("2026-12-28", 12), L)).toBe("shut");
+    expect(nextOpening(summer, at("2026-12-28", 12), L)).toBeNull();
+    expect(nextOpening(summer, at("2027-03-25", 12), L)).toBe(7 * 1440 + 8 * 60);
   });
 });
 

@@ -29,6 +29,8 @@ export interface Format {
   dayShort(iso: string): string;
   /** "Wednesday 23 December". */
   dayLong(iso: string): string;
+  /** "Wednesday". */
+  dayName(iso: string): string;
   /** "MM-DD" as "1 April". */
   monthDay(md: string): string;
   /** Monday is 0: "Mon". */
@@ -90,6 +92,7 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
   const short = dates({ weekday: "short", day: "numeric", month: "short" });
   const full = dates({ weekday: "long", day: "numeric", month: "long" });
   const days = dates({ weekday: "short" });
+  const names = dates({ weekday: "long" });
 
   // Intl's French mark is a narrow no-break space, which is a hair wide in the small figures: use the ordinary no-break one.
   const number = (n: number) => numbers.format(n).replace(/\u202f/g, "\u00a0");
@@ -152,6 +155,7 @@ export function formatFor(lang: Lang, city: string, region?: string): Format {
     date: (iso) => italian(french(long.format(at(iso)))),
     dayShort: (iso) => italian(french(plainDay(short.format(at(iso))))),
     dayLong: (iso) => italian(french(plainDay(full.format(at(iso))))),
+    dayName: (iso) => names.format(at(iso)),
     monthDay: (md) => italian(french(monthDay.format(new Date(`2001-${md}T12:00:00Z`)))),
     // 1 January 2001 was a Monday.
     weekday: (day) => days.format(new Date(Date.UTC(2001, 0, 1 + day, 12))),
