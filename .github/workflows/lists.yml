@@ -2,9 +2,9 @@ name: lists
 
 on:
   workflow_dispatch:
-  # Switched on at launch. Odd minute on purpose, so it does not queue with the rest of the hour.
-  # schedule:
-  #   - cron: "17 3 * * *"
+  # Odd minute on purpose, so it does not queue with the rest of the hour.
+  schedule:
+    - cron: "17 3 * * *"
 
 # The repository's own token is all it uses: no other secret, no other account.
 permissions:
