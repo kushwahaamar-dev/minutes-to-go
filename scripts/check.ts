@@ -53,6 +53,7 @@ const STEPS: Step[] = [
   { name: "broken answers, three browsers", command: browser("broken") },
   { name: "an update of the app", command: browser("update") },
   { name: "the layout while the hour moves", command: browser("layout") },
+  { name: "the laptop's column at every height", command: browser("column") },
   { name: "the sheets", command: browser("sheet") },
   { name: "the corner's words and focus", command: browser("corner") },
   { name: "the clock and the calendar", command: browser("clockui") },

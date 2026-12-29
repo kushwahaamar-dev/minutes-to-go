@@ -121,7 +121,7 @@
 }
 
 .dark .play {
-  margin-top: calc(-1 * var(--s3));
+  margin-top: calc(-1 * var(--s2));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
