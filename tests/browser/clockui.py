@@ -3,8 +3,10 @@
     npm run build
     python3 tests/browser/clockui.py [PORT]
 """
+import datetime
 import re
-import datetime, re, sys
+import sys
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
 
@@ -96,9 +98,17 @@ def main():
         assert page.locator(".days [role=radio]").count() == 14
         assert page.locator(".days [role=radiogroup]").count() == 1
         hour = time_of(page)
-        page.get_by_role("radio", name=re.compile(r"Saturday,? (26 December|December 26)")).click()
+        today = datetime.datetime.now(ZoneInfo("America/New_York")).date()
+        saturday = today + datetime.timedelta(days=1)
+        while saturday.weekday() != 5:
+            saturday += datetime.timedelta(days=1)
+        month = saturday.strftime("%B")
+        page.get_by_role(
+            "radio",
+            name=re.compile(rf"Saturday,? ({saturday.day} {month}|{month} {saturday.day})"),
+        ).click()
         page.wait_for_timeout(300)
-        assert "d=2026-12-26" in page.url and time_of(page) == hour, page.url
+        assert f"d={saturday.isoformat()}" in page.url and time_of(page) == hour, page.url
         assert page.locator(".days").count() == 0
         page.close()
 
