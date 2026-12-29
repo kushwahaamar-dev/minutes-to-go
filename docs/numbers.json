@@ -1,6 +1,6 @@
 {
  "about": "Made by scripts/numbers.ts. Counts are toilets in each state at the hour, urinal-only entries left out; unsure includes toilets only on OpenStreetMap. Shares are of walkable street length, walking at 1.2 m a second. The days are 2026-12-30, 2027-01-09 and 2027-01-03: the next Wednesday, Saturday and Sunday after the day this file was made that are a public holiday in none of the cities.",
- "made": "2026-12-27",
+ "made": "2026-12-29",
  "days": {
   "wednesday": "2026-12-30",
   "saturday": "2027-01-09",
@@ -6246,8 +6246,8 @@
     "title": "Public Toilets in Brisbane",
     "owner": "Brisbane City Council (from the National Public Toilet Map, Australian Government Department of Health, Disability and Ageing)",
     "licence": "Creative Commons Attribution 4.0 (council's licence); source: Creative Commons Attribution 3.0 Australia",
-    "fetched": "2026-12-26",
-    "changed": "2026-12-25"
+    "fetched": "2026-12-29",
+    "changed": "2026-12-28"
    },
    "listed": 584,
    "unjoined": 28,
@@ -18714,8 +18714,8 @@
     "title": "WC-Standorte der Landeshauptstadt München",
     "owner": "Landeshauptstadt München",
     "licence": "Datenlizenz Deutschland Namensnennung 2.0",
-    "fetched": "2026-12-26",
-    "changed": "2026-12-26"
+    "fetched": "2026-12-29",
+    "changed": "2026-12-28"
    },
    "listed": 233,
    "unjoined": 2,
@@ -21831,7 +21831,7 @@
     "title": "Public Restrooms",
     "owner": "City of New York, NYC Open Data",
     "licence": "NYC Open Data Terms of Use (the dataset's own page states no licence)",
-    "fetched": "2026-12-26",
+    "fetched": "2026-12-29",
     "changed": "2026-11-04"
    },
    "listed": 1097,
@@ -24948,8 +24948,8 @@
     "title": "Toilettes publiques",
     "owner": "Ville de Paris",
     "licence": "Open Database License (ODbL) 1.0",
-    "fetched": "2026-12-26",
-    "changed": "2026-12-25"
+    "fetched": "2026-12-29",
+    "changed": "2026-12-28"
    },
    "listed": 601,
    "unjoined": 0,
@@ -31182,7 +31182,7 @@
     "title": "San Francisco Public Bathrooms and Water Fountains",
     "owner": "City and County of San Francisco, DataSF",
     "licence": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0",
-    "fetched": "2026-12-26",
+    "fetched": "2026-12-29",
     "changed": "2026-12-01"
    },
    "listed": 205,
@@ -37416,7 +37416,7 @@
     "title": "Öffentliche WC Anlagen Standorte Wien",
     "owner": "Stadt Wien",
     "licence": "Creative Commons Namensnennung 4.0 (CC BY 4.0)",
-    "fetched": "2026-12-26",
+    "fetched": "2026-12-29",
     "changed": null
    },
    "listed": 258,
