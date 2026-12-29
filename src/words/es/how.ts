@@ -77,7 +77,7 @@ export const how = {
     pace: (r: Rules, f: Format, minutes: number) =>
       `El recorrido se mide por las calles y los caminos de OpenStreetMap, a ${f.number(r.pace)} metros por segundo, o a ${f.number(r.slowPace)} cuando eliges un paso lento. Un recorrido de ${f.number(minutes)} minutos equivale a ${f.number(Math.round(minutes * 60 * r.pace))} metros, o a ${f.number(Math.round(minutes * 60 * r.slowPace))} metros a paso lento. Se usa el mismo paso para todo el mundo.`,
     join: (r: Rules) =>
-      `Un baño se asocia a la calle más cercana que esté a menos de ${r.snapMetres} metros, nunca a través del agua ni de una vía por la que nadie pueda caminar, como una autopista. Se suma el tramo desde la puerta hasta esa calle. Un baño de OpenStreetMap que está a menos de ${r.sameMetres} metros de uno de la lista se toma por el mismo baño.`,
+      `Un baño se asocia a la calle más cercana que esté a menos de ${r.snapMetres} metros, nunca a través del agua ni de una vía por la que nadie pueda caminar, como una autopista. Si su dirección nombra otra calle que pasa casi igual de cerca, se asocia también a esa. Se suma el tramo desde la puerta hasta esa calle. Un baño de OpenStreetMap que está a menos de ${r.sameMetres} metros de uno de la lista se toma por el mismo baño.`,
     inTime:
       "El reloj corre mientras caminas. Una calle se ilumina solo cuando el baño sigue figurando como abierto cuando llegues. En los últimos minutos antes del cierre, las calles iluminadas se encogen hacia la puerta.",
     leftOutTitle: "Lo que el recorrido deja fuera",
@@ -85,6 +85,7 @@ export const how = {
       "Semáforos y esperas en los pasos de peatones.",
       "Colas en la puerta.",
       "Escaleras y cuestas. Se usan los escalones que OpenStreetMap tiene cartografiados, y no se añade tiempo por ellos.",
+      "La calle de detrás de un baño. Desde una calle vecina que su dirección no nombra, el camino que se muestra puede ser más largo que el real.",
       "Si el camino hasta el baño tiene escalones. El filtro «sin escalones» se refiere al baño, tal como lo describe la lista. El recorrido evita entonces los escalones que OpenStreetMap conoce. No sabe nada de bordillos, cuestas empinadas ni ascensores averiados, así que un baño sin escalón puede tener un camino que sí los tenga.",
       "El clima, la iluminación de la calle y si una calle parece segura.",
     ],

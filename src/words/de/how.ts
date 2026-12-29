@@ -78,7 +78,7 @@ export const how = {
     pace: (r: Rules, f: Format, minutes: number) =>
       `Ein Fußweg wird entlang der Straßen und Wege von OpenStreetMap gemessen, mit ${f.number(r.pace)} Metern pro Sekunde, bei langsamem Gehen mit ${f.number(r.slowPace)}. ${f.number(minutes)} Minuten zu Fuß sind ${f.number(Math.round(minutes * 60 * r.pace))} Meter, langsam ${f.number(Math.round(minutes * 60 * r.slowPace))} Meter. Für alle gilt dasselbe Tempo.`,
     join: (r: Rules) =>
-      `Eine Toilette wird an die nächste Straße im Umkreis von ${r.snapMetres} Metern angeschlossen, nie über Wasser hinweg und nie über eine Straße, auf der niemand zu Fuß gehen darf, etwa eine Autobahn. Der Weg von der Tür bis zu dieser Straße zählt mit. Eine Toilette aus OpenStreetMap, die höchstens ${r.sameMetres} Meter von einer aufgeführten entfernt liegt, gilt als dieselbe Toilette.`,
+      `Eine Toilette wird an die nächste Straße im Umkreis von ${r.snapMetres} Metern angeschlossen, nie über Wasser hinweg und nie über eine Straße, auf der niemand zu Fuß gehen darf, etwa eine Autobahn. Nennt ihre Adresse eine andere Straße, die fast ebenso nah verläuft, wird sie auch an diese angeschlossen. Der Weg von der Tür bis zu dieser Straße zählt mit. Eine Toilette aus OpenStreetMap, die höchstens ${r.sameMetres} Meter von einer aufgeführten entfernt liegt, gilt als dieselbe Toilette.`,
     inTime:
       "Die Uhr läuft, während man geht. Eine Straße wird nur hervorgehoben, wenn die Toilette laut\u00a0Liste noch geöffnet ist, bis man dort ankommt. In den letzten Minuten vor Schließung ziehen sich die hervorgehobenen Straßen zur Tür hin zusammen.",
     leftOutTitle: "Was der Fußweg nicht berücksichtigt",
@@ -86,6 +86,7 @@ export const how = {
       "Ampeln und das Warten an Kreuzungen.",
       "Schlangen vor der Tür.",
       "Treppen und Steigungen. Treppen, die in OpenStreetMap eingetragen sind, werden benutzt, ohne dass Zeit dafür aufgeschlagen wird.",
+      "Die Straße hinter einer Toilette. Von einer Straße daneben, die ihre Adresse nicht nennt, kann der gezeigte Weg länger sein als der wirkliche.",
       "Ob der Weg selbst stufenlos ist. Der Filter „Stufenloser Zugang“ betrifft die Toilette, so wie die Liste sie beschreibt. Der Weg meidet dann Stufen, die OpenStreetMap kennt. Bordsteine, steile Rampen und einen ausgefallenen Aufzug kennt OpenStreetMap nicht, deshalb kann auch zu einer Toilette ohne Stufe ein Weg mit Hindernissen führen.",
       "Wetter, die Tageszeit auf der Straße und ob sich eine Straße sicher anfühlt.",
     ],

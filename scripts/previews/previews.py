@@ -8,7 +8,8 @@ One 1200 by 630 picture for each city, the front page, /after-dark and /how, eac
 The city pictures are the share pictures of the page itself, taken at 23:00 on the reference day of
 docs/numbers.json (the page only lets a visitor choose today and the next 13 days; PREVIEW_DAY
 overrides the day while numbers.json is old). No date is written here and none is printed: the pictures
-say "a winter Wednesday" (KIND_OF_DAY), because they are made by hand and sent for years.
+say "a Wednesday in December" (KIND_OF_DAY), because they are made by hand and sent for years. No season is
+named either: that Wednesday is winter in New York and summer in Wellington.
 Needs Python Playwright and Pillow.
 """
 import base64, datetime, io, json, os, re, sys
@@ -44,7 +45,7 @@ def shrink(png: bytes) -> bytes:
     raise SystemExit("a preview is still over 300 kB at 32 colours")
 
 
-# These pictures are sent for years and made again by hand, so they name no date: "a winter Wednesday".
+# These pictures are sent for years and made again by hand, so they name no date: "a Wednesday in December".
 KIND_OF_DAY = """(() => {
   const real = Object.getOwnPropertyDescriptor(Intl.DateTimeFormat.prototype, 'format');
   Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', { ...real, get() {
@@ -52,9 +53,8 @@ KIND_OF_DAY = """(() => {
     if (o.weekday !== 'short' || !o.day || !o.month || o.hour) return format;
     return (date) => {
       const d = new Date(date), zone = { timeZone: o.timeZone };
-      const month = +new Intl.DateTimeFormat('en-US', { month: 'numeric', ...zone }).format(d);
-      const season = [0, 'winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][month];
-      return `a ${season} ${new Intl.DateTimeFormat('en-US', { weekday: 'long', ...zone }).format(d)}`;
+      const word = (part) => new Intl.DateTimeFormat('en-US', { [part]: 'long', ...zone }).format(d);
+      return `a ${word('weekday')} in ${word('month')}`;
     };
   } });
 })()"""
@@ -123,10 +123,8 @@ def map_picture(page, base: str, date: str, hour: str):
 
 
 def kind_of_day(date: str) -> str:
-    """"a winter Wednesday": the home picture is sent for years, so it names no date."""
-    day = datetime.date.fromisoformat(date)
-    season = ("winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter")[day.month - 1]
-    return f"a {season} {day.strftime('%A')}"
+    """"a Wednesday in December": the home picture is sent for years, so it names no date."""
+    return datetime.date.fromisoformat(date).strftime("a %A in %B")
 
 
 def home(page, base: str, date: str):

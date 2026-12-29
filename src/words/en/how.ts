@@ -78,7 +78,7 @@ export const how = {
     pace: (r: Rules, f: Format, minutes: number) =>
       `A walk is measured along the streets and paths of OpenStreetMap, at ${f.number(r.pace)} metres a second, or ${f.number(r.slowPace)} when you choose a slow walk. A walk of ${f.number(minutes)} minutes is ${f.number(Math.round(minutes * 60 * r.pace))} metres, or ${f.number(Math.round(minutes * 60 * r.slowPace))} metres slowly. The same pace is used for everybody.`,
     join: (r: Rules) =>
-      `A toilet is joined to the nearest street within ${r.snapMetres} metres, never across water and never across a road nobody may walk along, such as a motorway. The walk from the door to that street counts. A toilet from OpenStreetMap within ${r.sameMetres} metres of a listed one is taken to be the same toilet.`,
+      `A toilet is joined to the nearest street within ${r.snapMetres} metres, never across water and never across a road nobody may walk along, such as a motorway. Where its address names another street that runs almost as near, it is joined to that one too. The walk from the door to that street counts. A toilet from OpenStreetMap within ${r.sameMetres} metres of a listed one is taken to be the same toilet.`,
     inTime:
       "The clock runs while you walk. A street is lit only when the toilet stays listed as open until you get there. In the last minutes before closing time the lit streets draw in towards the door.",
     leftOutTitle: "What the walk leaves out",
@@ -86,6 +86,7 @@ export const how = {
       "Traffic lights and waiting at crossings.",
       "Queues at the door.",
       "Stairs and slopes. Steps that OpenStreetMap has mapped are used, and no time is added for them.",
+      "The street behind a toilet. From a street beside it that its address does not name, the way shown can be longer than the real one.",
       "Whether the way itself is step-free. The step-free filter is about the toilet, as the list describes it. The walk then avoids steps that OpenStreetMap knows about. It knows nothing of kerbs, steep slopes or a lift that is out of service, so a toilet with no step can have a way to it that does.",
       "Weather, the time of day on the street, and whether a street feels safe.",
     ],

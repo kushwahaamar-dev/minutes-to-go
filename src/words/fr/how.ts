@@ -91,7 +91,7 @@ export const how = {
     pace: (r: Rules, f: Format, minutes: number) =>
       `Une marche se mesure le long des rues et des chemins d’OpenStreetMap, à ${f.number(r.pace)} mètre par seconde, ou ${f.number(r.slowPace)} quand vous choisissez une marche lente. Une marche de ${f.number(minutes)} minutes fait ${f.number(Math.round(minutes * 60 * r.pace))} mètres, ou ${f.number(Math.round(minutes * 60 * r.slowPace))} mètres en marchant lentement. Le même pas est utilisé pour tout le monde.`,
     join: (r: Rules) =>
-      `Des toilettes sont rattachées à la rue la plus proche dans un rayon de ${r.snapMetres} mètres, jamais en traversant l’eau ni une route où personne ne peut marcher, comme une autoroute. La marche entre la porte et cette rue compte. Des toilettes d’OpenStreetMap situées à moins de ${r.sameMetres} mètres de toilettes de la liste sont considérées comme les mêmes.`,
+      `Des toilettes sont rattachées à la rue la plus proche dans un rayon de ${r.snapMetres} mètres, jamais en traversant l’eau ni une route où personne ne peut marcher, comme une autoroute. Quand leur adresse nomme une autre rue qui passe presque aussi près, elles sont rattachées à celle-là aussi. La marche entre la porte et cette rue compte. Des toilettes d’OpenStreetMap situées à moins de ${r.sameMetres} mètres de toilettes de la liste sont considérées comme les mêmes.`,
     inTime:
       "L’horloge tourne pendant que vous marchez. Une rue n’est éclairée que si les toilettes restent indiquées comme ouvertes jusqu’à votre arrivée. Dans les dernières minutes avant la fermeture, les rues éclairées se resserrent autour de la porte.",
     leftOutTitle: "Ce que la marche laisse de côté",
@@ -99,6 +99,7 @@ export const how = {
       "Les feux et l’attente aux passages piétons.",
       "Les files d’attente à la porte.",
       "Les escaliers et les pentes. Les marches qu’OpenStreetMap a cartographiées sont utilisées, sans temps ajouté.",
+      "La rue derrière des toilettes. Depuis une rue voisine que leur adresse ne nomme pas, le chemin montré peut être plus long que le vrai.",
       "Le fait que le chemin lui-même soit de plain-pied. Le filtre « de plain-pied » concerne les toilettes, telles que la liste les décrit. La marche évite ensuite les marches qu’OpenStreetMap connaît. Elle ne sait rien des bordures de trottoir, des fortes pentes ni d’un ascenseur en panne : des toilettes sans marche peuvent donc avoir un chemin qui en comporte.",
       "La météo, l’heure dans la rue, et le fait qu’une rue paraisse sûre ou non.",
     ],

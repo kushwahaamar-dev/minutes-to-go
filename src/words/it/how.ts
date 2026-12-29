@@ -94,7 +94,7 @@ export const how = {
     pace: (r: Rules, f: Format, minutes: number) =>
       `La camminata si misura lungo le strade e i sentieri di OpenStreetMap, a ${f.number(r.pace)} metri al secondo, oppure a ${f.number(r.slowPace)} se scegli la camminata lenta. Una camminata di ${minuti(minutes, f)} sono ${f.number(Math.round(minutes * 60 * r.pace))} metri, o ${f.number(Math.round(minutes * 60 * r.slowPace))} metri piano. Lo stesso passo vale per tutti.`,
     join: (r: Rules) =>
-      `Un bagno è collegato alla strada più vicina entro ${r.snapMetres} metri, mai attraverso l'acqua e mai attraverso una strada dove nessuno può camminare, come un'autostrada. Conta anche il tratto dalla porta a quella strada. Un bagno di OpenStreetMap a meno di ${r.sameMetres} metri da uno dell'elenco viene considerato lo stesso bagno.`,
+      `Un bagno è collegato alla strada più vicina entro ${r.snapMetres} metri, mai attraverso l'acqua e mai attraverso una strada dove nessuno può camminare, come un'autostrada. Se il suo indirizzo nomina un'altra strada che passa quasi altrettanto vicino, è collegato anche a quella. Conta anche il tratto dalla porta a quella strada. Un bagno di OpenStreetMap a meno di ${r.sameMetres} metri da uno dell'elenco viene considerato lo stesso bagno.`,
     inTime:
       "L'orologio corre mentre cammini. Una strada è evidenziata solo se il bagno resta indicato come aperto fino al tuo arrivo. Negli ultimi minuti prima dell'ora di chiusura indicata le strade evidenziate si ritirano verso la porta.",
     leftOutTitle: "Che cosa la camminata non considera",
@@ -102,6 +102,7 @@ export const how = {
       "Semafori e attese agli attraversamenti.",
       "Code davanti alla porta.",
       "Scale e pendenze. I gradini che OpenStreetMap ha mappato vengono usati, e non si aggiunge tempo per loro.",
+      "La strada dietro un bagno. Da una strada accanto che il suo indirizzo non nomina, il percorso mostrato può essere più lungo di quello reale.",
       "Se il percorso stesso è privo di gradini. Il filtro «senza gradini» riguarda il bagno, come lo descrive l'elenco. La camminata evita poi i gradini che OpenStreetMap conosce. Non sa nulla di marciapiedi alti, forti pendenze o ascensori fuori servizio: un bagno senza gradini può quindi avere un percorso che ne ha.",
       "Il tempo, l'ora della giornata per strada e se una strada dà o no sicurezza.",
     ],
