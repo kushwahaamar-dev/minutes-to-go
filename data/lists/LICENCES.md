@@ -11,11 +11,11 @@ A list is taken only when at least 60 percent of the entries that could light a 
 ## New York
 
 - List: Public Restrooms, NYC Parks, https://data.cityofnewyork.us/resource/i7jb-7jku
-- Licence: NYC Open Data Terms of Use, resting on Local Law 11 of 2012, section 23-502(d). https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/
-- Permission: public data sets are available "without any registration requirement, license requirement or restrictions on their use". The city may ask a third party "to explicitly identify the source and version of the public data set, and a description of any modifications made". The Open Data FAQ adds "There are no restrictions on the use of Open Data."
+- Licence: NYC Administrative Code section 23-502(d), the Open Data Law. The portal terms page (https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje/) now points at the NYC.gov Terms of Use and no longer quotes the permission sentence. The dataset page says the licence is unspecified.
+- Permission: "Such public data sets shall be made available without any restrictions on their use provided that the department may require a third party providing to the public any public data set, or application utilizing such data set, to explicitly identify the source and version of the public data set, and a description of any modifications made to such public data set." Read on 28 December 2026 at https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577. The older wording that also named a registration requirement and a licence requirement is no longer the current text.
 - Credit: "Public Restrooms, NYC Open Data, City of New York." We also say the data set version (rows updated date) and that hours were reduced to our format.
-- Read: 2026-12-26
-- Decision: taken. The permission is clear.
+- Read: 2026-12-28
+- Decision: taken. The permission is clear in the statute. The portal page change is recorded; it does not take the statute's permission away.
 
 ## Paris
 
@@ -52,7 +52,7 @@ A list is taken only when at least 60 percent of the entries that could light a 
 - Licence: Datenlizenz Deutschland Namensnennung 2.0 (dl-by-de/2.0). https://www.govdata.de/dl-de/by-2-0
 - Permission: "Die bereitgestellten Daten und Metadaten dürfen für die kommerzielle und nicht kommerzielle Nutzung insbesondere vervielfältigt, ausgedruckt, präsentiert, verändert, bearbeitet sowie an Dritte übermittelt werden". The licence asks for the provider's name, the words "Datenlizenz Deutschland – Namensnennung – Version 2.0" or "dl-de/by-2-0" with a link to the licence text, and a link to the data set.
 - Credit: "Datenquelle: Landeshauptstadt München, WC-Standorte (Datenlizenz Deutschland Namensnennung 2.0)."
-- Read: 2026-12-26
+- Read: 2026-12-28. The licence text at govdata.de still carries the permission sentence. The city's dataset page and its CKAN API answered 503 on this reading, so the record itself was not reopened.
 - Decision: taken.
 
 ## Lyon
