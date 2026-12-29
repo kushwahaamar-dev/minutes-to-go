@@ -80,6 +80,13 @@
           U+00A1, U+00AA, U+00AB, U+00BA, U+00BB, U+00BF, U+00C0-00D6, U+00D8-00F6,
           U+00F8-00FF, U+0152-0153, U+0178, U+201A, U+201E, U+202F;
       }
+      /* The sheet of the map arrives after this page. Until then the plain text under the map
+         stays out of the layout, so its accented letters are not fetched ahead of the first picture. */
+      @media (scripting: enabled) {
+        html:not([data-lit]) #plain {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>

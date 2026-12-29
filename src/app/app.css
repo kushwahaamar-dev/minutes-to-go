@@ -26,7 +26,7 @@ html:not([data-page="map"]) #plain {
   display: none;
 }
 
-/* Under the frame, for readers without the map and for search engines. With scripts on it is drawn only after the first picture (the page marks that with data-lit), so that its accented letters are not fetched ahead of the picture. */
+/* Under the frame, for readers without the map and for search engines. With scripts on it is drawn only after the first picture (the page marks that with data-lit), so that its accented letters are not fetched ahead of the picture. The same hide is in the page's own style, because this sheet arrives after the first paint. */
 #plain {
   content-visibility: auto;
   contain-intrinsic-size: auto 40rem;
@@ -34,7 +34,7 @@ html:not([data-page="map"]) #plain {
 
 @media (scripting: enabled) {
   html:not([data-lit]) #plain {
-    content-visibility: hidden;
+    display: none;
   }
 }
 
@@ -166,6 +166,11 @@ html:not([data-page="map"]) #plain {
     grid-area: auto;
     padding: var(--s3) var(--s5) var(--s2);
     border-top: 0;
+  }
+
+  /* The large figure needs air under the legend's lines. */
+  .figures {
+    padding-top: calc(var(--s3) + var(--s2));
   }
 
   .bottom {

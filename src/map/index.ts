@@ -239,8 +239,14 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
       stage.setCity(coarse.ground, coarseNetwork(coarse));
       furniture.marks.setToilets([]);
       furniture.streets.clear();
-      furniture.labels.setLabels(coarse.labels);
-      void loadNames(namesOf(coarse.labels));
+      // Names wait until the streets are lit, so accented letters are not fetched ahead of that picture.
+      furniture.labels.setLabels([]);
+      afterLit(() => {
+        if (flat) return;
+        furniture.labels.setLabels(coarse.labels);
+        void loadNames(namesOf(coarse.labels));
+        host.redraw();
+      });
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));
@@ -253,9 +259,13 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
       flat = { streets, network };
       stage.setCity(streets.ground, network);
       furniture.marks.setToilets(network.toilets);
-      furniture.labels.setLabels(streets.labels);
-      afterLit(() =>
-        knownPlaces(streets.city)
+      furniture.labels.setLabels([]);
+      afterLit(() => {
+        if (flat?.streets !== streets) return;
+        furniture.labels.setLabels(streets.labels);
+        void loadNames(namesOf(streets.labels));
+        host.redraw();
+        void knownPlaces(streets.city)
           .then((places) => {
             if (flat?.streets !== streets) return;
             const labels = [
@@ -266,10 +276,9 @@ function createLive(element: HTMLElement, theme: MapTheme): CityMap | null {
             void loadNames(namesOf(labels));
             host.redraw();
           })
-          .catch(() => undefined),
-      );
+          .catch(() => undefined);
+      });
       furniture.streets.setCity(network, streets.names, () => host.redraw());
-      void loadNames(namesOf(streets.labels));
       furniture.choice = {};
       build();
       host.setMinZoom(Math.max(0, viewFor(bounds()!, frame(), 24).zoom - 1));

@@ -74,10 +74,12 @@ export function cityPage(
     late.filter((t, j) => t.name === late[i]!.name && places[j] === places[i]).length > 1;
   const lateRows = late
     .map((t, i) => {
+      const heading = t.name || kindLine(w.toilet, t);
       const where = twins(i)
         ? `${places[i]}, ${k.position(t.lat.toFixed(4), t.lon.toFixed(4))}`
         : places[i]!;
-      return `<tr><th scope="row"${own}>${esc(t.name || kindLine(w.toilet, t))}</th><td>${esc(kindLine(w.toilet, t))}</td><td>${esc(where)}</td><td class="hours"${own}>${esc(t.hours.raw ?? "")}</td></tr>`;
+      // Berlin's list names each toilet by its street, so the place column would only repeat the name.
+      return `<tr><th scope="row"${own}>${esc(heading)}</th><td>${esc(kindLine(w.toilet, t))}</td><td>${esc(where === heading ? "" : where)}</td><td class="hours"${own}>${esc(t.hours.raw ?? "")}</td></tr>`;
     })
     .join("");
   const { could, readable } = hoursWeCanRead(list);
